@@ -21,8 +21,16 @@ const FieldError = ({ error }: { error?: string }) => {
 };
 
 const emptyValues: PostJobFormValues = {
-  title: "", description: "", category: "", freelancers: 1, budgetType: "",
-  duration: "", totalBudget: "", skills: [], experienceLevel: "",
+  title: "",
+  description: "",
+  responsibilities: "",
+  category: "",
+  freelancers: 1,
+  budgetType: "",
+  duration: "",
+  totalBudget: "",
+  skills: [],
+  experienceLevel: "",
 };
 
 const PostJob = () => {
@@ -118,14 +126,14 @@ const PostJob = () => {
     } catch (error) {
       if (error instanceof ValidationError) {
         formik.setErrors(yupToFormErrors<PostJobFormValues>(error));
-        void formik.setTouched({ title: true, description: true, category: true, freelancers: true, budgetType: true, duration: true, totalBudget: true, skills: true, experienceLevel: true }, false);
+        void formik.setTouched({ title: true, description: true, responsibilities: true, category: true, freelancers: true, budgetType: true, duration: true, totalBudget: true, skills: true, experienceLevel: true }, false);
       } else {
         const failure = error && typeof error === "object" ? error as { status?: number; data?: unknown } : {};
         if (failure.status === 429) setRetryUntil(hasRetryAfter(error) ? Date.now() + getRetryAfterSeconds(error) * 1000 : Infinity);
         const ambiguous = writeMayHaveSucceeded && (!failure.status || failure.status >= 500);
         if (ambiguous) setUncertain(true);
         const fieldMap: Record<string, keyof PostJobFormValues> = {
-          title: "title", description: "description", category: "category", skills: "skills",
+          title: "title", description: "description", responsibilities: "responsibilities", category: "category", skills: "skills",
           freelancers_needed: "freelancers", budget_type: "budgetType", budget: "totalBudget",
           project_duration: "duration", experience_level: "experienceLevel",
         };
@@ -222,12 +230,24 @@ const PostJob = () => {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 rows={4}
-                placeholder='Describe the project role, qualifications, responsibilities and any specific instructions'
+                placeholder='Describe the project, its objectives, qualifications and any specific instructions'
                 className='mt-1 w-full focus:outline-none rounded-lg border border-input px-4 py-2 text-sm'
               />
               <FieldError error={formik.touched.description ? formik.errors.description : undefined} />
             </div>
-
+            <div>
+              <label className='text-sm font-medium'>Responsibilities</label>
+              <textarea
+                name='responsibilities'
+                value={formik.values.responsibilities}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                rows={4}
+                placeholder='Describe the key duties and responsibilities expected of the freelancer'
+                className='mt-1 w-full focus:outline-none rounded-lg border border-input p-4'
+              />
+              <FieldError error={formik.touched.responsibilities ? formik.errors.responsibilities : undefined} />
+            </div>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
                 <label className='text-sm font-medium'>Category</label>

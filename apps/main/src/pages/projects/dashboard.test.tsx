@@ -84,12 +84,30 @@ test("owner-scoped draft details show draft-only deletion and disable unsupporte
 	queries.setQueryData(["client-job-detail", userId, "draft-1"], draft);
 	const html = details(queries);
 	assert.match(html, /Synthetic draft/);
+	assert.match(html, /Project Description/);
 	assert.match(html, /Edit job posting/);
 	assert.match(html, /Delete draft/);
 	assert.match(html, /Reuse job posting/);
 	assert.match(html, /Applications are not available yet/);
+	assert.doesNotMatch(html, /About the client|Client statistics are not available yet|Qualification|Not available\./);
 	assert.doesNotMatch(html, /Cancel Job Posting/);
 	assert.doesNotMatch(html, /Landing Page Design for Spotify|Shortlisted|100% hire rate/);
+});
+
+test("client job details render readable description and multiline responsibilities without freelancer-only sections", () => {
+	const queries = client();
+	queries.setQueryData(["client-job-detail", userId, "draft-1"], {
+		...draft,
+		status: "open",
+		description: "Project description text",
+		responsibilities: "First responsibility\nSecond responsibility",
+	});
+	const html = details(queries);
+	assert.match(html, /Project Description/);
+	assert.match(html, /text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">Project description text/);
+	assert.match(html, /text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">First responsibility\nSecond responsibility/);
+	assert.match(html, /class="flex gap-4 text-sm text-gray-700"/);
+	assert.doesNotMatch(html, /About the role|About the client|Client statistics are not available yet|Qualification|Not available\./);
 });
 
 test("open job details allow cancellation but not permanent deletion", () => {

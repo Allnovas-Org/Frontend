@@ -5,7 +5,7 @@ export interface JobBadge {
 
 export interface Job {
   qualifications?: string[];
-  responsibilities?: string[];
+  responsibilities?: string | string[];
   skills?: string[];
   id: string;
   logo: string;
@@ -273,7 +273,7 @@ export interface Project {
   skills: string[];
   location?: string;
   qualifications: string[];
-  responsibilities?: string[];
+  responsibilities?: string | string[];
   client: ClientInfo;
 }
 

@@ -2,19 +2,21 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { api } from "../../lib/axios";
 import {
-	cancelClientJob, createClientJob, createClientJobDraft, deleteClientJobDraft, getClientJob, getClientJobs,
+	cancelClientJob, createClientJob, createClientJobDraft, deleteClientJobDraft, getClientJob, getClientJobs, getRecentClientJobs,
 	getOwnedEditableJob, getReusableClientJob, jobBudget, publishClientJobDraft, updateClientJob, type ClientJob,
 } from "../../services/client-jobs.service";
 import { draftJobSchema, formValues, jobPayload, openJobEditSchema, postJobSchema, publishedPayload, type PostJobFormValues } from "./postJobSchema";
 import { getJobErrorMessage } from "./jobError";
 import { submitJob } from "./jobSubmission";
+import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobResponsibilities";
 
 const empty: PostJobFormValues = {
-	title: "Draft", description: "", category: "", freelancers: null, budgetType: "",
+	title: "Draft", description: "", responsibilities: "", category: "", freelancers: null, budgetType: "",
 	duration: "", totalBudget: "", skills: [], experienceLevel: "",
 };
 const complete: PostJobFormValues = {
 	title: "Build a website", description: "Build a useful website for our company.",
+	responsibilities: "Plan the delivery\nCoordinate with stakeholders",
 	category: "Web Development", freelancers: 2, budgetType: "hourly",
 	duration: "1_to_3_months", totalBudget: "25.50", skills: ["React"], experienceLevel: "intermediate",
 };
@@ -28,16 +30,27 @@ test("drafts require only a nonblank title and preserve incomplete fields", asyn
 	await draftJobSchema.validate(empty, { abortEarly: false });
 	await assert.rejects(() => draftJobSchema.validate({ ...empty, title: "  " }));
 	assert.deepEqual(jobPayload(empty), {
-		title: "Draft", description: "", category: "", skills: [], freelancers_needed: null,
+		title: "Draft", description: "", responsibilities: "", category: "", skills: [], freelancers_needed: null,
 		budget_type: null, budget: null, currency: "USD", project_duration: null, experience_level: null,
 	});
 	assert.deepEqual(formValues(draft), empty);
+	const olderJob = { ...draft, responsibilities: undefined };
+	assert.equal(formValues(olderJob).responsibilities, "");
+});
+
+test("responsibility display preserves multiline content and omits blank or absent values", () => {
+	const text = "Plan the delivery\nCoordinate with stakeholders";
+	assert.equal(getResponsibilityText(text), text);
+	assert.equal(getResponsibilityText(" \n "), undefined);
+	assert.equal(getResponsibilityText(null), undefined);
+	assert.deepEqual(getResponsibilityItems(["Plan", "", null, "Coordinate"]), ["Plan", "Coordinate"]);
 });
 
 test("publication validates required fields and maps amounts and enum values", async () => {
 	await postJobSchema.validate(complete, { abortEarly: false });
 	await assert.rejects(() => postJobSchema.validate(empty, { abortEarly: false }));
 	const payload = publishedPayload(complete);
+	assert.equal(payload.responsibilities, complete.responsibilities);
 	assert.equal(payload.budget_type, "hourly");
 	assert.equal(payload.budget, "25.50");
 	assert.equal(payload.currency, "USD");
@@ -55,23 +68,23 @@ test("open job edits accept valid existing zero budgets and empty skill lists", 
 });
 
 test("job service sends owner-scoped and write requests with the correct payload", async () => {
-	const requests: { method: string | undefined; url: string | undefined; body: unknown }[] = [];
+	const requests: { method: string | undefined; url: string | undefined; body: Record<string, unknown> | null }[] = [];
 	const previous = api.defaults.adapter;
 	Object.defineProperty(globalThis, "localStorage", {
 		configurable: true,
 		value: { getItem: () => null, removeItem: () => undefined },
 	});
 	api.defaults.adapter = async (config) => {
-		requests.push({ method: config.method, url: config.url, body: config.data ? JSON.parse(config.data) : null });
+		requests.push({ method: config.method, url: config.url, body: config.data ? JSON.parse(config.data) as Record<string, unknown> : null });
 		const published = config.url?.endsWith("/publish/") || config.url === "/jobs/jobs/";
 		return { data: { ...draft, status: published ? "open" : "draft" }, status: 200, statusText: "OK", headers: {}, config };
 	};
 	try {
-		await getOwnedEditableJob(draft.id);
-		await createClientJobDraft(jobPayload(empty));
-		await updateClientJob(draft.id, jobPayload(complete));
-		await publishClientJobDraft(draft.id);
-		await createClientJob(publishedPayload(complete));
+		assert.equal((await getOwnedEditableJob(draft.id)).responsibilities, "");
+		assert.equal((await createClientJobDraft(jobPayload(empty))).responsibilities, "");
+		assert.equal((await updateClientJob(draft.id, jobPayload(complete))).responsibilities, "");
+		assert.equal((await publishClientJobDraft(draft.id)).responsibilities, "");
+		assert.equal((await createClientJob(publishedPayload(complete))).responsibilities, "");
 		assert.deepEqual(requests.map(({ method, url }) => [method, url]), [
 			["get", "/client/jobs/draft-1/"],
 			["post", "/jobs/jobs/drafts/"], ["patch", "/jobs/jobs/draft-1/"],
@@ -79,6 +92,9 @@ test("job service sends owner-scoped and write requests with the correct payload
 		]);
 		assert.deepEqual(requests[2].body, jobPayload(complete));
 		assert.deepEqual(requests[4].body, publishedPayload(complete));
+		assert.equal(requests[1].body?.responsibilities, "");
+		assert.equal(requests[2].body.responsibilities, complete.responsibilities);
+		assert.equal(requests[4].body.responsibilities, complete.responsibilities);
 	} finally {
 		api.defaults.adapter = previous;
 	}
@@ -247,8 +263,22 @@ test("history requests include draft filters and pagination without inventing bu
 	try {
 		const page = await getClientJobs(2, "draft");
 		assert.equal(page.results[0].status, "draft");
+		assert.equal(page.results[0].responsibilities, "");
 		assert.equal(jobBudget(page.results[0]), "Budget not provided");
 		assert.equal(jobBudget({ ...draft, budget: "25.50", budget_type: "hourly" }), "USD 25.50 / hour");
+	} finally {
+		api.defaults.adapter = previous;
+	}
+});
+
+test("recent jobs normalize older responses without Responsibilities", async () => {
+	const previous = api.defaults.adapter;
+	api.defaults.adapter = async (config) => {
+		assert.equal(config.url, "/client/jobs/recent/");
+		return { data: [draft], status: 200, statusText: "OK", headers: {}, config };
+	};
+	try {
+		assert.equal((await getRecentClientJobs())[0].responsibilities, "");
 	} finally {
 		api.defaults.adapter = previous;
 	}
@@ -263,6 +293,7 @@ test("project details only use the owner-scoped endpoint and reject mismatched r
 	};
 	try {
 		assert.equal((await getClientJob(draft.id)).id, draft.id);
+		assert.equal((await getClientJob(draft.id)).responsibilities, "");
 		responseId = "other-job";
 		await assert.rejects(() => getClientJob(draft.id), /Could not read this job/);
 	} finally {

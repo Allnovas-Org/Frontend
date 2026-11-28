@@ -2,8 +2,12 @@ import React from "react";
 import { Project } from "../../../types";
 import { Globe } from "lucide-react";
 import { formatPostedDate } from "../../../utils/helpers";
+import { getResponsibilityItems, getResponsibilityText } from "../../../utils/jobResponsibilities";
 
 export const ProjectDescription = ({ project }: { project: Project }) => {
+  const responsibilityText = getResponsibilityText(project.responsibilities);
+  const responsibilityItems = getResponsibilityItems(project.responsibilities);
+
   return (
     <div className='space-y-6'>
       <div className='flex gap-4 text-sm text-gray-500'>
@@ -20,6 +24,23 @@ export const ProjectDescription = ({ project }: { project: Project }) => {
         </p>
       </section>
 
+      {(responsibilityText || responsibilityItems.length > 0) && (
+        <section>
+          <h3 className='font-semibold'>Responsibilities</h3>
+          {responsibilityText ? (
+            <p className='mt-2 text-sm text-gray-400 leading-relaxed whitespace-pre-wrap'>
+              {responsibilityText}
+            </p>
+          ) : (
+            <ul className='mt-2 list-disc pl-5 text-sm text-gray-400'>
+              {responsibilityItems.map((item, index) => (
+                <li key={`${index}-${item}`}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       <section>
         <h3 className='font-semibold'>Qualification</h3>
         <ul className='mt-2 list-disc pl-5 text-sm text-gray-400'>
@@ -28,17 +49,6 @@ export const ProjectDescription = ({ project }: { project: Project }) => {
           ))}
         </ul>
       </section>
-
-      {project.responsibilities && project.responsibilities.length > 0 && (
-        <section>
-          <h3 className='font-semibold'>Responsibilities</h3>
-          <ul className='mt-2 list-disc pl-5 text-sm text-gray-400'>
-            {project.responsibilities.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <section>
         <h3 className='font-semibold'>Required Skills</h3>
