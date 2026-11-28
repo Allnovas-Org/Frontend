@@ -9,6 +9,7 @@ export interface ClientJob {
 	id: string;
 	title: string;
 	description: string;
+	responsibilities?: string | null;
 	budget: string | null;
 	currency: string;
 	category: string;
@@ -26,6 +27,7 @@ export interface ClientJob {
 export interface DraftJobPayload {
 	title: string;
 	description: string;
+	responsibilities?: string;
 	category: string;
 	skills: string[];
 	freelancers_needed: number | null;
@@ -101,12 +103,17 @@ export const jobDuration = (duration: JobDuration | null): string => {
 	}
 };
 
+const normalizeClientJob = (job: ClientJob): ClientJob => ({
+	...job,
+	responsibilities: typeof job.responsibilities === "string" ? job.responsibilities : "",
+});
+
 export const getClientJob = async (id: string): Promise<ClientJob> => {
 	const { data } = await api.get<ClientJob>(`/client/jobs/${encodeURIComponent(id)}/`);
 	if (!data || data.id !== id) {
 		throw new Error("Could not read this job.");
 	}
-	return data;
+	return normalizeClientJob(data);
 };
 
 const ensureJobCanPrefill = (job: ClientJob): ClientJob => {
@@ -136,23 +143,23 @@ export const getReusableClientJob = async (id: string): Promise<ClientJob> =>
 	ensureJobCanPrefill(await getClientJob(id));
 
 export const createClientJob = async (payload: PublishedJobPayload): Promise<ClientJob> =>
-	(await api.post<ClientJob>("/jobs/jobs/", payload)).data;
+	normalizeClientJob((await api.post<ClientJob>("/jobs/jobs/", payload)).data);
 
 export const createClientJobDraft = async (payload: DraftJobPayload): Promise<ClientJob> =>
-	(await api.post<ClientJob>("/jobs/jobs/drafts/", payload)).data;
+	normalizeClientJob((await api.post<ClientJob>("/jobs/jobs/drafts/", payload)).data);
 
 export const updateClientJob = async (id: string, payload: DraftJobPayload): Promise<ClientJob> =>
-	(await api.patch<ClientJob>(`/jobs/jobs/${encodeURIComponent(id)}/`, payload)).data;
+	normalizeClientJob((await api.patch<ClientJob>(`/jobs/jobs/${encodeURIComponent(id)}/`, payload)).data);
 
 export const publishClientJobDraft = async (id: string): Promise<ClientJob> =>
-	(await api.post<ClientJob>(`/jobs/jobs/${encodeURIComponent(id)}/publish/`)).data;
+	normalizeClientJob((await api.post<ClientJob>(`/jobs/jobs/${encodeURIComponent(id)}/publish/`)).data);
 
 export const cancelClientJob = async (id: string): Promise<ClientJob> => {
 	const { data } = await api.post<ClientJob>(`/jobs/jobs/${encodeURIComponent(id)}/cancel/`);
 	if (!data || data.id !== id || data.status !== "cancelled") {
 		throw new Error("The cancellation could not be confirmed.");
 	}
-	return data;
+	return normalizeClientJob(data);
 };
 
 export const deleteClientJobDraft = async (id: string): Promise<void> => {
@@ -188,7 +195,7 @@ export const getClientJobs = async (
 	) {
 		throw new Error("Could not read your job history.");
 	}
-	return data;
+	return { ...data, results: data.results.map(normalizeClientJob) };
 };
 
 export const getRecentClientJobs = async (): Promise<ClientJob[]> => {
@@ -196,5 +203,5 @@ export const getRecentClientJobs = async (): Promise<ClientJob[]> => {
 	if (!Array.isArray(data) || data.length > 5) {
 		throw new Error("Could not read your recent jobs.");
 	}
-	return data;
+	return data.map(normalizeClientJob);
 };

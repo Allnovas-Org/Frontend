@@ -7,6 +7,7 @@ import Badge from "./Badge";
 import { Job } from "../../types";
 import ReviewStars from "./ReviewStars";
 import JobApplicationPanel from "./JobApplicationPanel";
+import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobResponsibilities";
 
 import {
   ChevronLeftIcon,
@@ -61,11 +62,8 @@ const JobSidebar: React.FC<JobSidebarProps> = ({
           "2+ years experience in frontend development",
           "Proficiency in React and JavaScript",
         ];
-  const responsibilities = job.responsibilities || [
-    "Develop and maintain web applications",
-    "Collaborate with designers and backend developers",
-    "Write clean, scalable code",
-  ];
+  const responsibilityText = getResponsibilityText(job.responsibilities);
+  const responsibilityItems = getResponsibilityItems(job.responsibilities);
   const skills = job.skills || ["React", "JavaScript", "CSS", "HTML", "Git"];
 
   return (
@@ -114,12 +112,19 @@ const JobSidebar: React.FC<JobSidebarProps> = ({
           {/* About the role */}
           <SectionTitle>About the Role</SectionTitle>
           <div className='mb-4 text-text text-base'>{job.description}</div>
+          {(responsibilityText || responsibilityItems.length > 0) && (
+            <>
+              <SectionTitle>Responsibilities</SectionTitle>
+              {responsibilityText ? (
+                <p className='mb-4 text-sm text-text whitespace-pre-wrap'>{responsibilityText}</p>
+              ) : (
+                <DescriptionList items={responsibilityItems} />
+              )}
+            </>
+          )}
           {/* Qualifications */}
           <SectionTitle>Qualifications</SectionTitle>
           <DescriptionList items={qualifications} />
-          {/* Responsibilities */}
-          <SectionTitle>Responsibilities</SectionTitle>
-          <DescriptionList items={responsibilities} />
           {/* Required Skills */}
           <SectionTitle>Required Skills</SectionTitle>
           <div className='flex flex-wrap gap-2 mt-2 mb-4'>

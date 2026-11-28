@@ -4,6 +4,7 @@ import type { ClientJob, DraftJobPayload, JobBudgetType, JobDuration, JobExperie
 export interface PostJobFormValues {
 	title: string;
 	description: string;
+	responsibilities: string;
 	category: string;
 	freelancers: number | null;
 	budgetType: JobBudgetType | "";
@@ -16,6 +17,7 @@ export interface PostJobFormValues {
 export const formValues = (job: ClientJob): PostJobFormValues => ({
 	title: job.title,
 	description: job.description,
+	responsibilities: job.responsibilities ?? "",
 	category: job.category,
 	freelancers: job.freelancers_needed,
 	budgetType: job.budget_type || "",
@@ -28,6 +30,7 @@ export const formValues = (job: ClientJob): PostJobFormValues => ({
 export const jobPayload = (values: PostJobFormValues, currency = "USD"): DraftJobPayload => ({
 	title: values.title.trim(),
 	description: values.description.trim(),
+	responsibilities: values.responsibilities.trim(),
 	category: values.category.trim(),
 	skills: values.skills.map((skill) => skill.trim()),
 	freelancers_needed: values.freelancers,
@@ -56,6 +59,7 @@ export const draftJobSchema = Yup.object({
 	title: Yup.string().trim().max(255, "Title must be at most 255 characters").required("Project title is required"),
 	description: Yup.string(),
 	category: Yup.string().max(100, "Category must be at most 100 characters"),
+	responsibilities: Yup.string().optional(),
 	freelancers: Yup.number().nullable().integer("Enter a whole number").min(1, "At least one freelancer is required").max(2147483647, "Too many freelancers"),
 	budgetType: Yup.string().oneOf(["", "fixed", "hourly"]),
 	duration: Yup.string().oneOf(["", "less_than_1_month", "1_to_3_months", "3_to_6_months"]),
