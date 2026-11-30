@@ -166,7 +166,7 @@ const ApplicantsNavbar: React.FC = () => {
 	}, [isDrawerOpen]);
 
 	return (
-		<div className="fixed top-0 left-0 w-full mb-10 bg-white backdrop-blur-md z-50 2xl:px-[200px]">
+		<div data-messaging-navbar className="fixed top-0 left-0 w-full mb-10 bg-white backdrop-blur-md z-50 2xl:px-[200px]">
 			{/* Desktop Navigation */}
 			<nav className="hidden lg:flex justify-between items-center px-6 lg:px-19 py-3">
 				{/* Logo */}
