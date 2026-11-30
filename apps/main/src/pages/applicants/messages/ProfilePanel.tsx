@@ -1,126 +1,130 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import { Bell, Search, Info, Download, X } from 'lucide-react';
-import { sampleConversations } from './data/conversations';
+import { X } from 'lucide-react';
+import SecureAvatar from '../../../components/SecureAvatar';
+import { useAuthStore } from '../../../store/useAuthStore';
+import { getConversation, listMessages, listAttachments } from '../../../services/messaging.service';
+import AttachmentItem from './components/AttachmentItem';
 
 interface ProfilePanelProps {
   onClose: () => void;
 }
 
 const ProfilePanel: React.FC<ProfilePanelProps> = ({ onClose }) => {
-  const { id } = useParams<{ id: string }>();
-  const conversation = sampleConversations.find((c) => c.id === Number(id));
+  const { id = '' } = useParams<{ id: string }>();
+  const userId = useAuthStore((state) => state.user?.id);
+  const conversation = useQuery({
+    queryKey: ['messaging', 'conversation', userId, id],
+    queryFn: () => getConversation(id),
+    enabled: Boolean(id && userId),
+    retry: false,
+  });
+  const history = useInfiniteQuery({
+    queryKey: ['messaging', 'shared-links', userId, id],
+    queryFn: ({ pageParam, signal }) => listMessages(id, pageParam, signal),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.olderCursor ?? undefined,
+    enabled: Boolean(id && userId),
+    retry: false,
+    staleTime: 0,
+    refetchInterval: 10000,
+    refetchIntervalInBackground: false,
+  });
+  const media = useInfiniteQuery({
+    queryKey: ['messaging', 'attachments', userId, id],
+    queryFn: ({ pageParam, signal }) => listAttachments(id, pageParam, signal),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => lastPage.next ? pages.length + 1 : undefined,
+    enabled: Boolean(id && userId),
+    retry: false,
+    refetchInterval: 10000,
+    refetchIntervalInBackground: false,
+  });
+  const attachments = media.data?.pages.flatMap((page) => page.results) ?? [];
+  const links = useMemo(() => {
+    const result = new Set<string>();
+    for (const page of history.data?.pages ?? []) {
+      for (const message of page.messages) {
+        for (const match of message.body.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+          const value = match[0].replace(/[.,!?;:)\]]+$/, '');
+          try {
+            const url = new URL(value);
+            if (url.protocol === 'https:' || url.protocol === 'http:') result.add(url.href);
+          } catch {
+            // Invalid URLs in message text are not links.
+          }
+        }
+      }
+    }
+    return [...result];
+  }, [history.data]);
 
-  if (!conversation) return null;
+  const other = conversation.data?.other_user;
+  const name = other
+    ? [other.first_name, other.last_name].filter(Boolean).join(' ') || other.username
+    : '';
 
   return (
-    <div className="w-full sm:w-80 lg:w-96 bg-white border-l border-gray-200 overflow-y-auto mt-20 h-[calc(100vh-5rem)]">
-      {/* Close Button - Visible on mobile/tablet */}
-      <div className="lg:hidden p-4 border-b border-gray-200 flex justify-end">
-        <button
-          onClick={onClose}
-          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-        >
+    <aside className="w-80 max-w-[90vw] lg:w-96 bg-white border-l border-gray-200 overflow-y-auto h-full min-h-0" aria-label="Conversation profile">
+      <div className="p-4 border-b border-gray-200 flex justify-end">
+        <button type="button" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Close profile panel">
           <X className="w-5 h-5 text-gray-600" />
         </button>
       </div>
-
-      {/* Profile Header */}
-      <div className="p-6 text-center border-b border-gray-200">
-        <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-4">
-          <img
-            src={conversation.avatar}
-            alt={conversation.userName}
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <h2 className="text-lg font-semibold text-gray-900">{conversation.userName}</h2>
-        <p className="text-sm text-gray-500 mb-4">{conversation.userTitle}</p>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-center gap-4">
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Bell className="w-5 h-5 text-gray-600" />
-          </button>
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Search className="w-5 h-5 text-gray-600" />
-          </button>
-          <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-            <Info className="w-5 h-5 text-gray-600" />
-          </button>
-        </div>
-      </div>
-
-      {/* Images Section */}
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-gray-900">Images</h3>
-          <button className="text-xs text-red-500 hover:text-red-600 font-medium">
-            View All
-          </button>
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {conversation.sharedImages.slice(0, 8).map((image, index) => (
-            <div key={index} className="aspect-square bg-gray-100 rounded overflow-hidden">
-              <img src={image} alt={`Shared ${index + 1}`} className="w-full h-full object-cover" />
+      {conversation.isPending ? (
+        <p role="status" className="p-6 text-sm text-gray-500">Loading profile...</p>
+      ) : conversation.isError || !conversation.data ? (
+        <p role="alert" className="p-6 text-sm text-red-700">Could not load profile. <button type="button" className="underline" onClick={() => void conversation.refetch()}>Retry</button></p>
+      ) : (
+        <>
+          <div className="p-6 text-center border-b border-gray-200">
+            <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-4">
+              <SecureAvatar name={name} endpoint={`/messages/conversations/${id}/avatar/`} size={96} />
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Files Section */}
-      <div className="p-4 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-gray-900">Files</h3>
-          <button className="text-xs text-red-500 hover:text-red-600 font-medium">
-            View All
-          </button>
-        </div>
-        <div className="space-y-3">
-          {conversation.sharedFiles.map((file, index) => (
-            <div key={index} className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
-                <span className="text-xs font-medium text-gray-600">DOC</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">{file.name}</p>
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <Download className="w-3 h-3" />
-                  <span>{file.size}</span>
-                  <span>•</span>
-                  <span>{file.date}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Links Section */}
-      <div className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-gray-900">Links</h3>
-          <button className="text-xs text-red-500 hover:text-red-600 font-medium">
-            View All
-          </button>
-        </div>
-        <div className="space-y-3">
-          {conversation.sharedLinks.map((link, index) => (
-            <div key={index} className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
-                <span className="text-xs font-bold text-gray-600">
-                  {link.platform.substring(0, 2)}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900">{link.platform}</p>
-                <p className="text-xs text-gray-500 truncate">{link.url}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+            <h2 className="text-lg font-semibold text-gray-900">{name}</h2>
+            {conversation.data.job_title && <p className="text-sm text-gray-500">{conversation.data.job_title}</p>}
+          </div>
+          {[
+            { title: 'Shared photos and videos', kinds: ['image', 'video'] },
+            { title: 'Shared files', kinds: ['file'] },
+            { title: 'Voice notes and audio', kinds: ['audio'] },
+          ].map((section) => {
+            const items = attachments.filter((attachment) => section.kinds.includes(attachment.kind));
+            return <section key={section.title} className="p-4 border-b border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-900 mb-3">{section.title}</h3>
+              {media.isPending ? <p className="text-sm text-gray-500">Loading...</p>
+                : media.isError && !media.data ? <p role="alert" className="text-sm text-red-700">Could not load attachments. <button type="button" className="underline" onClick={() => void media.refetch()}>Retry</button></p>
+                : items.length ? items.map((attachment) => <AttachmentItem key={attachment.id} conversationId={id} attachment={attachment} />)
+                : <p className="text-sm text-gray-500">{media.hasNextPage ? 'None in loaded attachments.' : 'Nothing shared yet.'}</p>}
+            </section>;
+          })}
+          {media.hasNextPage && <button type="button" disabled={media.isFetching} onClick={() => void media.fetchNextPage()} className="px-4 py-3 text-sm text-red-700">{media.isFetchingNextPage ? 'Loading...' : 'Load older attachments'}</button>}
+          {media.isFetchNextPageError && <p role="alert" className="px-4 text-sm text-red-700">Could not load older attachments. Try again.</p>}
+          <section className="p-4">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">Shared links</h3>
+            {history.isError && !history.data ? (
+              <p role="alert" className="text-sm text-red-700">Could not load shared links.</p>
+            ) : links.length ? (
+              <ul className="space-y-2">
+                {links.map((link) => (
+                  <li key={link} className="text-sm break-all">
+                    <a href={link} target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">{link}</a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-gray-500">{history.hasNextPage ? 'No links found in loaded messages.' : 'No shared links yet.'}</p>
+            )}
+            {history.hasNextPage && (
+              <button type="button" disabled={history.isFetching} onClick={() => void history.fetchNextPage()} className="mt-3 text-sm text-red-700">
+                {history.isFetchingNextPage ? 'Loading...' : 'Search older messages'}
+              </button>
+            )}
+          </section>
+        </>
+      )}
+    </aside>
   );
 };
 
