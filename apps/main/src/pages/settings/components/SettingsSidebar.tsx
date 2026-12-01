@@ -8,6 +8,7 @@ import {
 	TuneOutlined,
 	AccountBalanceWalletOutlined,
 } from "@mui/icons-material";
+import { useAuthStore } from "../../../store/useAuthStore";
 
 interface SidebarItem {
 	label: string;
@@ -50,12 +51,19 @@ const sidebarItems: SidebarItem[] = [
 
 const SettingsSidebar: React.FC = () => {
 	const location = useLocation();
+	const isClient = useAuthStore((state) => state.user?.userType === "Client");
+	const items = sidebarItems
+		.filter((item) => !isClient || item.path !== "/settings/withdraw")
+		.map((item) => ({
+			...item,
+			path: isClient ? `/clients${item.path}` : item.path,
+		}));
 
 	// Helper function to check if an item is active
 	const isItemActive = (path: string) => {
 		// For Profile (exact match)
-		if (path === "/settings") {
-			return location.pathname === "/settings";
+		if (path === "/settings" || path === "/clients/settings") {
+			return location.pathname === path;
 		}
 
 		// For other routes, check if the current path starts with the item's path
@@ -66,39 +74,39 @@ const SettingsSidebar: React.FC = () => {
 	};
 
 	// Find the index of the active item
-	const activeIndex = sidebarItems.findIndex((item) => isItemActive(item.path));
+	const activeIndex = items.findIndex((item) => isItemActive(item.path));
 
 	// Check if active item is one of the last two
-	const isActiveInLastTwo = activeIndex >= sidebarItems.length - 2;
+	const isActiveInLastTwo = activeIndex >= items.length - 2;
 
 	return (
 		<nav className="flex flex-col justify-center gap-0">
 			{/* Vertical line connecting all items */}
-			{sidebarItems.map((item, index) => {
+			{items.map((item, index) => {
 				const isActive = isItemActive(item.path);
 
 				// Determine if this connector should show horizontal line
 				let showHorizontalLine = false;
 
 				// Regular items: show horizontal line on the connector after active item
-				if (isActive && index < sidebarItems.length - 1) {
+				if (isActive && index < items.length - 1) {
 					showHorizontalLine = true;
 				}
 
 				// Special handling for last two items
 				if (isActiveInLastTwo) {
 					// If active is second-to-last (Preferences)
-					if (activeIndex === sidebarItems.length - 2) {
+					if (activeIndex === items.length - 2) {
 						// Show horizontal line on the connector after Preferences
-						if (index === sidebarItems.length - 2) {
+						if (index === items.length - 2) {
 							showHorizontalLine = true;
 						}
 					}
 					// If active is last (Withdraw)
-					else if (activeIndex === sidebarItems.length - 1) {
+					else if (activeIndex === items.length - 1) {
 						// Show horizontal line on the connector after Preferences
 						// (this is the shared line between last two items)
-						if (index === sidebarItems.length - 2) {
+						if (index === items.length - 2) {
 							showHorizontalLine = true;
 						}
 					}
@@ -108,7 +116,7 @@ const SettingsSidebar: React.FC = () => {
 					<React.Fragment key={item.path}>
 						<NavLink
 							to={item.path}
-							end={item.path === "/settings"}
+							end={item.path === "/settings" || item.path === "/clients/settings"}
 							className={({ isActive: navIsActive }) =>
 								`max-w-[150px] inline-flex items-end px-3 gap-2 py-1 rounded-lg transition-colors ${
 									navIsActive
@@ -121,7 +129,7 @@ const SettingsSidebar: React.FC = () => {
 							<span className="font-medium max-lg:hidden">{item.label}</span>
 						</NavLink>
 						<div className="flex flex-col items-center max-w-[150px]">
-							{index < sidebarItems.length - 1 && (
+							{index < items.length - 1 && (
 								<>
 									{/* Horizontal and vertical lines from active item to content */}
 									<span className="shrink-0 bg-gray-300 w-0.5 h-8 inline-flex items-center">

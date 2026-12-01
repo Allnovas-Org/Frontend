@@ -1,12 +1,15 @@
 import React from "react";
-import { Dialog } from "@mui/material";
+import { Alert, Dialog } from "@mui/material";
+import { useState } from "react";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
 
 interface DeviceSignOutModalProps {
 	open: boolean;
 	onClose: () => void;
 	deviceName: string;
 	location: string;
-	onConfirm: () => void;
+	onConfirm: () => void | Promise<void>;
+	message?: string;
 }
 
 const DeviceSignOutModal: React.FC<DeviceSignOutModalProps> = ({
@@ -15,10 +18,20 @@ const DeviceSignOutModal: React.FC<DeviceSignOutModalProps> = ({
 	deviceName,
 	location,
 	onConfirm,
+	message,
 }) => {
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [error, setError] = useState("");
+
 	const handleSignOut = () => {
-		onConfirm();
-		onClose();
+		if (isSubmitting) return;
+		setIsSubmitting(true);
+		setError("");
+		void Promise.resolve()
+			.then(onConfirm)
+			.then(onClose)
+			.catch((failure: unknown) => setError(getApiErrorMessage(failure, "Could not revoke this session.")))
+			.finally(() => setIsSubmitting(false));
 	};
 
 	return (
@@ -42,20 +55,22 @@ const DeviceSignOutModal: React.FC<DeviceSignOutModalProps> = ({
 
 				{/* Description */}
 				<p className="text-base text-gray-600 leading-relaxed">
-					You will be signed out of {deviceName} in {location}. You'll need to
-					sign in again to access your account on this device.
+					{message || `You will be signed out of ${deviceName} in ${location}. You'll need to sign in again to access your account on this device.`}
 				</p>
+				{error && <Alert severity="error">{error}</Alert>}
 
 				{/* Action Buttons */}
 				<div className="flex gap-3 pt-2">
 					<button
 						onClick={onClose}
+						disabled={isSubmitting}
 						className="flex-1 px-4 py-3 text-base font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
 					>
 						Cancel
 					</button>
 					<button
 						onClick={handleSignOut}
+						disabled={isSubmitting}
 						className="flex-1 px-4 py-3 text-base font-medium text-white rounded-lg transition"
 						style={{ backgroundColor: "#F05658" }}
 						onMouseEnter={(e) => {
@@ -65,7 +80,7 @@ const DeviceSignOutModal: React.FC<DeviceSignOutModalProps> = ({
 							e.currentTarget.style.backgroundColor = "#F05658";
 						}}
 					>
-						Sign Out
+						{isSubmitting ? "Signing Out..." : "Sign Out"}
 					</button>
 				</div>
 			</div>

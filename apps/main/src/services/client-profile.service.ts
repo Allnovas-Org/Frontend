@@ -213,43 +213,6 @@ export const getClientProfilePhoto = async (): Promise<Blob> => {
 	return response.data;
 };
 
-export const getAuthenticatedProfilePicture = async (
-	profilePictureUrl: string,
-): Promise<Blob> => {
-	const baseURL = api.defaults.baseURL;
-	if (!baseURL) {
-		throw new Error("The API base URL is not configured.");
-	}
-
-	const backendOrigin = new URL(baseURL).origin;
-	const imageURL = new URL(profilePictureUrl, backendOrigin);
-	if (
-		imageURL.origin !== backendOrigin ||
-		imageURL.username ||
-		imageURL.password
-	) {
-		throw new Error("The profile picture is outside the configured API origin.");
-	}
-
-	const response = await api.get<Blob>(imageURL.toString(), {
-		responseType: "blob",
-	});
-	return response.data;
-};
-
-export const getClientAvatarPhoto = async (
-	verificationPhotoUrl: string | null,
-	profilePictureUrl?: string,
-): Promise<Blob | null> => {
-	if (verificationPhotoUrl) {
-		return getClientProfilePhoto();
-	}
-	if (profilePictureUrl) {
-		return getAuthenticatedProfilePicture(profilePictureUrl);
-	}
-	return null;
-};
-
 /**
  * Submit the authenticated client's optional verification documents and phone.
  */

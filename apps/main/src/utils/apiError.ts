@@ -24,6 +24,20 @@ export const getRetryAfterSeconds = (error: unknown): number => {
 		: 0;
 };
 
+const getValidationMessage = (data: unknown): string | undefined => {
+	if (!data || typeof data !== "object" || Array.isArray(data)) return undefined;
+	const entries = Object.entries(data).flatMap(([field, value]) => {
+		const messages = Array.isArray(value) ? value : [value];
+		const label = field === "non_field_errors"
+			? "Request"
+			: field.replace(/_/g, " ");
+		return messages
+			.filter((message): message is string => typeof message === "string")
+			.map((message) => `${label}: ${message}`);
+	});
+	return entries.length ? entries.join(" ") : undefined;
+};
+
 export const getApiErrorMessage = (
 	error: unknown,
 	fallback: string,
@@ -37,7 +51,9 @@ export const getApiErrorMessage = (
 			: "Too many attempts. Please wait before trying again.";
 	}
 	if (failure.status === 400) {
-		return failure.message || "Please check the information and try again.";
+		return getValidationMessage(failure.data) ||
+			failure.message ||
+			"Please check the information and try again.";
 	}
 	if (failure.status === 401) {
 		return failure.message || "The code or credentials are invalid or expired.";

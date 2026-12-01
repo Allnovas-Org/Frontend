@@ -22,18 +22,16 @@ const clientHeaderLinks = [
 const ClientNavbar: React.FC = () => {
 	const [openMobileNav, setOpenMobileNav] = useState(false);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+	const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
 	const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 	const userBtnRef = useRef<HTMLButtonElement>(null);
+	const mobileUserBtnRef = useRef<HTMLButtonElement>(null);
 	const currentUser = useAuthStore((s) => s.user);
 	const currentUserId = currentUser?.id;
 	const currentUserType = currentUser?.userType;
-	const currentUserAvatar = currentUser?.avatar;
 	const clientUserId =
 		currentUserType === "Client" ? currentUserId : undefined;
-	const { verification, photo } = useClientProfilePhoto(
-		clientUserId,
-		currentUserAvatar,
-	);
+	const photo = useClientProfilePhoto(clientUserId);
 	const [clientPhoto, setClientPhoto] = useState<string | null>(null);
 	const photoBlob = photo.data;
 
@@ -48,13 +46,12 @@ const ClientNavbar: React.FC = () => {
 	}, [photoBlob]);
 
 	useEffect(() => {
-		const error = verification.error || photo.error;
-		if (!error) return;
-		const failure = error as { status?: number };
+		if (!photo.error) return;
+		const failure = photo.error as { status?: number };
 		console.error("Could not load the saved client profile photo.", {
 			status: failure.status,
 		});
-	}, [photo.error, verification.error]);
+	}, [photo.error]);
 
 	const avatarFallback = [
 		currentUser?.firstName?.[0],
@@ -167,13 +164,21 @@ const ClientNavbar: React.FC = () => {
 						<button
 							type="button"
 							className="focus:outline-none"
-							onClick={() => setIsDropdownOpen((v) => !v)}
+							ref={mobileUserBtnRef}
+							onClick={() => setIsMobileDropdownOpen((v) => !v)}
 							aria-label="Open user menu"
 						>
 							{renderAvatar(
 								"w-8 h-8 rounded-full object-cover border border-gray-300",
 							)}
 						</button>
+						<UserDropdown
+							open={isMobileDropdownOpen}
+							anchorRef={mobileUserBtnRef}
+							onClose={() => setIsMobileDropdownOpen(false)}
+							avatarSrc={avatarSrc}
+							avatarFallback={avatarFallback}
+						/>
 					</div>
 				</nav>
 

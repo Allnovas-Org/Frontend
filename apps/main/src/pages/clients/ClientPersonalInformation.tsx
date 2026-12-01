@@ -13,6 +13,7 @@ import {
 	updateClientProfileInfo,
 	type ClientLanguagePreference,
 	type ClientProfileInfo,
+	getClientVerification,
 } from "../../services/client-profile.service";
 import {
 	getClientJobSummary,
@@ -257,10 +258,17 @@ const ClientPersonalInformation: React.FC = () => {
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
 	});
-	const { verification, photo } = useClientProfilePhoto(
-		clientUserId,
-		user?.avatar,
-	);
+	const verification = useQuery({
+		queryKey: ["client-verification", clientUserId],
+		queryFn: getClientVerification,
+		enabled: Boolean(clientUserId),
+		staleTime: 60_000,
+		retry: false,
+		retryOnMount: false,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+	});
+	const photo = useClientProfilePhoto(clientUserId);
 	const languageQuery = useQuery({
 		queryKey: ["client-languages", clientUserId],
 		queryFn: getClientLanguages,
@@ -329,7 +337,7 @@ const ClientPersonalInformation: React.FC = () => {
 		profileQuery.isPending ||
 		languageQuery.isPending ||
 		verification.isPending ||
-		(Boolean(verificationInfo) && photo.isPending);
+		photo.isPending;
 	const languageError = languageQuery.error
 		? getApiErrorMessage(
 				languageQuery.error,
@@ -425,7 +433,7 @@ const ClientPersonalInformation: React.FC = () => {
 		if (languageQuery.isError) void languageQuery.refetch();
 		if (profileQuery.isError) void profileQuery.refetch();
 		if (verification.isError) void verification.refetch();
-		if (verification.isSuccess && photo.isError) void photo.refetch();
+		if (photo.isError) void photo.refetch();
 		if (jobSummaryQuery.isError && isRetryableJobFailure(jobSummaryQuery.error)) void jobSummaryQuery.refetch();
 		if (recentJobsQuery.isError && isRetryableJobFailure(recentJobsQuery.error)) void recentJobsQuery.refetch();
 	};

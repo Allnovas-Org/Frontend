@@ -1,5 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Switch } from "@mui/material";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getClientSettings, updateClientSettings } from "../../services/client-settings.service";
+import { useAuthStore } from "../../store/useAuthStore";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 interface NotificationPreferences {
 	newMessages: boolean;
@@ -17,6 +21,21 @@ interface NotificationChannels {
 }
 
 const NotificationsSettings: React.FC = () => {
+	const user = useAuthStore((state) => state.user);
+	const isClient = user?.userType === "Client";
+	const queryClient = useQueryClient();
+	const queryKey = ["client-settings", user?.id];
+	const settings = useQuery({
+		queryKey,
+		queryFn: ({ signal }) => getClientSettings(signal),
+		enabled: isClient,
+		staleTime: 0,
+		retry: false,
+	});
+	const mutation = useMutation({ mutationFn: updateClientSettings });
+	const [error, setError] = useState("");
+	const [saved, setSaved] = useState(false);
+	const saving = useRef(false);
 	const [preferences, setPreferences] = useState<NotificationPreferences>({
 		newMessages: true,
 		projectProposals: true,
@@ -33,6 +52,13 @@ const NotificationsSettings: React.FC = () => {
 	});
 
 	const [hasChanges, setHasChanges] = useState(false);
+	useEffect(() => {
+		if (!isClient || !settings.data) return;
+		const data = settings.data.notifications;
+		setPreferences({ newMessages: data.newMessages, projectProposals: data.projectProposals, paymentUpdates: data.paymentUpdates, newReviews: data.newReviews, marketingEmails: data.marketingEmails, weeklyDigest: data.weeklyDigest });
+		setChannels({ emailNotifications: data.emailNotifications, pushNotifications: data.pushNotifications, smsAlerts: data.smsAlerts });
+		setHasChanges(false);
+	}, [isClient, settings.data]);
 
 	const handlePreferenceChange =
 		(key: keyof NotificationPreferences) =>
@@ -42,6 +68,7 @@ const NotificationsSettings: React.FC = () => {
 				[key]: event.target.checked,
 			}));
 			setHasChanges(true);
+			setSaved(false);
 		};
 
 	const handleChannelChange =
@@ -52,9 +79,27 @@ const NotificationsSettings: React.FC = () => {
 				[key]: event.target.checked,
 			}));
 			setHasChanges(true);
+			setSaved(false);
 		};
 
-	const handleSave = () => {
+	const handleSave = async () => {
+		if (isClient) {
+			if (saving.current) return;
+			saving.current = true;
+			setError("");
+			try {
+				const response = await mutation.mutateAsync({ notifications: { ...preferences, ...channels } });
+				if (useAuthStore.getState().user?.id !== user?.id) return;
+				queryClient.setQueryData(queryKey, response);
+				setHasChanges(false);
+				setSaved(true);
+			} catch (failure) {
+				if (useAuthStore.getState().user?.id === user?.id) setError(getApiErrorMessage(failure, "Could not save notification settings."));
+			} finally {
+				saving.current = false;
+			}
+			return;
+		}
 		// Handle save logic here
 		console.log("Saved notification preferences:", preferences, channels);
 		setHasChanges(false);
@@ -74,20 +119,31 @@ const NotificationsSettings: React.FC = () => {
 			pushNotifications: true,
 			smsAlerts: false,
 		});
+		setHasChanges(isClient);
+		setSaved(false);
+	};
+
+	const handleCancel = () => {
+		if (!settings.data) return;
+		const data = settings.data.notifications;
+		setPreferences({ newMessages: data.newMessages, projectProposals: data.projectProposals, paymentUpdates: data.paymentUpdates, newReviews: data.newReviews, marketingEmails: data.marketingEmails, weeklyDigest: data.weeklyDigest });
+		setChannels({ emailNotifications: data.emailNotifications, pushNotifications: data.pushNotifications, smsAlerts: data.smsAlerts });
 		setHasChanges(false);
+		setError("");
+		setSaved(false);
 	};
 
 	const notificationItems = [
 		{
 			key: "newMessages" as keyof NotificationPreferences,
 			title: "New Messages",
-			description: "Get notified when clients send you messages",
+			description: isClient ? "Get notified when freelancers send you messages" : "Get notified when clients send you messages",
 			enabled: preferences.newMessages,
 		},
 		{
 			key: "projectProposals" as keyof NotificationPreferences,
 			title: "Project Proposals",
-			description: "Receive alerts for new project opportunities",
+			description: isClient ? "Receive alerts when freelancers submit proposals" : "Receive alerts for new project opportunities",
 			enabled: preferences.projectProposals,
 		},
 		{
@@ -99,7 +155,7 @@ const NotificationsSettings: React.FC = () => {
 		{
 			key: "newReviews" as keyof NotificationPreferences,
 			title: "New Reviews",
-			description: "Alerts when clients leave feedback",
+			description: isClient ? "Alerts when freelancers leave feedback" : "Alerts when clients leave feedback",
 			enabled: preferences.newReviews,
 		},
 		{
@@ -134,6 +190,8 @@ const NotificationsSettings: React.FC = () => {
 		},
 	];
 
+	if (isClient && settings.isPending) return <p role="status">Loading notification settings...</p>;
+	if (isClient && settings.isError) return <p role="alert">Could not load notification settings. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
 		<div className="w-full">
 			{/* Header */}
@@ -142,9 +200,12 @@ const NotificationsSettings: React.FC = () => {
 					Notifications
 				</h2>
 				<p className="text-sm text-gray-500">
-					Control how your receive updates
+					Control how you receive updates
 				</p>
 			</div>
+			{isClient && <p className="text-sm text-gray-500 mb-4">Preferences are saved, but notification delivery is not yet connected to these controls. Essential account messages are unaffected.</p>}
+			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
+			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
 			{/* Notification Preferences Section */}
 			<div className="mb-8">
@@ -168,6 +229,7 @@ const NotificationsSettings: React.FC = () => {
 							</div>
 							<Switch
 								checked={item.enabled}
+								disabled={mutation.isPending || settings.isFetching}
 								onChange={handlePreferenceChange(item.key)}
 								sx={{
 									"& .MuiSwitch-switchBase.Mui-checked": {
@@ -201,6 +263,7 @@ const NotificationsSettings: React.FC = () => {
 							</div>
 							<Switch
 								checked={item.enabled}
+								disabled={mutation.isPending || settings.isFetching}
 								onChange={handleChannelChange(item.key)}
 								sx={{
 									"& .MuiSwitch-switchBase.Mui-checked": {
@@ -218,15 +281,28 @@ const NotificationsSettings: React.FC = () => {
 
 			{/* Action Buttons */}
 			<div className="flex max-md:flex-col max-md:gap-4 justify-between items-center pt-6 border-t border-gray-200">
+				<div className="flex items-center gap-3">
+					<button
+						onClick={handleReset}
+						disabled={mutation.isPending || settings.isFetching}
+						className="shadow rounded-lg px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition"
+					>
+						Reset to Default
+					</button>
+					{isClient && (
+						<button
+							type="button"
+							onClick={handleCancel}
+							disabled={!hasChanges || mutation.isPending || settings.isFetching}
+							className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
+						>
+							Cancel
+						</button>
+					)}
+				</div>
 				<button
-					onClick={handleReset}
-					className="shadow rounded-lg px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition"
-				>
-					Reset to Default
-				</button>
-				<button
-					onClick={handleSave}
-					disabled={!hasChanges}
+					onClick={() => void handleSave()}
+					disabled={!hasChanges || mutation.isPending || settings.isFetching}
 					className="px-6 py-2 text-sm text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
 					style={{ backgroundColor: "#F05658" }}
 					onMouseEnter={(e) => {
