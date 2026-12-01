@@ -1,4 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { clientTimezones, getClientSettings, updateClientSettings } from "../../services/client-settings.service";
+import { useAuthStore } from "../../store/useAuthStore";
+import { getApiErrorMessage } from "../../utils/apiError";
 import {
 	Select,
 	MenuItem,
@@ -16,15 +20,30 @@ interface PreferencesData {
 }
 
 const PreferencesSettings: React.FC = () => {
+	const user = useAuthStore((state) => state.user);
+	const isClient = user?.userType === "Client";
+	const queryClient = useQueryClient();
+	const queryKey = ["client-settings", user?.id];
+	const settings = useQuery({ queryKey, queryFn: ({ signal }) => getClientSettings(signal), enabled: isClient, staleTime: 0, retry: false });
+	const mutation = useMutation({ mutationFn: updateClientSettings });
+	const [error, setError] = useState("");
+	const [saved, setSaved] = useState(false);
+	const saving = useRef(false);
 	const [preferences, setPreferences] = useState<PreferencesData>({
 		theme: "Light",
 		language: "English",
-		timezone: "Pacific Time (PST)",
+		timezone: "UTC",
 		showOnlineStatus: true,
 		allowProfileSearch: true,
 	});
 
 	const [hasChanges, setHasChanges] = useState(false);
+	useEffect(() => {
+		if (isClient && settings.data) {
+			setPreferences(settings.data.preferences);
+			setHasChanges(false);
+		}
+	}, [isClient, settings.data]);
 
 	const handleSelectChange = (e: SelectChangeEvent<string>) => {
 		const { name, value } = e.target;
@@ -33,6 +52,7 @@ const PreferencesSettings: React.FC = () => {
 			[name as string]: value,
 		}));
 		setHasChanges(true);
+		setSaved(false);
 	};
 
 	const handleSwitchChange =
@@ -42,9 +62,27 @@ const PreferencesSettings: React.FC = () => {
 				[name]: event.target.checked,
 			}));
 			setHasChanges(true);
+			setSaved(false);
 		};
 
-	const handleSave = () => {
+	const handleSave = async () => {
+		if (isClient) {
+			if (saving.current) return;
+			saving.current = true;
+			setError("");
+			try {
+				const response = await mutation.mutateAsync({ preferences });
+				if (useAuthStore.getState().user?.id !== user?.id) return;
+				queryClient.setQueryData(queryKey, response);
+				setHasChanges(false);
+				setSaved(true);
+			} catch (failure) {
+				if (useAuthStore.getState().user?.id === user?.id) setError(getApiErrorMessage(failure, "Could not save preferences."));
+			} finally {
+				saving.current = false;
+			}
+			return;
+		}
 		// Handle save logic here
 		console.log("Saved preferences:", preferences);
 		setHasChanges(false);
@@ -54,13 +92,24 @@ const PreferencesSettings: React.FC = () => {
 		setPreferences({
 			theme: "Light",
 			language: "English",
-			timezone: "Pacific Time (PST)",
+			timezone: "UTC",
 			showOnlineStatus: true,
 			allowProfileSearch: true,
 		});
-		setHasChanges(false);
+		setHasChanges(isClient);
+		setSaved(false);
 	};
 
+	const handleCancel = () => {
+		if (!settings.data) return;
+		setPreferences(settings.data.preferences);
+		setHasChanges(false);
+		setError("");
+		setSaved(false);
+	};
+
+	if (isClient && settings.isPending) return <p role="status">Loading preferences...</p>;
+	if (isClient && settings.isError) return <p role="alert">Could not load preferences. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
 		<div className="w-full">
 			{/* Header */}
@@ -70,6 +119,9 @@ const PreferencesSettings: React.FC = () => {
 				</h2>
 				<p className="text-sm text-gray-500">Personalize your experience</p>
 			</div>
+			{isClient && <p className="text-sm text-gray-500 mb-4">These choices are saved but are not yet applied across the platform, including privacy and translation settings.</p>}
+			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
+			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
 			{/* Display Section */}
 			<div className="mb-8">
@@ -83,6 +135,7 @@ const PreferencesSettings: React.FC = () => {
 						<FormControl fullWidth size="small">
 							<Select
 								name="theme"
+								disabled={mutation.isPending || settings.isFetching}
 								value={preferences.theme}
 								onChange={handleSelectChange}
 								sx={{
@@ -105,6 +158,7 @@ const PreferencesSettings: React.FC = () => {
 						<FormControl fullWidth size="small">
 							<Select
 								name="language"
+								disabled={mutation.isPending || settings.isFetching}
 								value={preferences.language}
 								onChange={handleSelectChange}
 								sx={{
@@ -129,6 +183,7 @@ const PreferencesSettings: React.FC = () => {
 						<FormControl fullWidth size="small">
 							<Select
 								name="timezone"
+								disabled={mutation.isPending || settings.isFetching}
 								value={preferences.timezone}
 								onChange={handleSelectChange}
 								sx={{
@@ -136,19 +191,9 @@ const PreferencesSettings: React.FC = () => {
 									backgroundColor: "white",
 								}}
 							>
-								<MenuItem value="Pacific Time (PST)">
-									Pacific Time (PST)
-								</MenuItem>
-								<MenuItem value="Mountain Time (MST)">
-									Mountain Time (MST)
-								</MenuItem>
-								<MenuItem value="Central Time (CST)">
-									Central Time (CST)
-								</MenuItem>
-								<MenuItem value="Eastern Time (EST)">
-									Eastern Time (EST)
-								</MenuItem>
-								<MenuItem value="UTC">UTC</MenuItem>
+								{clientTimezones.map((timezone) => (
+									<MenuItem key={timezone} value={timezone}>{timezone}</MenuItem>
+								))}
 							</Select>
 						</FormControl>
 					</div>
@@ -171,6 +216,7 @@ const PreferencesSettings: React.FC = () => {
 						</div>
 						<Switch
 							checked={preferences.showOnlineStatus}
+							disabled={mutation.isPending || settings.isFetching}
 							onChange={handleSwitchChange("showOnlineStatus")}
 							sx={{
 								"& .MuiSwitch-switchBase.Mui-checked": {
@@ -195,6 +241,7 @@ const PreferencesSettings: React.FC = () => {
 						</div>
 						<Switch
 							checked={preferences.allowProfileSearch}
+							disabled={mutation.isPending || settings.isFetching}
 							onChange={handleSwitchChange("allowProfileSearch")}
 							sx={{
 								"& .MuiSwitch-switchBase.Mui-checked": {
@@ -211,15 +258,28 @@ const PreferencesSettings: React.FC = () => {
 
 			{/* Action Buttons */}
 			<div className="flex justify-between items-center pt-6 border-t border-gray-200">
+				<div className="flex items-center gap-3">
+					<button
+						onClick={handleReset}
+						disabled={mutation.isPending || settings.isFetching}
+						className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition"
+					>
+						Reset to default
+					</button>
+					{isClient && (
+						<button
+							type="button"
+							onClick={handleCancel}
+							disabled={!hasChanges || mutation.isPending || settings.isFetching}
+							className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
+						>
+							Cancel
+						</button>
+					)}
+				</div>
 				<button
-					onClick={handleReset}
-					className="px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition"
-				>
-					Reset to default
-				</button>
-				<button
-					onClick={handleSave}
-					disabled={!hasChanges}
+					onClick={() => void handleSave()}
+					disabled={!hasChanges || mutation.isPending || settings.isFetching}
 					className="px-6 py-2 text-sm text-white rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
 					style={{ backgroundColor: "#F05658" }}
 					onMouseEnter={(e) => {

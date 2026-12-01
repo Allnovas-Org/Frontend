@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
+import { getAccountSettingsPath } from "../../utils/settingsNavigation";
 import user from "../../assets/applicants/user.png";
 import {
 	UserRound,
@@ -148,7 +149,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 						icon={<Settings className="w-5 h-5 text-gray-dark" />}
 						label="Account Settings"
 						onClick={() => {
-							navigate("/settings");
+							navigate(getAccountSettingsPath(currentUser?.userType));
 							onClose();
 						}}
 					/>

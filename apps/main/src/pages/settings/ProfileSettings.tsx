@@ -8,10 +8,15 @@ import {
 	SelectChangeEvent,
 } from "@mui/material";
 import { CameraAlt } from "@mui/icons-material";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import userPlaceholder from "../../assets/applicants/user.png";
 import { updateCurrentUser, toAuthUser } from "../../services/auth.service";
+import { getClientProfileInfo, updateClientProfileInfo, type ClientProfileInfo } from "../../services/client-profile.service";
+import { uploadClientSettingsPhoto } from "../../services/client-settings.service";
 import { useAuthStore } from "../../store/useAuthStore";
 import { getApiErrorMessage } from "../../utils/apiError";
+import { useClientProfilePhoto } from "../../hooks/useClientProfilePhoto";
+import { useNavigate } from "react-router-dom";
 
 interface ProfileData {
 	firstName: string;
@@ -27,6 +32,19 @@ interface ProfileData {
 
 const ProfileSettings: React.FC = () => {
 	const user = useAuthStore((state) => state.user);
+	const isClient = user?.userType === "Client";
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+	const photo = useClientProfilePhoto(isClient ? user?.id : undefined);
+	const clientProfile = useQuery({
+		queryKey: ["client-profile-info", user?.id],
+		queryFn: getClientProfileInfo,
+		enabled: isClient,
+		staleTime: 60_000,
+		retry: false,
+	});
+	const photoQueryKey = ["client-profile-photo", user?.id] as const;
+	const [clientPhoto, setClientPhoto] = useState<string | null>(null);
 	const updateUser = useAuthStore((state) => state.updateUser);
 	const [profileData, setProfileData] = useState<ProfileData>({
 		firstName: "",
@@ -42,8 +60,20 @@ const ProfileSettings: React.FC = () => {
 
 	const [isEditing, setIsEditing] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+	const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+	const saving = useRef(false);
+	const uploadingPhoto = useRef(false);
 	const [error, setError] = useState("");
+	const [success, setSuccess] = useState("");
+	const [photoError, setPhotoError] = useState("");
+	const [photoSuccess, setPhotoSuccess] = useState("");
 	const initialProfileData = useRef(profileData);
+	useEffect(() => {
+		if (!photo.data) { setClientPhoto(null); return; }
+		const url = URL.createObjectURL(photo.data);
+		setClientPhoto(url);
+		return () => URL.revokeObjectURL(url);
+	}, [photo.data]);
 
 	useEffect(() => {
 		if (!user) return;
@@ -62,6 +92,22 @@ const ProfileSettings: React.FC = () => {
 		setProfileData(accountProfile);
 	}, [user]);
 
+	useEffect(() => {
+		if (!isClient || !clientProfile.data || isEditing) return;
+		const website = clientProfile.data.clientType === "Individual_Client"
+			? clientProfile.data.info.website || ""
+			: clientProfile.data.info.company_website || "";
+		const bio = clientProfile.data.clientType === "Individual_Client"
+			? clientProfile.data.info.about_you
+			: clientProfile.data.info.company_description;
+		initialProfileData.current = {
+			...initialProfileData.current,
+			website,
+			bio,
+		};
+		setProfileData((current) => ({ ...current, website, bio }));
+	}, [clientProfile.data, isClient, isEditing]);
+
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
 		setProfileData((prev) => ({
@@ -79,54 +125,155 @@ const ProfileSettings: React.FC = () => {
 	};
 
 	const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const input = e.currentTarget;
 		const file = e.target.files?.[0];
-		if (file) {
-			const reader = new FileReader();
-			reader.onloadend = () => {
-				setProfileData((prev) => ({
-					...prev,
-					profilePicture: reader.result as string,
-				}));
-			};
-			reader.readAsDataURL(file);
+		if (!file) return;
+		setPhotoError("");
+		setPhotoSuccess("");
+		if (isClient) {
+			const extension = file.name.split(".").pop()?.toLowerCase();
+			if (!["jpg", "jpeg", "png", "gif"].includes(extension || "")) {
+				setPhotoError("Choose a JPG, JPEG, PNG or GIF image.");
+				input.value = "";
+				return;
+			}
+			if (file.size > 5 * 1024 * 1024) {
+				setPhotoError("The profile photo must not exceed 5MB.");
+				input.value = "";
+				return;
+			}
+			if (uploadingPhoto.current) return;
+			uploadingPhoto.current = true;
+			setIsUploadingPhoto(true);
+			void uploadClientSettingsPhoto(file)
+				.then(() => {
+					void queryClient.invalidateQueries({ queryKey: photoQueryKey });
+					setPhotoSuccess("Profile photo updated.");
+				})
+				.catch((failure: unknown) => {
+					setPhotoError(getApiErrorMessage(failure, "Unable to upload your profile photo."));
+				})
+				.finally(() => {
+					uploadingPhoto.current = false;
+					setIsUploadingPhoto(false);
+					input.value = "";
+				});
+			return;
 		}
+		const reader = new FileReader();
+		reader.onloadend = () => {
+			setProfileData((prev) => ({
+				...prev,
+				profilePicture: reader.result as string,
+			}));
+			input.value = "";
+		};
+		reader.readAsDataURL(file);
 	};
 
 	const handleSave = async () => {
+		if (saving.current) return;
 		if (!profileData.firstName.trim() || !profileData.lastName.trim()) {
 			setError("First and last name are required.");
 			return;
 		}
+		saving.current = true;
 		setIsSaving(true);
 		setError("");
+		setSuccess("");
+		let accountSaved = false;
 		const nonAccountFields: (keyof ProfileData)[] = [
-			"phone",
+			...(isClient ? [] : ["phone" as const]),
 			"location",
 			"availability",
 			"website",
 			"bio",
 			"profilePicture",
 		];
-		const unsupportedChanges = nonAccountFields.some(
+		const unsupportedChanges = (isClient
+			? ["availability" as const]
+			: nonAccountFields).some(
 			(field) => profileData[field] !== initialProfileData.current[field],
 		);
+		const professionalChanges = isClient && (
+			profileData.website !== initialProfileData.current.website ||
+			profileData.bio !== initialProfileData.current.bio
+		);
+		if (professionalChanges && !clientProfile.data) {
+			setError(clientProfile.isError
+				? getApiErrorMessage(clientProfile.error, "Could not load your professional profile.")
+				: "Your professional profile is still loading. Please try again.");
+			saving.current = false;
+			setIsSaving(false);
+			return;
+		}
 
 		try {
+			const phone = profileData.phone.trim();
+			const code = user?.countryCode || "";
+			let localPhone = phone;
+			if (isClient && code && phone.startsWith(code)) localPhone = phone.slice(code.length);
+			localPhone = localPhone.replace(/[\s()-]/g, "");
+			if (isClient && localPhone && !/^[0-9]{7,15}$/.test(localPhone)) {
+				setError("Enter a valid phone number using your existing country code.");
+				return;
+			}
 			const updatedUser = await updateCurrentUser({
 				first_name: profileData.firstName.trim(),
 				last_name: profileData.lastName.trim(),
+				...(isClient ? { phone_number: localPhone } : {}),
+				...(isClient ? { country: profileData.location.trim() } : {}),
 			});
+			if (useAuthStore.getState().user?.id !== user?.id) return;
 			const mappedUser = toAuthUser(updatedUser);
 			updateUser(mappedUser);
+			accountSaved = true;
+
+			if (professionalChanges && clientProfile.data) {
+				const profile: ClientProfileInfo = clientProfile.data.clientType === "Individual_Client"
+					? {
+						clientType: "Individual_Client",
+						info: {
+							...clientProfile.data.info,
+							about_you: profileData.bio.trim(),
+							website: profileData.website.trim() || null,
+						},
+					}
+					: {
+						clientType: "Company_Client",
+						info: {
+							...clientProfile.data.info,
+							company_description: profileData.bio.trim(),
+							company_website: profileData.website.trim() || null,
+						},
+					};
+				const updatedProfile = await updateClientProfileInfo(profile);
+				if (useAuthStore.getState().user?.id !== user?.id) return;
+				queryClient.setQueryData(["client-profile-info", user?.id], updatedProfile);
+			}
+
 			initialProfileData.current = {
 				...initialProfileData.current,
 				firstName: mappedUser.firstName,
 				lastName: mappedUser.lastName,
+				...(isClient ? {
+					phone: [mappedUser.countryCode, mappedUser.phoneNumber].filter(Boolean).join(" "),
+					location: mappedUser.country || "",
+					availability: profileData.availability,
+					website: profileData.website.trim(),
+					bio: profileData.bio.trim(),
+				} : {}),
 			};
 			setProfileData((current) => ({
 				...current,
 				firstName: mappedUser.firstName,
 				lastName: mappedUser.lastName,
+				...(isClient ? {
+					phone: [mappedUser.countryCode, mappedUser.phoneNumber].filter(Boolean).join(" "),
+					location: mappedUser.country || "",
+					website: profileData.website.trim(),
+					bio: profileData.bio.trim(),
+				} : {}),
 			}));
 
 			if (unsupportedChanges) {
@@ -135,12 +282,26 @@ const ProfileSettings: React.FC = () => {
 				);
 			} else {
 				setIsEditing(false);
+				setSuccess("Profile changes saved.");
 			}
 		} catch (saveError) {
-			setError(getApiErrorMessage(saveError, "Unable to save profile changes."));
+			if (useAuthStore.getState().user?.id === user?.id) {
+				const message = getApiErrorMessage(saveError, "Unable to save profile changes.");
+				setError(accountSaved
+					? `Personal information was saved, but professional information was not: ${message}`
+					: message);
+			}
 		} finally {
+			saving.current = false;
 			setIsSaving(false);
 		}
+	};
+
+	const handleCancel = () => {
+		setProfileData(initialProfileData.current);
+		setError("");
+		setSuccess("");
+		setIsEditing(false);
 	};
 
 	return (
@@ -157,6 +318,13 @@ const ProfileSettings: React.FC = () => {
 					{error}
 				</div>
 			)}
+			{success && <p role="status" className="mb-6 text-sm text-green-700">{success}</p>}
+			{isClient && clientProfile.isError && (
+				<p role="alert" className="mb-6 text-sm text-red-700">
+					Could not load professional information.{" "}
+					<button type="button" className="underline" onClick={() => void clientProfile.refetch()}>Retry</button>
+				</p>
+			)}
 
 			{/* Profile Picture Section */}
 			<div className="mb-8">
@@ -165,11 +333,11 @@ const ProfileSettings: React.FC = () => {
 				</h3>
 				<div className="flex max-md:flex-col flex-row items-center gap-6">
 					<div className="relative">
-						<img
-							src={profileData.profilePicture}
-							alt="Profile"
-							className="w-20 h-20 rounded-full object-cover border-2 border-gray-200"
-						/>
+						{isClient && !clientPhoto ? (
+							<span role="img" aria-label="Profile photo unavailable" className="w-20 h-20 rounded-full border-2 border-gray-200 bg-gray-100 flex items-center justify-center text-gray-600">
+								{`${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase()}
+							</span>
+						) : <img src={isClient ? clientPhoto || "" : profileData.profilePicture} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200" />}
 						<label
 							htmlFor="profile-photo-upload"
 							className="absolute bottom-0 right-0 w-6 h-6 bg-black rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-800 transition"
@@ -178,28 +346,37 @@ const ProfileSettings: React.FC = () => {
 							<input
 								id="profile-photo-upload"
 								type="file"
-								accept="image/jpeg,image/png,image/gif"
+								accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
 								className="hidden"
 								onChange={handlePhotoUpload}
-								disabled={!isEditing || isSaving}
+								disabled={isClient ? isUploadingPhoto : !isEditing || isSaving}
 							/>
 						</label>
 					</div>
 					<div className="flex-1">
 						<p className="text-sm text-gray-500 mb-2">
-							JPG, PNG or GIF. Max 5MB.
+							JPG, JPEG, PNG or GIF. Max 5MB.
 						</p>
+						{photoError && <p role="alert" className="text-sm text-red-700 mb-2">{photoError}</p>}
+						{photoSuccess && <p role="status" className="text-sm text-green-700 mb-2">{photoSuccess}</p>}
+						{isClient && photo.isError && (
+							<p role="alert" className="text-sm text-red-700 mb-2">
+								{getApiErrorMessage(photo.error, "Could not load your profile photo.")}{" "}
+								<button type="button" className="underline" onClick={() => void photo.refetch()}>Retry</button>
+							</p>
+						)}
 						<label
 							htmlFor="profile-photo-upload-btn"
-							className="inline-block px-4 py-2 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition"
+							className={`inline-block px-4 py-2 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition ${isUploadingPhoto ? "opacity-50 pointer-events-none" : ""}`}
 						>
-							Upload New Photo
+							{isUploadingPhoto ? "Uploading..." : "Upload New Photo"}
 							<input
 								id="profile-photo-upload-btn"
 								type="file"
-								accept="image/jpeg,image/png,image/gif"
+								accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
 								className="hidden"
 								onChange={handlePhotoUpload}
+								disabled={isClient ? isUploadingPhoto : !isEditing || isSaving}
 							/>
 						</label>
 					</div>
@@ -301,6 +478,7 @@ const ProfileSettings: React.FC = () => {
 				<h3 className="text-base font-medium text-gray-900 mb-4">
 					Professional Information
 				</h3>
+				{isClient && <p className="text-sm text-gray-500 mb-4">Edit your professional title or company-specific details from <button type="button" className="underline" onClick={() => navigate("/clients/profile")}>Personal Information</button>.</p>}
 				<div className="space-y-4">
 					<div className="grid max-md:gap-8 md:grid-cols-2 gap-4">
 						<FormControl fullWidth size="small">
@@ -339,7 +517,7 @@ const ProfileSettings: React.FC = () => {
 								name="availability"
 								value={profileData.availability}
 								onChange={handleSelectChange}
-								disabled={!isEditing || isSaving}
+								disabled={isClient || !isEditing || isSaving}
 								label="Availability Status"
 								sx={{
 									borderRadius: "8px",
@@ -363,7 +541,7 @@ const ProfileSettings: React.FC = () => {
 							name="website"
 							value={profileData.website}
 							onChange={handleInputChange}
-							disabled={!isEditing || isSaving}
+							disabled={!isEditing || isSaving || (isClient && (clientProfile.isPending || clientProfile.isError))}
 							placeholder="Could be your social handle/personal portfolio"
 							size="small"
 							sx={{
@@ -383,7 +561,7 @@ const ProfileSettings: React.FC = () => {
 							name="bio"
 							value={profileData.bio}
 							onChange={handleInputChange}
-							disabled={!isEditing || isSaving}
+							disabled={!isEditing || isSaving || (isClient && (clientProfile.isPending || clientProfile.isError))}
 							placeholder="Full-stack developer specializing in React and Node.js"
 							multiline
 							rows={4}
@@ -400,26 +578,39 @@ const ProfileSettings: React.FC = () => {
 
 			{/* Action Buttons */}
 			<div className="flex max-md:flex-col flex-row justify-between items-center max-md:gap-4 pt-6 border-t border-gray-200">
-				<button className="shadow rounded-lg px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition">
-					Back to Find Jobs
+				<button type="button" onClick={() => navigate(isClient ? "/clients" : "/applicants")} className="shadow rounded-lg px-4 py-2 text-sm text-gray-700 hover:text-gray-900 transition">
+					{isClient ? "Back to Spotlight Talents" : "Back to Find Jobs"}
 				</button>
-				<button
-					onClick={isEditing ? () => void handleSave() : () => {
-						setError("");
-						setIsEditing(true);
-					}}
-					disabled={isSaving}
-					className="px-6 py-2 text-sm text-white rounded-lg transition"
-					style={{ backgroundColor: "#F05658" }}
-					onMouseEnter={(e) => {
-						e.currentTarget.style.backgroundColor = "#d94446";
-					}}
-					onMouseLeave={(e) => {
-						e.currentTarget.style.backgroundColor = "#F05658";
-					}}
-				>
-					{isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Information"}
-				</button>
+				<div className="flex items-center gap-3">
+					{isEditing && (
+						<button
+							type="button"
+							onClick={handleCancel}
+							disabled={isSaving}
+							className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+						>
+							Cancel
+						</button>
+					)}
+					<button
+						onClick={isEditing ? () => void handleSave() : () => {
+							setError("");
+							setSuccess("");
+							setIsEditing(true);
+						}}
+						disabled={isSaving}
+						className="px-6 py-2 text-sm text-white rounded-lg transition"
+						style={{ backgroundColor: "#F05658" }}
+						onMouseEnter={(e) => {
+							e.currentTarget.style.backgroundColor = "#d94446";
+						}}
+						onMouseLeave={(e) => {
+							e.currentTarget.style.backgroundColor = "#F05658";
+						}}
+					>
+						{isSaving ? "Saving..." : isEditing ? "Save Changes" : "Edit Information"}
+					</button>
+				</div>
 			</div>
 		</div>
 	);

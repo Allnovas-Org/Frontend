@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
 	Dialog,
 	TextField,
@@ -12,17 +12,20 @@ import {
 	VisibilityOff,
 	CheckCircle,
 } from "@mui/icons-material";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
 
 interface ChangePasswordModalProps {
 	open: boolean;
 	onClose: () => void;
 	userEmail?: string;
+	submitPassword?: (currentPassword: string, newPassword: string, confirmPassword: string) => Promise<void>;
 }
 
 const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 	open,
 	onClose,
 	userEmail = "a...i@gmail.com",
+	submitPassword,
 }) => {
 	const [currentPassword, setCurrentPassword] = useState("");
 	const [newPassword, setNewPassword] = useState("");
@@ -32,8 +35,11 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const [error, setError] = useState("");
 	const [isSuccess, setIsSuccess] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const submitting = useRef(false);
 
-	const handleSubmit = () => {
+	const handleSubmit = async () => {
+		if (submitting.current) return;
 		// Clear previous errors
 		setError("");
 
@@ -53,6 +59,23 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 			return;
 		}
 
+		if (submitPassword) {
+			submitting.current = true;
+			setIsSubmitting(true);
+			try {
+				await submitPassword(currentPassword, newPassword, confirmPassword);
+				setCurrentPassword("");
+				setNewPassword("");
+				setConfirmPassword("");
+				setIsSuccess(true);
+			} catch (failure) {
+				setError(getApiErrorMessage(failure, "Could not change your password."));
+			} finally {
+				submitting.current = false;
+				setIsSubmitting(false);
+			}
+			return;
+		}
 		// Simulate API call
 		setTimeout(() => {
 			setIsSuccess(true);
@@ -60,6 +83,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 	};
 
 	const handleClose = () => {
+		if (isSubmitting) return;
 		// Reset all states
 		setCurrentPassword("");
 		setNewPassword("");
@@ -111,7 +135,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 						Password changed successfully!
 					</h3>
 					<p className="text-sm text-gray-500 text-center mb-8">
-						You can now use your new password to sign in
+						{submitPassword ? "Other sessions were signed out." : "You can now use your new password to sign in"}
 					</p>
 					<button
 						onClick={handleSuccessClose}
@@ -165,6 +189,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 							</label>
 							<TextField
 								fullWidth
+								disabled={isSubmitting}
 								type={showCurrentPassword ? "text" : "password"}
 								placeholder="Enter your Password"
 								value={currentPassword}
@@ -204,6 +229,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 							</label>
 							<TextField
 								fullWidth
+								disabled={isSubmitting}
 								type={showNewPassword ? "text" : "password"}
 								placeholder="Enter your Password"
 								value={newPassword}
@@ -241,6 +267,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 							</label>
 							<TextField
 								fullWidth
+								disabled={isSubmitting}
 								type={showConfirmPassword ? "text" : "password"}
 								placeholder="Enter your Password"
 								value={confirmPassword}
@@ -278,12 +305,14 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 					<div className="flex justify-end gap-3 mt-6">
 						<button
 							onClick={handleClose}
+							disabled={isSubmitting}
 							className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
 						>
 							Cancel
 						</button>
 						<button
-							onClick={handleSubmit}
+							onClick={() => void handleSubmit()}
+							disabled={isSubmitting}
 							className="px-6 py-2 text-sm text-white rounded-lg transition"
 							style={{ backgroundColor: "#F05658" }}
 							onMouseEnter={(e) => {
@@ -293,7 +322,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 								e.currentTarget.style.backgroundColor = "#F05658";
 							}}
 						>
-							Change Password
+							{isSubmitting ? "Changing..." : "Change Password"}
 						</button>
 					</div>
 				</div>

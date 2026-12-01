@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
@@ -37,18 +37,37 @@ import ProfileSettings from "./pages/settings/ProfileSettings";
 import PreferencesSettings from "./pages/settings/PreferencesSettings";
 import NotificationsSettings from "./pages/settings/NotificationsSettings";
 import SecuritySettings from "./pages/settings/SecuritySettings";
+import ClientSecuritySettings from "./pages/settings/ClientSecuritySettings";
 import BillingSettings from "./pages/settings/BillingSettings";
 import PaymentMethods from "./pages/settings/PaymentMethods";
 import SpotlightTalents from "./pages/clients/SpotlightTalents/SpotlightTalents";
 import Notifications from "./pages/clients/Notifications/Notifications";
 import SavedTalents from "./pages/clients/SpotlightTalents/SavedTalents";
 import ClientPersonalInformation from "./pages/clients/ClientPersonalInformation";
+import { getAccountSettingsPath } from "./utils/settingsNavigation";
 
 // Client pages
 import Projects from "./pages/projects";
 import PostJob from "./pages/projects/Postjob";
 import ProjectDetails from "./pages/projects/projectDetails";
 import OfferFlow from "./pages/projects/projectDetails/hire";
+
+const SharedSettingsRoute: React.FC = () => {
+	const userType = useAuthStore((state) => state.user?.userType);
+	const location = useLocation();
+	if (userType === "Client") {
+		const suffix = location.pathname.slice("/settings".length);
+		return <Navigate to={`${getAccountSettingsPath(userType, suffix)}${location.search}${location.hash}`} replace />;
+	}
+	return <Outlet />;
+};
+
+const ClientSettingsUnavailable: React.FC<{ section: string }> = ({ section }) => (
+	<div className="w-full">
+		<h2 className="text-2xl font-semibold text-gray-900 mb-1">{section}</h2>
+		<p className="text-sm text-gray-500">Billing and payment methods are unavailable until a payment backend is connected. No payment methods, balances, transactions or invoices are displayed.</p>
+	</div>
+);
 
 
 function App() {
@@ -121,6 +140,7 @@ function App() {
 					<Route path="saved-jobs" element={<SavedJobs />} />
 					<Route path="work-history/*" element={<WorkHistory />} />
 					<Route path="messages/*" element={<Messages />} />
+					<Route element={<SharedSettingsRoute />}>
 					<Route path="settings" element={<SettingsLayout />}>
 						<Route index element={<ProfileSettings />} />
 						<Route path="notifications" element={<NotificationsSettings />} />
@@ -129,6 +149,7 @@ function App() {
 						<Route path="billing/payment-methods" element={<PaymentMethods />} />
 						<Route path="preferences" element={<PreferencesSettings />} />
 						<Route path="withdraw" element={<div>Withdraw Settings Page</div>} />
+					</Route>
 					</Route>
 				</Route>
 				<Route path="jobs" element={<FindJobs />} />
@@ -159,6 +180,13 @@ function App() {
 					<Route path="edit-job/:jobId" element={<PostJob />} />
 					<Route path="projects/:projectId" element={<ProjectDetails />} />
 					<Route path="hire/:candidateId" element={<OfferFlow />} />
+					<Route path="settings" element={<SettingsLayout />}>
+						<Route index element={<ProfileSettings />} />
+						<Route path="notifications" element={<NotificationsSettings />} />
+						<Route path="security" element={<ClientSecuritySettings />} />
+						<Route path="billing/*" element={<ClientSettingsUnavailable section="Billing" />} />
+						<Route path="preferences" element={<PreferencesSettings />} />
+					</Route>
 				</Route>
 			</Route>
 
