@@ -1,7 +1,7 @@
 import React, { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar, Dialog, Menu, MenuItem, IconButton } from "@mui/material";
-import { Bookmark, Heart, MessageCircle, Share2, UserPlus, MoreHorizontal, X } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, Share2, UserPlus, MoreHorizontal, X, Lightbulb, LayoutGrid, BookOpen, Cpu, Check, UploadCloud, Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
 import { communityPostPath } from "./communityLinks";
@@ -23,6 +23,10 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
   const [category, setCategory] = useState(post?.category ?? "Discussion");
   const [image, setImage] = useState<File | null>(null);
   const [clearImage, setClearImage] = useState(false);
+  const [preview, setPreview] = useState<string>();
+  const [fileError, setFileError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const fileInput = React.useRef<HTMLInputElement>(null);
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: () => {
@@ -37,17 +41,50 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
     },
     onSuccess: async () => { await client.invalidateQueries({ queryKey: ["community"] }); onClose(); },
   });
-  const submit = (event: FormEvent) => { event.preventDefault(); mutation.mutate(); };
+  useEffect(() => {
+    if (!image) { setPreview(undefined); return; }
+    const url = URL.createObjectURL(image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+  const chooseImage = (file?: File) => {
+    if (!file || mutation.isPending) return;
+    if (!["image/jpeg", "image/png", "image/gif"].includes(file.type) || file.size > 5 * 1024 * 1024 || file.size === 0) {
+      setFileError("Choose a JPEG, PNG or GIF image up to 5 MB."); return;
+    }
+    setFileError(""); setImage(file);
+  };
+  const icons = [Lightbulb, MessageCircle, LayoutGrid, BookOpen, Cpu];
+  const field = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100";
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!mutation.isPending && title.trim() && body.trim() && !fileError) mutation.mutate();
+  };
   return (
-    <form onSubmit={submit} className="bg-white border border-gray-100 rounded-2xl p-5 mb-4 space-y-3">
-      <h4 className="font-semibold">{post ? "Edit discussion" : "Ask the Community"}</h4>
-      <label className="block text-sm">Title<input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={150} /></label>
-      <label className="block text-sm">Discussion<textarea className={inputClass} value={body} onChange={(e) => setBody(e.target.value)} required maxLength={10000} /></label>
-      <label className="block text-sm">Category<select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
-      <label className="block text-sm">Image (JPEG, PNG or GIF; up to 5 MB)<input type="file" accept="image/jpeg,image/png,image/gif" onChange={(e) => setImage(e.target.files?.[0] ?? null)} /></label>
-      {post?.has_image && <label className="block text-sm"><input type="checkbox" checked={clearImage} onChange={(e) => setClearImage(e.target.checked)} /> Remove current image</label>}
-      {mutation.isError && <p role="alert" className="text-sm text-red-600">{errorText(mutation.error)}</p>}
-      <div className="flex gap-3"><button disabled={mutation.isPending} className="bg-purple-600 text-white rounded-full px-4 py-2 text-sm">Save</button><button type="button" onClick={onClose} className="text-sm text-gray-600">Cancel</button></div>
+    <form onSubmit={submit} className="mb-5 min-w-0 overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-b border-purple-100 bg-purple-50/60 p-4 sm:p-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#650b83]"><MessageCircle size={23} /></div>
+        <div className="min-w-0 flex-1"><h4 className="text-lg font-semibold text-gray-900">{post ? "Edit discussion" : "Start a discussion"}</h4><p className="text-xs text-gray-500">Share knowledge and connect with the community.</p></div>
+        <button type="button" disabled={mutation.isPending} onClick={onClose} aria-label="Close discussion editor" className="rounded-lg p-2 text-gray-500 hover:bg-white"><X size={20}/></button>
+      </div>
+      <fieldset disabled={mutation.isPending} className="min-w-0 space-y-5 p-4 sm:p-5">
+        <div><p className="mb-2 text-sm font-medium text-gray-800">Choose a category</p>
+          <div role="group" aria-label="Discussion category" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-colors ${category === item ? "border-[#650b83] bg-purple-50 text-[#650b83]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}><Icon size={18} className="shrink-0"/><span className="flex-1">{item}</span>{category === item && <Check size={14} className="shrink-0"/>}</button>; })}
+          </div>
+        </div>
+        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Title <span className="text-xs font-normal text-gray-500">{title.length}/150</span></span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your discussion a title" required maxLength={150}/></label>
+        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Your discussion <span className="text-xs font-normal text-gray-500">{body.length}/10000</span></span><textarea className={`${field} min-h-[150px] resize-y`} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Share your thoughts, experience or questions..." required maxLength={10000}/></label>
+        <div className="space-y-2"><p className="text-sm font-medium text-gray-800">Add an image <span className="font-normal text-gray-500">(optional)</span></p>
+          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/gif" className="sr-only" tabIndex={-1} aria-label="Choose discussion image" onChange={(e) => { chooseImage(e.target.files?.[0]); e.target.value = ""; }}/>
+          <button type="button" onClick={() => fileInput.current?.click()} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); chooseImage(e.dataTransfer.files[0]); }} className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center ${dragging ? "border-[#650b83] bg-purple-100" : "border-purple-200 bg-purple-50/40 hover:bg-purple-50"}`}><UploadCloud size={26} className="text-[#650b83]"/><span className="text-sm font-medium text-[#650b83]">Click to upload or drag and drop</span><span className="text-xs text-gray-500">JPEG, PNG or GIF · Maximum 5 MB</span></button>
+          {image && <div className="overflow-hidden rounded-xl border border-gray-200"><img src={preview} alt="Selected image preview" className="max-h-64 w-full object-contain bg-gray-50"/><div className="flex items-center gap-2 p-3"><span className="min-w-0 flex-1 truncate text-xs text-gray-600">{image.name}</span><button type="button" onClick={() => { setImage(null); setFileError(""); }} className="text-sm text-[#650b83]">Remove</button></div></div>}
+          {post?.has_image && !image && <label className="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={clearImage} onChange={(e) => setClearImage(e.target.checked)}/> Remove current image</label>}
+          {fileError && <div role="alert" className="flex gap-2 text-sm text-red-600">{fileError}<button type="button" onClick={() => setFileError("")} className="underline">Dismiss</button></div>}
+        </div>
+        {mutation.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{errorText(mutation.error)}</p>}
+      </fieldset>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 p-4 sm:p-5"><p className="mr-auto text-xs text-gray-500">Keep conversations respectful.</p><button type="button" disabled={mutation.isPending} onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button><button type="submit" disabled={mutation.isPending || !title.trim() || !body.trim() || Boolean(fileError)} className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"><Send size={16}/>{mutation.isPending ? "Saving..." : post ? "Save changes" : "Publish discussion"}</button></div>
     </form>
   );
 }

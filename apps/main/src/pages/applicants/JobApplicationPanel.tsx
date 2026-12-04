@@ -214,7 +214,7 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   if (proposalQuery.isLoading) {
     return (
       <div className='min-h-screen flex items-center justify-center text-gray-500' role='status'>
-        Loading your proposal…
+        Loading your proposal...
       </div>
     );
   }
@@ -246,8 +246,8 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   }
 
   return (
-    <div className='min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-2'>
-      <div className='max-w-6xl mx-auto'>
+    <div className='min-h-screen bg-[#f8f7fa] pt-28 pb-12 px-4 sm:px-6'>
+      <div className='max-w-5xl mx-auto'>
         {statusMessage && (
           <div className='bg-light-green text-green px-6 py-3 rounded-lg mb-6' role='status'>
             {statusMessage}
@@ -281,19 +281,20 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
           </div>
         ) : (
           <>
-            <div className='flex flex-wrap gap-3 mb-6'>
-              {tabs.map((tab) => (
+            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6'>
+              {tabs.map((tab, index) => (
                 <button
                   key={tab.key}
-                  className={`flex items-center gap-2 px-5 py-2 rounded-full font-medium text-base border border-gray-lighter focus:outline-none transition-colors shadow-sm ${
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm border focus-visible:ring-2 focus-visible:ring-[#650b83] transition-colors ${
                     activeTab === tab.key
-                      ? "bg-primary text-white"
-                      : "text-gray-700 hover:bg-primary/10 hover:text-primary"
+                      ? "bg-[#650b83] border-[#650b83] text-white"
+                      : "bg-white border-gray-200 text-gray-700 hover:bg-[#faf3fd]"
                   }`}
+                  aria-current={activeTab === tab.key ? "step" : undefined}
                   onClick={() => setActiveTab(tab.key)}
                   type='button'
                 >
-                  <img src={tab.icon} alt='' className='w-5 h-5' />
+                  <span className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current'>{index + 1}</span>
                   {tab.label}
                 </button>
               ))}
@@ -322,7 +323,9 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                     Complete the required fields in Form Submission and Project Structure before submitting.
                   </p>
                 )}
-                <div className='flex justify-end gap-4 mt-4'>
+                <div className='flex flex-wrap items-center justify-end gap-3 mt-6 rounded-xl border border-gray-200 bg-white p-4'>
+                  {activeTab !== "job-details" && <button type="button" className="mr-auto rounded-lg border px-4 py-2 text-sm" onClick={() => setActiveTab(activeTab === "project-structure" ? "form-submission" : "job-details")}>Back</button>}
+                  {activeTab !== "project-structure" && <button type="button" className="rounded-lg bg-[#650b83] px-4 py-2 text-sm font-semibold text-white" onClick={() => setActiveTab(activeTab === "job-details" ? "form-submission" : "project-structure")}>Continue</button>}
                   {proposal && (
                     <button
                       type='button'
@@ -335,15 +338,16 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                   )}
                   <button
                     type='submit'
+                    hidden={activeTab !== "project-structure"}
                     className={`text-sm px-4 py-2 rounded-lg font-semibold transition-colors ${
                       isFormFilled && !formik.isSubmitting
-                        ? "bg-primary text-white hover:bg-primary-dark"
+                        ? "bg-[#650b83] text-white hover:bg-[#510969]"
                         : "bg-gray-200 text-gray-400 cursor-not-allowed"
                     }`}
                     disabled={!isFormFilled || formik.isSubmitting}
                   >
                     {formik.isSubmitting
-                      ? "Saving…"
+                      ? "Saving..."
                       : proposal
                         ? "Save proposal changes"
                         : "Submit Proposal"}
