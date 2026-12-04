@@ -31,6 +31,19 @@ npm run dev:main
 npm run dev:learning
 ```
 
+The main app's development configuration uses
+`http://127.0.0.1:18765/api/v1/` for the local backend tunnel. Set
+`VITE_API_BASE_URL` in `apps/main/.env.local` or the environment to override it,
+and restart Vite after changing it. Production builds must set
+`VITE_API_BASE_URL` to the appropriate API base URL; no local development
+default is used in production.
+
+Private beta access is checked before any route renders. The beta session is
+kept in session storage separately from account authentication and can be ended
+using **Leave Beta Session**. The API must allow the frontend origin and the
+`X-Beta-Session` request header in its CORS configuration. If access cannot be
+checked, the gate stays closed and offers a retry.
+
 ### Build
 
 ```bash

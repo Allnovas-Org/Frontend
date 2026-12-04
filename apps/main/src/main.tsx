@@ -7,6 +7,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { queryClient } from './lib/react-query';
 import { SavedJobsProvider } from './store/SavedJobsProvider';
+import BetaGate from './components/beta/BetaGate';
 import "@fontsource/mali"; // defaults to weight 400
 import "@fontsource/mali/600.css"; // optional extra weights
 
@@ -15,6 +16,7 @@ const rootElement = document.getElementById('root');
 if (rootElement) {
   createRoot(rootElement).render(
     <React.StrictMode>
+      <BetaGate>
       <Router>
         <QueryClientProvider client={queryClient}>
           <SavedJobsProvider>
@@ -23,6 +25,7 @@ if (rootElement) {
           <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
       </Router>
+      </BetaGate>
     </React.StrictMode>
   );
 } else {
