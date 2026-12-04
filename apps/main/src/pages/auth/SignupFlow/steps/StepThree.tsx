@@ -4,6 +4,7 @@ import { useSignupStore } from "../../../../store/useSignupStore";
 import { signupWithEmail } from "../../../../services/auth.service";
 import { getGenericAuthErrorMessage } from "../../../../utils/apiError";
 import { storeSignupResendCooldown } from "../../../../utils/signupSession";
+import { apiBaseURL } from "../../../../lib/axios";
 
 interface StepThreeProps {
 	onNext: () => void;
@@ -36,22 +37,31 @@ const StepThree: React.FC<StepThreeProps> = ({
 		const normalizedEmail = email.trim();
 		if (!normalizedEmail || !userType) return;
 
-		clearError();
-		setLoading(true);
-
+		let phase = "preparing request";
 		try {
+			clearError();
+			setLoading(true);
+			phase = "request";
 			const response = await signupWithEmail({
 				email: normalizedEmail,
 				user_type: userType,
 			});
 
+			phase = "processing response";
 			storeEmail(normalizedEmail);
+			useSignupStore.getState().setBetaCode(response.beta_signup_code || "");
 			storeSignupResendCooldown(response.info.resend_after_seconds);
 			onCodeSent(response.info.resend_after_seconds);
 			onNext();
 		} catch (err) {
+			const status =
+				err && typeof err === "object" && "status" in err &&
+				typeof err.status === "number" ? err.status : undefined;
+			console.error("[signup] Email signup failed", { phase, status });
 			setError(
-				getGenericAuthErrorMessage(
+				!apiBaseURL
+					? "Sign-up is unavailable because the API is not configured."
+					: getGenericAuthErrorMessage(
 					err,
 					"Unable to process sign-up. Please check the email and try again.",
 				),

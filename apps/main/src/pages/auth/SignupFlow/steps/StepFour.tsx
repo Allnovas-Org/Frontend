@@ -19,12 +19,27 @@ interface StepFourProps {
 	onCooldownChange: (seconds: number) => void;
 }
 
+export const BetaCodeNotice: React.FC<{
+	betaCode: string;
+	disabled: boolean;
+	onUse: () => void;
+}> = ({ betaCode, disabled, onUse }) => {
+	if (!/^\d{6}$/.test(betaCode)) return null;
+	return <div className="mb-5 rounded-2xl border border-purple-200 bg-purple-50 p-4 text-center">
+		<p className="font-semibold text-[#6A0DAD]">Temporary beta verification</p>
+		<p className="my-3 text-3xl font-bold tracking-widest text-[#6A0DAD]">{betaCode}</p>
+		<p className="text-xs text-gray-600">Code expires five minutes after issue. This does not verify email ownership.</p>
+		<button type="button" disabled={disabled} onClick={onUse} className="mt-3 text-sm font-semibold text-[#6A0DAD] underline">Use this code</button>
+	</div>;
+};
+
 const StepFour: React.FC<StepFourProps> = ({
 	onNext,
 	onBack,
 	initialCooldownSeconds,
 	onCooldownChange,
 }) => {
+	const betaCode = useSignupStore((s) => s.betaCode);
 	const [code, setCode] = useState(["", "", "", "", "", ""]);
 	const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 	const [resendLoading, setResendLoading] = useState(false);
@@ -101,7 +116,7 @@ const StepFour: React.FC<StepFourProps> = ({
 	}, []);
 
 	const handleVerify = async () => {
-		if (!isValid) return;
+		if (!isValid || resendLoading) return;
 
 		const verificationCode = code.join("");
 		clearError();
@@ -117,8 +132,13 @@ const StepFour: React.FC<StepFourProps> = ({
 				token: response.token,
 				expiresAt: response.expire_at,
 			});
+			useSignupStore.getState().setBetaCode("");
 			onNext();
 		} catch (err) {
+			const status =
+				err && typeof err === "object" && "status" in err &&
+				typeof err.status === "number" ? err.status : undefined;
+			console.error("[signup] Verification failed", { status });
 			setError(
 				getGenericAuthErrorMessage(
 					err,
@@ -131,7 +151,7 @@ const StepFour: React.FC<StepFourProps> = ({
 	};
 
 	const handleResend = async () => {
-		if (!userType || resendCooldown > 0 || resendLoading) return;
+		if (!userType || resendCooldown > 0 || resendLoading || isLoading) return;
 		setResendLoading(true);
 		setResendMessage("");
 		clearError();
@@ -144,8 +164,13 @@ const StepFour: React.FC<StepFourProps> = ({
 			onCooldownChange(cooldown);
 			setCode(["", "", "", "", "", ""]);
 			inputRefs.current[0]?.focus();
-			setResendMessage("If the request is valid, a new code will be sent.");
+			useSignupStore.getState().setBetaCode(response.beta_signup_code || "");
+			setResendMessage(response.beta_signup_code ? "Your new beta code is ready." : "If the request is valid, a new code will be sent.");
 		} catch (err) {
+			const status =
+				err && typeof err === "object" && "status" in err &&
+				typeof err.status === "number" ? err.status : undefined;
+			console.error("[signup] Resend failed", { status });
 			setError(
 				getGenericAuthErrorMessage(
 					err,
@@ -171,10 +196,10 @@ const StepFour: React.FC<StepFourProps> = ({
 			</button>
 
 			<h1 className="text-3xl font-bold mb-2">
-				Great, Let's verify your email
+				{betaCode ? "Verify your beta account" : "Great, Let's verify your email"}
 			</h1>
 			<p className="text-gray-600 mb-8">
-				We've sent a verification code to{" "}
+				{betaCode ? "Verification requested for " : "We have sent a verification code to "}
 				<span className="font-medium text-gray-800">{email}</span>. Please enter
 				the code below to continue.
 			</p>
@@ -191,7 +216,8 @@ const StepFour: React.FC<StepFourProps> = ({
 				</div>
 			)}
 
-			{/* OTP Input - Now 6 digits */}
+			<BetaCodeNotice betaCode={betaCode} disabled={isLoading || resendLoading} onUse={() => setCode(betaCode.split(""))} />
+            {/* OTP Input - Now 6 digits */}
 			<div className="flex gap-4 justify-center mb-8">
 				{code.map((digit, index) => (
 					<input
@@ -230,7 +256,7 @@ const StepFour: React.FC<StepFourProps> = ({
 				Did not receive code?{" "}
 				<button
 					onClick={handleResend}
-					disabled={resendLoading || resendCooldown > 0}
+					disabled={isLoading || resendLoading || resendCooldown > 0}
 					className="text-[#6A0DAD] font-semibold hover:underline disabled:opacity-50"
 				>
 					{resendLoading

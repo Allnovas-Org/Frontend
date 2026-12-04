@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 interface SignupState {
+	betaCode: string;
+	setBetaCode: (code: string) => void;
 	// Collected data across steps
 	email: string;
 	userType: "Freelancer" | "Client" | null;
@@ -26,6 +28,7 @@ interface SignupState {
 export const useSignupStore = create<SignupState>()(
 	persist(
 		(set) => ({
+			betaCode: "",
 			email: "",
 			userType: null,
 			userName: "",
@@ -33,7 +36,8 @@ export const useSignupStore = create<SignupState>()(
 			isLoading: false,
 			error: "",
 
-			setEmail: (email) => set({ email }),
+			setBetaCode: (betaCode) => set({ betaCode }),
+			setEmail: (email) => set({ email, betaCode: "" }),
 			setUserType: (type) => set({ userType: type }),
 			setUserName: (name) => set({ userName: name }),
 			setCurrentStep: (step) => set({ currentStep: step }),
@@ -42,6 +46,7 @@ export const useSignupStore = create<SignupState>()(
 			clearError: () => set({ error: "" }),
 			reset: () =>
 				set({
+					betaCode: "",
 					email: "",
 					userType: null,
 					userName: "",
@@ -52,7 +57,7 @@ export const useSignupStore = create<SignupState>()(
 		}),
 		{
 			name: "signup-storage", // localStorage key
-			version: 1,
+			version: 2,
 			partialize: ({ email, userType, userName, currentStep }) => ({
 				email,
 				userType,
@@ -65,6 +70,8 @@ export const useSignupStore = create<SignupState>()(
 				}
 				const state = { ...persistedState } as Record<string, unknown>;
 				delete state.signupToken;
+				delete state.betaAccessKey;
+				delete state.betaCode;
 				return state;
 			},
 		},
