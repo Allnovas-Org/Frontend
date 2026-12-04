@@ -42,18 +42,18 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
   const removeFormRow = (idx: number) => setFormRows(formRows.filter((_, i) => i !== idx));
 
   return (
-    <div className='p-4 border border-input rounded-lg'>
+    <div className='bg-white p-5 sm:p-8 border border-gray-200 rounded-2xl shadow-sm'>
       <SectionTitle>Payment preferences for this proposal</SectionTitle>
       <p className='text-sm text-gray-600 mb-4'>
         These are proposal terms only; the platform does not create a contract or process a payment.
       </p>
       <div className='flex flex-col gap-4 mb-6'>
-        <label className='flex items-start gap-3 p-3'>
+        <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${duration.compensated ? 'border-[#650b83] bg-[#faf3fd]' : 'border-gray-200'}`}>
           <input
             type='checkbox'
             checked={duration.compensated}
             onChange={() => handleHowChange("compensated")}
-            className='accent-primary w-4 h-4 mt-1'
+            className='accent-[#650b83] w-4 h-4 mt-1'
           />
           <div className='flex flex-col'>
             <span className='font-medium text-gray-700'>
@@ -64,12 +64,12 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
             </span>
           </div>
         </label>
-        <label className='flex items-start gap-3 p-3'>
+        <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${duration.unifiedPayment ? 'border-[#650b83] bg-[#faf3fd]' : 'border-gray-200'}`}>
           <input
             type='checkbox'
             checked={duration.unifiedPayment}
             onChange={() => handleHowChange("unifiedPayment")}
-            className='accent-primary w-4 h-4 mt-1'
+            className='accent-[#650b83] w-4 h-4 mt-1'
           />
           <div className='flex flex-col'>
             <span className='font-medium text-gray-700'>
@@ -89,7 +89,7 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
         {formRows.map((row, idx) => (
           <div
             key={idx}
-            className='grid grid-cols-[20px_2fr_1fr_1fr_1fr] gap-4 items-center mb-2'
+            className='grid grid-cols-1 sm:grid-cols-[24px_2fr_1fr_1fr_32px] gap-3 items-center mb-3 rounded-xl border border-gray-200 p-4'
           >
             <span className='font-medium text-gray-600 pt-7'>{idx + 1}</span>
             <div className='flex flex-col w-full'>
@@ -100,8 +100,8 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
                 onChange={(e: ChangeEvent<HTMLInputElement>) =>
                   handleFormChange(idx, "description", e.target.value)
                 }
-                placeholder='Description'
-                className='border border-input rounded px-2 py-2 text-sm w-full'
+                maxLength={500} placeholder='Describe the deliverable'
+                className='border border-gray-200 rounded-lg px-3 py-3 text-sm w-full'
               />
             </div>
             <div className='flex flex-col w-full'>
@@ -113,7 +113,7 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     handleFormChange(idx, "dueDate", e.target.value)
                   }
-                  className='border border-input rounded px-2 py-2 text-sm w-full appearance-none pr-8 custom-date-input'
+                  className='border border-gray-200 rounded-lg px-3 py-3 text-sm w-full appearance-none pr-8 custom-date-input'
                   style={{
                     WebkitAppearance: "none",
                     MozAppearance: "textfield",
@@ -152,7 +152,7 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
                     handleFormChange(idx, "amount", e.target.value)
                   }
                   placeholder=''
-                  className='border border-input rounded px-2 py-2 text-sm w-full pr-10'
+                  className='border border-gray-200 rounded-lg px-3 py-3 text-sm w-full pr-10'
                 />
                 <span className='absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none'>
                   {currency || "Currency"}
@@ -179,39 +179,23 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
         <button
           type='button'
           onClick={addFormRow}
-          className='flex items-center gap-2 mt-2 text-primary font-semibold text-sm focus:outline-none'
+          disabled={formRows.length >= 50}
+          className='flex items-center gap-2 mt-2 text-[#650b83] font-semibold disabled:opacity-50 text-sm focus:outline-none'
           style={{ background: "none", border: "none" }}
         >
           <Plus className='w-4 h-4' />
-          Plan next phase
+          Add another phase
         </button>
       </div>
 
       <hr className='my-8 border-gray-300' />
 
-      <div className='grid grid-cols-[2fr_2fr_1fr] gap-6 items-center'>
-        <div className='flex items-center justify-center'>
-          <img
-            src='/images/applicants/pricetag.png'
-            alt='price'
-            className='w-full h-full rounded-lg'
-          />
+      <div className='rounded-2xl border border-[#e5d5ee] bg-[#faf4fd] p-5 sm:p-6'>
+        <div className='flex flex-wrap items-center justify-between gap-4'>
+          <div><SectionTitle>Proposed total</SectionTitle><p className='text-sm text-gray-600'>{formRows.length} compensation phase(s)</p></div>
+          <span className='text-2xl font-semibold text-[#650b83]'>{currency || "Currency"} {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
-        <div className='flex flex-col gap-2'>
-          <SectionTitle>Proposed total</SectionTitle>
-          <span className='text-sm text-gray-500'>
-            This total is calculated from the compensation phases above.
-          </span>
-        </div>
-        <div className='flex items-center justify-end'>
-          <span className='text-2xl font-medium text-gray-dark'>
-            {currency || "Currency"}{" "}
-            {totalAmount.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </span>
-        </div>
+        <p className='mt-4 border-t border-[#e5d5ee] pt-3 text-xs text-gray-600'>Proposed terms only. No payment is processed at this stage.</p>
       </div>
     </div>
   );
