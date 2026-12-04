@@ -1,423 +1,296 @@
-import React, { useState, useMemo } from "react";
-import {
-  MagnifierIcon,
-  RecentIcon,
-  FilterIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "../../assets/applicants/customIcons";
-import { SavedJobsProvider } from "../../store/SavedJobsProvider";
-
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Search, SlidersHorizontal, ChevronDown } from "lucide-react";
 import Pagination from "../../components/Pagination";
 import FilterDropdown from "./FilterDropdown";
 import JobCard from "./JobCard";
 import { Job } from "../../types";
 import JobSidebar from "./JobSidebar";
 import JobApplicationPanel from "./JobApplicationPanel";
-import jobs from "../../mockData/jobs";
-
-// This page will list job opportunities for users
+import { getOpenJobs, JobFilters } from "../../services/jobs.service";
+import { getApiErrorMessage } from "../../utils/apiError";
+import { SavedJobsContext } from "../../store/SavedJobsContext";
+import { toMarketplaceJob } from "./jobPresentation";
+import { useAuthStore } from "../../store/useAuthStore";
 
 interface Filters {
   budget?: string;
   customBudget?: [number, number] | null;
   experience?: string[];
   payment?: string[];
+  professionalCategory?: number;
+  professionalSubcategory?: number;
 }
 
+const PAGE_SIZE = 16;
+const EXPERIENCE_FILTERS: Record<string, string> = {
+  "Entry level": "entry",
+  Intermediate: "intermediate",
+  Expert: "expert",
+};
+const PAYMENT_FILTERS: Record<string, string> = {
+  "Fixed price": "fixed",
+  Hourly: "hourly",
+};
+
 const FindJobs: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
-  const [showApplicationPanel, setShowApplicationPanel] =
-    useState<boolean>(false);
-  const jobsPerPage = 16;
-  const totalPages = Math.ceil(jobs.length / jobsPerPage);
-
-  const [search, setSearch] = useState<string>("");
-  const [categoryInput, setCategoryInput] = useState("");
-  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string>("");
-  const [sortDropdownOpen, setSortDropdownOpen] = useState<boolean>(false);
-  const [sortOption, setSortOption] = useState<string>("Most Recent");
-  const [filterDropdownOpen, setFilterDropdownOpen] = useState<boolean>(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showApplicationPanel, setShowApplicationPanel] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [search, setSearch] = useState("");
+  const [sortOption, setSortOption] = useState("Most Recent");
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+  const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
   const [filters, setFilters] = useState<Filters>({});
+  const userId = useAuthStore((state) => state.user?.id);
 
-  // Collect all categories and subcategories for autocomplete
-  const allCategories = useMemo(
-    () => Array.from(new Set(jobs.map((j) => j.category).filter(Boolean))),
-    [jobs]
-  );
-  const allSubcategories = useMemo(
-    () => Array.from(new Set(jobs.map((j) => j.subcategory).filter(Boolean))),
-    [jobs]
-  );
-
-  const filteredJobs = jobs
-    .filter((job) => {
-      const searchTerm = search.trim().toLowerCase();
-      const categoryTerm = categoryInput.trim().toLowerCase();
-      // If nothing is searched, show all
-      if (
-        !searchTerm &&
-        !categoryTerm &&
-        !selectedCategory &&
-        !selectedSubcategory
-      )
-        return true;
-      // If searching by category (from input or selected), match jobs with that category
-      if (
-        (selectedCategory || categoryTerm) &&
-        !(selectedSubcategory || searchTerm)
-      ) {
-        const cat = selectedCategory || categoryTerm;
-        return job.category && job.category.toLowerCase() === cat.toLowerCase();
-      }
-      // If searching by subcategory (from input or selected), match jobs where subcategory is used as position
-      if (selectedSubcategory || searchTerm) {
-        const sub = selectedSubcategory || searchTerm;
-        // Subcategory as position
-        if (
-          job.subcategory &&
-          job.subcategory.toLowerCase() === sub.toLowerCase()
-        ) {
-          return true;
-        }
-        // Also allow searching by position
-        if (
-          job.position &&
-          job.position.toLowerCase().includes(sub.toLowerCase())
-        ) {
-          return true;
-        }
-        return false;
-      }
-      return true;
-    })
-    .filter((job) => {
-      // Budget filter
-      if (filters.budget) {
-        const priceNum = Number(job.price.replace(/[^\d]/g, ""));
-        if (filters.budget === "Custom" && filters.customBudget) {
-          if (
-            priceNum < filters.customBudget[0] ||
-            priceNum > filters.customBudget[1]
-          )
-            return false;
-        } else {
-          const opt = {
-            "$10 - $50": [10, 50],
-            "$51 - $100": [51, 100],
-            "$101 - $150": [101, 150],
-          }[filters.budget];
-          if (opt && (priceNum < opt[0] || priceNum > opt[1])) return false;
-        }
-      }
-      // Experience filter
-      if (filters.experience && filters.experience.length > 0) {
-        if (
-          !filters.experience.some((exp: string) =>
-            job.badges.some((b) => b.type === "experience" && b.value === exp)
-          )
-        )
-          return false;
-      }
-      // Payment filter
-      if (filters.payment && filters.payment.length > 0) {
-        if (
-          !filters.payment.some((pay: string) =>
-            job.badges.some((b) => b.type === "jobType" && b.value === pay)
-          )
-        )
-          return false;
-      }
-      return true;
-    });
-
-  // Always sort first, then filter by date range
-  let jobsWithDate = [...filteredJobs].sort(
-    (a, b) => b.postedDate - a.postedDate
-  );
-
-  if (sortOption === "Last Week") {
-    const now = new Date();
-    jobsWithDate = jobsWithDate.filter((job) => {
-      const diff = (now.getTime() - job.postedDate) / (1000 * 60 * 60 * 24);
-      return diff <= 7;
-    });
-  } else if (sortOption === "Last Month") {
-    const now = new Date();
-    jobsWithDate = jobsWithDate.filter((job) => {
-      const diff = (now.getTime() - job.postedDate) / (1000 * 60 * 60 * 24);
-      return diff <= 30;
-    });
-  } else if (sortOption === "6 Months Ago") {
-    const now = new Date();
-    jobsWithDate = jobsWithDate.filter((job) => {
-      const diff = (now.getTime() - job.postedDate) / (1000 * 60 * 60 * 24);
-      return diff <= 180;
-    });
+  const savedJobsContext = useContext(SavedJobsContext);
+  if (!savedJobsContext) {
+    throw new Error("SavedJobsContext is not provided");
   }
+  const { error: saveError } = savedJobsContext;
 
-  // Filter by badge if filter is set
-  const finalJobs = jobsWithDate;
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSearch(searchText.trim()), 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchText]);
 
-  // Use subcategory as position if present
-  const jobsToShow = finalJobs
-    .slice((currentPage - 1) * jobsPerPage, currentPage * jobsPerPage)
-    .map((job) => ({
-      ...job,
-      position: job.subcategory || job.position,
-    }));
+  const queryFilters = useMemo<JobFilters>(() => {
+    const postedWithinDays: Record<string, number | undefined> = {
+      "Most Recent": undefined,
+      "Last Week": 7,
+      "Last Month": 30,
+      "6 Months Ago": 180,
+    };
+    const days = postedWithinDays[sortOption];
+    const customRange =
+      filters.budget === "Custom" ? filters.customBudget : null;
 
-  // Helper function for posted text
-  function getPostedText(postedDate: number | Date): string {
-    const now = new Date();
-    const posted =
-      typeof postedDate === "number" ? postedDate : postedDate.getTime();
+    return {
+      page: currentPage,
+      page_size: PAGE_SIZE,
+      search: search || undefined,
+      professional_category: filters.professionalCategory,
+      professional_subcategory: filters.professionalSubcategory,
+      experience_level: filters.experience
+        ?.map((value) => EXPERIENCE_FILTERS[value])
+        .filter((value): value is string => Boolean(value)),
+      budget_type: filters.payment
+        ?.map((value) => PAYMENT_FILTERS[value])
+        .filter((value): value is string => Boolean(value)),
+      budget_min: customRange?.[0] ? customRange[0] : undefined,
+      budget_max: customRange?.[1] ? customRange[1] : undefined,
+      posted_after: days
+        ? new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+            .toISOString()
+            .slice(0, 10)
+        : undefined,
+      sort: "recent",
+    };
+  }, [currentPage, filters, search, sortOption]);
+
+  const jobsQuery = useQuery({
+    queryKey: ["jobs", userId, queryFilters],
+    queryFn: ({ signal }) => getOpenJobs(queryFilters, signal),
+    enabled: Boolean(userId),
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === userId ? previous : undefined,
+  });
+  const jobs = jobsQuery.data?.results ?? [];
+  const currentJob = selectedJob
+    ? jobs.find((job) => job.id === selectedJob.id)
+    : undefined;
+  const sidebarJob = currentJob ? toMarketplaceJob(currentJob) : selectedJob;
+  const totalPages = Math.ceil((jobsQuery.data?.count ?? 0) / PAGE_SIZE);
+  const queryError = jobsQuery.error
+    ? getApiErrorMessage(jobsQuery.error, "Could not load open jobs.")
+    : "";
+  const error = queryError || saveError;
+
+  function getPostedText(postedDate: number): string {
+    if (!Number.isFinite(postedDate) || postedDate <= 0) return "Posting date unavailable";
     const diffDays = Math.floor(
-      (now.getTime() - posted) / (1000 * 60 * 60 * 24)
+      (Date.now() - postedDate) / (1000 * 60 * 60 * 24),
     );
-    if (diffDays === 0) return "Posted today";
+    if (diffDays <= 0) return "Posted today";
     if (diffDays === 1) return "Posted 1 day ago";
     return `Posted ${diffDays} days ago`;
   }
 
   return (
     <div className='min-h-screen bg-white px-4 sm:px-6 lg:px-2'>
-      {showApplicationPanel ? (
+      {showApplicationPanel && selectedJob ? (
         <JobApplicationPanel
+          key={`${userId}:${selectedJob.id}`}
           onClose={() => setShowApplicationPanel(false)}
-          job={selectedJob as Job}
+          job={selectedJob}
         />
       ) : (
         <div className='max-w-6xl mx-auto pt-8'>
           <div className='text-left flex justify-start flex-col'>
-            {/* Page Heading */}
-            <h1
-              className='text-2xl font-bold mb-2  text-heading'
-              style={{ textAlign: "justify" }}
-            >
+            <h1 className='text-2xl font-semibold mb-2 text-heading'>
               Find Your Dream Job Here
             </h1>
             <p className='text-base mb-8 text-text'>
-              Discover the best remote jobs and work from home from top
-              companies.
+              Discover open opportunities and apply with a proposal.
             </p>
           </div>
 
-          {/* Search and filter bar */}
-          <div className='flex items-center justify-between mb-10'>
+          <div className='flex flex-wrap items-center justify-between mb-10 gap-4'>
             <div className='relative w-full max-w-lg'>
-              <span className='absolute left-3 top-[44%] -translate-y-1/2 flex items-center'>
-                <MagnifierIcon color='#D2D6DB' />
+              <span className='absolute left-3 top-1/2 -translate-y-1/2 flex items-center'>
+                <Search className='w-4 h-4 text-[#91869a]' aria-hidden='true' />
               </span>
               <input
-                type='text'
-                placeholder='Job title/keyword'
-                value={categoryInput}
-                onChange={(e) => {
-                  setCategoryInput(e.target.value);
-                  setShowCategoryDropdown(true);
-                  setSelectedCategory("");
-                  setSelectedSubcategory("");
+                type='search'
+                placeholder='Job title or keyword'
+                value={searchText}
+                onChange={(event) => {
+                  setSearchText(event.target.value);
+                  setCurrentPage(1);
                 }}
-                className='w-full pl-10 pr-4 py-2 rounded-lg border border-input text-base shadow-sm text-heading mb-2'
+                className='w-full pl-10 pr-4 py-2 rounded-xl border border-[#e7e2eb] bg-white text-base text-heading focus:outline-none focus:ring-2 focus:ring-[#650b83]/20 focus:border-[#650b83]'
+                aria-label='Search open jobs'
               />
-              {showCategoryDropdown && categoryInput.trim() !== "" && (
-                <div className='absolute left-0 top-full w-full bg-white border border-input rounded-lg shadow-lg z-20 mt-1 max-h-60 overflow-auto'>
-                  {/* Show matching categories */}
-                  {allCategories
-                    .filter(
-                      (cat) =>
-                        cat &&
-                        cat
-                          .toLowerCase()
-                          .includes(categoryInput.trim().toLowerCase())
-                    )
-                    .map((cat) => (
-                      <div
-                        key={cat}
-                        className='px-4 py-2 text-sm hover:bg-primary/10 cursor-pointer'
-                        onClick={() => {
-                          setSelectedCategory(cat || "");
-                          setCategoryInput(cat || "");
-                          setShowCategoryDropdown(false);
-                          setSelectedSubcategory("");
-                        }}
-                      >
-                        {cat}
-                      </div>
-                    ))}
-                  {/* Show matching subcategories */}
-                  {allSubcategories
-                    .filter(
-                      (sub) =>
-                        sub &&
-                        sub
-                          .toLowerCase()
-                          .includes(categoryInput.trim().toLowerCase())
-                    )
-                    .map((sub) => (
-                      <div
-                        key={sub}
-                        className='px-4 py-2 text-sm hover:bg-primary/10 cursor-pointer'
-                        onClick={() => {
-                          setSelectedSubcategory(sub || "");
-                          setCategoryInput(sub || "");
-                          setShowCategoryDropdown(false);
-                          setSelectedCategory("");
-                        }}
-                      >
-                        {sub}
-                      </div>
-                    ))}
-                  {/* If nothing matches */}
-                  {allCategories
-                    .concat(allSubcategories)
-                    .filter(
-                      (item) =>
-                        item &&
-                        item
-                          .toLowerCase()
-                          .includes(categoryInput.trim().toLowerCase())
-                    ).length === 0 && (
-                    <div className='px-4 py-2 text-sm text-gray-400'>
-                      No match found
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
 
-            <div className='flex items-center space-x-4 ml-4'>
+            <div className='flex items-center space-x-4'>
               <div className='relative'>
                 <button
-                  className='flex items-center border border-input px-4 py-2 rounded-lg text-sm font-normal text-primary bg-transparent'
-                  onClick={() => setSortDropdownOpen((v) => !v)}
+                  className='flex items-center gap-2 border border-[#e7e2eb] px-4 py-2 rounded-xl text-sm font-normal text-[#650b83] bg-white hover:bg-[#faf5fc]'
+                  onClick={() => setSortDropdownOpen((value) => !value)}
                   type='button'
                 >
-                  <img
-                    src='/images/applicants/setting.svg'
-                    className='mr-2'
-                    alt='Recent'
-                  />
-                  {sortOption}
+                  {sortOption}<ChevronDown className="w-4 h-4" aria-hidden="true" />
                 </button>
                 {sortDropdownOpen && (
                   <div className='absolute right-0 mt-2 w-48 bg-white border border-input rounded-lg shadow-lg z-20'>
-                    {[
-                      "Most Recent",
-                      "Last Week",
-                      "Last Month",
-                      "6 Months Ago",
-                    ].map((option: string) => (
-                      <button
-                        key={option}
-                        className={`w-full text-left px-4 py-2 text-sm hover:bg-primary/10 ${
-                          sortOption === option
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "text-gray-700"
-                        }`}
-                        onClick={() => {
-                          setSortOption(option);
-                          setSortDropdownOpen(false);
-                          setCurrentPage(1);
-                        }}
-                        type='button'
-                      >
-                        {option}
-                      </button>
-                    ))}
+                    {["Most Recent", "Last Week", "Last Month", "6 Months Ago"].map(
+                      (option) => (
+                        <button
+                          key={option}
+                          className={`w-full text-left px-4 py-2 text-sm hover:bg-[#f4ebfa] ${
+                            sortOption === option
+                              ? "bg-[#f4ebfa] text-[#650b83] font-medium"
+                              : "text-gray-700"
+                          }`}
+                          onClick={() => {
+                            setSortOption(option);
+                            setSortDropdownOpen(false);
+                            setCurrentPage(1);
+                          }}
+                          type='button'
+                        >
+                          {option}
+                        </button>
+                      ),
+                    )}
                   </div>
                 )}
               </div>
               <div className='relative'>
                 <button
-                  className='flex items-center border-input border justify-center w-10 h-10 rounded-lg bg-transparent text-primary'
-                  aria-label='Filter'
-                  onClick={() => setFilterDropdownOpen((v) => !v)}
+                  className='flex items-center border-[#e7e2eb] border justify-center w-10 h-10 rounded-xl bg-[#faf5fc] text-[#650b83] hover:bg-[#f2e8f8]'
+                  aria-label='Filter jobs'
+                  onClick={() => setFilterDropdownOpen((value) => !value)}
+                  type='button'
                 >
-                  <img
-                    className='w-4 h-4'
-                    src='/images/applicants/filter.svg'
-                    alt='filter'
-                  />
+                  <SlidersHorizontal className='w-4 h-4' aria-hidden='true' />
                 </button>
                 <FilterDropdown
                   open={filterDropdownOpen}
                   onClose={() => setFilterDropdownOpen(false)}
-                  onApply={(selected: Filters) => {
+                  onApply={(selected) => {
                     setFilters(selected);
                     setCurrentPage(1);
                   }}
-                  onReset={() => setFilters({})}
+                  onReset={() => {
+                    setFilters({});
+                    setCurrentPage(1);
+                  }}
                   initialFilters={filters}
                 />
               </div>
             </div>
           </div>
 
-          {/* Job listings and empty state */}
-          {!showApplicationPanel && (
+          {error && (
+            <div className='mb-5 text-sm text-red-600' role='alert'>
+              {error}
+              {jobsQuery.isError && (
+                <button
+                  className='ml-2 underline'
+                  onClick={() => void jobsQuery.refetch()}
+                  type='button'
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
+
+          {!userId ? (
+            <div className='text-center text-lg text-gray-500 py-12'>
+              Sign in to browse open jobs.
+            </div>
+          ) : jobsQuery.isLoading ? (
+            <div className='py-12 text-center text-gray-500' role='status'>
+              Loading open jobs…
+            </div>
+          ) : jobs.length === 0 ? (
+            <div className='text-center text-lg text-gray-500 py-12'>
+              {jobsQuery.isError
+                ? "Open jobs could not be loaded."
+                : "No open jobs match your search."}
+            </div>
+          ) : (
             <>
-              {jobs.length === 0 ? (
-                <div className='text-center text-lg text-gray-500 py-12'>
-                  No jobs available.
-                </div>
-              ) : jobsToShow.length === 0 ? (
-                <div className='text-center text-lg text-gray-500 py-12'>
-                  No jobs match your search.
-                </div>
-              ) : (
-                <>
-                  <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8'>
-                    {jobsToShow.map((job, i) => (
-                      <div
-                        key={job.id}
-                        onClick={() => {
-                          setSelectedJob(job);
-                          setSidebarOpen(true);
+              <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8'>
+                {jobs.map((job) => {
+                  const displayJob = toMarketplaceJob(job);
+                  return (
+                    <div
+                      key={job.id}
+                      onClick={() => {
+                        setSelectedJob(displayJob);
+                        setSidebarOpen(true);
+                      }}
+                      className='cursor-pointer'
+                    >
+                      <JobCard
+                        job={{
+                          ...displayJob,
+                          posted: getPostedText(displayJob.postedDate),
                         }}
-                        className='cursor-pointer'
-                      >
-                        <JobCard
-                          job={{
-                            ...job,
-                            posted: getPostedText(job.postedDate),
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  {/* Pagination only if jobsToShow is not empty */}
-                  {jobsToShow.length > 0 && (
-                    <Pagination
-                      current={currentPage}
-                      total={totalPages}
-                      onPageChange={setCurrentPage}
-                    />
-                  )}
-                </>
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              {totalPages > 1 && (
+                <Pagination
+                  current={currentPage}
+                  total={totalPages}
+                  onPageChange={setCurrentPage}
+                />
               )}
             </>
           )}
 
-          <SavedJobsProvider>
-            {/* Job Sidebar Drawer */}
-            {sidebarOpen && !showApplicationPanel && (
-              <JobSidebar
-                job={selectedJob as Job}
-                open={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-                onApplyNow={() => {
-                  setSidebarOpen(false);
-                  setShowApplicationPanel(true);
-                }}
-              />
-            )}
-          </SavedJobsProvider>
+          {sidebarOpen && sidebarJob && (
+            <JobSidebar
+              job={sidebarJob}
+              open={sidebarOpen}
+              onClose={() => setSidebarOpen(false)}
+              onApplyNow={() => {
+                setSidebarOpen(false);
+                setSelectedJob(sidebarJob);
+                setShowApplicationPanel(true);
+              }}
+            />
+          )}
         </div>
       )}
     </div>

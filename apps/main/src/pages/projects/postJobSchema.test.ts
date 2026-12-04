@@ -62,6 +62,15 @@ test("publication validates required fields and maps amounts and enum values", a
 	}
 });
 
+test("job classifications survive edits and are sent with the selected category", () => {
+	const form = formValues({ ...draft, category: "Web Development", professional_category: 3, professional_subcategory: 9 });
+	assert.equal(form.professionalCategory, 3);
+	assert.equal(form.professionalSubcategory, 9);
+	assert.equal(jobPayload(form).professional_category, 3);
+	assert.equal(jobPayload(form).professional_subcategory, 9);
+	assert.equal(jobPayload({ ...form, professionalSubcategory: null }).professional_subcategory, null);
+});
+
 test("open job edits accept valid existing zero budgets and empty skill lists", async () => {
 	await openJobEditSchema.validate({ ...complete, totalBudget: "0", skills: [] }, { abortEarly: false });
 	await assert.rejects(() => openJobEditSchema.validate({ ...complete, totalBudget: "1.001" }));

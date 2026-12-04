@@ -23,28 +23,40 @@ const suggestedTools = [
   { name: "Adobe XD" },
   { name: "Sketch" },
 ];
+const noSpecializations: string[] = [];
 
 export interface SkillsModalProps {
   open: boolean;
   onClose: () => void;
   skills: string[];
-  setSkills: (skills: string[]) => void;
+  specializations?: string[];
+  setSkills: (skills: string[], specializations: string[]) => Promise<boolean>;
+  saveError?: string;
 }
 
 const SkillsModal: React.FC<SkillsModalProps> = ({
   open,
   onClose,
   skills,
+  specializations = noSpecializations,
   setSkills,
+  saveError,
 }) => {
   const [input, setInput] = useState("");
   const [dropdown, setDropdown] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [localSkills, setLocalSkills] = useState<string[]>(skills);
+  const [localSpecializations, setLocalSpecializations] = useState<string[]>(specializations);
+  const [specializationInput, setSpecializationInput] = useState("");
+  const [saving, setSaving] = useState(false);
 
   React.useEffect(() => {
     setLocalSkills(skills);
   }, [skills, open]);
+  React.useEffect(() => {
+    setLocalSpecializations(specializations);
+    setSpecializationInput("");
+  }, [specializations, open]);
 
   React.useEffect(() => {
     if (input) {
@@ -86,9 +98,14 @@ const SkillsModal: React.FC<SkillsModalProps> = ({
     }
   };
 
-  const handleSave = () => {
-    setSkills(localSkills);
-    onClose();
+  const handleSave = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (await setSkills(localSkills, localSpecializations)) onClose();
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!open) return null;
@@ -115,6 +132,18 @@ const SkillsModal: React.FC<SkillsModalProps> = ({
               </button>
             </span>
           ))}
+        </div>
+        <div className='mb-4'>
+          <h3 className='text-base'>Specializations</h3>
+          <div className='flex flex-wrap gap-2 mb-4 border border-input rounded-lg p-5'>
+            {localSpecializations.map((item) => <span key={item} className='flex items-center bg-primary rounded-full px-4 py-1 text-sm font-medium text-white'>
+              {item}<button type='button' className='ml-2' aria-label={`Remove ${item}`} onClick={() => setLocalSpecializations(localSpecializations.filter((value) => value !== item))}><X className='w-4 h-4 text-white' /></button>
+            </span>)}
+          </div>
+          <div className='flex items-center gap-2'>
+            <input type='text' maxLength={100} value={specializationInput} onChange={(event) => setSpecializationInput(event.target.value)} placeholder='Type a specialization...' className='border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-200' />
+            <button type='button' className='flex items-center gap-1 bg-black text-white px-4 py-2 rounded-lg font-semibold' disabled={!specializationInput.trim() || localSpecializations.includes(specializationInput.trim())} onClick={() => { setLocalSpecializations([...localSpecializations, specializationInput.trim()]); setSpecializationInput(""); }}><Plus className='w-4 h-4' /> Add</button>
+          </div>
         </div>
       </div>
       <div className='flex items-center gap-2 mb-4 relative'>
@@ -179,9 +208,11 @@ const SkillsModal: React.FC<SkillsModalProps> = ({
         </div>
       </div>
       <div className='flex justify-end mt-8'>
+        {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
         <button
           className='bg-primary rounded-lg px-3 py-2 text-white font-semibold '
-          onClick={handleSave}
+          onClick={() => void handleSave()}
+          disabled={saving}
         >
           Save
         </button>

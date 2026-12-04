@@ -1,6 +1,5 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
-import WorkHistorySideBar from "./WorkHistorySideBar";
 import WorkHistoryList from "./WorkHistoryList";
 import WorkHistoryDetails from "./WorkHistoryDetails";
 
@@ -13,12 +12,7 @@ const WorkHistory: React.FC = () => {
 			{/* List page route (default) */}
 			<Route
 				path="/"
-				element={
-					<div className="flex min-h-screen bg-gray-50">
-						<WorkHistorySideBar />
-						<WorkHistoryList />
-					</div>
-				}
+				element={<WorkHistoryList />}
 			/>
 		</Routes>
 	);

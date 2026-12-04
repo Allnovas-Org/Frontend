@@ -56,6 +56,12 @@ export const getClientSettings = async (signal?: AbortSignal): Promise<ClientSet
 export const updateClientSettings = async (payload: Partial<ClientSettings>): Promise<ClientSettings> =>
 	(await api.patch<ClientSettings>("/client/settings/", payload)).data;
 
+export const getFreelancerSettings = async (signal?: AbortSignal): Promise<ClientSettings> =>
+	(await api.get<ClientSettings>("/freelance/settings/", { signal })).data;
+
+export const updateFreelancerSettings = async (payload: Partial<ClientSettings>): Promise<ClientSettings> =>
+	(await api.patch<ClientSettings>("/freelance/settings/", payload)).data;
+
 export const getClientSettingsPhoto = async (): Promise<Blob | null> => {
 	try {
 		return (await api.get<Blob>("/client/settings/photo/", { responseType: "blob" })).data;

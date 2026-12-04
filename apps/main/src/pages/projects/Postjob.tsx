@@ -13,6 +13,7 @@ import { getRetryAfterSeconds, hasRetryAfter } from "../../utils/apiError";
 import { getJobErrorMessage } from "./jobError";
 import { invalidateClientJobQueries } from "./jobCache";
 import { submitJob } from "./jobSubmission";
+import { useTaxonomy } from "../../hooks/useTaxonomy";
 
 const FieldError = ({ error }: { error?: string }) => {
   if (!error) return null;
@@ -40,6 +41,7 @@ const PostJob = () => {
   const sourceId = jobId || reuseId;
   const navigate = useNavigate();
   const userId = useAuthStore((state) => state.user?.id);
+  const taxonomy = useTaxonomy();
   const queryClient = useQueryClient();
   const [skillInput, setSkillInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -254,7 +256,11 @@ const PostJob = () => {
                 <select
                   name='category'
                   value={formik.values.category}
-                  onChange={formik.handleChange}
+                  disabled={taxonomy.isPending || taxonomy.isError}
+                  onChange={(event) => {
+                    const category = taxonomy.data?.find((item) => item.name === event.target.value);
+                    void formik.setValues({ ...formik.values, category: event.target.value, professionalCategory: category?.id ?? null, professionalSubcategory: null });
+                  }}
                   onBlur={formik.handleBlur}
                   className={`mt-1 focus:outline-none w-full rounded-lg border border-input px-4 py-2 text-sm ${
                     formik.touched.category && formik.errors.category
@@ -263,17 +269,25 @@ const PostJob = () => {
                   }`}
                 >
                   <option value=''>Select a category</option>
-                  {formik.values.category && !["Web Development", "Mobile App Development", "Writing & Translation"].includes(formik.values.category) && <option value={formik.values.category}>{formik.values.category}</option>}
-                  <option>Web Development</option>
-                  <option>Mobile App Development</option>
-                  <option>Writing & Translation</option>
+                  {formik.values.category && !taxonomy.data?.some((item) => item.name === formik.values.category) && <option value={formik.values.category}>{formik.values.category} (existing)</option>}
+                  {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
                 </select>
 
+                {taxonomy.isPending && <p role='status' className='text-xs text-gray-500'>Loading categories...</p>}
+                {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
                 <FieldError
                   error={
                     formik.touched.category ? formik.errors.category : undefined
                   }
                 />
+                {formik.values.professionalCategory && <div className='mt-3'>
+                  <label className='text-sm font-medium' htmlFor='job-subcategory'>Subcategory (optional)</label>
+                  <select id='job-subcategory' value={formik.values.professionalSubcategory ?? ""} onChange={(event) => void formik.setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='mt-1 focus:outline-none w-full rounded-lg border border-input px-4 py-2 text-sm'>
+                    <option value=''>Select a subcategory</option>
+                    {formik.values.professionalSubcategory && !taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.some((item) => item.id === formik.values.professionalSubcategory) && <option value={formik.values.professionalSubcategory}>Existing subcategory (inactive)</option>}
+                    {taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </div>}
               </div>
 
               <div>

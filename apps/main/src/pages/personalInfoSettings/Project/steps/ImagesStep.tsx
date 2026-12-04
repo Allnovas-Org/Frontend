@@ -7,6 +7,7 @@ interface ImagesStepProps {
     images: Array<{
       title: string;
       file?: File | null;
+      existing?: boolean;
     }>;
   };
   errors: {
@@ -31,7 +32,7 @@ interface ImagesStepProps {
 
 const ImagesStep = ({
   values,
-  // errors,
+  errors,
   uploading,
   uploadProgress,
   handleFileUpload,
@@ -46,8 +47,9 @@ const ImagesStep = ({
           name={`images[${idx}].title`}
           className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2'
         />
+        {errors.images?.[idx]?.title && <div className='text-red-500 text-xs'>{errors.images[idx].title}</div>}
         <div className='border-2 border-dashed border-gray-400 rounded-lg flex flex-col items-center justify-center p-8 mb-2 relative'>
-          {!values.images[idx].file && !uploading[idx] && (
+          {!values.images[idx].file && !values.images[idx].existing && !uploading[idx] && (
             <>
               <CloudUpload className='w-8 h-8 text-gray-400 mb-2' />
               <p className='text-gray-500 mb-2 text-xs'>
@@ -55,7 +57,7 @@ const ImagesStep = ({
               </p>
               <input
                 type='file'
-                accept='image/png,image/jpeg,image/svg+xml'
+                accept='image/png,image/jpeg,image/gif'
                 className='absolute inset-0 opacity-0 cursor-pointer'
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
@@ -106,9 +108,9 @@ const ImagesStep = ({
               </button>
             </div>
           )}
-          {values.images[idx].file && !uploading[idx] && (
+          {(values.images[idx].file || values.images[idx].existing) && !uploading[idx] && (
             <div className='flex flex-col items-center w-full'>
-              <div className='text-green-600 mb-2'>File uploaded</div>
+              <div className='text-green-600 mb-2'>{values.images[idx].file ? "File selected" : "Saved image"}</div>
               <button
                 type='button'
                 className='bg-gray-200 text-gray-700 px-4 py-2 rounded font-medium hover:bg-gray-300 transition'
@@ -120,8 +122,8 @@ const ImagesStep = ({
           )}
         </div>
         <div className='flex justify-between text-xs text-gray-500'>
-          <span>Supported formats: jpg, png, svg.</span>
-          <span>Max: 20MB</span>
+          <span>Supported formats: jpg, png, gif.</span>
+          <span>Max: 5MB</span>
         </div>
       </div>
     ))}

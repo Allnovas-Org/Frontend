@@ -16,7 +16,10 @@ import { uploadClientSettingsPhoto } from "../../services/client-settings.servic
 import { useAuthStore } from "../../store/useAuthStore";
 import { getApiErrorMessage } from "../../utils/apiError";
 import { useClientProfilePhoto } from "../../hooks/useClientProfilePhoto";
+import { useFreelancerPhoto } from "../../hooks/useFreelancerPhoto";
+import { saveFreelancerVerification } from "../../services/freelancer-onboarding.service";
 import { useNavigate } from "react-router-dom";
+import { countries } from "../../utils/countries";
 
 interface ProfileData {
 	firstName: string;
@@ -36,6 +39,7 @@ const ProfileSettings: React.FC = () => {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const photo = useClientProfilePhoto(isClient ? user?.id : undefined);
+	const freelancerPhoto = useFreelancerPhoto(!isClient ? user?.id : undefined);
 	const clientProfile = useQuery({
 		queryKey: ["client-profile-info", user?.id],
 		queryFn: getClientProfileInfo,
@@ -160,15 +164,30 @@ const ProfileSettings: React.FC = () => {
 				});
 			return;
 		}
-		const reader = new FileReader();
-		reader.onloadend = () => {
-			setProfileData((prev) => ({
-				...prev,
-				profilePicture: reader.result as string,
-			}));
+		const extension = file.name.split(".").pop()?.toLowerCase();
+		if (!["jpg", "jpeg", "png", "gif"].includes(extension || "") || file.size > 5 * 1024 * 1024) {
+			setPhotoError("Choose a JPG, JPEG, PNG or GIF image no larger than 5MB.");
 			input.value = "";
-		};
-		reader.readAsDataURL(file);
+			return;
+		}
+		if (uploadingPhoto.current) return;
+		uploadingPhoto.current = true;
+		setIsUploadingPhoto(true);
+		const form = new FormData();
+		form.append("profile_photo", file);
+		void saveFreelancerVerification(form)
+			.then(async () => {
+				await queryClient.invalidateQueries({ queryKey: ["freelancer-profile-photo", user?.id] });
+				if (useAuthStore.getState().user?.id === user?.id) setPhotoSuccess("Profile photo updated.");
+			})
+			.catch((failure: unknown) => {
+				if (useAuthStore.getState().user?.id === user?.id) setPhotoError(getApiErrorMessage(failure, "Unable to upload your profile photo."));
+			})
+			.finally(() => {
+				uploadingPhoto.current = false;
+				setIsUploadingPhoto(false);
+				input.value = "";
+			});
 	};
 
 	const handleSave = async () => {
@@ -184,7 +203,6 @@ const ProfileSettings: React.FC = () => {
 		let accountSaved = false;
 		const nonAccountFields: (keyof ProfileData)[] = [
 			...(isClient ? [] : ["phone" as const]),
-			"location",
 			"availability",
 			"website",
 			"bio",
@@ -222,7 +240,7 @@ const ProfileSettings: React.FC = () => {
 				first_name: profileData.firstName.trim(),
 				last_name: profileData.lastName.trim(),
 				...(isClient ? { phone_number: localPhone } : {}),
-				...(isClient ? { country: profileData.location.trim() } : {}),
+				country: profileData.location.trim(),
 			});
 			if (useAuthStore.getState().user?.id !== user?.id) return;
 			const mappedUser = toAuthUser(updatedUser);
@@ -256,9 +274,9 @@ const ProfileSettings: React.FC = () => {
 				...initialProfileData.current,
 				firstName: mappedUser.firstName,
 				lastName: mappedUser.lastName,
+				location: mappedUser.country || "",
 				...(isClient ? {
 					phone: [mappedUser.countryCode, mappedUser.phoneNumber].filter(Boolean).join(" "),
-					location: mappedUser.country || "",
 					availability: profileData.availability,
 					website: profileData.website.trim(),
 					bio: profileData.bio.trim(),
@@ -268,9 +286,9 @@ const ProfileSettings: React.FC = () => {
 				...current,
 				firstName: mappedUser.firstName,
 				lastName: mappedUser.lastName,
+				location: mappedUser.country || "",
 				...(isClient ? {
 					phone: [mappedUser.countryCode, mappedUser.phoneNumber].filter(Boolean).join(" "),
-					location: mappedUser.country || "",
 					website: profileData.website.trim(),
 					bio: profileData.bio.trim(),
 				} : {}),
@@ -278,7 +296,7 @@ const ProfileSettings: React.FC = () => {
 
 			if (unsupportedChanges) {
 				setError(
-					"Only first and last name are saved through the current account API. Other edited fields were not saved because their update mappings are unavailable.",
+					"Personal information was saved. Other edited fields are not supported in this settings flow.",
 				);
 			} else {
 				setIsEditing(false);
@@ -333,25 +351,27 @@ const ProfileSettings: React.FC = () => {
 				</h3>
 				<div className="flex max-md:flex-col flex-row items-center gap-6">
 					<div className="relative">
-						{isClient && !clientPhoto ? (
+						{(isClient ? !clientPhoto : !freelancerPhoto.photo) ? (
 							<span role="img" aria-label="Profile photo unavailable" className="w-20 h-20 rounded-full border-2 border-gray-200 bg-gray-100 flex items-center justify-center text-gray-600">
-								{`${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase()}
+								{`${user?.firstName?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase() || "?"}
 							</span>
-						) : <img src={isClient ? clientPhoto || "" : profileData.profilePicture} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200" />}
-						<label
-							htmlFor="profile-photo-upload"
-							className="absolute bottom-0 right-0 w-6 h-6 bg-black rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-800 transition"
-						>
-							<CameraAlt className="text-white" style={{ fontSize: 14 }} />
-							<input
-								id="profile-photo-upload"
-								type="file"
-								accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
-								className="hidden"
-								onChange={handlePhotoUpload}
-								disabled={isClient ? isUploadingPhoto : !isEditing || isSaving}
-							/>
-						</label>
+						) : <img src={isClient ? clientPhoto || "" : freelancerPhoto.photo || ""} alt="Profile" className="w-20 h-20 rounded-full object-cover border-2 border-gray-200" />}
+						{user && (
+							<label
+								htmlFor="profile-photo-upload"
+								className="absolute bottom-0 right-0 w-6 h-6 bg-black rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-800 transition"
+							>
+								<CameraAlt className="text-white" style={{ fontSize: 14 }} />
+								<input
+									id="profile-photo-upload"
+									type="file"
+									accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
+									className="hidden"
+									onChange={handlePhotoUpload}
+									disabled={isUploadingPhoto || isSaving}
+								/>
+							</label>
+						)}
 					</div>
 					<div className="flex-1">
 						<p className="text-sm text-gray-500 mb-2">
@@ -365,20 +385,23 @@ const ProfileSettings: React.FC = () => {
 								<button type="button" className="underline" onClick={() => void photo.refetch()}>Retry</button>
 							</p>
 						)}
-						<label
-							htmlFor="profile-photo-upload-btn"
-							className={`inline-block px-4 py-2 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition ${isUploadingPhoto ? "opacity-50 pointer-events-none" : ""}`}
-						>
-							{isUploadingPhoto ? "Uploading..." : "Upload New Photo"}
-							<input
-								id="profile-photo-upload-btn"
-								type="file"
-								accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
-								className="hidden"
-								onChange={handlePhotoUpload}
-								disabled={isClient ? isUploadingPhoto : !isEditing || isSaving}
-							/>
-						</label>
+						{!isClient && freelancerPhoto.isError && <p role="alert" className="text-sm text-red-700 mb-2">{getApiErrorMessage(freelancerPhoto.error, "Could not load your profile photo.")}</p>}
+						{user && (
+							<label
+								htmlFor="profile-photo-upload-btn"
+								className={`inline-block px-4 py-2 text-sm border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition ${isUploadingPhoto ? "opacity-50 pointer-events-none" : ""}`}
+							>
+								{isUploadingPhoto ? "Uploading..." : "Upload New Photo"}
+								<input
+									id="profile-photo-upload-btn"
+									type="file"
+									accept="image/jpeg,image/png,image/gif,.jpg,.jpeg,.png,.gif"
+									className="hidden"
+									onChange={handlePhotoUpload}
+									disabled={isUploadingPhoto || isSaving}
+								/>
+							</label>
+						)}
 					</div>
 				</div>
 			</div>
@@ -493,17 +516,17 @@ const ProfileSettings: React.FC = () => {
 									borderRadius: "8px",
 								}}
 							>
-								<MenuItem value="San Francisco, CA">San Francisco, CA</MenuItem>
-								<MenuItem value="New York, NY">New York, NY</MenuItem>
-								<MenuItem value="Los Angeles, CA">Los Angeles, CA</MenuItem>
-								<MenuItem value="Chicago, IL">Chicago, IL</MenuItem>
+								{isClient ? [
+									"San Francisco, CA", "New York, NY", "Los Angeles, CA", "Chicago, IL",
+								].map((location) => <MenuItem key={location} value={location}>{location}</MenuItem>) :
+									countries.map((country) => <MenuItem key={country.name} value={country.name}>{country.name}</MenuItem>)}
 								{profileData.location &&
-									![
+									!(isClient ? [
 										"San Francisco, CA",
 										"New York, NY",
 										"Los Angeles, CA",
 										"Chicago, IL",
-									].includes(profileData.location) && (
+									] : countries.map((country) => country.name)).includes(profileData.location) && (
 										<MenuItem value={profileData.location}>
 											{profileData.location}
 										</MenuItem>

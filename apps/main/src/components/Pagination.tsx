@@ -20,7 +20,8 @@ const Pagination: React.FC<PaginationProps> = ({
     if (total <= 7) {
       for (let i = 1; i <= total; i++) pages.push(i);
     } else {
-      if (current > 4) pages.push(1, "...");
+      pages.push(1);
+      if (current > 4) pages.push("...");
       for (
         let i = Math.max(2, current - 2);
         i <= Math.min(total - 1, current + 2);
@@ -29,7 +30,7 @@ const Pagination: React.FC<PaginationProps> = ({
         pages.push(i);
       }
       if (current < total - 3) pages.push("...", total);
-      else if (current < total - 1) pages.push(total);
+      else pages.push(total);
     }
     return pages;
   };

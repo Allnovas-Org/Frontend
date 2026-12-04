@@ -18,6 +18,7 @@ export interface AuthUser {
 	gender?: string;
 	country?: string;
 	profile_picture?: string | null;
+	profile_completed?: boolean;
 }
 
 // Login
@@ -276,4 +277,5 @@ export const toAuthUser = (user: CurrentUserResponse) => ({
 	dateOfBirth: user.date_of_birth,
 	gender: user.gender,
 	country: user.country,
+	profileCompleted: user.profile_completed,
 });

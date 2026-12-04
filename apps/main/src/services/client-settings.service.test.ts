@@ -5,10 +5,12 @@ import {
 	changeClientPassword,
 	clientTimezones,
 	getClientSettings,
+	getFreelancerSettings,
 	getClientSessions,
 	getClientSettingsPhoto,
 	revokeClientSession,
 	updateClientSettings,
+	updateFreelancerSettings,
 	uploadClientSettingsPhoto,
 } from "./client-settings.service";
 
@@ -18,6 +20,17 @@ test("settings use authenticated self-service API and forward cancellation", asy
 	await getClientSettings(signal);
 	assert.equal(get.mock.calls[0].arguments[0], "/client/settings/");
 	assert.equal(get.mock.calls[0].arguments[1]?.signal, signal);
+});
+
+test("freelancer preferences use their own authenticated settings endpoint", async (t) => {
+	const get = t.mock.method(api, "get", async () => ({ data: {} }));
+	const patch = t.mock.method(api, "patch", async () => ({ data: {} }));
+	const signal = new AbortController().signal;
+	const preferences = { theme: "Dark", language: "English", timezone: "UTC", showOnlineStatus: true, allowProfileSearch: true };
+	await getFreelancerSettings(signal);
+	await updateFreelancerSettings({ preferences });
+	assert.deepEqual(get.mock.calls[0].arguments, ["/freelance/settings/", { signal }]);
+	assert.deepEqual(patch.mock.calls[0].arguments, ["/freelance/settings/", { preferences }]);
 });
 
 test("settings updates send complete sections and password changes use backend field names", async (t) => {

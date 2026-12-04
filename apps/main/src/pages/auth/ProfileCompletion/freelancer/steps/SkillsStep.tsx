@@ -1,31 +1,75 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { profileCompletionsSkills } from "../../../../../utils/profile-completion-data";
+import {
+	getFreelancerSkills,
+	saveFreelancerSkills,
+} from "../../../../../services/freelancer-onboarding.service";
+import { ClassificationFields } from "../../../../personalInfoSettings/Skills/ProfessionalClassifications";
+import { useProfessionalClassifications } from "../../../../../hooks/useProfessionalClassifications";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
+import type { FreelancerOnboardingStepProps } from "./types";
 
-const SkillsStep = () => {
+const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
 	const [selectedSkill, setSelectedSkill] = useState("");
-	const [skills, setSkills] = useState<string[]>(["Video Editing & Animation"]);
-	const [experience, setExperience] = useState("Intermediate (2-5 years)");
-
-	const currentCategory = profileCompletionsSkills.find(
-		(cat) => cat.name === selectedSkill || skills.includes(cat.name),
-	);
-
-	const specializationOptions = currentCategory ? currentCategory.subs : [];
+	const [skills, setSkills] = useState<string[]>([]);
+	const [experience, setExperience] = useState("Entry Level (0-2 years)");
+	const [savedYears, setSavedYears] = useState<number | null>(null);
+	const [experienceChanged, setExperienceChanged] = useState(false);
+	const [isLoaded, setIsLoaded] = useState(false);
+	const [specializationInput, setSpecializationInput] = useState("");
+	const { query: classificationQuery, value: classifications, setValue: setClassifications, save: saveClassifications } = useProfessionalClassifications();
 
 	const [selectedSpecializations, setSelectedSpecializations] = useState<
 		string[]
 	>([]);
 
-	const toggleSpecialization = (spec: string) => {
-		if (selectedSpecializations.includes(spec)) {
-			setSelectedSpecializations(
-				selectedSpecializations.filter((s) => s !== spec),
-			);
-		} else {
-			setSelectedSpecializations([...selectedSpecializations, spec]);
-		}
-	};
+	useEffect(() => {
+		let active = true;
+		getFreelancerSkills()
+			.then((saved) => {
+				if (!active) return;
+				setSkills(saved.skills);
+				setSelectedSpecializations(saved.specialization);
+				setSavedYears(saved.years_of_experience);
+				setExperienceChanged(false);
+				setExperience(
+					saved.years_of_experience < 2
+						? "Entry Level (0-2 years)"
+						: saved.years_of_experience < 5
+							? "Intermediate (2-5 years)"
+							: "Expert (5+ years)",
+				);
+				setIsLoaded(true);
+			})
+			.catch((error) => {
+				if (active) onError(getApiErrorMessage(error, "Could not load your saved skills."));
+			});
+		return () => {
+			active = false;
+		};
+	}, [onError]);
+
+	const save = useCallback(async () => {
+		if (!isLoaded) throw new Error("Your saved skills are still loading.");
+		if (!classificationQuery.isSuccess) throw new Error("Could not load your saved professional categories.");
+		const yearsOfExperience = !experienceChanged && savedYears !== null
+			? savedYears
+			: experience.startsWith("Entry")
+				? 0
+				: experience.startsWith("Intermediate")
+					? 3
+					: 5;
+		await saveFreelancerSkills({
+			skills,
+			years_of_experience: yearsOfExperience,
+			specialization: selectedSpecializations,
+		});
+		await saveClassifications(classifications);
+	}, [experience, experienceChanged, isLoaded, savedYears, selectedSpecializations, skills, classificationQuery.isSuccess, classifications, saveClassifications]);
+
+	useEffect(() => {
+		registerSave(1, save);
+	}, [registerSave, save]);
 
 	return (
 		<div>
@@ -38,22 +82,20 @@ const SkillsStep = () => {
 			<div className="mb-6 max-lg:text-sm">
 				<label className="block font-medium mb-3">Your Skills</label>
 				<div className="flex gap-3">
-					<select
+					<input
 						value={selectedSkill}
 						onChange={(e) => setSelectedSkill(e.target.value)}
+						placeholder="Type a technical skill"
+						maxLength={100}
 						className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
-					>
-						<option value="">Select a skill category</option>
-						{profileCompletionsSkills.map((cat) => (
-							<option key={cat.name} value={cat.name}>
-								{cat.name}
-							</option>
-						))}
-					</select>
+					/>
 					<button
+						type="button"
 						onClick={() => {
-							if (selectedSkill && !skills.includes(selectedSkill)) {
-								setSkills([...skills, selectedSkill]);
+							const skill = selectedSkill.trim();
+							if (skill && !skills.includes(skill)) {
+								setSkills([...skills, skill]);
+								setSelectedSkill("");
 							}
 						}}
 						className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg font-semibold hover:bg-[#5a0b92]"
@@ -84,7 +126,10 @@ const SkillsStep = () => {
 				<label className="block lg:font-medium mb-3">Years of Experience</label>
 				<select
 					value={experience}
-					onChange={(e) => setExperience(e.target.value)}
+					onChange={(e) => {
+						setExperience(e.target.value);
+						setExperienceChanged(true);
+					}}
 					className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 				>
 					<option>Entry Level (0-2 years)</option>
@@ -96,22 +141,13 @@ const SkillsStep = () => {
 			{/* Specialization Areas */}
 			<div>
 				<label className="block font-medium mb-3">Specialization Areas</label>
-				<div className="grid lg:grid-cols-4 max-md:grid-cols-2 grid-cols-3 gap-3">
-					{specializationOptions.map((spec) => (
-						<label
-							key={spec}
-							className="flex items-center gap-2 cursor-pointer"
-						>
-							<input
-								type="checkbox"
-								checked={selectedSpecializations.includes(spec)}
-								onChange={() => toggleSpecialization(spec)}
-								className="w-4 h-4 text-[#6A0DAD] border-gray-300 rounded focus:ring-[#6A0DAD]"
-							/>
-							<span className="text-sm">{spec}</span>
-						</label>
-					))}
-				</div>
+				<div className="flex flex-wrap gap-2 mb-3">{selectedSpecializations.map((spec) => <span key={spec} className="px-4 py-2 bg-purple-100 text-[#6A0DAD] rounded-full text-sm">{spec} <button type="button" aria-label={`Remove ${spec}`} onClick={() => setSelectedSpecializations(selectedSpecializations.filter((item) => item !== spec))}>×</button></span>)}</div>
+				<div className="flex gap-3"><input value={specializationInput} maxLength={100} onChange={(event) => setSpecializationInput(event.target.value)} placeholder="Type a specialization" className="flex-1 px-4 py-3 border border-gray-300 rounded-lg" /><button type="button" className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg" onClick={() => { const item = specializationInput.trim(); if (item && !selectedSpecializations.includes(item)) { setSelectedSpecializations([...selectedSpecializations, item]); setSpecializationInput(""); } }}>+</button></div>
+			</div>
+			<div className="mt-8">
+				{classificationQuery.isPending && <p role="status">Loading professional categories...</p>}
+				{classificationQuery.isError && <p role="alert" className="text-red-600">Could not load your saved categories. <button type="button" className="underline" onClick={() => void classificationQuery.refetch()}>Retry</button></p>}
+				{classificationQuery.isSuccess && <ClassificationFields value={classifications} onChange={setClassifications} />}
 			</div>
 		</div>
 	);

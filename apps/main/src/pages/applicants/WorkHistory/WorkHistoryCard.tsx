@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { Calendar, Clock, Star } from 'lucide-react';
 
 interface WorkHistoryCardProps {
-  id: number;
+  id: string | number;
   title: string;
   category: string;
-  status: 'Completed' | 'Active' | 'Pending';
+  status: 'Completed' | 'Active' | 'Offered' | 'Declined' | 'Cancelled' | 'Completion requested';
   price: string;
   client: string;
-  rating: number;
+  rating: number | null;
   description: string;
   tools: string[];
   duration: string;
@@ -102,10 +102,10 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
             <span className="w-2 h-2 bg-green-500 rounded-full"></span>
             <span className="text-sm text-gray-600">{client}</span>
           </div>
-          <div className="flex items-center gap-1">
+          {rating !== null && <div className="flex items-center gap-1">
             {renderStars(rating)}
             <span className="text-sm text-amber-500 ml-1">{rating}/5</span>
-          </div>
+          </div>}
         </div>
 
         {/* Description */}

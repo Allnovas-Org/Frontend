@@ -1,11 +1,12 @@
 import React, { useState, useRef } from "react";
 import ActivitiesDrawer from "../pages/applicants/ActivitiesDrawer";
 import { NavLink } from "react-router-dom";
-import { Bell, UserRound, Plane, Settings } from "lucide-react";
+import { Bell } from "lucide-react";
 import Logo from "../assets/AllNova black 2 (1).png";
-import user from "../assets/applicants/user.png";
 import UserDropdown from "../pages/applicants/UserDropdown";
 import { useAuthStore } from "../store/useAuthStore";
+import { useFreelancerPhoto } from "../hooks/useFreelancerPhoto";
+import { useNotificationCount } from "../hooks/useNotifications";
 
 const navLinks = [
 	{ name: "Find Jobs", path: "/applicants" },
@@ -17,141 +18,31 @@ const navLinks = [
 
 const ApplicantsNavbar: React.FC = () => {
 	const currentUser = useAuthStore((s) => s.user);
+	const unread = useNotificationCount();
+	const { photo } = useFreelancerPhoto(currentUser?.userType === "Freelancer" ? currentUser.id : undefined);
+	const initials = `${currentUser?.firstName?.[0] || ""}${currentUser?.lastName?.[0] || ""}`.toUpperCase() || "?";
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+	const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 	const [drawerVisible, setDrawerVisible] = useState(false);
 	const userBtnRef = useRef<HTMLButtonElement>(null);
-
-	// Example activities data
-	// Notification data with timestamp
-	type Notification = {
-		id: string;
-		icon: React.ReactNode;
-		title: string;
-		subtitle: string;
-		timestamp: Date;
-	};
-
-	const notifications: Notification[] = [
-		{
-			id: "1",
-			icon: (
-				<span className="w-8 h-8 flex items-center justify-center rounded-full border border-red-200 ">
-					<UserRound className="w-5 h-5 text-red-500" />
-				</span>
-			),
-			title: "System Alert",
-			subtitle:
-				"A recent sign-in to your Allnova account(cc6a4272) from an unknown device or browser.",
-			timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-		},
-		{
-			id: "2",
-			icon: (
-				<span className="w-8 h-8 flex items-center justify-center rounded-full border border-blue-200 ">
-					<Plane className="w-5 h-5 text-blue-500" />
-				</span>
-			),
-			title: "System",
-			subtitle:
-				"Your proposal for UI/UX designer needed for simple design task was viewed",
-			timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5 hours ago
-		},
-		{
-			id: "3",
-			icon: (
-				<span className="w-8 h-8 flex items-center justify-center rounded-full border border-green-200 ">
-					<Settings className="w-5 h-5 text-green-500" />
-				</span>
-			),
-			title: "System maintenance",
-			subtitle: "Scheduled maintenance will occur from 2-4AM.",
-			timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000), // 12 hours ago
-		},
-		{
-			id: "4",
-			icon: (
-				<span className="w-8 h-8 flex items-center justify-center rounded-full border border-green-200 ">
-					<Settings className="w-5 h-5 text-green-500" />
-				</span>
-			),
-			title: "System maintenance",
-			subtitle: "Scheduled maintenance will occur from 2-4AM.",
-			timestamp: new Date(Date.now() - 30 * 60 * 60 * 1000), // 30 hours ago (Yesterday)
-		},
-	];
-
-	// Helper to group notifications by Today/Yesterday etc
-	function groupNotificationsByDate(
-		notifications: Notification[],
-	): Record<string, Notification[]> {
-		const today = new Date();
-		const yesterday = new Date();
-		yesterday.setDate(today.getDate() - 1);
-		function isSameDay(d1: Date, d2: Date): boolean {
-			return (
-				d1.getFullYear() === d2.getFullYear() &&
-				d1.getMonth() === d2.getMonth() &&
-				d1.getDate() === d2.getDate()
-			);
-		}
-		const grouped: Record<string, Notification[]> = {
-			Today: [],
-			Yesterday: [],
-		};
-		notifications.forEach((n: Notification) => {
-			if (isSameDay(n.timestamp, today)) {
-				grouped.Today.push(n);
-			} else if (isSameDay(n.timestamp, yesterday)) {
-				grouped.Yesterday.push(n);
-			}
-		});
-		return grouped;
-	}
-
-	// Helper to get "x hours ago"
-	function getTimeAgo(date: Date): string {
-		const now = new Date();
-		const diffMs = now.getTime() - date.getTime();
-		const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-		return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
-	}
-
-	// Prepare activities for ActivitiesDrawer
-	type Activity = {
-		id: string;
-		icon: React.ReactNode;
-		title: string;
-		subtitle: string;
-		time: string;
-	};
-	const activities: Record<string, Activity[]> = {};
-	const grouped = groupNotificationsByDate(notifications);
-	Object.entries(grouped).forEach(([key, arr]) => {
-		activities[key] = arr.map((n: Notification) => ({
-			id: n.id,
-			icon: n.icon,
-			title: n.title,
-			subtitle: n.subtitle,
-			time: getTimeAgo(n.timestamp),
-		}));
-	});
+	const mobileUserBtnRef = useRef<HTMLButtonElement>(null);
 
 	const toggleMobileMenu = () => setIsMobileMenuOpen((v) => !v);
 	const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
 	const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-		`transition-colors duration-200 ${
+		`relative inline-flex items-center py-2 font-medium transition-colors duration-200 ${
 			isActive
-				? "text-red-800 font-bold"
-				: "text-gray-700 hover:text-[#FF5E60] font-semibold"
+				? "text-[#6A0DAD] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:rounded-full after:bg-[#6A0DAD]"
+				: "text-gray-700 hover:text-[#6A0DAD]"
 		}`;
 	const mobileNavLinkClass = ({ isActive }: { isActive: boolean }) =>
-		`block py-3 px-4 transition-colors duration-200 ${
+		`block py-3 px-4 rounded-lg text-[15px] transition-colors duration-200 ${
 			isActive
-				? "text-red-900 font-semibold bg-red-50"
-				: "text-gray-700 hover:text-[#F05658] hover:bg-gray-50"
+				? "text-[#6A0DAD] font-medium bg-purple-50"
+				: "text-gray-700 font-medium hover:text-[#6A0DAD] hover:bg-purple-50"
 		}`;
 
 	// Handle drawer open/close with animation
@@ -175,10 +66,10 @@ const ApplicantsNavbar: React.FC = () => {
 				</div>
 				{/* Center Nav Links */}
 				<div className="flex">
-					<ul className="flex space-x-10 items-center text-semibold">
+					<ul className="flex gap-7 xl:gap-9 items-center text-[15px] font-medium">
 						{navLinks.map((link) => (
 							<li key={link.name}>
-								<NavLink to={link.path} className={navLinkClass}>
+								<NavLink to={link.path} end={link.path === "/applicants"} className={navLinkClass}>
 									{link.name}
 								</NavLink>
 							</li>
@@ -196,6 +87,7 @@ const ApplicantsNavbar: React.FC = () => {
 						style={{ position: "relative", zIndex: 52 }}
 					>
 						<Bell className="w-4 h-4 text-gray-500" />
+						{Boolean(unread.data) && <span className="absolute -top-1 -right-1 rounded-full bg-red-500 px-1 text-[10px] text-white">{unread.data}</span>}
 					</button>
 					{/* User Dropdown */}
 					<button
@@ -206,31 +98,19 @@ const ApplicantsNavbar: React.FC = () => {
 						aria-label="Open user menu"
 						style={{ position: "relative", zIndex: 51 }}
 					>
-						<img
-							src={currentUser?.avatar || user}
-							alt={
-								currentUser
-									? `${currentUser.firstName} ${currentUser.lastName}`
-									: "User"
-							}
-							className="w-8 h-8 rounded-full object-cover border border-gray-300"
-						/>
+						{photo ? <img src={photo} alt="" className="w-8 h-8 rounded-full object-cover border border-gray-300" /> :
+							<span className="w-8 h-8 rounded-full border border-gray-300 bg-gray-100 flex items-center justify-center text-xs text-gray-700">{initials}</span>}
 					</button>
 					<UserDropdown
 						open={isDropdownOpen}
 						anchorRef={userBtnRef}
 						onClose={() => setIsDropdownOpen(false)}
+						avatarSrc={photo}
+						avatarFallback={initials}
 					/>
-					{/* Activities Drawer Sidebar */}
-					{drawerVisible && (
-						<ActivitiesDrawer
-							open={isDrawerOpen}
-							onClose={() => setIsDrawerOpen(false)}
-							activities={activities}
-						/>
-					)}
 				</div>
 			</nav>
+			{drawerVisible && <ActivitiesDrawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />}
 
 			{/* Mobile Navigation */}
 			<nav className="lg:hidden flex justify-between items-center px-4 py-3 bg-[#F056581A]">
@@ -261,19 +141,23 @@ const ApplicantsNavbar: React.FC = () => {
 					<img src={Logo} alt="AllNova Logo" className="h-10 w-auto" />
 				</div>
 				{/* User - RIGHT */}
+				<div className="flex items-center gap-3">
+				<button type="button" className="relative w-8 h-8 flex items-center justify-center rounded-full border border-input bg-white" aria-label="Open activities drawer" onClick={() => setIsDrawerOpen(true)}>
+					<Bell className="w-4 h-4 text-gray-500" />
+					{Boolean(unread.data) && <span className="absolute -top-1 -right-1 rounded-full bg-red-500 px-1 text-[10px] text-white">{unread.data}</span>}
+				</button>
 				<button
 					type="button"
 					className="focus:outline-none"
-					ref={userBtnRef}
-					onClick={() => setIsDropdownOpen((v) => !v)}
+					ref={mobileUserBtnRef}
+					onClick={() => setIsMobileDropdownOpen((v) => !v)}
 					aria-label="Open user menu"
 				>
-					<img
-						src={currentUser?.avatar || user}
-						alt={currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "User"}
-						className="w-8 h-8 rounded-full object-cover border border-gray-300"
-					/>
+					{photo ? <img src={photo} alt="" className="w-8 h-8 rounded-full object-cover border border-gray-300" /> :
+						<span className="w-8 h-8 rounded-full border border-gray-300 bg-gray-100 flex items-center justify-center text-xs text-gray-700">{initials}</span>}
 				</button>
+				<UserDropdown open={isMobileDropdownOpen} anchorRef={mobileUserBtnRef} onClose={() => setIsMobileDropdownOpen(false)} avatarSrc={photo} avatarFallback={initials} />
+				</div>
 			</nav>
 
 			{/* Mobile Menu Dropdown */}
@@ -288,6 +172,7 @@ const ApplicantsNavbar: React.FC = () => {
 							<li key={link.name}>
 								<NavLink
 									to={link.path}
+									end={link.path === "/applicants"}
 									className={mobileNavLinkClass}
 									onClick={closeMobileMenu}
 								>

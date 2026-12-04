@@ -1,19 +1,10 @@
-import React, { useEffect, useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
 import { SavedJobsContext } from "../../store/SavedJobsContext";
-import { InfoBadge } from "./help";
-import { SectionTitle, DescriptionList } from "./help";
+import { DescriptionList } from "./help";
 import Badge from "./Badge";
 import { Job } from "../../types";
-import ReviewStars from "./ReviewStars";
-import JobApplicationPanel from "./JobApplicationPanel";
 import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobResponsibilities";
-
-import {
-  ChevronLeftIcon,
-  HeartIcon,
-  BackArrowIcon,
-} from "../../assets/applicants/customIcons";
+import { ArrowLeft, ArrowRight, X, Wallet, CalendarDays, Users, FileText, ListChecks, Layers, Heart, BriefcaseBusiness } from "lucide-react";
 
 export interface JobSidebarProps {
   job: Job;
@@ -29,285 +20,82 @@ const JobSidebar: React.FC<JobSidebarProps> = ({
   onApplyNow,
 }) => {
   const [visible, setVisible] = useState(open);
-  const [showApplicationPanel, setShowApplicationPanel] = useState(false);
   const savedJobsContext = useContext(SavedJobsContext);
   if (!savedJobsContext) {
     throw new Error("SavedJobsContext is not provided");
   }
-  const { addJob, savedJobs } = savedJobsContext as {
-    addJob: (job: Job) => void;
-    savedJobs: Job[];
-  };
-  const navigate = useNavigate();
+  const { error, pendingJobId, toggleSavedJob } = savedJobsContext;
+  const responsibilityText = getResponsibilityText(job.responsibilities);
+  const responsibilityItems = getResponsibilityItems(job.responsibilities);
+  const skills = job.skills || [];
 
   useEffect(() => {
-    if (!open && visible) {
-      setTimeout(() => setVisible(false), 300); // match animation duration
+    if (open) {
+      setVisible(true);
+      return;
     }
-  }, [open, visible]);
-
-  // Show sidebar immediately when open
-  useEffect(() => {
-    if (open) setVisible(true);
+    const timeout = window.setTimeout(() => setVisible(false), 300);
+    return () => window.clearTimeout(timeout);
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
 
   if (!visible) return null;
 
-  // Example data for right column (replace with real job data as needed)
-  const qualifications =
-    Array.isArray(job.qualifications) && job.qualifications.length > 0
-      ? job.qualifications
-      : [
-          "Bachelor's degree in Computer Science or related field",
-          "2+ years experience in frontend development",
-          "Proficiency in React and JavaScript",
-        ];
-  const responsibilityText = getResponsibilityText(job.responsibilities);
-  const responsibilityItems = getResponsibilityItems(job.responsibilities);
-  const skills = job.skills || ["React", "JavaScript", "CSS", "HTML", "Git"];
-
   return (
-    <div className='fixed inset-0 z-50 flex justify-end items-center'>
-      {showApplicationPanel && (
-        <JobApplicationPanel onClose={() => setShowApplicationPanel(false)} />
-      )}
-      {/* Overlay */}
-      <div
-        className='absolute inset-0 bg-black opacity-0'
-        onClick={onClose}
-        style={{ cursor: "pointer" }}
-      />
-      {/* Sidebar: 2-column layout */}
-      <div
-        className={`relative bg-white shadow-xl w-full max-w-3xl h-full flex overflow-y-auto hide-scrollbar py-8 ${
-          open ? "animate-slideInRight" : "animate-slideOutRight"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Sidebar header with back arrow */}
-        <div
-          className='absolute top-6 left-6 z-10 flex items-center gap-2 cursor-pointer'
-          onClick={onClose}
-        >
-          <BackArrowIcon className='w-6 h-6 text-gray-500 hover:text-gray-700 transition' />
-        </div>
-        {/* Left column: Job details (2/3) */}
-        <div className='flex-2 w-2/3 p-8 flex flex-col relative'>
-          {/* Vertical divider */}
-          <div
-            className='absolute top-0 right-0 bottom-0 w-px bg-gray-200'
-            style={{ height: "100%" }}
-          />
-          <div className='flex items-center justify-between mb-4 flex-wrap gap-y-2'>
-            <span className='font-bold text-xl text-heading mr-4'>
-              {job.position}
-            </span>
-            <div className='flex gap-1 mb-4 justify-center'>
-              {job.badges.map((badge, idx) => (
-                <Badge key={idx} type={badge.type} value={badge.value} />
-              ))}
+    <div className='fixed inset-0 z-50 flex justify-end'>
+      <button type='button' tabIndex={-1} className='absolute inset-0 bg-[#21152b]/40' onClick={onClose} aria-label='Close job details' />
+      <div role='dialog' aria-label='Job details' className={`relative bg-white shadow-2xl w-full max-w-[900px] h-full flex flex-col ${open ? "animate-slideInRight" : "animate-slideOutRight"}`}>
+        <header className='shrink-0 flex items-center justify-between border-b border-[#eee9f1] px-5 sm:px-8 py-4'>
+          <button type='button' onClick={onClose} className='flex items-center gap-2 text-sm text-[#650b83] hover:underline'><ArrowLeft className='w-4 h-4' /> Back to jobs</button>
+          <button type='button' onClick={onClose} aria-label='Close panel' className='p-2 rounded-lg text-gray-500 hover:bg-[#f5edf9]'><X className='w-5 h-5' /></button>
+        </header>
+        <div className='flex-1 min-h-0 overflow-y-auto px-5 sm:px-8 py-6'>
+          <div className='flex items-start gap-4'>
+            <div className='w-12 h-12 shrink-0 rounded-xl bg-[#f2e8f8] text-[#650b83] flex items-center justify-center'><BriefcaseBusiness className='w-6 h-6' strokeWidth={1.6} /></div>
+            <div className='min-w-0'>
+              <h2 className='text-xl sm:text-2xl font-semibold text-heading break-words'>{job.position}</h2>
+              {job.category && <p className='text-sm text-gray-500 mt-1'>{job.category}</p>}
+              <div className='flex flex-wrap gap-2 mt-3'>{job.badges.map((badge, index) => <Badge key={`${badge.type}-${index}`} type={badge.type} value={badge.value} />)}</div>
             </div>
           </div>
-          <div className='border-t border-gray-200 my-3' />
-          {/* About the role */}
-          <SectionTitle>About the Role</SectionTitle>
-          <div className='mb-4 text-text text-base'>{job.description}</div>
-          {(responsibilityText || responsibilityItems.length > 0) && (
-            <>
-              <SectionTitle>Responsibilities</SectionTitle>
-              {responsibilityText ? (
-                <p className='mb-4 text-sm text-text whitespace-pre-wrap'>{responsibilityText}</p>
-              ) : (
-                <DescriptionList items={responsibilityItems} />
-              )}
-            </>
-          )}
-          {/* Qualifications */}
-          <SectionTitle>Qualifications</SectionTitle>
-          <DescriptionList items={qualifications} />
-          {/* Required Skills */}
-          <SectionTitle>Required Skills</SectionTitle>
-          <div className='flex flex-wrap gap-2 mt-2 mb-4'>
-            {skills.map((skill: string, idx: number) => (
-              <InfoBadge key={idx}>{skill}</InfoBadge>
+          <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 my-6'>
+            {[{ Icon: Wallet, label: "Project budget", value: job.price }, { Icon: CalendarDays, label: "Duration", value: job.delivery || "Not specified" }, { Icon: Users, label: "Applicants", value: job.applicants }].map(({ Icon, label, value }) => (
+              <div key={label} className='rounded-xl border border-[#eee9f1] bg-[#faf8fc] p-4 min-w-0'>
+                <Icon className='w-5 h-5 text-[#650b83] mb-2' strokeWidth={1.7} />
+                <p className='text-xs text-gray-500'>{label}</p><p className='mt-1 text-sm font-medium text-heading break-words'>{value}</p>
+              </div>
             ))}
           </div>
-          {/* Action buttons */}
-          <div className='flex gap-3 mt-4'>
-            <button
-              className='bg-primary text-sm items-center text-white px-5 py-2 rounded-lg font-semibold shadow hover:bg-primary-dark transition w-1/2'
-              onClick={onApplyNow}
-            >
-              Apply Now
-            </button>
-            <button
-              className={`flex items-center justify-center text-center text-sm gap-2 px-5 py-2 rounded-lg border border-primary font-semibold transition w-1/2 ${
-                savedJobs.some((j: Job) => j.id === job.id)
-                  ? "bg-primary text-white justify-center"
-                  : "text-primary"
-              }`}
-              onClick={() => {
-                if (!savedJobs.some((j: Job) => j.id === job.id)) {
-                  addJob(job);
-                }
-                setVisible(false);
-                setTimeout(() => navigate("/applicants/saved-jobs"), 300);
-              }}
-              disabled={savedJobs.some((j: Job) => j.id === job.id)}
-            >
-              {!savedJobs.some((j: Job) => j.id === job.id) && (
-                <img
-                  src='/images/applicants/archive.svg'
-                  alt='archive'
-                  className='w-5 h-5'
-                />
-              )}
-              {savedJobs.some((j: Job) => j.id === job.id) ? (
-                <span className='w-full text-center'>Saved</span>
-              ) : (
-                "Save Jobs"
-              )}
-            </button>
+          <div className='grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start'>
+            <main className='min-w-0 space-y-6'>
+              <section><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><FileText className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> About the role</h3><p className='text-sm leading-7 text-text whitespace-pre-wrap break-words'>{job.description}</p></section>
+              {(responsibilityText || responsibilityItems.length > 0) && <section className='border-t border-[#eee9f1] pt-5'><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><ListChecks className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> Responsibilities</h3>{responsibilityText ? <p className='text-sm leading-7 text-text whitespace-pre-wrap break-words'>{responsibilityText}</p> : <DescriptionList items={responsibilityItems} />}</section>}
+              {skills.length > 0 && <section className='border-t border-[#eee9f1] pt-5'><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><Layers className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> Required skills</h3><div className='flex flex-wrap gap-2'>{skills.map((skill, index) => <span key={`${skill}-${index}`} className='rounded-md border border-[#e9d9f1] bg-[#faf5fc] px-3 py-1.5 text-xs text-[#650b83] break-all'>{skill}</span>)}</div></section>}
+            </main>
+            <aside className='rounded-xl border border-[#eee9f1] bg-[#faf9fb] p-4 space-y-4 min-w-0'>
+              <h3 className='text-xs font-medium uppercase tracking-wide text-gray-500'>About the client</h3>
+              <div className='flex items-center gap-3'><span className='w-10 h-10 shrink-0 rounded-lg bg-[#f2e8f8] text-[#650b83] flex items-center justify-center font-medium'>{job.company.trim().charAt(0).toUpperCase() || "C"}</span><span className='text-sm font-medium text-heading break-words min-w-0'>{job.company}</span></div>
+              <div className='border-t border-[#eee9f1] pt-4 space-y-3'>
+                {job.category && <div><p className='text-xs text-gray-500'>Category</p><p className='text-sm mt-1 break-words'>{job.category}</p></div>}
+                {job.experience && <div><p className='text-xs text-gray-500'>Experience level</p><p className='text-sm mt-1'>{job.experience}</p></div>}
+              </div>
+              <div className='border-t border-[#eee9f1] pt-4'><p className='text-xs text-gray-500'>Project budget</p><p className='text-xl font-semibold text-[#650b83] mt-1 break-words'>{job.price}</p><p className='text-xs text-gray-500 leading-relaxed mt-3'>Payment preferences in a proposal do not create a contract or trigger a payment.</p></div>
+            </aside>
           </div>
         </div>
-        {/* Right column: Company info (1/3) */}
-        <div className='flex-1 w-1/3 px-5 mb-8 flex flex-col items-stretch justify-start'>
-          {/* Top: Company name, verified, logo */}
-          <div className='flex items-center justify-between mb-4'>
-            <div className='flex items-center gap-2'>
-              <span className='text-base text-heading font-semibold'>
-                {job.company}
-              </span>
-              {/* Verified icon */}
-              <span
-                className='inline-flex items-center justify-center '
-                style={{ width: 18, height: 18 }}
-              >
-                <img
-                  src='/images/applicants/verified.svg'
-                  alt='verified'
-                  className='w-4 h-4'
-                />
-              </span>
-            </div>
-            <img
-              src={job.logo}
-              alt={job.company}
-              className='w-10 h-10 rounded-xl'
-            />
+        <footer className='shrink-0 border-t border-[#eee9f1] bg-white px-5 sm:px-8 py-4'>
+          {error && <p className='mb-3 text-sm text-red-600' role='alert'>{error}</p>}
+          <div className='flex flex-col sm:flex-row gap-3'>
+            <button type='button' onClick={onApplyNow} className='flex-1 flex items-center justify-center gap-2 rounded-lg bg-[#650b83] hover:bg-[#4d0965] text-white px-5 py-3 text-sm font-medium transition-colors'>{job.applied ? "View proposal" : "Apply Now"}<ArrowRight className='w-4 h-4' /></button>
+            <button type='button' onClick={() => void toggleSavedJob(job.id, Boolean(job.hearted))} disabled={Boolean(pendingJobId)} aria-pressed={Boolean(job.hearted)} className='flex-1 flex items-center justify-center gap-2 rounded-lg border border-[#d8c4e4] text-[#650b83] hover:bg-[#faf5fc] px-5 py-3 text-sm font-medium disabled:opacity-50'><Heart className={`w-4 h-4 ${job.hearted ? "fill-[#650b83]" : ""}`} />{job.hearted ? "Remove saved job" : "Save job"}</button>
           </div>
-          {/* Founded & Location */}
-          <div className='mb-2'>
-            <span className='font-medium text-gray-700'>Founded</span>
-            <div className='text-sm text-gray-500 mt-1'>
-              {job.founded || "2012"}
-            </div>
-          </div>
-          <div className='mb-2'>
-            <span className='font-semibold text-gray-700'>Location</span>
-            <div className='text-sm text-gray-500 mt-1'>
-              {job.location || "Remote"}
-            </div>
-          </div>
-          {/* Border demarcation */}
-          <div className='border-t border-gray-200 my-3' />
-          {/* Other Information */}
-          <SectionTitle>Other Information</SectionTitle>
-          <div>
-            <div className='flex items-center gap-1 mb-2'>
-              <span
-                className='inline-flex items-center justify-center rounded-full bg-green-100'
-                style={{ width: 16, height: 16 }}
-              >
-                <img
-                  src='/images/applicants/tickcircle.svg'
-                  alt='tick-circle'
-                />
-              </span>
-              <span className='text-sm font-normal text-gray-700'>
-                Payment method verified
-              </span>
-            </div>
-            <div className='flex items-center gap-1 mb-2'>
-              <span
-                className='inline-flex items-center justify-center rounded-full bg-green-100'
-                style={{ width: 16, height: 16 }}
-              >
-                <img
-                  src='/images/applicants/tickcircle.svg'
-                  alt='tick-circle'
-                />
-              </span>
-              <span className='text-sm font-normal text-gray-700'>
-                Phone number/identity verified
-              </span>
-            </div>
-          </div>
-          {/* Reviews */}
-          <div className='mb-3.5'>
-            <div className='flex items-center gap-1 mb-0.5'>
-              <ReviewStars rating={job.rating || 4.5} max={5} />
-              <span className='text-xs text-gray-500'>{job.rating || 4.5}</span>
-            </div>
-            <span className='text-xs text-gray-400'>
-              {job.rating || 4.5} of {job.reviewCount || 10} reviews
-            </span>
-          </div>
-          {/* Jobs posted */}
-          <div className='mb-3.5 flex flex-col'>
-            <span className='font-medium mb-0.5 text-gray-700'>
-              15 jobs posted
-            </span>
-            <span className='text-sm text-gray-500 mt-1'>
-              100% hire rate, 1 open job
-            </span>
-          </div>
-          {/* Amount spent */}
-          <div className='mb-3.5 flex flex-col'>
-            <span className='font-medium mb-0.5 text-gray-700'>
-              $16k+ Spent
-            </span>
-            <span className='text-sm text-gray-500 mt-1'>Payment verified</span>
-          </div>
-          {/* Amount budget */}
-          <div className='mb-3.5 flex flex-col'>
-            <span className='font-medium mb-0.5 text-gray-700'>
-              $1,400 - $2,000
-            </span>
-            <span className='text-sm text-gray-500 mt-1'>
-              {job.amountBudget || "Budget"}
-            </span>
-          </div>
-
-          {/* Delivery period */}
-          <div className='mb-3.5 flex flex-col'>
-            <span className='font-medium mb-0.5 text-gray-700'>2-4 weeks</span>
-            <span className='text-sm text-gray-500 mt-1'>
-              {job.deliveryPeriod || "Delivery Timeline"}
-            </span>
-          </div>
-
-          {/* Services as tabs */}
-          <SectionTitle>Services</SectionTitle>
-          <div className='flex flex-wrap gap-2 mt-2 mb-4'>
-            {(
-              job.services || [
-                "Web Development",
-                "UI/UX Design",
-                "Consulting",
-                "Mobile Apps",
-                "Cloud Solutions",
-                "SEO",
-                "Branding",
-                "E-commerce",
-                "API Integration",
-                "Support & Maintenance",
-              ]
-            ).map((service: string, idx: number) => (
-              <InfoBadge key={idx}>{service}</InfoBadge>
-            ))}
-          </div>
-        </div>
+        </footer>
       </div>
     </div>
   );

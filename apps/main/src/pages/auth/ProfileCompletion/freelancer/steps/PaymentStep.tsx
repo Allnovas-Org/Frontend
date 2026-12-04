@@ -1,11 +1,54 @@
-import React, { useState } from "react";
-import { ChevronDown, DollarSign } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import {
+	getFreelancerRate,
+	saveFreelancerRate,
+} from "../../../../../services/freelancer-onboarding.service";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
+import type { FreelancerOnboardingStepProps } from "./types";
 
-const PaymentStep = () => {
-	const [hourlyRate, setHourlyRate] = useState("50");
-	const [currency, setCurrency] = useState("USD - US Dollar");
+const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
+	const [hourlyRate, setHourlyRate] = useState("");
+	const [currency, setCurrency] = useState("USD");
 	const [hoursPerWeek, setHoursPerWeek] = useState("");
 	const [responseTime, setResponseTime] = useState("");
+	const [isLoaded, setIsLoaded] = useState(false);
+
+	useEffect(() => {
+		let active = true;
+		getFreelancerRate()
+			.then((saved) => {
+				if (!active) return;
+				setHourlyRate(saved.rate ?? "");
+				setCurrency(saved.currency ?? "USD");
+				setHoursPerWeek(saved.availability);
+				setResponseTime(saved.response_time);
+				setIsLoaded(true);
+			})
+			.catch((error) => {
+				if (active) onError(getApiErrorMessage(error, "Could not load your saved rate."));
+			});
+		return () => {
+			active = false;
+		};
+	}, [onError]);
+
+	const save = useCallback(async () => {
+		if (!isLoaded) throw new Error("Your saved rate is still loading.");
+		if (!hourlyRate || !Number.isFinite(Number(hourlyRate)) || Number(hourlyRate) < 0) {
+			throw new Error("Enter a valid non-negative hourly rate.");
+		}
+		await saveFreelancerRate(
+			hourlyRate,
+			currency,
+			hoursPerWeek,
+			responseTime,
+		);
+	}, [currency, hourlyRate, hoursPerWeek, isLoaded, responseTime]);
+
+	useEffect(() => {
+		registerSave(5, save);
+	}, [registerSave, save]);
 
 	const availabilityOptions = [
 		"Less than 10 hours/week",
@@ -23,11 +66,11 @@ const PaymentStep = () => {
 	];
 
 	const currencies = [
-		"USD - US Dollar",
-		"EUR - Euro",
-		"GBP - British Pound",
-		"NGN - Nigerian Naira",
-		"CAD - Canadian Dollar",
+		{ code: "USD", label: "USD - US Dollar" },
+		{ code: "EUR", label: "EUR - Euro" },
+		{ code: "GBP", label: "GBP - British Pound" },
+		{ code: "NGN", label: "NGN - Nigerian Naira" },
+		{ code: "CAD", label: "CAD - Canadian Dollar" },
 	];
 
 	return (
@@ -36,6 +79,11 @@ const PaymentStep = () => {
 			<p className="text-gray-600 mb-8">
 				Set your rates and payment preferences
 			</p>
+			<div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+				Payout account setup is not available yet. This step saves your public
+				hourly rate and preferences only; it does not verify a bank or payment
+				account.
+			</div>
 
 			{/* Your Hourly Rate */}
 			<div className="mb-8">
@@ -49,13 +97,13 @@ const PaymentStep = () => {
 						</label>
 						<div className="relative">
 							<span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-								$
+								{currency}
 							</span>
 							<input
 								type="number"
 								value={hourlyRate}
 								onChange={(e) => setHourlyRate(e.target.value)}
-								placeholder="50"
+								placeholder="Enter your hourly rate"
 								className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 							/>
 						</div>
@@ -76,8 +124,8 @@ const PaymentStep = () => {
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
 							>
 								{currencies.map((curr) => (
-									<option key={curr} value={curr}>
-										{curr}
+									<option key={curr.code} value={curr.code}>
+										{curr.label}
 									</option>
 								))}
 							</select>

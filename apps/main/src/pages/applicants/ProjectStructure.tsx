@@ -1,32 +1,18 @@
-import React, { ChangeEvent } from "react";
-import { useFormik } from "formik";
+import React, { ChangeEvent, useContext } from "react";
 import { SectionTitle } from "./help";
-import { FormContext } from "../../store/FormContext";
+import { FormContext, FormValues } from "../../store/FormContext";
 import { Plus } from "lucide-react";
 
-const selectHowOptions = [
-  {
-    label: "Progress-Based Compensation",
-    subtext:
-      "Divide into key milestones, each representing a major phase of work. You’ll receive pay as each milestone is completed and approved.",
-  },
-  {
-    label: "Unified Project Payment",
-    subtext:
-      "Payment is rendered in full upon project completion and final delivery.",
-  },
-];
-
-const ProjectStructure: React.FC = () => {
-  const formik = React.useContext(FormContext)!;
+const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
+  const formik = useContext(FormContext);
+  if (!formik) throw new Error("FormContext is not provided");
   const duration = formik.values.duration || {
     compensated: false,
     unifiedPayment: false,
   };
   const formRows = formik.values.formRows;
-  // Calculate total amount from formRows
-  const totalAmount = formRows.reduce((sum: number, row: any) => {
-    const val = parseFloat(row.amount);
+  const totalAmount = formRows.reduce((sum, row) => {
+    const val = Number(row.amount);
     return sum + (isNaN(val) ? 0 : val);
   }, 0);
   const setduration = (how: typeof duration) =>
@@ -38,8 +24,12 @@ const ProjectStructure: React.FC = () => {
     setduration({ ...duration, [option]: !duration[option] });
   };
 
-  const handleFormChange = (idx: number, field: string, value: string) => {
-    const updated = formRows.map((row: any, i: number) =>
+  const handleFormChange = (
+    idx: number,
+    field: keyof FormValues["formRows"][number],
+    value: string,
+  ) => {
+    const updated = formRows.map((row, i) =>
       i === idx ? { ...row, [field]: value } : row
     );
     setFormRows(updated);
@@ -49,14 +39,14 @@ const ProjectStructure: React.FC = () => {
     setFormRows([...formRows, { description: "", dueDate: "", amount: "" }]);
   };
 
-  const removeFormRow = (idx: number) => {
-    setFormRows(formRows.filter((_: any, i: number) => i !== idx));
-  };
+  const removeFormRow = (idx: number) => setFormRows(formRows.filter((_, i) => i !== idx));
 
   return (
     <div className='p-4 border border-input rounded-lg'>
-      {/* Select how section */}
-      <SectionTitle>Select how you want to be paid</SectionTitle>
+      <SectionTitle>Payment preferences for this proposal</SectionTitle>
+      <p className='text-sm text-gray-600 mb-4'>
+        These are proposal terms only; the platform does not create a contract or process a payment.
+      </p>
       <div className='flex flex-col gap-4 mb-6'>
         <label className='flex items-start gap-3 p-3'>
           <input
@@ -70,9 +60,7 @@ const ProjectStructure: React.FC = () => {
               Progress-Based Compensation
             </span>
             <span className='text-sm text-gray-500'>
-              Divide into key milestones, each representing a major phase of
-              work. You’ll receive pay as each milestone is completed and
-              approved.
+              Propose phases and the amount associated with each phase.
             </span>
           </div>
         </label>
@@ -88,19 +76,17 @@ const ProjectStructure: React.FC = () => {
               Unified Project Payment
             </span>
             <span className='text-sm text-gray-500'>
-              Payment is rendered in full upon project completion and final
-              delivery.
+              Propose a single payment preference for the completed project.
             </span>
           </div>
         </label>
       </div>
 
-      {/* How many section */}
       <SectionTitle>
-        How many progress-based compensation level do you want to include?
+        Proposed compensation phases
       </SectionTitle>
       <div className='overflow-x-auto mb-6'>
-        {formRows.map((row: any, idx: number) => (
+        {formRows.map((row, idx) => (
           <div
             key={idx}
             className='grid grid-cols-[20px_2fr_1fr_1fr_1fr] gap-4 items-center mb-2'
@@ -158,7 +144,9 @@ const ProjectStructure: React.FC = () => {
               <label className='text-xs text-gray-500 mb-1'>Amount</label>
               <div className='relative w-full'>
                 <input
-                  type='text'
+                  type='number'
+                  min='0'
+                  step='0.01'
                   value={row.amount}
                   onChange={(e: ChangeEvent<HTMLInputElement>) =>
                     handleFormChange(idx, "amount", e.target.value)
@@ -167,7 +155,7 @@ const ProjectStructure: React.FC = () => {
                   className='border border-input rounded px-2 py-2 text-sm w-full pr-10'
                 />
                 <span className='absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none'>
-                  $0.00
+                  {currency || "Currency"}
                 </span>
               </div>
             </div>
@@ -210,19 +198,14 @@ const ProjectStructure: React.FC = () => {
           />
         </div>
         <div className='flex flex-col gap-2'>
-          <SectionTitle>Total price of project</SectionTitle>
+          <SectionTitle>Proposed total</SectionTitle>
           <span className='text-sm text-gray-500'>
-            This is a sum total of all the project-based compensation figures
-            you filled in.
-          </span>
-          <span className='text-xs text-gray-400'>
-            NB: The amount shown above does not include the agreed 10% policy
-            fee.
+            This total is calculated from the compensation phases above.
           </span>
         </div>
         <div className='flex items-center justify-end'>
           <span className='text-2xl font-medium text-gray-dark'>
-            $
+            {currency || "Currency"}{" "}
             {totalAmount.toLocaleString(undefined, {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,

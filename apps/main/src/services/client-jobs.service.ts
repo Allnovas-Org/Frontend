@@ -13,6 +13,8 @@ export interface ClientJob {
 	budget: string | null;
 	currency: string;
 	category: string;
+	professional_category?: number | null;
+	professional_subcategory?: number | null;
 	skills: unknown;
 	status: ClientJobStatus;
 	created_at: string;
@@ -29,6 +31,8 @@ export interface DraftJobPayload {
 	description: string;
 	responsibilities?: string;
 	category: string;
+	professional_category?: number | null;
+	professional_subcategory?: number | null;
 	skills: string[];
 	freelancers_needed: number | null;
 	budget_type: JobBudgetType | null;
@@ -181,9 +185,11 @@ export const getClientJobSummary = async (): Promise<ClientJobSummary> => {
 export const getClientJobs = async (
 	page: number,
 	status: ClientJobStatus | "",
+	search = "",
+	category = "",
 ): Promise<ClientJobPage> => {
 	const { data } = await api.get<ClientJobPage>("/client/jobs/", {
-		params: { page, page_size: 10, ...(status ? { status } : {}) },
+		params: { page, page_size: 10, ...(status ? { status } : {}), ...(search ? { search } : {}), ...(category ? { category } : {}) },
 	});
 	if (
 		!data ||
@@ -196,6 +202,14 @@ export const getClientJobs = async (
 		throw new Error("Could not read your job history.");
 	}
 	return { ...data, results: data.results.map(normalizeClientJob) };
+};
+
+export const getClientJobCategories = async (): Promise<string[]> => {
+	const { data } = await api.get<{ categories: string[] }>("/client/jobs/categories/");
+	if (!data || !Array.isArray(data.categories) || !data.categories.every((item) => typeof item === "string")) {
+		throw new Error("Could not read job categories.");
+	}
+	return data.categories;
 };
 
 export const getRecentClientJobs = async (): Promise<ClientJob[]> => {

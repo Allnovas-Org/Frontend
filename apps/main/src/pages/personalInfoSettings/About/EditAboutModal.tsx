@@ -10,27 +10,14 @@ type AvailabilityType =
   | "Freelance"
   | "Not Available";
 
-type ExperienceLevel =
-  | "Less than 1 years"
-  | "1-2 Years"
-  | "3-5 Years"
-  | "4-7 Years"
-  | "7-9 Years";
-
 type AboutMeFormData = {
   bio: string;
-  experience: ExperienceLevel | "";
+  experience: string;
   primaryRole: string;
+  shortBio: string;
   availability: AvailabilityType | "";
 };
 
-const EXPERIENCE_OPTIONS: ExperienceLevel[] = [
-  "Less than 1 years",
-  "1-2 Years",
-  "3-5 Years",
-  "4-7 Years",
-  "7-9 Years",
-];
 const AVAILABILITY_OPTIONS: AvailabilityType[] = [
   "Full-Time",
   "Part-Time",
@@ -43,36 +30,43 @@ export const EditAboutModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
   initialBio?: string;
-  onSave?: (values: AboutMeFormData) => void;
-}> = ({ isOpen, onClose, initialBio, onSave }) => {
+  initialTitle?: string;
+  initialShortBio?: string;
+  initialExperience?: number;
+  saveError?: string;
+  onSave?: (values: AboutMeFormData) => Promise<void>;
+}> = ({ isOpen, onClose, initialBio, initialTitle, initialShortBio, initialExperience = 0, saveError, onSave }) => {
   const CHARACTER_LIMIT = 1000;
 
   return (
     <Formik
       initialValues={{
         bio: initialBio || "",
-        experience: "",
-        primaryRole: "",
+        experience: String(initialExperience),
+        primaryRole: initialTitle || "",
+        shortBio: initialShortBio || "",
         availability: "",
       }}
+      enableReinitialize
       validationSchema={aboutMeSchema}
-      onSubmit={(values, { setSubmitting }) => {
-        setSubmitting(true);
-        if (onSave)
-          onSave({
+      onSubmit={async (values, { setSubmitting }) => {
+        try {
+          if (onSave) await onSave({
             ...values,
-            experience: values.experience as ExperienceLevel | "",
             availability: values.availability as AvailabilityType | "",
           });
-        setSubmitting(false);
+        } finally {
+          setSubmitting(false);
+        }
       }}
     >
-      {({ values }) => (
+      {({ values, isSubmitting }) => (
         <EditModal
           isOpen={isOpen}
           onClose={onClose}
           title='Edit About Me'
           subtitle='Tell clients who you are, what you do, and why they should hire you.'
+          saveDisabled={isSubmitting}
           onSave={() =>
             document
               .getElementById("aboutMeForm")
@@ -82,6 +76,7 @@ export const EditAboutModal: React.FC<{
           }
         >
           <Form id='aboutMeForm' className='space-y-6'>
+            {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
             <div className='space-y-2'>
               <label className='text-sm font-semibold text-gray-700'>
                 About Me
@@ -107,6 +102,12 @@ export const EditAboutModal: React.FC<{
               </div>
             </div>
 
+            <div className='space-y-2'>
+              <label className='text-sm font-semibold text-gray-700' htmlFor='shortBio'>Short bio (up to 20 words)</label>
+              <Field as='textarea' id='shortBio' name='shortBio' className='w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-purple-500' />
+              <ErrorMessage name='shortBio' component='div' className='text-xs text-red-500 mt-1' />
+            </div>
+
             <div className='space-y-4'>
               <h3 className='text-lg font-bold text-gray-900'>Quick Info</h3>
               <p className='text-xs text-gray-500'>
@@ -124,12 +125,12 @@ export const EditAboutModal: React.FC<{
                     name='experience'
                     className='w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-500 focus:ring-2 focus:ring-purple-500'
                   >
-                    <option value=''>select of experience</option>
-                    {EXPERIENCE_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
+                    {Array.from({ length: 71 }, (_, years) => (
+                      <option key={years} value={years}>
+                        {years} {years === 1 ? "year" : "years"}
                       </option>
                     ))}
+                    {initialExperience > 70 && <option value={initialExperience}>{initialExperience} years</option>}
                   </Field>
                   <ErrorMessage
                     name='experience'
@@ -162,6 +163,7 @@ export const EditAboutModal: React.FC<{
                   <Field
                     as='select'
                     name='availability'
+                    disabled
                     className='w-full rounded-lg border border-gray-300 p-2.5 text-sm text-gray-500 focus:ring-2 focus:ring-purple-500'
                   >
                     <option value=''>Select time</option>

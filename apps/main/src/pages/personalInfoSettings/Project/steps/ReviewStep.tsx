@@ -1,4 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+
+const ImagePreview = ({ file, title }: { file: File; title: string }) => {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+  return url ? <img src={url} alt={title} className='w-full h-36 object-cover rounded' /> : null;
+};
 
 interface ReviewStepValues {
   title: string;
@@ -56,11 +66,7 @@ const ReviewStep = ({ values }: ReviewStepProps) => (
           (img: { file: File; title: string }, idx: number) => (
             <div key={idx} className=' p-2 flex flex-col items-center'>
               {img.file && (
-                <img
-                  src={URL.createObjectURL(img.file)}
-                  alt={img.title}
-                  className='w-full h-36 object-cover rounded'
-                />
+                <ImagePreview file={img.file} title={img.title} />
               )}
               <div className='font-medium text-xs mb-1 text-left'>
                 {img.title}

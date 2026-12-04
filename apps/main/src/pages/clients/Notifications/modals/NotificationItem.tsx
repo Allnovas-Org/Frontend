@@ -18,6 +18,8 @@ interface NotificationItemProps {
 	onMarkAsRead?: (id: string) => void;
 	onArchive?: (id: string) => void;
 	onDelete?: (id: string) => void;
+	onOpen?: (id: string) => void;
+	compact?: boolean;
 }
 
 const NotificationItem: React.FC<NotificationItemProps> = ({
@@ -31,6 +33,8 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
 	onMarkAsRead,
 	onArchive,
 	onDelete,
+	onOpen,
+	compact = false,
 }) => {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const open = Boolean(anchorEl);
@@ -126,15 +130,15 @@ const NotificationItem: React.FC<NotificationItemProps> = ({
 
 	return (
 		<div
-			className={`relative bg-white rounded-lg p-4 mb-3 border-2 border-gray-100 hover:border-gray-200 transition-all cursor-pointer ${
-				!isRead ? "bg-blue-50/30" : ""
-			}`}
+			className={compact
+				? "relative rounded-lg p-2 hover:bg-gray-50 transition-colors"
+				: `relative bg-white rounded-lg p-4 mb-3 border-2 border-gray-100 hover:border-gray-200 transition-all cursor-pointer ${!isRead ? "bg-blue-50/30" : ""}`}
 		>
 			<div className="flex items-start gap-3">
 				{getIcon()}
 				<div className="flex-1 min-w-0">
 					<div className="flex items-center gap-2 mb-1">
-						<h3 className="font-semibold text-gray-900">{title}</h3>
+						<button type="button" className="font-semibold text-gray-900 text-left hover:underline" onClick={() => onOpen?.(id)}>{title}</button>
 						{isNew && (
 							<span className="px-2 py-0.5 bg-blue-500 text-white text-xs rounded-full">
 								New

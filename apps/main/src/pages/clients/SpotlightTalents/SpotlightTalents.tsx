@@ -10,20 +10,41 @@ import FreelancerCard from "../../../components/FreelancerCard";
 import FreelancerInformationOverlay from "./modals/FreelancerInformationOverlay";
 import { listTalents, type Talent } from "../../../services/talent.service";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useAuthStore } from "../../../store/useAuthStore";
+import { talentForOverlay, talentRate } from "../../../services/talent.service";
+import { useSavedTalent } from "./useSavedTalent";
+import { useTaxonomy } from "../../../hooks/useTaxonomy";
 
 const SpotlightTalents = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [search, setSearch] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
-    const [freelancers, setFreelancers] = useState<Talent[]>([]);
-    const [totalCount, setTotalCount] = useState(0);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [retry, setRetry] = useState(0);
+    const [category, setCategory] = useState<number>();
+    const [subcategory, setSubcategory] = useState<number>();
+    const taxonomy = useTaxonomy();
     const [selectedFreelancer, setSelectedFreelancer] =
         useState<Talent | null>(null);
-
+    const userId = useAuthStore((state) => state.user?.id);
+    const talents = useQuery({
+        queryKey: ["talents", userId, search, currentPage, ...(category || subcategory ? [category, subcategory] : [])],
+        queryFn: () => listTalents(search, currentPage, category, subcategory),
+        enabled: Boolean(userId),
+        retry: false,
+        staleTime: 0,
+    });
+    const saved = useSavedTalent();
+    const freelancers = talents.data?.results ?? [];
+    const totalCount = talents.data?.count ?? 0;
+    const loading = talents.isLoading;
+    const error = talents.isError ? "Unable to load freelancers." : "";
+    const toggleSave = (talent: Talent) => saved.mutate({ id: talent.id, saved: !talent.is_saved }, {
+        onSuccess: () => setSelectedFreelancer((current) =>
+            current?.id === talent.id ? { ...current, is_saved: !talent.is_saved } : current),
+    });
     const pageSize = 20;
+
+    useEffect(() => { setSelectedFreelancer(null); }, [userId]);
 
     useEffect(() => {
         const timer = window.setTimeout(() => {
@@ -34,54 +55,6 @@ const SpotlightTalents = () => {
         return () => window.clearTimeout(timer);
     }, [searchQuery]);
 
-    useEffect(() => {
-        let active = true;
-
-        setLoading(true);
-        setError("");
-
-        listTalents(search, currentPage)
-            .then((data) => {
-                if (!active) return;
-
-                setFreelancers(data.results);
-                setTotalCount(data.count);
-            })
-            .catch((failure) => {
-                if (!active) return;
-
-                setFreelancers([]);
-                setTotalCount(0);
-                setError(
-                    (failure as { message?: string }).message ||
-                    "Unable to load freelancers."
-                );
-            })
-            .finally(() => {
-                if (active) setLoading(false);
-            });
-
-        return () => {
-            active = false;
-        };
-    }, [search, currentPage, retry]);
-
-    const getRate = (talent: Talent): number | null => {
-        if (
-            talent.hourly_rate == null ||
-            !talent.hourly_rate.trim() ||
-            !talent.currency
-        ) {
-            return null;
-        }
-
-        const rate = Number(talent.hourly_rate);
-
-        return Number.isFinite(rate) && rate >= 0
-            ? rate
-            : null;
-    };
-
     return (
         <div className="min-h-screen bg-white">
             <div className="max-w-7xl mx-auto px-4 py-8 mb-4">
@@ -89,6 +62,13 @@ const SpotlightTalents = () => {
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
                     <div className="text-sm text-gray-600">
                         All freelancers
+                    </div>
+
+                    <div className="flex flex-wrap gap-3 mb-6">
+                        <select aria-label="Filter talents by category" disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setCurrentPage(1); }} className="border border-gray-200 rounded-lg px-4 py-2 text-sm"><option value="">All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+                        {category && <select aria-label="Filter talents by subcategory" value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setCurrentPage(1); }} className="border border-gray-200 rounded-lg px-4 py-2 text-sm"><option value="">All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
+                        {taxonomy.isPending && <span role="status" className="text-sm text-gray-500">Loading categories...</span>}
+                        {taxonomy.isError && <span role="alert" className="text-sm text-red-600">Could not load categories. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></span>}
                     </div>
 
                     <TextField
@@ -130,14 +110,12 @@ const SpotlightTalents = () => {
                     </p>
 
                     <div className="flex flex-wrap gap-3">
-                        <button
-                            type="button"
-                            disabled
-                            title="Job navigation will be connected separately"
-                            className="px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium disabled:opacity-60"
+                        <Link
+                            to="/clients/post-a-job"
+                            className="px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium"
                         >
                             Post a job
-                        </button>
+                        </Link>
 
                         <Link
                             to="/clients/saved-talents"
@@ -146,9 +124,16 @@ const SpotlightTalents = () => {
                             <Favorite sx={{ fontSize: 18 }} />
                             Saved Talents
                         </Link>
+                        <Link
+                            to="/clients/catalogue"
+                            className="px-6 py-2.5 bg-white border-2 border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition flex items-center gap-2"
+                        >
+                            Browse Services
+                        </Link>
                     </div>
                 </div>
 
+                {saved.isError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
                 {loading && (
                     <div className="flex flex-col items-center justify-center py-20 gap-4">
                         <CircularProgress size={30} />
@@ -169,9 +154,7 @@ const SpotlightTalents = () => {
 
                         <button
                             type="button"
-                            onClick={() =>
-                                setRetry((value) => value + 1)
-                            }
+                            onClick={() => void talents.refetch()}
                             className="px-5 py-2 bg-red-500 text-white rounded-lg"
                         >
                             Try again
@@ -213,8 +196,11 @@ const SpotlightTalents = () => {
                                             talent.profile_picture
                                         }
                                         skills={talent.skills}
-                                        hourlyRate={getRate(talent)}
+                                        hourlyRate={talentRate(talent)}
                                         currency={talent.currency}
+                                        isSaved={talent.is_saved}
+                                        saving={saved.isPending}
+                                        onToggleSave={() => toggleSave(talent)}
                                         onSeeMore={() =>
                                             setSelectedFreelancer(talent)
                                         }
@@ -252,34 +238,11 @@ const SpotlightTalents = () => {
                     onClose={() =>
                         setSelectedFreelancer(null)
                     }
-                    freelancer={{
-                        id: selectedFreelancer.id,
-currency: selectedFreelancer.currency,
-yearsOfExperience: selectedFreelancer.years_of_experience,
-skills: selectedFreelancer.skills,
-                        name: selectedFreelancer.full_name,
-                        title: selectedFreelancer.title,
-                        profileImage:
-                            selectedFreelancer.profile_picture || "",
-                        rating: Number.NaN,
-                        jobCount: Number.NaN,
-                        location:
-                            selectedFreelancer.country ||
-                            "Not specified",
-                        responseTime: "Not available",
-                        hourlyRate:
-                            getRate(selectedFreelancer) ??
-                            Number.NaN,
-                        jobsCompleted: Number.NaN,
-                        totalEarnings: Number.NaN,
-                        totalHours: Number.NaN,
-                        about:
-                            selectedFreelancer.bio ||
-                            selectedFreelancer.shbio ||
-                            "No biography provided.",
-                        certifications: [],
-                        isAvailable: false,
-                    }}
+                    freelancer={talentForOverlay(selectedFreelancer)}
+                    isSaved={selectedFreelancer.is_saved}
+                    saving={saved.isPending}
+                    saveError={saved.isError}
+                    onToggleSave={() => toggleSave(selectedFreelancer)}
                 />
             )}
         </div>

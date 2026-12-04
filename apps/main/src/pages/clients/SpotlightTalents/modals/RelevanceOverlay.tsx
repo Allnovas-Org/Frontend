@@ -1,34 +1,28 @@
 import React, { useState } from "react";
 import { Dialog, Checkbox, FormControlLabel } from "@mui/material";
 import { TuneOutlined } from "@mui/icons-material";
+import { useTaxonomy } from "../../../../hooks/useTaxonomy";
 
 interface RelevanceOverlayProps {
 	open: boolean;
 	onClose: () => void;
-	selectedRelevance: string[];
-	onApply: (selected: string[]) => void;
+	selectedRelevance: number[];
+	onApply: (selected: number[]) => void;
+	category?: number;
 }
-
-const relevanceOptions = [
-	"Front-End Development",
-	"Back-End Development",
-	"Full-Stack Development",
-	"E-commerce Development",
-	"Web App Development",
-	"Landing Page Development",
-	"CMS Development",
-	"Custom Website Development",
-];
 
 const RelevanceOverlay: React.FC<RelevanceOverlayProps> = ({
 	open,
 	onClose,
 	selectedRelevance,
 	onApply,
+	category,
 }) => {
-	const [tempSelected, setTempSelected] = useState<string[]>(selectedRelevance);
+	const [tempSelected, setTempSelected] = useState<number[]>(selectedRelevance);
+	const taxonomy = useTaxonomy();
+	const relevanceOptions = taxonomy.data?.filter((item) => !category || item.id === category).flatMap((item) => item.subcategories.map((child) => ({ id: child.id, label: `${child.name} — ${item.name}` }))) ?? [];
 
-	const handleToggle = (option: string) => {
+	const handleToggle = (option: number) => {
 		setTempSelected((prev) =>
 			prev.includes(option)
 				? prev.filter((item) => item !== option)
@@ -69,13 +63,15 @@ const RelevanceOverlay: React.FC<RelevanceOverlayProps> = ({
 				</div>
 
 				<div className="space-y-2 max-h-96 overflow-y-auto">
+					{taxonomy.isPending && <p role="status">Loading specializations...</p>}
+					{taxonomy.isError && <p role="alert" className="text-red-600">Could not load specializations. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></p>}
 					{relevanceOptions.map((option) => (
 						<FormControlLabel
-							key={option}
+							key={option.id}
 							control={
 								<Checkbox
-									checked={tempSelected.includes(option)}
-									onChange={() => handleToggle(option)}
+									checked={tempSelected.includes(option.id)}
+									onChange={() => handleToggle(option.id)}
 									sx={{
 										color: "#d1d5db",
 										"&.Mui-checked": {
@@ -84,7 +80,7 @@ const RelevanceOverlay: React.FC<RelevanceOverlayProps> = ({
 									}}
 								/>
 							}
-							label={option}
+							label={option.label}
 							sx={{
 								margin: 0,
 								padding: "8px 12px",

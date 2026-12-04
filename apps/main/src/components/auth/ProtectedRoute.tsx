@@ -5,12 +5,14 @@ import { useAuthStore, type User } from "../../store/useAuthStore";
 interface ProtectedRouteProps {
 	isReady: boolean;
 	allowedRole?: User["userType"];
+	requireProfileCompletion?: boolean;
 	children?: React.ReactNode;
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 	isReady,
 	allowedRole,
+	requireProfileCompletion = false,
 	children,
 }) => {
 	const location = useLocation();
@@ -38,6 +40,14 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 				replace
 			/>
 		);
+	}
+
+	if (
+		requireProfileCompletion &&
+		user.userType === "Freelancer" &&
+		user.profileCompleted === false
+	) {
+		return <Navigate to="/profile-completion" replace state={{ from: location }} />;
 	}
 
 	return children ? <>{children}</> : <Outlet />;

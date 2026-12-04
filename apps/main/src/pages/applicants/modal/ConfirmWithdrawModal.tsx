@@ -2,13 +2,23 @@ import React from "react";
 
 export interface ConfirmWithdrawModalProps {
   onClose: () => void;
+  onExplore: () => void;
 }
 
 const ConfirmWithdrawModal: React.FC<ConfirmWithdrawModalProps> = ({
   onClose,
+  onExplore,
 }) => (
   <div className='fixed inset-0 z-50 flex items-center justify-center bg-opacity-30 '>
-    <div className='bg-white h-96 rounded-lg shadow-lg px-10 py-8 max-w-md w-full'>
+    <div className='relative bg-white h-96 rounded-lg shadow-lg px-10 py-8 max-w-md w-full'>
+      <button
+        type='button'
+        onClick={onClose}
+        className='absolute top-3 right-3 text-gray-500'
+        aria-label='Close confirmation'
+      >
+        ×
+      </button>
       <img
         src='/images/applicants/Blob.png'
         alt='Decorative Blob'
@@ -26,7 +36,8 @@ const ConfirmWithdrawModal: React.FC<ConfirmWithdrawModalProps> = ({
       <div className='flex justify-center mb-5'>
         <button
           className='px-4 py-2 rounded bg-primary text-white hover:bg-primary-dark text-sm font-medium'
-          onClick={() => (window.location.href = "/applicants/find-jobs")}
+          onClick={onExplore}
+          type='button'
         >
           Explore more opportunities
         </button>

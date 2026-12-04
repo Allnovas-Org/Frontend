@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { HeartIcon, TimeIcon } from "../../assets/applicants/customIcons";
+import React, { useContext } from "react";
+import { Heart, Clock } from "lucide-react";
 import Badge from "./Badge";
 import { Job } from "../../types";
+import { SavedJobsContext } from "../../store/SavedJobsContext";
 
 interface BadgeType {
   type: string;
@@ -31,73 +32,76 @@ const truncate = (text: string, max: number = 120): string =>
   text.length > max ? text.slice(0, max) + "..." : text;
 
 const JobCard: React.FC<JobCardProps> = ({ job }) => {
-  const [liked, setLiked] = useState<boolean>(false);
-  const isHearted = job.hearted || liked;
-  const heartIcon = "/images/applicants/heart.svg";
-  const heartedIcon = "/images/applicants/hearted.svg";
+  const savedJobsContext = useContext(SavedJobsContext);
+  if (!savedJobsContext) {
+    throw new Error("SavedJobsContext is not provided");
+  }
+  const { pendingJobId, toggleSavedJob } = savedJobsContext;
+  const isHearted = Boolean(job.hearted);
 
   return (
-    <div className='border border-input bg-transparent rounded-xl p-3 flex flex-col justify-between min-h-[220px] hover:shadow-xl hover:z-10 hover:border-white '>
+    <div className='border border-[#e7e2eb] bg-white rounded-xl p-3 flex flex-col justify-between min-h-[220px] h-full transition-[border-color,box-shadow] duration-200 hover:border-[#b99acb] hover:shadow-md'>
       {/* Top row: logo, info, heart */}
       <div className='flex items-start'>
         {/* Company logo */}
-        <div className='w-9 h-9 flex items-center justify-center bg-input rounded-lg mr-4'>
-          <img
-            src={job.logo}
-            alt={job.company}
-            className='w-10 h-10 object-contain'
-          />
+        <div className='w-9 h-9 flex items-center justify-center bg-[#f2e8f8] rounded-lg mr-3 shrink-0'>
+          {job.logo ? (
+            <img
+              src={job.logo}
+              alt={`${job.company} logo`}
+              className='w-10 h-10 object-contain'
+            />
+          ) : (
+            <span className='font-medium text-[#650b83]' aria-hidden='true'>
+              {job.company.trim().charAt(0).toUpperCase() || "C"}
+            </span>
+          )}
         </div>
         {/* Position, name, applicants */}
-        <div className='flex-2 flex flex-col items-start'>
-          <span className='font-semibold text-left text-heading text-sm mb-1'>
+        <div className='flex-1 min-w-0 flex flex-col items-start'>
+          <span className='font-medium text-left text-heading text-sm mb-1 break-words'>
             {job.position}
           </span>
-          <div className='flex items-start text-xs w-full gap-2 mb-1'>
+          <div className='flex flex-wrap items-center text-xs w-full gap-1.5 mb-1'>
             <span className='text-text text-[11px]'>{job.company}</span>
-            <span className='mx-2 w-2 h-2 rounded-full bg-input inline-block'></span>
+            <span className='w-1 h-1 rounded-full bg-gray-300 inline-block'></span>
             <span className='text-[11px] text-gray-500 '>
-              {job.applicants} Applicants
+              {job.applicants} {job.applicants === 1 ? "Applicant" : "Applicants"}
             </span>
           </div>
         </div>
         {/* Love icon */}
         <button
-          className='ml-4'
-          aria-label='Like job'
+          className='ml-2 shrink-0 rounded-md text-[#91869a] hover:text-[#650b83] focus-visible:outline-2 focus-visible:outline-[#650b83] disabled:opacity-50'
+          aria-label={isHearted ? "Remove saved job" : "Save job"}
+          aria-pressed={isHearted}
+          disabled={Boolean(pendingJobId)}
+          type='button'
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
             e.stopPropagation();
-            setLiked((v) => !v);
+            void toggleSavedJob(job.id, isHearted);
           }}
         >
-          <img
-            src={isHearted ? heartedIcon : heartIcon}
-            alt='heart'
-            className='w-5 h-5'
-          />
+          <Heart aria-hidden="true" className={`w-5 h-5 ${isHearted ? "fill-[#650b83] text-[#650b83]" : ""}`} strokeWidth={1.7} />
         </button>
       </div>
       {/* Badge indicators */}
-      <div className='flex gap-2 justify-center'>
+      <div className='flex flex-wrap gap-2 justify-center'>
         {job.badges.map((badge: BadgeType, idx: number) => (
           <Badge key={idx} type={badge.type} value={badge.value} />
         ))}
       </div>
       {/* Job description */}
-      <div className='text-text text-xs line-clamp-2'>
+      <div className='text-[#625b69] text-xs leading-relaxed line-clamp-2'>
         {truncate(job.description)}
       </div>
       {/* Line demarcator */}
-      <div className='border-t border-input' />
+      <div className='border-t border-[#eee9f1]' />
       {/* Bottom row: price/hours, posted info */}
-      <div className='flex items-center justify-between'>
-        <span className='font-semibold text-heading text-sm'>{job.price}</span>
+      <div className='flex items-center justify-between gap-2'>
+        <span className='font-semibold text-[#48105e] text-sm'>{job.price}</span>
         <span className='flex items-center text-xs text-gray-500'>
-          <img
-            src='/images/applicants/clock.svg'
-            className='mr-1'
-            alt='clock'
-          />
+          <Clock aria-hidden="true" className='mr-1 w-3.5 h-3.5 shrink-0' strokeWidth={1.7} />
           {job.posted}
         </span>
       </div>

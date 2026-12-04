@@ -1,63 +1,37 @@
 import React, { useState } from "react";
 import { Search, ChevronDown } from "lucide-react";
+import type { EngagementFilters } from "../../../services/engagements.service";
 
-const WorkHistorySideBar: React.FC = () => {
+type Props = { filters: EngagementFilters; onChange: (filters: EngagementFilters) => void };
+
+const WorkHistorySideBar: React.FC<Props> = ({ filters, onChange }) => {
 	const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-
-	const [selectedCategory, setSelectedCategory] = useState("All Categories");
-	const [selectedBudget, setSelectedBudget] = useState("All Budgets");
-	const [selectedSort, setSelectedSort] = useState("Newest First");
-	const [selectedDateRange, setSelectedDateRange] = useState("All");
-	const [selectedStatus, setSelectedStatus] = useState("All");
 
 	const dropdowns = [
 		{
 			label: "Project Categories",
-			value: selectedCategory,
-			setValue: setSelectedCategory,
-			options: [
-				"All Categories",
-				"Web Design",
-				"Prototype",
-				"Mobile App",
-				"Landing Page",
-			],
+			key: "category" as const,
+			options: [["", "All Categories"], ...["Web Design", "Prototype", "Mobile App", "Landing Page"].map((item) => [item, item])],
 		},
 		{
 			label: "Budget Range",
-			value: selectedBudget,
-			setValue: setSelectedBudget,
-			options: [
-				"All Budgets",
-				"Under $1,000",
-				"$1,000 - $6,000",
-				"$6,000 - $10,000",
-				"Over $10,000",
-			],
+			key: "budget" as const,
+			options: [["", "All Budgets"], ["under_1000", "Under $1,000"], ["1000_6000", "$1,000 - $6,000"], ["6000_10000", "$6,000 - $10,000"], ["over_10000", "Over $10,000"]],
 		},
 		{
 			label: "Sort By",
-			value: selectedSort,
-			setValue: setSelectedSort,
-			options: ["Newest First", "Date", "Budget", "Rating"],
+			key: "sort" as const,
+			options: [["", "Newest First"], ["date", "Date"], ["budget", "Budget"], ["rating", "Rating"]],
 		},
 		{
 			label: "Date Range",
-			value: selectedDateRange,
-			setValue: setSelectedDateRange,
-			options: [
-				"All",
-				"Last 30 days",
-				"Last 3 Months",
-				"Last year",
-				"All time",
-			],
+			key: "date_range" as const,
+			options: [["", "All"], ["30_days", "Last 30 days"], ["3_months", "Last 3 Months"], ["year", "Last year"]],
 		},
 		{
 			label: "Status",
-			value: selectedStatus,
-			setValue: setSelectedStatus,
-			options: ["All", "Completed", "Active", "Pending", "Cancelled"],
+			key: "status" as const,
+			options: [["", "All"], ["completed", "Completed"], ["active", "Active"], ["pending", "Pending"], ["cancelled", "Cancelled"]],
 		},
 	];
 
@@ -66,7 +40,7 @@ const WorkHistorySideBar: React.FC = () => {
 			{/* Header */}
 			<div className="flex items-center justify-between mb-8">
 				<h2 className="text-xl font-semibold text-gray-900">Filters</h2>
-				<button className="text-sm font-medium text-red-500 hover:text-red-600 transition-colors">
+				<button type="button" onClick={() => { onChange({}); setOpenDropdown(null); }} className="text-sm font-medium text-red-500 hover:text-red-600 transition-colors">
 					Reset all
 				</button>
 			</div>
@@ -80,6 +54,9 @@ const WorkHistorySideBar: React.FC = () => {
 					<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
 					<input
 						type="text"
+						value={filters.search ?? ""}
+						onChange={(event) => onChange({ ...filters, search: event.target.value })}
+						maxLength={200}
 						placeholder="Search by title, clients or skills..."
 						className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-200"
 					/>
@@ -106,7 +83,7 @@ const WorkHistorySideBar: React.FC = () => {
 							}
 							className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm text-gray-700 bg-white text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors"
 						>
-							{dropdown.value}
+							{dropdown.options.find(([value]) => value === (filters[dropdown.key] ?? ""))?.[1]}
 							<ChevronDown
 								className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
 									openDropdown === dropdown.label ? "rotate-180" : ""
@@ -117,17 +94,17 @@ const WorkHistorySideBar: React.FC = () => {
 						{/* Dropdown Menu */}
 						{openDropdown === dropdown.label && (
 							<div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-md z-10 overflow-hidden">
-								{dropdown.options.map((option) => (
+								{dropdown.options.map(([value, label]) => (
 									<button
-										key={option}
+										key={value}
 										type="button"
 										onClick={() => {
-											dropdown.setValue(option);
+											onChange({ ...filters, [dropdown.key]: value || undefined });
 											setOpenDropdown(null);
 										}}
 										className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
 									>
-										{option}
+										{label}
 									</button>
 								))}
 							</div>
@@ -135,6 +112,7 @@ const WorkHistorySideBar: React.FC = () => {
 					</div>
 				</div>
 			))}
+			<p className="mt-4 text-xs text-gray-500">Budget filters and sorting use USD proposals only.</p>
 		</div>
 	);
 };

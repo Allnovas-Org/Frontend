@@ -1,22 +1,43 @@
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { removeSavedJob, saveJob } from "../services/jobs.service";
+import { getApiErrorMessage } from "../utils/apiError";
 import { SavedJobsContext } from "./SavedJobsContext";
-import { Job } from "../types";
 
 export const SavedJobsProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
+	children,
 }) => {
-  const [savedJobs, setSavedJobs] = useState<Job[]>([]);
+	const queryClient = useQueryClient();
+	const [error, setError] = useState("");
+	const [pendingJobId, setPendingJobId] = useState<string | null>(null);
+	const busy = useRef(false);
 
-  const addJob = useCallback((job: Job) => {
-    setSavedJobs((prev) => {
-      if (prev.some((j) => j.id === job.id)) return prev;
-      return [...prev, job];
-    });
-  }, []);
+	const toggleSavedJob = useCallback(async (jobId: string, isSaved: boolean) => {
+		if (busy.current) return;
+		busy.current = true;
+		setPendingJobId(jobId);
+		setError("");
+		try {
+			if (isSaved) {
+				await removeSavedJob(jobId);
+			} else {
+				await saveJob(jobId);
+			}
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+				queryClient.invalidateQueries({ queryKey: ["saved-jobs"] }),
+			]);
+		} catch (failure) {
+			setError(getApiErrorMessage(failure, "Could not update your saved jobs."));
+		} finally {
+			busy.current = false;
+			setPendingJobId(null);
+		}
+	}, [queryClient]);
 
-  return (
-    <SavedJobsContext.Provider value={{ savedJobs, addJob }}>
-      {children}
-    </SavedJobsContext.Provider>
-  );
+	return (
+		<SavedJobsContext.Provider value={{ error, pendingJobId, toggleSavedJob }}>
+			{children}
+		</SavedJobsContext.Provider>
+	);
 };

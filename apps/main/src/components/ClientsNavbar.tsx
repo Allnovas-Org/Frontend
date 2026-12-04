@@ -11,12 +11,14 @@ import UserDropdown from "../pages/applicants/UserDropdown";
 import NotificationModal from "../pages/clients/Notifications/modals/NotificationModal";
 import user from "../assets/applicants/user.png";
 import { useClientProfilePhoto } from "../hooks/useClientProfilePhoto";
+import { useNotificationCount } from "../hooks/useNotifications";
 
 const clientHeaderLinks = [
 	{ title: "Messages", url: "/clients/messages" },
 	{ title: "Post a Job", url: "/clients/post-a-job" },
 	{ title: "Projects", url: "/clients/projects" },
 	{ title: "Spotlight Talents", url: "/clients" },
+	{ title: "Community", url: "/clients/community" },
 ];
 
 const ClientNavbar: React.FC = () => {
@@ -27,6 +29,7 @@ const ClientNavbar: React.FC = () => {
 	const userBtnRef = useRef<HTMLButtonElement>(null);
 	const mobileUserBtnRef = useRef<HTMLButtonElement>(null);
 	const currentUser = useAuthStore((s) => s.user);
+	const unread = useNotificationCount();
 	const currentUserId = currentUser?.id;
 	const currentUserType = currentUser?.userType;
 	const clientUserId =
@@ -110,11 +113,12 @@ const ClientNavbar: React.FC = () => {
 					<div className="inline-flex gap-4 items-center relative">
 						<button
 							type="button"
-							className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 focus:outline-none"
+							className="relative w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 focus:outline-none"
 							aria-label="Open notifications"
 							onClick={() => setIsNotificationOpen(true)}
 						>
 							<Bell className="w-4 h-4 text-gray-500" />
+							{Boolean(unread.data) && <span className="absolute -top-1 -right-1 rounded-full bg-red-500 px-1 text-[10px] text-white">{unread.data}</span>}
 						</button>
 						<button
 							type="button"
@@ -155,11 +159,12 @@ const ClientNavbar: React.FC = () => {
 					<div className="inline-flex gap-3 items-center relative">
 						<button
 							type="button"
-							className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 focus:outline-none"
+							className="relative w-8 h-8 flex items-center justify-center rounded-full border border-gray-200 focus:outline-none"
 							aria-label="Open notifications"
 							onClick={() => setIsNotificationOpen(true)}
 						>
 							<Bell className="w-4 h-4 text-gray-500" />
+							{Boolean(unread.data) && <span className="absolute -top-1 -right-1 rounded-full bg-red-500 px-1 text-[10px] text-white">{unread.data}</span>}
 						</button>
 						<button
 							type="button"

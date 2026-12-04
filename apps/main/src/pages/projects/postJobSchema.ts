@@ -6,6 +6,8 @@ export interface PostJobFormValues {
 	description: string;
 	responsibilities: string;
 	category: string;
+	professionalCategory?: number | null;
+	professionalSubcategory?: number | null;
 	freelancers: number | null;
 	budgetType: JobBudgetType | "";
 	duration: JobDuration | "";
@@ -19,6 +21,8 @@ export const formValues = (job: ClientJob): PostJobFormValues => ({
 	description: job.description,
 	responsibilities: job.responsibilities ?? "",
 	category: job.category,
+	...(job.professional_category !== undefined ? { professionalCategory: job.professional_category } : {}),
+	...(job.professional_subcategory !== undefined ? { professionalSubcategory: job.professional_subcategory } : {}),
 	freelancers: job.freelancers_needed,
 	budgetType: job.budget_type || "",
 	duration: job.project_duration || "",
@@ -32,6 +36,8 @@ export const jobPayload = (values: PostJobFormValues, currency = "USD"): DraftJo
 	description: values.description.trim(),
 	responsibilities: values.responsibilities.trim(),
 	category: values.category.trim(),
+	...(values.professionalCategory !== undefined ? { professional_category: values.professionalCategory } : {}),
+	...(values.professionalSubcategory !== undefined ? { professional_subcategory: values.professionalSubcategory } : {}),
 	skills: values.skills.map((skill) => skill.trim()),
 	freelancers_needed: values.freelancers,
 	budget_type: values.budgetType || null,

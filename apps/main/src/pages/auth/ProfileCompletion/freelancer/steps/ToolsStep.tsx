@@ -1,20 +1,64 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { X, ChevronDown } from "lucide-react";
+import {
+	getFreelancerTools,
+	saveFreelancerTools,
+} from "../../../../../services/freelancer-onboarding.service";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
+import type { FreelancerOnboardingStepProps } from "./types";
 
 interface Tool {
 	name: string;
 	proficiency: string;
 }
 
-const ToolsStep = () => {
+const ToolsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
 	const [toolInput, setToolInput] = useState("");
-	const [tools, setTools] = useState<Tool[]>([
-		{ name: "Figma", proficiency: "Intermediate" },
-		{ name: "Adobe", proficiency: "" },
-	]);
+	const [tools, setTools] = useState<Tool[]>([]);
+	const [isLoaded, setIsLoaded] = useState(false);
+
+	useEffect(() => {
+		let active = true;
+		getFreelancerTools()
+			.then((saved) => {
+				if (active) {
+					setTools(saved.tools.map(({ name, proficiency_level }) => ({
+						name,
+						proficiency: proficiency_level,
+					})));
+				}
+			})
+			.catch((error) => {
+				if (active) onError(getApiErrorMessage(error, "Could not load your saved tools."));
+			})
+			.finally(() => {
+				if (active) setIsLoaded(true);
+			});
+		return () => {
+			active = false;
+		};
+	}, [onError]);
+
+	const save = useCallback(async () => {
+		if (!isLoaded) throw new Error("Your saved tools are still loading.");
+		if (tools.some((tool) => !tool.name.trim() || !tool.proficiency)) {
+			throw new Error("Choose a proficiency level for each tool or remove the incomplete tool.");
+		}
+		await saveFreelancerTools(tools.map((tool) => ({
+			name: tool.name.trim(),
+			proficiency_level: tool.proficiency,
+		})));
+	}, [isLoaded, tools]);
+
+	useEffect(() => {
+		registerSave(2, save);
+	}, [registerSave, save]);
 
 	const addTool = () => {
-		if (toolInput.trim()) {
+		if (
+			toolInput.trim() &&
+			!tools.some((tool) => tool.name.toLowerCase() === toolInput.trim().toLowerCase())
+		) {
 			setTools([...tools, { name: toolInput, proficiency: "" }]);
 			setToolInput("");
 		}
@@ -47,7 +91,12 @@ const ToolsStep = () => {
 						type="text"
 						value={toolInput}
 						onChange={(e) => setToolInput(e.target.value)}
-						onKeyPress={(e) => e.key === "Enter" && addTool()}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.preventDefault();
+								addTool();
+							}
+						}}
 						placeholder="e.g., Figma, Adobe Creative Suite, AWS"
 						className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 					/>

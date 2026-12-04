@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Download, FileText, X } from 'lucide-react';
+import { Download, FileText, X, Play, Image as ImageIcon, Mic, Video } from 'lucide-react';
 import { attachmentSize, getAttachment, type MessagingAttachment } from '../../../../services/messaging.service';
 
 interface Props {
@@ -81,10 +81,10 @@ const AttachmentItem: React.FC<Props> = ({ conversationId, attachment }) => {
   };
 
   return (
-    <div className="my-2 rounded-lg border border-gray-200 bg-white p-2 text-gray-800 max-w-sm">
+    <div className="my-2 rounded-xl border border-gray-200 bg-white p-3 text-gray-800 max-w-sm min-w-0">
       {attachment.kind === 'image' && preview && (
         <button type="button" onClick={() => setExpanded(true)} aria-label={`Enlarge ${attachment.original_name}`}>
-          <img src={preview} alt={attachment.original_name} className="max-h-48 rounded object-contain" onError={() => setError('Image preview is unavailable.')} />
+          <img src={preview} alt={attachment.original_name} className="max-h-64 w-full rounded-lg object-contain" onError={() => setError('Image preview is unavailable.')} />
         </button>
       )}
       {(attachment.kind === 'audio' || attachment.kind === 'video') && (
@@ -93,15 +93,15 @@ const AttachmentItem: React.FC<Props> = ({ conversationId, attachment }) => {
             ? <audio controls src={media} className="max-w-full" onError={() => setError('This audio format cannot be played.')} />
             : <video controls src={media} className="max-w-full max-h-56" onError={() => setError('This video format cannot be played.')} />
         ) : (
-          <button type="button" disabled={busy} onClick={() => void loadMedia()} className="text-sm text-red-700 underline">
-            {busy ? 'Loading...' : attachment.kind === 'audio' ? 'Load audio' : 'Load video'}
+          <button type="button" disabled={busy} onClick={() => void loadMedia()} className="flex items-center gap-2 rounded-xl bg-purple-50 px-4 py-3 text-sm font-medium text-[#650b83]">
+            <Play className="w-4 h-4" /> {busy ? 'Loading...' : attachment.kind === 'audio' ? 'Play voice / audio' : 'Play video'}
           </button>
         )
       )}
       <div className="flex items-center gap-2 mt-1">
-        <FileText className="w-4 h-4 shrink-0" />
-        <span className="text-xs break-all flex-1">{attachment.original_name} ({attachmentSize(attachment.size)})</span>
-        <button type="button" disabled={busy} onClick={() => void download()} aria-label={`Download ${attachment.original_name}`} className="p-1 text-red-700">
+        <div className="p-2 rounded-lg bg-purple-50 text-[#650b83] shrink-0">{attachment.kind === "image" ? <ImageIcon className="w-5 h-5" /> : attachment.kind === "audio" ? <Mic className="w-5 h-5" /> : attachment.kind === "video" ? <Video className="w-5 h-5" /> : <FileText className="w-5 h-5" />}</div>
+        <span className="text-xs break-words min-w-0 flex-1">{attachment.original_name} ({attachmentSize(attachment.size)})</span>
+        <button type="button" disabled={busy} onClick={() => void download()} aria-label={`Download ${attachment.original_name}`} className="p-2 rounded-lg hover:bg-purple-50 text-[#650b83]">
           <Download className="w-4 h-4" />
         </button>
       </div>

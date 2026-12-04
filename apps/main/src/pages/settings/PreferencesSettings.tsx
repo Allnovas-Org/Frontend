@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { clientTimezones, getClientSettings, updateClientSettings } from "../../services/client-settings.service";
+import { clientTimezones, getClientSettings, updateClientSettings, getFreelancerSettings, updateFreelancerSettings } from "../../services/client-settings.service";
 import { useAuthStore } from "../../store/useAuthStore";
 import { getApiErrorMessage } from "../../utils/apiError";
 import {
@@ -23,9 +23,9 @@ const PreferencesSettings: React.FC = () => {
 	const user = useAuthStore((state) => state.user);
 	const isClient = user?.userType === "Client";
 	const queryClient = useQueryClient();
-	const queryKey = ["client-settings", user?.id];
-	const settings = useQuery({ queryKey, queryFn: ({ signal }) => getClientSettings(signal), enabled: isClient, staleTime: 0, retry: false });
-	const mutation = useMutation({ mutationFn: updateClientSettings });
+	const queryKey = [isClient ? "client-settings" : "freelancer-settings", user?.id];
+	const settings = useQuery({ queryKey, queryFn: ({ signal }) => isClient ? getClientSettings(signal) : getFreelancerSettings(signal), enabled: Boolean(user?.id), staleTime: 0, retry: false });
+	const mutation = useMutation({ mutationFn: isClient ? updateClientSettings : updateFreelancerSettings });
 	const [error, setError] = useState("");
 	const [saved, setSaved] = useState(false);
 	const saving = useRef(false);
@@ -39,11 +39,11 @@ const PreferencesSettings: React.FC = () => {
 
 	const [hasChanges, setHasChanges] = useState(false);
 	useEffect(() => {
-		if (isClient && settings.data) {
+		if (settings.data) {
 			setPreferences(settings.data.preferences);
 			setHasChanges(false);
 		}
-	}, [isClient, settings.data]);
+	}, [settings.data]);
 
 	const handleSelectChange = (e: SelectChangeEvent<string>) => {
 		const { name, value } = e.target;
@@ -66,26 +66,20 @@ const PreferencesSettings: React.FC = () => {
 		};
 
 	const handleSave = async () => {
-		if (isClient) {
-			if (saving.current) return;
-			saving.current = true;
-			setError("");
-			try {
-				const response = await mutation.mutateAsync({ preferences });
-				if (useAuthStore.getState().user?.id !== user?.id) return;
-				queryClient.setQueryData(queryKey, response);
-				setHasChanges(false);
-				setSaved(true);
-			} catch (failure) {
-				if (useAuthStore.getState().user?.id === user?.id) setError(getApiErrorMessage(failure, "Could not save preferences."));
-			} finally {
-				saving.current = false;
-			}
-			return;
+		if (saving.current) return;
+		saving.current = true;
+		setError("");
+		try {
+			const response = await mutation.mutateAsync({ preferences });
+			if (useAuthStore.getState().user?.id !== user?.id) return;
+			queryClient.setQueryData(queryKey, response);
+			setHasChanges(false);
+			setSaved(true);
+		} catch (failure) {
+			if (useAuthStore.getState().user?.id === user?.id) setError(getApiErrorMessage(failure, "Could not save preferences."));
+		} finally {
+			saving.current = false;
 		}
-		// Handle save logic here
-		console.log("Saved preferences:", preferences);
-		setHasChanges(false);
 	};
 
 	const handleReset = () => {
@@ -93,10 +87,10 @@ const PreferencesSettings: React.FC = () => {
 			theme: "Light",
 			language: "English",
 			timezone: "UTC",
-			showOnlineStatus: true,
+			showOnlineStatus: isClient ? true : preferences.showOnlineStatus,
 			allowProfileSearch: true,
 		});
-		setHasChanges(isClient);
+		setHasChanges(true);
 		setSaved(false);
 	};
 
@@ -108,8 +102,8 @@ const PreferencesSettings: React.FC = () => {
 		setSaved(false);
 	};
 
-	if (isClient && settings.isPending) return <p role="status">Loading preferences...</p>;
-	if (isClient && settings.isError) return <p role="alert">Could not load preferences. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
+	if (settings.isPending) return <p role="status">Loading preferences...</p>;
+	if (settings.isError) return <p role="alert">Could not load preferences. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
 		<div className="w-full">
 			{/* Header */}
@@ -119,7 +113,7 @@ const PreferencesSettings: React.FC = () => {
 				</h2>
 				<p className="text-sm text-gray-500">Personalize your experience</p>
 			</div>
-			{isClient && <p className="text-sm text-gray-500 mb-4">These choices are saved but are not yet applied across the platform, including privacy and translation settings.</p>}
+			<p className="text-sm text-gray-500 mb-4">{isClient ? "Profile search visibility is applied to Community member discovery. Other display and online status preferences are saved but not yet applied." : "Profile search visibility is applied to client and Community member discovery. Other display and online status preferences are saved but not yet applied."}</p>
 			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
 			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
@@ -216,7 +210,7 @@ const PreferencesSettings: React.FC = () => {
 						</div>
 						<Switch
 							checked={preferences.showOnlineStatus}
-							disabled={mutation.isPending || settings.isFetching}
+							disabled={!isClient || mutation.isPending || settings.isFetching}
 							onChange={handleSwitchChange("showOnlineStatus")}
 							sx={{
 								"& .MuiSwitch-switchBase.Mui-checked": {
@@ -266,7 +260,6 @@ const PreferencesSettings: React.FC = () => {
 					>
 						Reset to default
 					</button>
-					{isClient && (
 						<button
 							type="button"
 							onClick={handleCancel}
@@ -275,7 +268,6 @@ const PreferencesSettings: React.FC = () => {
 						>
 							Cancel
 						</button>
-					)}
 				</div>
 				<button
 					onClick={() => void handleSave()}

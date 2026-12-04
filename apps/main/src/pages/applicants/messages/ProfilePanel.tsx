@@ -67,7 +67,8 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ onClose }) => {
 
   return (
     <aside className="w-80 max-w-[90vw] lg:w-96 bg-white border-l border-gray-200 overflow-y-auto h-full min-h-0" aria-label="Conversation profile">
-      <div className="p-4 border-b border-gray-200 flex justify-end">
+      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+        <h2 className="font-semibold text-gray-900">Conversation details</h2>
         <button type="button" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Close profile panel">
           <X className="w-5 h-5 text-gray-600" />
         </button>
@@ -78,7 +79,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ onClose }) => {
         <p role="alert" className="p-6 text-sm text-red-700">Could not load profile. <button type="button" className="underline" onClick={() => void conversation.refetch()}>Retry</button></p>
       ) : (
         <>
-          <div className="p-6 text-center border-b border-gray-200">
+          <div className="p-6 text-center border-b border-gray-200 bg-[#f8f7fb]">
             <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-4">
               <SecureAvatar name={name} endpoint={`/messages/conversations/${id}/avatar/`} size={96} />
             </div>

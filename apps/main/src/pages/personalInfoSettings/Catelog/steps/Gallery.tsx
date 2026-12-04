@@ -4,7 +4,7 @@ import { useFormikContext } from "formik";
 
 export interface UploadedFile {
   id: string;
-  file: File;
+  file: File | null;
   preview: string;
 }
 
@@ -53,7 +53,7 @@ const Gallery: React.FC = () => {
           ref={fileInputRef}
           className='hidden'
           multiple
-          accept='image/*'
+          accept='image/jpeg,image/png,image/gif'
           onChange={handleFileChange}
         />
 
@@ -66,7 +66,7 @@ const Gallery: React.FC = () => {
               Click to upload image
             </p>
             <p className='text-xs text-gray-400 mt-1'>
-              PNG, JPG, GIF up to 10 MB
+              PNG, JPG, GIF up to 5 MB
             </p>
           </div>
         </div>
@@ -90,6 +90,7 @@ const Gallery: React.FC = () => {
                 className='w-full h-full object-cover rounded-lg'
               />
               <button
+                type='button'
                 onClick={(e) => {
                   e.stopPropagation();
                   removeImage(img.id);
@@ -100,7 +101,7 @@ const Gallery: React.FC = () => {
               </button>
               <div className='absolute bottom-0 left-0 right-0 p-2 bg-white/90 backdrop-blur-sm'>
                 <p className='text-[9px] text-gray-500 truncate font-medium'>
-                  {img.file.name}
+                  {img.file?.name || "Saved image"}
                 </p>
               </div>
             </div>

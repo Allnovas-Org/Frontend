@@ -1,36 +1,32 @@
 import React from "react";
-import { Pencil, ArrowRight } from "lucide-react";
+import { Pencil } from "lucide-react";
+
+import CoverPhoto from "./CoverPhoto";
 
 interface BannerSectionProps {
+  userId?: string;
   profilePhotoSrc?: string | null;
   showVerifiedBadge?: boolean;
   profilePhotoAlt?: string;
   profilePhotoFallback?: string;
+  onPhotoChange?: (file: File) => void;
+  photoUploading?: boolean;
 }
 
 const BannerSection: React.FC<BannerSectionProps> = ({
+  userId,
   profilePhotoSrc = "/images/applicants/profile.png",
   showVerifiedBadge = true,
   profilePhotoAlt = "Profile",
   profilePhotoFallback,
+  onPhotoChange,
+  photoUploading = false,
 }) => (
-  <div className='w-full'>
-    {/* Banner */}
-    <div className='relative w-full'>
-      <img
-        src='/images/applicants/prof-banner.png'
-        alt='Profile banner'
-        className='w-full h-40 sm:h-60 object-cover'
-      />
-      {/* Banner Edit Pen */}
-      {/* <button className='absolute top-2 right-2 sm:top-4 sm:right-4 bg-white rounded-full p-2 shadow hover:bg-gray-100 transition'>
-        <span className='sr-only'>Edit Banner</span>
-        <Pencil className='w-5 h-5 text-gray-600' />
-      </button> */}
-    </div>
-    <div className='flex flex-col md:flex-row gap-6 md:gap-8 px-4 md:px-20 -mt-16'>
-      <div className='flex flex-col items-center w-full md:w-1/5 min-w-[8rem] mb-4 md:mb-0'>
-        <div className='relative'>
+  <div className='w-full px-4 lg:px-8 pt-4'>
+    <CoverPhoto key={userId} userId={userId} />
+    <div className='flex flex-col md:flex-row gap-6 md:gap-8 px-4 md:px-5 -mt-12 relative pointer-events-none'>
+      <div className='flex flex-col items-center w-full md:w-auto min-w-[8rem] mb-4 md:mb-0'>
+        <div className='relative pointer-events-auto'>
           {profilePhotoSrc ? (
             <img
               src={profilePhotoSrc}
@@ -54,6 +50,23 @@ const BannerSection: React.FC<BannerSectionProps> = ({
                 className='w-6 h-6 sm:w-7 sm:h-7'
               />
             </span>
+          )}
+          {onPhotoChange && (
+            <label className='absolute bottom-1 left-1 bg-white rounded-full p-2 shadow cursor-pointer'>
+              <span className='sr-only'>Change profile photo</span>
+              <Pencil className='w-4 h-4 text-gray-600' />
+              <input
+                type='file'
+                accept='image/jpeg,image/png,image/gif'
+                className='sr-only'
+                disabled={photoUploading}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  if (file) onPhotoChange(file);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
           )}
         </div>
       </div>

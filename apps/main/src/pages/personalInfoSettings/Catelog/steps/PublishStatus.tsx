@@ -87,7 +87,7 @@ const PublishStatus: React.FC<PublishStatusProps> = ({
             },
             {
               id: "rights",
-              text: "I understand that my catalogue will be reviewed before going live and may be subject to approval.",
+              text: "I understand that publishing makes my catalogue visible to clients.",
             },
           ].map((item) => (
             <label

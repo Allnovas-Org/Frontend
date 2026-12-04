@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
@@ -41,10 +41,18 @@ import ClientSecuritySettings from "./pages/settings/ClientSecuritySettings";
 import BillingSettings from "./pages/settings/BillingSettings";
 import PaymentMethods from "./pages/settings/PaymentMethods";
 import SpotlightTalents from "./pages/clients/SpotlightTalents/SpotlightTalents";
+import ServiceCatalogue from "./pages/clients/SpotlightTalents/ServiceCatalogue";
 import Notifications from "./pages/clients/Notifications/Notifications";
 import SavedTalents from "./pages/clients/SpotlightTalents/SavedTalents";
 import ClientPersonalInformation from "./pages/clients/ClientPersonalInformation";
 import { getAccountSettingsPath } from "./utils/settingsNavigation";
+import CommunityPage from "./pages/community/CommunityPage";
+import CommunityMember from "./pages/community/CommunityMember";
+import CommunityDashboard from "./pages/community/Dashboard";
+import CommunityHub from "./pages/community/CommunityHub";
+import CommunityCategories from "./pages/community/categories/Categories";
+import CategoryDetail from "./pages/community/categories/CategoryDetail";
+import { CommunitySubpage, GroupDetail } from "./pages/community/Groups";
 
 // Client pages
 import Projects from "./pages/projects";
@@ -62,10 +70,27 @@ const SharedSettingsRoute: React.FC = () => {
 	return <Outlet />;
 };
 
+const SharedCommunityPost: React.FC = () => {
+	const userType = useAuthStore((state) => state.user?.userType);
+	const { postId } = useParams<{ postId: string }>();
+	if (!postId) return <p role="alert">This discussion link is invalid.</p>;
+	const base = userType === "Client" ? "/clients" : "/applicants";
+	return <Navigate to={`${base}/community/posts/${encodeURIComponent(postId)}`} replace />;
+};
+
 const ClientSettingsUnavailable: React.FC<{ section: string }> = ({ section }) => (
 	<div className="w-full">
 		<h2 className="text-2xl font-semibold text-gray-900 mb-1">{section}</h2>
 		<p className="text-sm text-gray-500">Billing and payment methods are unavailable until a payment backend is connected. No payment methods, balances, transactions or invoices are displayed.</p>
+	</div>
+);
+
+const FreelancerWithdrawUnavailable: React.FC = () => (
+	<div className="w-full">
+		<h2 className="text-2xl font-semibold text-gray-900 mb-1">Withdrawals</h2>
+		<p className="text-sm text-gray-500">
+			Payout accounts, earnings and withdrawals are not supported. No balances or transfer actions are displayed.
+		</p>
 	</div>
 );
 
@@ -113,6 +138,7 @@ function App() {
 
 	return (
 		<Routes>
+			<Route path="community/posts/:postId" element={<ProtectedRoute isReady={authReady} requireProfileCompletion><SharedCommunityPost /></ProtectedRoute>} />
 			{/* ================= PUBLIC WEBSITE ================= */}
 			<Route element={<MainLayout />}>
 				<Route index element={<Home />} />
@@ -131,14 +157,19 @@ function App() {
 				<Route
 					path="profile"
 					element={
-						<ProtectedRoute isReady={authReady} allowedRole="Freelancer">
+						<ProtectedRoute
+							isReady={authReady}
+							allowedRole="Freelancer"
+							requireProfileCompletion
+						>
 							<EditProfile />
 						</ProtectedRoute>
 					}
 				/>
-				<Route element={<ProtectedRoute isReady={authReady} />}>
-					<Route path="saved-jobs" element={<SavedJobs />} />
-					<Route path="work-history/*" element={<WorkHistory />} />
+				<Route element={<ProtectedRoute isReady={authReady} requireProfileCompletion />}>
+					<Route path="saved-jobs" element={<ProtectedRoute isReady={authReady} allowedRole="Freelancer"><SavedJobs /></ProtectedRoute>} />
+					<Route path="notifications" element={<Notifications />} />
+					<Route path="work-history/*" element={<ProtectedRoute isReady={authReady} allowedRole="Freelancer"><WorkHistory /></ProtectedRoute>} />
 					<Route path="messages/*" element={<Messages />} />
 					<Route element={<SharedSettingsRoute />}>
 					<Route path="settings" element={<SettingsLayout />}>
@@ -148,7 +179,7 @@ function App() {
 						<Route path="billing" element={<BillingSettings />} />
 						<Route path="billing/payment-methods" element={<PaymentMethods />} />
 						<Route path="preferences" element={<PreferencesSettings />} />
-						<Route path="withdraw" element={<div>Withdraw Settings Page</div>} />
+						<Route path="withdraw" element={<FreelancerWithdrawUnavailable />} />
 					</Route>
 					</Route>
 				</Route>
@@ -157,15 +188,37 @@ function App() {
 
 			{/* ================= APPLICANTS DASHBOARD ================= */}
 			<Route path="applicants" element={<ApplicantsLayout />}>
-				<Route element={<ProtectedRoute isReady={authReady} allowedRole="Freelancer" />}>
+				<Route element={<ProtectedRoute isReady={authReady} allowedRole="Freelancer" requireProfileCompletion />}>
 					<Route index element={<FindJobs />} />
+					<Route path="find-jobs" element={<Navigate to="/applicants" replace />} />
 					<Route path="saved-jobs" element={<SavedJobs />} />
+					<Route path="notifications" element={<Notifications />} />
 					<Route path="work-history/*" element={<WorkHistory />} />
 					<Route path="messages/*" element={<Messages />} />
 					<Route path="articles" element={<ArticlesPage />} />
 					<Route path="help" element={<HelpPage />} />
+					<Route path="community/posts/:postId" element={<CommunityPage />} />
+					<Route path="community/members/:memberId" element={<CommunityMember />} />
+					<Route path="community/saved-posts" element={<CommunityPage initialSaved />} />
+					<Route path="community/followers" element={<CommunityMember />} />
+					<Route path="community/dashboard" element={<CommunitySubpage><CommunityDashboard /></CommunitySubpage>} />
+					<Route path="community/hub" element={<CommunitySubpage><CommunityHub /></CommunitySubpage>} />
+					<Route path="community/categories" element={<CommunitySubpage><CommunityCategories /></CommunitySubpage>} />
+					<Route path="community/categories/:slug" element={<CommunitySubpage><CategoryDetail /></CommunitySubpage>} />
+					<Route path="community/groups/:slug" element={<GroupDetail />} />
 				</Route>
-				<Route path="community/*" element={<>Community</>} />
+				<Route
+					path="community/*"
+					element={
+						<ProtectedRoute
+							isReady={authReady}
+							allowedRole="Freelancer"
+							requireProfileCompletion
+						>
+							<CommunityPage />
+						</ProtectedRoute>
+					}
+				/>
 			</Route>
 			{/* ================= CLIENTS DASHBOARD ================= */}
 			<Route path="clients" element={<ClientsLayout />}>
@@ -174,7 +227,18 @@ function App() {
 					<Route path="profile" element={<ClientPersonalInformation />} />
 					<Route path="notifications" element={<Notifications />} />
 					<Route path="saved-talents" element={<SavedTalents />} />
+					<Route path="catalogue" element={<ServiceCatalogue />} />
 					<Route path="messages/*" element={<Messages />} />
+					<Route path="community" element={<CommunityPage />} />
+					<Route path="community/posts/:postId" element={<CommunityPage />} />
+					<Route path="community/members/:memberId" element={<CommunityMember />} />
+					<Route path="community/saved-posts" element={<CommunityPage initialSaved />} />
+					<Route path="community/followers" element={<CommunityMember />} />
+					<Route path="community/dashboard" element={<CommunitySubpage><CommunityDashboard /></CommunitySubpage>} />
+					<Route path="community/hub" element={<CommunitySubpage><CommunityHub /></CommunitySubpage>} />
+					<Route path="community/categories" element={<CommunitySubpage><CommunityCategories /></CommunitySubpage>} />
+					<Route path="community/categories/:slug" element={<CommunitySubpage><CategoryDetail /></CommunitySubpage>} />
+					<Route path="community/groups/:slug" element={<GroupDetail />} />
 					<Route path="projects" element={<Projects />} />
 					<Route path="post-a-job" element={<PostJob />} />
 					<Route path="edit-job/:jobId" element={<PostJob />} />

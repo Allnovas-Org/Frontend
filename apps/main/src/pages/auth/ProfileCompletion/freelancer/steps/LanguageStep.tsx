@@ -1,16 +1,59 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Minus } from "lucide-react";
+import {
+	getFreelancerLanguages,
+	saveFreelancerLanguages,
+} from "../../../../../services/freelancer-onboarding.service";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
+import type { FreelancerOnboardingStepProps } from "./types";
 
 interface Language {
 	language: string;
 	proficiency: string;
 }
 
-const LanguageStep = () => {
-	const [languages, setLanguages] = useState<Language[]>([
-		{ language: "", proficiency: "" },
-		{ language: "", proficiency: "" },
-	]);
+const LanguageStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
+	const [languages, setLanguages] = useState<Language[]>([]);
+	const [isLoaded, setIsLoaded] = useState(false);
+
+	useEffect(() => {
+		let active = true;
+		getFreelancerLanguages()
+			.then((saved) => {
+				if (active) {
+					setLanguages(saved.languages.map(({ language, proficiency_level }) => ({
+						language,
+						proficiency: proficiency_level,
+					})));
+					setIsLoaded(true);
+				}
+			})
+			.catch((error) => {
+				if (active) onError(getApiErrorMessage(error, "Could not load your saved languages."));
+			});
+		return () => {
+			active = false;
+		};
+	}, [onError]);
+
+	const save = useCallback(async () => {
+		if (!isLoaded) throw new Error("Your saved languages are still loading.");
+		if (languages.some((entry) => !entry.language || !entry.proficiency)) {
+			throw new Error("Choose a language and proficiency for each entry or remove the incomplete entry.");
+		}
+		const languageNames = languages.map((entry) => entry.language.toLowerCase());
+		if (new Set(languageNames).size !== languageNames.length) {
+			throw new Error("Remove duplicate language entries.");
+		}
+		await saveFreelancerLanguages(languages.map((entry) => ({
+			language: entry.language,
+			proficiency_level: entry.proficiency,
+		})));
+	}, [isLoaded, languages]);
+
+	useEffect(() => {
+		registerSave(4, save);
+	}, [registerSave, save]);
 
 	const languageOptions = [
 		"English",
@@ -43,10 +86,7 @@ const LanguageStep = () => {
 	};
 
 	const removeLanguage = (index: number) => {
-		if (languages.length > 1) {
-			const newLanguages = languages.filter((_, i) => i !== index);
-			setLanguages(newLanguages);
-		}
+		setLanguages(languages.filter((_, i) => i !== index));
 	};
 
 	const updateLanguage = (
@@ -84,15 +124,13 @@ const LanguageStep = () => {
 					{languages.map((lang, index) => (
 						<div key={index} className="relative">
 							{/* Remove Button - positioned at top right */}
-							{languages.length > 1 && (
-								<button
-									onClick={() => removeLanguage(index)}
-									className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-md z-10"
-									title="Remove language"
-								>
-									<Minus size={16} />
-								</button>
-							)}
+							<button
+								onClick={() => removeLanguage(index)}
+								className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-md z-10"
+								title="Remove language"
+							>
+								<Minus size={16} />
+							</button>
 
 							<div className="grid grid-cols-2 gap-4">
 								{/* Language Select */}

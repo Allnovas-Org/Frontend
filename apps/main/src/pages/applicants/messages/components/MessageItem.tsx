@@ -35,9 +35,9 @@ const MessageItem: React.FC<MessageItemProps> = ({
   return (
     <button
       type="button"
-      onClick={handleClick}
-      className={`w-full text-left flex items-center gap-3 p-4 cursor-pointer transition-colors ${
-        isActive ? 'bg-gray-50' : 'hover:bg-gray-50'
+      onClick={handleClick} aria-current={isActive ? "page" : undefined}
+      className={`w-full text-left flex items-center gap-3 p-3 mb-1 rounded-xl cursor-pointer transition-colors ${
+        isActive ? 'bg-[#f3e8fa] ring-1 ring-purple-200' : 'hover:bg-gray-50'
       }`}
     >
       {/* Avatar */}
@@ -72,7 +72,7 @@ const MessageItem: React.FC<MessageItemProps> = ({
 
       {/* Unread Badge */}
       {unreadCount > 0 && (
-        <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
+        <div className="w-6 h-6 rounded-full bg-[#650b83] flex items-center justify-center flex-shrink-0">
           <span className="text-xs font-medium text-white">
             {unreadCount}
           </span>

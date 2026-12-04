@@ -4,30 +4,29 @@ import TabNav from "./TabNav";
 import TipsSidebar from "./TipsSidebar";
 import BannerSection from "./BannerSection";
 import BasicInfoSection from "./BasicInfo/BasicInfoSection";
+import BasicInfoModal from "./BasicInfo/BasicInfoModal";
 import AboutMeSection from "./About/AboutMeSection";
 import WorkExperienceSection from "./WorkExperience/WorkExperienceSection";
 import SkillsSection from "./Skills/SkillsSection";
+import ProfessionalClassifications from "./Skills/ProfessionalClassifications";
 import ToolsSection from "./Tools/ToolsSection";
 import CatelogSection from "./Catelog/CatelogSection";
 import CreateCatalogue from "./Catelog/CreateCatalogue";
 import ProjectsSection from "./Project/ProjectsSection";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Briefcase, Users, Pencil } from "lucide-react";
 import { TabType, TabContent } from "../../types";
-
-const cardData = [
-	{
-		title: "Ready for work",
-		desc: "Show recruters that you’re ready to work",
-	},
-	{
-		title: "Visit Community",
-		desc: "ask question, create content, connect with other",
-	},
-	{
-		title: "Update",
-		desc: "keep your profile update so that recuriters knows you better",
-	},
-];
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import {
+	getFreelancerProfileInfo, getFreelancerSkills, getFreelancerTools,
+	getFreelancerLanguages, getFreelancerEducation, getFreelancerRate,
+	getFreelancerVerification, saveFreelancerProfileInfo,
+	saveFreelancerTools, saveFreelancerVerification, updateFreelancerSkills, type FreelancerTool,
+} from "../../services/freelancer-onboarding.service";
+import { useAuthStore } from "../../store/useAuthStore";
+import { useFreelancerPhoto } from "../../hooks/useFreelancerPhoto";
+import { getApiErrorMessage } from "../../utils/apiError";
+import { useNavigate } from "react-router-dom";
+import type { CatalogueService } from "../../services/catalogue.service";
 
 const TAB_DATA: Record<TabType, TabContent> = {
 	Profile: {
@@ -66,16 +65,32 @@ const TAB_DATA: Record<TabType, TabContent> = {
 };
 
 const EditProfile: React.FC = () => {
+	const user = useAuthStore((state) => state.user);
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+	const photo = useFreelancerPhoto(user?.id);
+	const [notice, setNotice] = useState("");
+	const [saveError, setSaveError] = useState("");
+	const [photoUploading, setPhotoUploading] = useState(false);
+	const [profile, skills, tools, languages, education, rate, verification] = useQueries({
+		queries: [
+			{ queryKey: ["profile-info", user?.id], queryFn: getFreelancerProfileInfo, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-skills", user?.id], queryFn: getFreelancerSkills, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-tools", user?.id], queryFn: getFreelancerTools, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-languages", user?.id], queryFn: getFreelancerLanguages, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-education", user?.id], queryFn: getFreelancerEducation, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-rate", user?.id], queryFn: getFreelancerRate, enabled: Boolean(user?.id) },
+			{ queryKey: ["profile-verification", user?.id], queryFn: getFreelancerVerification, enabled: Boolean(user?.id) },
+		],
+	});
 	const [activeTab, setActiveTab] = useState<TabType>("Profile");
 	const [showProfileEdit, setShowProfileEdit] = useState(false);
+	const [showBasicInfoModal, setShowBasicInfoModal] = useState(false);
 	const [showProjectEdit, setShowProjectEdit] = useState(false);
 	const [showCreateCatalogue, setShowCreateCatalogue] = useState(false);
+	const [editingCatalogue, setEditingCatalogue] = useState<CatalogueService | null>(null);
+	const [catalogueNotice, setCatalogueNotice] = useState("");
 	const [showCatalogueEdit, setShowCatalogueEdit] = useState(false);
-
-	const handleEditCatalogue = () => {
-		setShowCreateCatalogue(true);
-		setShowProjectEdit(true);
-	};
 
 	const tabButtonText: Record<TabType, string> = {
 		Profile: "Edit Profile",
@@ -90,35 +105,95 @@ const EditProfile: React.FC = () => {
 		setShowCatalogueEdit(false);
 	}, [activeTab]);
 
+	const queries = [profile, skills, tools, languages, education, rate, verification];
+	if (!user?.id) return <p role="alert" className="p-6">Sign in to view your profile.</p>;
+	if (queries.some((query) => query.isPending)) return <p role="status" className="p-6">Loading profile...</p>;
+	if (queries.some((query) => query.isError) || !profile.data || !skills.data || !tools.data || !languages.data || !education.data || !rate.data || !verification.data) {
+		return <div className="p-6"><p role="alert">Could not load your profile.</p><button className="underline" onClick={() => queries.forEach((query) => { if (query.isError) void query.refetch(); })}>Retry</button></div>;
+	}
+
+	const save = async (action: () => Promise<unknown>, key: string, errorPrefix = "") => {
+		setNotice("");
+		setSaveError("");
+		try {
+			await action();
+			await queryClient.invalidateQueries({ queryKey: [key, user.id] });
+			setNotice("Profile changes saved.");
+			return true;
+		} catch (error) {
+			setSaveError(`${errorPrefix}${getApiErrorMessage(error, "Could not save your profile.")}`);
+			return false;
+		}
+	};
+	const profileData = profile.data;
+	const skillsData = skills.data;
+	const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
+	const initials = `${user.firstName?.[0] || ""}${user.lastName?.[0] || ""}`.toUpperCase() || "?";
+	const firstEducation = education.data[0];
+	const uploadPhoto = async (file: File) => {
+		if (photoUploading) return;
+		setPhotoUploading(true);
+		setSaveError("");
+		setNotice("");
+		try {
+			const form = new FormData();
+			form.append("profile_photo", file);
+			await saveFreelancerVerification(form);
+			await queryClient.invalidateQueries({ queryKey: ["freelancer-profile-photo", user.id] });
+			setNotice("Profile photo saved.");
+		} catch (error) {
+			setSaveError(getApiErrorMessage(error, "Could not upload your profile photo."));
+		} finally {
+			setPhotoUploading(false);
+		}
+	};
+
 	if (showCreateCatalogue) {
-		return <CreateCatalogue onClose={() => setShowCreateCatalogue(false)} />;
+		return <CreateCatalogue initialService={editingCatalogue} onSaved={(published) => setCatalogueNotice(published ? "Catalogue published." : "Draft saved.")} onClose={() => setShowCreateCatalogue(false)} />;
 	}
 
 	return (
-		<div className="min-h-screen bg-white">
-			<BannerSection />
-			<div className="flex flex-col lg:flex-row gap-6 lg:gap-3 px-4 lg:px-20 pb-8 lg:pb-12">
-				<div className="w-full lg:w-1/5 mb-6 lg:mb-0">
-					<BasicInfoSection />
+		<div className="min-h-screen bg-[#f8f7fb]">
+			<BannerSection userId={user.id} profilePhotoSrc={photo.photo} profilePhotoFallback={initials} showVerifiedBadge={verification.data.identity_verification_status === "verified"} onPhotoChange={(file) => void uploadPhoto(file)} photoUploading={photoUploading} />
+			<div className="flex flex-col lg:flex-row gap-5 px-4 lg:px-8 pb-8 lg:pb-12">
+				<div className="w-full lg:w-[260px] lg:shrink-0">
+					<BasicInfoSection data={{
+						location: user.country || null,
+						languages: languages.data.languages.map((item) => `${item.language} (${item.proficiency_level})`),
+						averageHourlyRate: rate.data.rate && rate.data.currency ? `${rate.data.currency} ${rate.data.rate}/hour` : null,
+						totalJobsCompleted: null, recommendations: null,
+						education: firstEducation?.name || null,
+						educationDetail: firstEducation?.degree || null,
+						certificationProvider: null, certification: null,
+					}} additionalEducation={education.data.slice(1)} unavailableText="Not available" onEdit={showProfileEdit && activeTab === "Profile" ? () => setShowBasicInfoModal(true) : undefined} />
+					{showBasicInfoModal && <BasicInfoModal key={user.id} onClose={() => setShowBasicInfoModal(false)} onChanged={(saved) => {
+						void Promise.all(["profile-languages", "profile-education", "profile-rate"].map((key) => queryClient.invalidateQueries({ queryKey: [key, user.id] })));
+						if (saved) setNotice("Profile changes saved.");
+					}} />}
 				</div>
-				<div className="w-full lg:w-4/5 flex flex-col gap-2">
-					<div className="flex sm:flex-row sm:items-center flex-col justify-between gap-4">
+				<div className="w-full flex-1 min-w-0 flex flex-col gap-4">
+					<div className="flex sm:flex-row sm:items-center flex-col justify-between gap-4 bg-white rounded-2xl border border-gray-100 p-5">
 						<div className="flex flex-col items-start gap-2">
-							<h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-								Ajayi Samuel
+							<h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+								{name || "Your profile"}
 							</h2>
 							<p className="text-gray-500 text-sm">
-								Product Designer || UI/UX Designer
+								{profileData.title || "Professional title not provided"}
 							</p>
+							<p className="text-gray-500 text-sm">{profileData.shbio}</p>
+							<p className="text-gray-600 text-xs rounded-full bg-gray-100 px-3 py-1">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
 							{/* Edit Pen */}
 							{activeTab === "Profile" && showProfileEdit && (
-								<button className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">
-									<span className="sr-only">Edit Name</span>
+								<button type="button" onClick={() => navigate("/settings")} className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">
+									<Pencil size={15} /><span className="sr-only">Edit Name</span>
 								</button>
 							)}
 						</div>
+						{saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
+						{notice && <p role="status" className="text-sm text-green-700">{notice}</p>}
+						{photo.isError && <p role="alert" className="text-sm text-red-600">{getApiErrorMessage(photo.error, "Could not load your profile photo.")}</p>}
 						<button
-							className={`bg-transparent text-purple px-4 py-2 rounded-lg font-medium border border-purple transition mt-4 sm:mt-0 ${activeTab === "Review" ? "hidden" : ""}`}
+							className={`bg-[#650b83] text-white px-5 py-3 rounded-xl font-medium hover:bg-[#510969] transition mt-4 sm:mt-0 ${activeTab === "Review" ? "hidden" : ""}`}
 							onClick={() => {
 								if (activeTab === "Profile") setShowProfileEdit((v) => !v);
 								if (activeTab === "Portfolio") setShowProjectEdit((v) => !v);
@@ -128,63 +203,76 @@ const EditProfile: React.FC = () => {
 							{tabButtonText[activeTab]}
 						</button>
 					</div>
-					<div className="flex flex-col sm:flex-row gap-4 mt-6">
-						{cardData.map((card) => (
-							<div
-								key={card.title}
-								className="w-full sm:w-48 bg-white border border-gray-200 rounded-xl shadow p-2 flex items-center justify-between mb-3 sm:mb-0"
-							>
-								<div>
-									<h4 className="text-sm font-semibold text-gray-900">
-										{card.title}
-									</h4>
-									<p className="text-gray-500 text-xs">{card.desc}</p>
-								</div>
-								<span className="text-purple bg-white rounded-full p-1 border border-purple w-5 h-5 flex items-center justify-center">
-									<ArrowRight className="w-5 h-5 text-center" />
-								</span>
-							</div>
-						))}
-					</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {[{title:"Build your portfolio",desc:"Showcase your best work",Icon:Briefcase,action:()=>setActiveTab("Portfolio")},{title:"Create a catalogue",desc:"Package your services",Icon:Users,action:()=>setActiveTab("Catalogue")},{title:"Update profile",desc:"Keep your information current",Icon:Pencil,action:()=>{setActiveTab("Profile");setShowProfileEdit(true);}}].map(({title,desc,Icon,action})=>(
+                        <button type="button" key={title} onClick={action} className="flex items-center gap-3 text-left bg-white border border-gray-100 rounded-2xl p-4 hover:border-purple-300 transition shadow-sm">
+                          <span className="p-2 rounded-xl bg-purple-50 text-[#650b83]"><Icon size={20}/></span><span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-gray-900">{title}</span><span className="block text-xs text-gray-500 mt-1">{desc}</span></span><ArrowRight size={16} className="text-[#650b83] shrink-0"/>
+                        </button>))}
+                    </div>
 					<TabNav activeTab={activeTab} setActiveTab={setActiveTab} />
 
 					<div className="flex flex-col ">
 						<div className="flex-1">
 							{activeTab === "Profile" && (
 								<>
-									<div className="flex flex-col-reverse lg:flex-row gap-4 lg:gap-3">
-										<div className="w-full lg:w-auto order-1 lg:order-2">
+									<div className="flex flex-col-reverse xl:flex-row gap-4">
+										<div className="w-full xl:w-auto order-1 xl:order-2">
 											<TipsSidebar
 												title={TAB_DATA[activeTab].title}
 												tips={TAB_DATA[activeTab].tips}
 											/>
 										</div>
-										<AboutMeSection showEdit={showProfileEdit} />
+										<AboutMeSection
+											showEdit={showProfileEdit}
+											bio={profileData.bio || ""}
+											title={profileData.title || ""}
+											shortBio={profileData.shbio || ""}
+											experience={skillsData.years_of_experience}
+											languages={languages.data.languages.map((item) => item.language)}
+											tools={tools.data.tools}
+											saveError={saveError}
+											onSaveBio={async (bio, title, shortBio, experience) => {
+												const profileSaved = await save(() => saveFreelancerProfileInfo({ title, shbio: shortBio, bio }), "profile-info");
+												if (!profileSaved) return false;
+												if (experience === skillsData.years_of_experience) return true;
+												return save(() => updateFreelancerSkills({ years_of_experience: experience }), "profile-skills", "About Me was saved, but years of experience was not: ");
+											}}
+											onSaveTools={(items: FreelancerTool[]) => save(() => saveFreelancerTools(items), "profile-tools")}
+										/>
 									</div>
 									<div className="mt-6">
-										<SkillsSection showEdit={showProfileEdit} />
+										<SkillsSection showEdit={showProfileEdit} skills={skillsData.skills} specializations={skillsData.specialization} saveError={saveError} onSave={(items, specialization) => {
+											const changes: Parameters<typeof updateFreelancerSkills>[0] = {};
+											if (JSON.stringify(items) !== JSON.stringify(skillsData.skills)) changes.skills = items;
+											if (JSON.stringify(specialization) !== JSON.stringify(skillsData.specialization)) changes.specialization = specialization;
+											return Object.keys(changes).length ? save(() => updateFreelancerSkills(changes), "profile-skills") : Promise.resolve(true);
+										}} />
+
 									</div>
 									<div className="mt-6">
-										<WorkExperienceSection showEdit={showProfileEdit} />
+										<ProfessionalClassifications />
+									</div>
+									<div className="mt-6">
+										<WorkExperienceSection key={user.id} userId={user.id} showEdit={showProfileEdit} />
 									</div>
 								</>
 							)}
 							{activeTab === "Portfolio" && (
 								<div className="flex flex-col-reverse lg:flex-row gap-6 mt-6">
-									<div className="w-full lg:w-auto order-1 lg:order-2">
+									<div className="w-full xl:w-auto order-1 xl:order-2">
 										<TipsSidebar
 											title={TAB_DATA[activeTab].title}
 											tips={TAB_DATA[activeTab].tips}
 										/>
 									</div>
 									<div className="flex-1">
-										<ProjectsSection showEdit={showProjectEdit} />
+										<ProjectsSection key={user.id} userId={user.id} showEdit={showProjectEdit} />
 									</div>
 								</div>
 							)}
 							{activeTab === "Catalogue" && (
 								<div className="flex flex-col-reverse lg:flex-row gap-6 mt-6">
-									<div className="w-full lg:w-auto order-1 lg:order-2">
+									<div className="w-full xl:w-auto order-1 xl:order-2">
 										<TipsSidebar
 											title={TAB_DATA[activeTab].title}
 											tips={TAB_DATA[activeTab].tips}
@@ -192,8 +280,10 @@ const EditProfile: React.FC = () => {
 									</div>
 									<div className="flex-1">
 										<CatelogSection
-											setShowCreateCatalogue={setShowCreateCatalogue}
-											onEditCatalogue={handleEditCatalogue}
+											key={user.id}
+											userId={user.id}
+											notice={catalogueNotice}
+											onCreate={(service) => { setCatalogueNotice(""); setEditingCatalogue(service); setShowCreateCatalogue(true); }}
 											showEdit={showCatalogueEdit}
 										/>
 									</div>
@@ -201,7 +291,7 @@ const EditProfile: React.FC = () => {
 							)}
 							{activeTab === "Review" && (
 								<div className="flex flex-col-reverse lg:flex-row gap-6 mt-6">
-									<div className="w-full lg:w-auto order-1 lg:order-2">
+									<div className="w-full xl:w-auto order-1 xl:order-2">
 										<TipsSidebar
 											title={TAB_DATA[activeTab].title}
 											tips={TAB_DATA[activeTab].tips}

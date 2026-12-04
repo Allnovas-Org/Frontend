@@ -12,6 +12,7 @@ import UserDropdown from "../pages/applicants/UserDropdown";
 import { useUIStore } from "../store/useUIStore";
 import { useSignupStore } from "../store/useSignupStore";
 import { useAuthStore } from "../store/useAuthStore";
+import { useFreelancerPhoto } from "../hooks/useFreelancerPhoto";
 
 const headerLinks = [
 	{ title: "Find Freelancers", url: "#finalCTASection" },
@@ -26,7 +27,7 @@ const loggedInLinks = [
 	{ title: "Work History", url: "/work-history", type: "route" },
 	{ title: "Saved Jobs", url: "/saved-jobs", type: "route" },
 	{ title: "Messages", url: "/applicants/messages", type: "route" },
-	{ title: "Community", url: "#", type: "route" },
+	{ title: "Community", url: "/applicants/community", type: "route" },
 ];
 
 const Navbar = () => {
@@ -38,9 +39,9 @@ const Navbar = () => {
 	const openSigninModal = useUIStore((s) => s.openSigninModal);
 	const closeSigninModal = useUIStore((s) => s.closeSigninModal);
 
-	// Check for persisted signup data
-	const signupStore = useSignupStore();
 	const currentUser = useAuthStore((s) => s.user);
+	const { photo } = useFreelancerPhoto(currentUser?.userType === "Freelancer" ? currentUser.id : undefined);
+	const initials = `${currentUser?.firstName?.[0] || ""}${currentUser?.lastName?.[0] || ""}`.toUpperCase() || "?";
 
 	const [openMobileNav, setOpenMobileNav] = useState(false);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -53,14 +54,14 @@ const Navbar = () => {
 
 	// Auto-reopen signup modal if signup is in progress
 	useEffect(() => {
+		const { currentStep, email, userType } = useSignupStore.getState();
+		const { isSignupModalOpen: isOpen, openSignupModal: openModal } = useUIStore.getState();
 		// Check if there's persisted signup data (user was in the middle of signup)
 		const hasSignupInProgress =
-			signupStore.currentStep > 1 ||
-			signupStore.email ||
-			signupStore.userType;
+			currentStep > 1 || email || userType;
 
-		if (hasSignupInProgress && !isSignupModalOpen) {
-			openSignupModal();
+		if (hasSignupInProgress && !isOpen) {
+			openModal();
 		}
 	}, []); // Run only once on mount
 	const isMainContent =
@@ -89,89 +90,6 @@ const Navbar = () => {
 			setOpenMobileNav(false);
 		}
 	};
-
-	// Sample notifications data
-	type Notification = {
-		id: string;
-		icon: React.ReactNode;
-		title: string;
-		subtitle: string;
-		timestamp: Date;
-	};
-
-	const notifications: Notification[] = [
-		{
-			id: "1",
-			icon: (
-				<span className="w-8 h-8 flex items-center justify-center rounded-full border border-red-200">
-					<Bell className="w-5 h-5 text-red-500" />
-				</span>
-			),
-			title: "System Alert",
-			subtitle: "A recent sign-in to your account from an unknown device.",
-			timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-		},
-	];
-
-	// Helper functions for notifications
-	function groupNotificationsByDate(
-		notifications: Notification[],
-	): Record<string, Notification[]> {
-		const today = new Date();
-		const yesterday = new Date();
-		yesterday.setDate(today.getDate() - 1);
-
-		function isSameDay(d1: Date, d2: Date): boolean {
-			return (
-				d1.getFullYear() === d2.getFullYear() &&
-				d1.getMonth() === d2.getMonth() &&
-				d1.getDate() === d2.getDate()
-			);
-		}
-
-		const grouped: Record<string, Notification[]> = {
-			Today: [],
-			Yesterday: [],
-		};
-
-		notifications.forEach((n: Notification) => {
-			if (isSameDay(n.timestamp, today)) {
-				grouped.Today.push(n);
-			} else if (isSameDay(n.timestamp, yesterday)) {
-				grouped.Yesterday.push(n);
-			}
-		});
-
-		return grouped;
-	}
-
-	function getTimeAgo(date: Date): string {
-		const now = new Date();
-		const diffMs = now.getTime() - date.getTime();
-		const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-		return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
-	}
-
-	// Prepare activities for drawer
-	type Activity = {
-		id: string;
-		icon: React.ReactNode;
-		title: string;
-		subtitle: string;
-		time: string;
-	};
-
-	const activities: Record<string, Activity[]> = {};
-	const grouped = groupNotificationsByDate(notifications);
-	Object.entries(grouped).forEach(([key, arr]) => {
-		activities[key] = arr.map((n: Notification) => ({
-			id: n.id,
-			icon: n.icon,
-			title: n.title,
-			subtitle: n.subtitle,
-			time: getTimeAgo(n.timestamp),
-		}));
-	});
 
 	// Handle drawer animation
 	React.useEffect(() => {
@@ -277,21 +195,18 @@ const Navbar = () => {
 									aria-label="Open user menu"
 									style={{ position: "relative", zIndex: 51 }}
 								>
-									<img
-										src={currentUser?.avatar || user}
-										alt={
-											currentUser
-												? `${currentUser.firstName} ${currentUser.lastName}`
-												: "User"
-										}
-										className="w-8 h-8 rounded-full object-cover border border-gray-300"
-									/>
+									{currentUser?.userType === "Freelancer" ? (
+										photo ? <img src={photo} alt="" className="w-8 h-8 rounded-full object-cover border border-gray-300" /> :
+										<span className="w-8 h-8 rounded-full border border-gray-300 bg-gray-100 flex items-center justify-center text-xs text-gray-700">{initials}</span>
+									) : <img src={currentUser?.avatar || user} alt={currentUser ? `${currentUser.firstName} ${currentUser.lastName}` : "User"} className="w-8 h-8 rounded-full object-cover border border-gray-300" />}
 								</button>
 
 								<UserDropdown
 									open={isDropdownOpen}
 									anchorRef={userBtnRef}
 									onClose={() => setIsDropdownOpen(false)}
+									avatarSrc={currentUser?.userType === "Freelancer" ? photo : undefined}
+									avatarFallback={initials}
 								/>
 
 								{/* Activities Drawer */}
@@ -299,7 +214,6 @@ const Navbar = () => {
 									<ActivitiesDrawer
 										open={isDrawerOpen}
 										onClose={() => setIsDrawerOpen(false)}
-										activities={activities}
 									/>
 								)}
 							</div>

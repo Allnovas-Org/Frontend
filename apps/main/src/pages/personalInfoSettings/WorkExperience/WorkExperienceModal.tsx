@@ -19,13 +19,15 @@ const months = [
   "Nov",
   "Dec",
 ];
-const years = Array.from({ length: 30 }, (_, i) => `${2025 - i}`);
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: currentYear - 1899 }, (_, i) => `${currentYear - i}`);
 
 export interface WorkExperienceModalProps {
   open: boolean;
   onClose: () => void;
   experiences: WorkExperience[];
-  setExperiences: (exps: WorkExperience[]) => void;
+  onSave: (exps: WorkExperience[]) => Promise<boolean>;
+  saveError?: string;
 }
 
 const initialExp = {
@@ -43,7 +45,8 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
   open,
   onClose,
   experiences,
-  setExperiences,
+  onSave,
+  saveError,
 }) => {
   if (!open) return null;
 
@@ -59,12 +62,11 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
           work: experiences.length ? experiences : [initialExp],
         }}
         validationSchema={workExperienceValidationSchema}
-        onSubmit={(values) => {
-          setExperiences(values.work);
-          onClose();
+        onSubmit={async (values) => {
+          if (await onSave(values.work)) onClose();
         }}
       >
-        {({ values, handleReset }) => (
+        {({ values, handleReset, isSubmitting, submitCount, errors }) => (
           <Form>
             <div className='flex items-center justify-between mb-2'>
               <h3 className='text-base font-semibold'>Work Experience</h3>
@@ -88,15 +90,14 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
                       key={idx}
                       className='relative border border-gray-light rounded-lg p-5'
                     >
-                      {values.work.length > 1 && (
-                        <button
-                          type='button'
-                          className='absolute top-3 right-3 text-gray-darker cursor-pointer'
-                          onClick={() => remove(idx)}
-                        >
-                          <Trash2 className='w-3 h-3' />
-                        </button>
-                      )}
+                      <button
+                        type='button'
+                        className='absolute top-3 right-3 text-gray-darker cursor-pointer'
+                        onClick={() => remove(idx)}
+                        aria-label='Remove work experience'
+                      >
+                        <Trash2 className='w-3 h-3' />
+                      </button>
                       <div className='mb-3'>
                         <label className='block text-xs font-medium text-gray-700 mb-1'>
                           Job Title
@@ -212,6 +213,8 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
                 </div>
               )}
             </FieldArray>
+            {submitCount > 0 && errors.work && <p role='alert' className='mt-4 text-sm text-red-600'>Check all required fields and dates.</p>}
+            {saveError && <p role='alert' className='mt-4 text-sm text-red-600'>{saveError}</p>}
             <div className='flex justify-end gap-2 mt-8'>
               {/* <AppButton
                 color='bg-gray-200'
@@ -234,6 +237,8 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
                 </AppButton> */}
               <button
                 className='bg-input rounded-lg px-3 py-2 text-white font-semibold '
+                type='button'
+                disabled={isSubmitting}
                 onClick={() => {
                   handleReset();
                   onClose();
@@ -244,8 +249,9 @@ const WorkExperienceModal: React.FC<WorkExperienceModalProps> = ({
               <button
                 className='bg-primary rounded-lg px-3 py-2 text-white font-semibold '
                 type='submit'
+                disabled={isSubmitting}
               >
-                Save
+                {isSubmitting ? "Saving..." : "Save"}
               </button>
             </div>
           </Form>
