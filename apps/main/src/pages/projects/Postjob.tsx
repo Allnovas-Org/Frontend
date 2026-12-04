@@ -166,20 +166,20 @@ const PostJob = () => {
   const currencyLabel = !source.data || source.data.currency === "USD" ? "$" : source.data.currency;
 
   return (
-    <section className='mx-auto max-w-4xl py-20 md:py-20 lg:py-32 px-4 md:px-6'>
+    <section className='mx-auto max-w-5xl pt-24 pb-12 px-4 md:px-6'>
       {/* Header */}
-      <header className='mb-6'>
+      <header className='mb-6 rounded-2xl bg-[#f7f1fa] p-5 md:p-7'>
         <div className='flex items-center gap-3'>
           <button
             type='button'
             onClick={() => navigate(-1)}
             disabled={busy}
-            className='rounded-full border border-input p-2'
+            className='rounded-full border border-gray-300 p-2'
             aria-label='Go back'
           >
             <ArrowLeft className='h-4 w-4' />
           </button>
-          <h1 className='text-xl font-semibold'>{jobId ? "Edit job posting" : "Post a Job"}</h1>
+          <h1 className='text-2xl font-semibold text-[#650b83]'>{jobId ? "Edit job posting" : "Post a Job"}</h1>
         </div>
         <p className='mt-1 text-sm text-gray-dark'>
           {jobId
@@ -188,19 +188,19 @@ const PostJob = () => {
         </p>
       </header>
 
-      {formik.status && <div role='alert' className='mb-4 rounded-lg border border-input p-3 text-sm text-gray-dark'>
+      {formik.status && <div role='alert' className='mb-4 rounded-lg border border-gray-300 p-3 text-sm text-gray-dark'>
         {formik.status} {retryBlocked && retryRemaining > 0 && `Try again in ${retryRemaining}s.`} {uncertain && <Link className='underline' to='/clients/profile' state={{ activeTab: "Job History" }}>Job History</Link>}
       </div>}
 
       {/* Form */}
       <form
         onSubmit={formik.handleSubmit}
-        className='rounded-xl border border-input bg-white p-6'
+        className='rounded-2xl border border-gray-200 bg-white p-4 md:p-7 shadow-sm'
       >
         <fieldset disabled={busy}>
         {/* Project Details */}
-        <section className='mb-8'>
-          <h2 className='font-semibold'>Project Details</h2>
+        <section className='mb-6 rounded-2xl border border-gray-200 bg-[#fcfbfd] p-4 md:p-6'>
+          <h2 className='text-lg font-semibold text-[#650b83]'>Project Details</h2>
           <p className='text-sm text-gray-dark'>
             Provide the basic information about your job posting
           </p>
@@ -213,7 +213,7 @@ const PostJob = () => {
                 value={formik.values.title}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className={`mt-1 w-full rounded-lg border border-input px-4 py-2 text-sm focus:outline-none ${
+                className={`mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] ${
                   formik.touched.title && formik.errors.title
                     ? "border-primary"
                     : ""
@@ -234,7 +234,7 @@ const PostJob = () => {
                 onBlur={formik.handleBlur}
                 rows={4}
                 placeholder='Describe the project, its objectives, qualifications and any specific instructions'
-                className='mt-1 w-full focus:outline-none rounded-lg border border-input px-4 py-2 text-sm'
+                className='mt-1 w-full focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] rounded-lg border border-gray-300 px-4 py-2 text-sm'
               />
               <FieldError error={formik.touched.description ? formik.errors.description : undefined} />
             </div>
@@ -247,11 +247,11 @@ const PostJob = () => {
                 onBlur={formik.handleBlur}
                 rows={4}
                 placeholder='Describe the key duties and responsibilities expected of the freelancer'
-                className='mt-1 w-full focus:outline-none rounded-lg border border-input p-4'
+                className='mt-1 w-full focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] rounded-lg border border-gray-300 p-4'
               />
               <FieldError error={formik.touched.responsibilities ? formik.errors.responsibilities : undefined} />
             </div>
-            <div><label className="text-sm font-medium">Expected deliverables</label><textarea name="expectedDeliverables" rows={4} value={formik.values.expectedDeliverables ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} placeholder="One expected output per line" className="mt-1 w-full rounded-lg border border-input p-4" /><p className="text-xs text-gray-500">Up to 30 outputs, 500 characters each.</p><FieldError error={formik.errors.expectedDeliverables} /></div>
+            <div className="rounded-xl border border-purple-100 bg-white p-4"><label className="text-sm font-semibold text-[#650b83]">Expected deliverables</label><p className="mt-1 text-xs text-gray-500">Define each output the freelancer should deliver. One per line.</p><textarea name="expectedDeliverables" rows={5} value={formik.values.expectedDeliverables ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} placeholder={"Homepage wireframe\nResponsive website design\nEditable source files"} className="mt-3 w-full rounded-xl border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"/><p className="mt-2 text-xs text-gray-500">{(formik.values.expectedDeliverables ?? "").split("\n").filter(v=>v.trim()).length} / 30 outputs · 500 characters each</p><FieldError error={formik.errors.expectedDeliverables}/></div>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
                 <label className='text-sm font-medium'>Category</label>
@@ -264,7 +264,7 @@ const PostJob = () => {
                     void formik.setValues({ ...formik.values, category: event.target.value, professionalCategory: category?.id ?? null, professionalSubcategory: null });
                   }}
                   onBlur={formik.handleBlur}
-                  className={`mt-1 focus:outline-none w-full rounded-lg border border-input px-4 py-2 text-sm ${
+                  className={`mt-1 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] w-full rounded-lg border border-gray-300 px-4 py-2 text-sm ${
                     formik.touched.category && formik.errors.category
                       ? "border-primary"
                       : ""
@@ -284,7 +284,7 @@ const PostJob = () => {
                 />
                 {formik.values.professionalCategory && <div className='mt-3'>
                   <label className='text-sm font-medium' htmlFor='job-subcategory'>Subcategory (optional)</label>
-                  <select id='job-subcategory' value={formik.values.professionalSubcategory ?? ""} onChange={(event) => void formik.setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='mt-1 focus:outline-none w-full rounded-lg border border-input px-4 py-2 text-sm'>
+                  <select id='job-subcategory' value={formik.values.professionalSubcategory ?? ""} onChange={(event) => void formik.setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='mt-1 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] w-full rounded-lg border border-gray-300 px-4 py-2 text-sm'>
                     <option value=''>Select a subcategory</option>
                     {formik.values.professionalSubcategory && !taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.some((item) => item.id === formik.values.professionalSubcategory) && <option value={formik.values.professionalSubcategory}>Existing subcategory (inactive)</option>}
                     {taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -306,7 +306,7 @@ const PostJob = () => {
                         Math.max(1, (formik.values.freelancers ?? 1) - 1),
                       )
                     }
-                    className='rounded-lg border border-input p-2'
+                    className='rounded-lg border border-gray-300 p-2'
                   >
                     <Minus size={16} />
                   </button>
@@ -323,7 +323,7 @@ const PostJob = () => {
                         Math.min(2147483647, (formik.values.freelancers ?? 0) + 1),
                       )
                     }
-                    className='rounded-lg border border-input p-2'
+                    className='rounded-lg border border-gray-300 p-2'
                   >
                     <Plus size={16} />
                   </button>
@@ -335,8 +335,8 @@ const PostJob = () => {
         </section>
 
         {/* Budget & Timeline */}
-        <section className='mb-8'>
-          <h2 className='font-semibold'>Budget and Timeline</h2>
+        <section className='mb-6 rounded-2xl border border-gray-200 bg-[#fcfbfd] p-4 md:p-6'>
+          <h2 className='text-lg font-semibold text-[#650b83]'>Budget and Timeline</h2>
           <p className='text-sm text-gray-dark'>
             Set your budget and project timeline
           </p>
@@ -349,7 +349,7 @@ const PostJob = () => {
                 value={formik.values.budgetType}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className='mt-1 w-full rounded-lg border border-input focus:outline-none px-4 py-2 text-sm'
+                className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               >
                 <option value=''>Select budget type</option>
                 <option value='fixed'>Fixed</option>
@@ -365,7 +365,7 @@ const PostJob = () => {
                 value={formik.values.duration}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className='mt-1 w-full rounded-lg border border-input focus:outline-none px-4 py-2 text-sm'
+                className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               >
                 <option value=''>Select project duration</option>
                 <option value='less_than_1_month'>Less than 1 month</option>
@@ -383,7 +383,7 @@ const PostJob = () => {
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
                 placeholder='Input your total budget'
-                className='mt-1 w-full rounded-lg border border-input focus:outline-none px-4 py-2 text-sm'
+                className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               />
               <FieldError error={formik.touched.totalBudget ? formik.errors.totalBudget : undefined} />
             </div>
@@ -392,7 +392,7 @@ const PostJob = () => {
 
         {/* Skills */}
         <section>
-          <h2 className='font-semibold'>Skills and Requirements</h2>
+          <h2 className='text-lg font-semibold text-[#650b83]'>Skills and Requirements</h2>
           <p className='text-sm text-gray-dark'>
             Specify the skills and experience level required
           </p>
@@ -412,14 +412,14 @@ const PostJob = () => {
                   }
                 }}
                 placeholder='Type a skill and press enter'
-                className='mt-1 w-full rounded-lg border border-input focus:outline-none px-4 py-2 text-sm'
+                className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               />
 
               <div className='mt-2 flex flex-wrap gap-2'>
                 {formik.values.skills.map((skill) => (
                   <span
                     key={skill}
-                    className='flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs'
+                    className='flex items-center gap-1 rounded-full bg-purple-100 text-[#650b83] px-3 py-1 text-xs'
                   >
                     {skill}
                     <button
@@ -447,7 +447,7 @@ const PostJob = () => {
                 value={formik.values.experienceLevel}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                className='mt-1 w-full rounded-lg border border-input focus:outline-none px-4 py-2 text-sm'
+                className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               >
                 <option value=''>Select experience level</option>
                 <option value='entry'>Junior</option>
@@ -466,7 +466,7 @@ const PostJob = () => {
               type='button'
               onClick={() => void saveJob(formik.values, "draft")}
               disabled={busy || formik.isSubmitting || retryBlocked || uncertain}
-              className='rounded-lg text-gray-dark border border-input px-4 py-2 text-sm inline-flex items-center gap-2'
+              className='rounded-lg text-gray-dark border border-gray-300 px-4 py-2 text-sm inline-flex items-center gap-2'
             >
               <Bookmark size={16} />
               {busy ? "Saving..." : "Save as draft"}
@@ -477,7 +477,7 @@ const PostJob = () => {
           <button
             type='submit'
             disabled={busy || formik.isSubmitting || retryBlocked || uncertain}
-            className='rounded-lg bg-primary px-4 py-2 text-sm text-white disabled:opacity-50'
+            className='rounded-lg bg-[#650b83] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50'
           >
             {busy ? "Saving..." : editingOpen ? "Save changes" : "Post Job"}
           </button>
