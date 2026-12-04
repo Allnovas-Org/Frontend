@@ -4,6 +4,7 @@ export interface FreelancerJob {
 	id: string;
 	title: string;
 	description: string;
+	expected_deliverables?: string[];
 	responsibilities: string;
 	budget: string | null;
 	currency: string;

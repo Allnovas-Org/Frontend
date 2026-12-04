@@ -5,6 +5,7 @@ export interface PostJobFormValues {
 	title: string;
 	description: string;
 	responsibilities: string;
+	expectedDeliverables?: string;
 	category: string;
 	professionalCategory?: number | null;
 	professionalSubcategory?: number | null;
@@ -20,6 +21,7 @@ export const formValues = (job: ClientJob): PostJobFormValues => ({
 	title: job.title,
 	description: job.description,
 	responsibilities: job.responsibilities ?? "",
+	expectedDeliverables: (job.expected_deliverables ?? []).join("\n"),
 	category: job.category,
 	...(job.professional_category !== undefined ? { professionalCategory: job.professional_category } : {}),
 	...(job.professional_subcategory !== undefined ? { professionalSubcategory: job.professional_subcategory } : {}),
@@ -35,6 +37,7 @@ export const jobPayload = (values: PostJobFormValues, currency = "USD"): DraftJo
 	title: values.title.trim(),
 	description: values.description.trim(),
 	responsibilities: values.responsibilities.trim(),
+	expected_deliverables: (values.expectedDeliverables ?? "").split(/\r?\n/).map(v => v.trim()).filter(Boolean),
 	category: values.category.trim(),
 	...(values.professionalCategory !== undefined ? { professional_category: values.professionalCategory } : {}),
 	...(values.professionalSubcategory !== undefined ? { professional_subcategory: values.professionalSubcategory } : {}),
@@ -66,6 +69,7 @@ export const draftJobSchema = Yup.object({
 	description: Yup.string(),
 	category: Yup.string().max(100, "Category must be at most 100 characters"),
 	responsibilities: Yup.string().optional(),
+	expectedDeliverables: Yup.string().test("deliverables", "Maximum 30 deliverables, 500 characters each", v => { const items = (v ?? "").split(/\r?\n/).map(x => x.trim()).filter(Boolean); return items.length <= 30 && items.every(x => x.length <= 500); }),
 	freelancers: Yup.number().nullable().integer("Enter a whole number").min(1, "At least one freelancer is required").max(2147483647, "Too many freelancers"),
 	budgetType: Yup.string().oneOf(["", "fixed", "hourly"]),
 	duration: Yup.string().oneOf(["", "less_than_1_month", "1_to_3_months", "3_to_6_months"]),

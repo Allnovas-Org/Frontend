@@ -9,6 +9,7 @@ export interface ClientJob {
 	id: string;
 	title: string;
 	description: string;
+	expected_deliverables?: string[];
 	responsibilities?: string | null;
 	budget: string | null;
 	currency: string;
@@ -27,6 +28,7 @@ export interface ClientJob {
 }
 
 export interface DraftJobPayload {
+	expected_deliverables?: string[];
 	title: string;
 	description: string;
 	responsibilities?: string;
