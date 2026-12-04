@@ -1,4 +1,5 @@
 import React from "react";
+import DeliverableHistory from "../../../components/DeliverableHistory";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Briefcase, FolderOpen, Calendar, CalendarDays, CheckCircle2, Clock, DollarSign, FileText, MessageSquare, Star, User, Wrench } from "lucide-react";
@@ -25,12 +26,18 @@ const WorkHistoryDetails: React.FC = () => {
     },
     enabled: Boolean(userId && id),
   });
+  const [selected,setSelected] = React.useState("");
+  const [notes,setNotes] = React.useState("");
+  const [links,setLinks] = React.useState("");
+  const [files,setFiles] = React.useState<File[]>([]);
+  const [error,setError] = React.useState("");
   const action = useMutation({
-    mutationFn: (name: string) => {
+    mutationFn: (input: string | {name:string; payload:FormData}) => {
       if (!id) throw new Error("An engagement ID is required.");
-      return updateEngagement(id, name);
+      return typeof input === "string" ? updateEngagement(id, input) : updateEngagement(id,input.name,input.payload);
     },
     onSuccess: async (engagement) => {
+      setSelected(""); setNotes(""); setLinks(""); setFiles([]); setError("");
       client.setQueryData(["engagement", userId, id], engagement);
       await client.invalidateQueries({ queryKey: ["engagements", userId] });
     },
@@ -78,7 +85,7 @@ const WorkHistoryDetails: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white border border-gray-200 rounded-2xl p-5 md:p-6">
                 <div className="flex items-center gap-2 mb-4"><CheckCircle2 className="w-5 h-5 text-[#650b83]" /><h2 className="text-base font-semibold text-gray-900">Deliverables</h2></div>
-                <div className="rounded-xl bg-gray-50 p-5 flex flex-col items-center gap-2 text-center"><FolderOpen className="w-7 h-7 text-purple-300" /><p className="text-sm text-gray-500">Deliverable details are not available.</p></div>
+                {query.data.expected_deliverables?.length ? <ul className="list-disc pl-5 space-y-2 text-sm">{query.data.expected_deliverables.map((v,i)=><li key={i}>{v}</li>)}</ul> : <div className="rounded-xl bg-gray-50 p-5 text-sm text-gray-500"><FolderOpen className="w-7 h-7 text-purple-300" />No deliverables specified.</div>}
               </div>
               <div className="bg-white border border-gray-200 rounded-2xl p-5 md:p-6">
                 <div className="flex items-center gap-2 mb-4"><CalendarDays className="w-5 h-5 text-[#650b83]" /><h2 className="text-base font-semibold">Project Milestones</h2></div>
@@ -86,7 +93,9 @@ const WorkHistoryDetails: React.FC = () => {
                 <div className="space-y-3">{query.data.milestones.map((milestone) => <div key={milestone.id} className="rounded-xl border border-gray-100 p-3">
                   <p className="text-sm font-medium">{milestone.description}</p>
                   <p className="text-xs text-gray-500">{milestone.due_date ? formatDate(milestone.due_date) : "No due date"} · {milestone.status.replaceAll("_", " ")}</p>
-                  {query.data.status === "active" && milestone.status === "pending" && <button disabled={action.isPending} className="text-sm text-primary underline" onClick={() => action.mutate(`milestones/${encodeURIComponent(milestone.id)}/submit`)}>Submit milestone</button>}
+                  {query.data.status === "active" && milestone.status === "pending" && <button disabled={action.isPending} className="text-sm text-primary underline" onClick={() => {setSelected(milestone.id);setNotes("");setLinks("");setFiles([]);setError("");}}>Submit milestone</button>}
+                  <DeliverableHistory id={query.data.id} submissions={milestone.submissions}/>
+                  {selected === milestone.id && <form className="space-y-3 mt-3" onSubmit={e=>{e.preventDefault();const urls=links.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(files.length>5 || files.reduce((n,f)=>n+f.size,0)>25*1024*1024 || urls.length>20 || urls.some(v=>!/^https?:\/\//i.test(v)) || (!notes.trim()&&!urls.length&&!files.length)){setError("Provide notes, valid HTTP(S) links or files (maximum 5 files, 25 MiB total, 20 links).");return;}const payload=new FormData();payload.append("notes",notes);payload.append("links",JSON.stringify(urls));files.forEach(f=>payload.append("attachments",f));setError("");action.mutate({name:`milestones/${encodeURIComponent(milestone.id)}/submit`,payload});}}><label className="block text-sm">Submission notes<textarea className="block w-full border rounded p-2" maxLength={10000} value={notes} onChange={e=>setNotes(e.target.value)}/></label><label className="block text-sm">Links (one per line)<textarea className="block w-full border rounded p-2" value={links} onChange={e=>setLinks(e.target.value)}/></label><label className="block text-sm">Attachments (5 files, 25 MiB total)<input type="file" multiple className="block w-full" onChange={e=>setFiles(Array.from(e.target.files ?? []))}/></label>{error && <p role="alert">{error}</p>}<button disabled={action.isPending} className="bg-primary text-white rounded px-4 py-2">Send work</button><button type="button" disabled={action.isPending} onClick={()=>setSelected("")} className="ml-3 underline">Cancel</button></form>}
                 </div>)}</div>
                 {query.data.status === "active" && query.data.milestones.length > 0 && query.data.milestones.every((item) => item.status === "completed") && <button disabled={action.isPending} className="mt-4 px-4 py-2 bg-primary text-white rounded-lg" onClick={() => action.mutate("request-completion")}>Request project completion</button>}
               </div>

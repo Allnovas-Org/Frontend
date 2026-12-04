@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import DeliverableHistory from "../../../components/DeliverableHistory";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Pagination from "../../../components/Pagination";
 import { closeJobHiring, createEngagement, getEngagements, reviewEngagement, updateEngagement, type Engagement } from "../../../services/engagements.service";
@@ -15,16 +16,19 @@ interface Props {
 const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operation: () => Promise<unknown>) => void }> = ({ item, busy, run }) => {
   const [rating, setRating] = useState("5");
   const [comment, setComment] = useState("");
+  const [revision,setRevision] = useState<Record<string,string>>({});
   const act = (name: string) => run(() => updateEngagement(item.id, name));
   return <div className="flex flex-col gap-3 border-t border-input p-6">
     <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><p className="text-sm">{item.status.replaceAll("_", " ")}</p></div>
     <p className="text-sm text-gray-600">Proposed terms: {item.currency} {item.proposed_amount}. No payment is recorded.</p>
     {item.status === "offered" && <button className="self-start text-sm text-primary underline" disabled={busy} onClick={() => act("cancel-offer")}>Cancel offer</button>}
+    <div><h3 className="font-medium">Expected deliverables</h3>{item.expected_deliverables?.length ? <ul className="list-disc pl-5">{item.expected_deliverables.map((v,i)=><li key={i}>{v}</li>)}</ul> : <p className="text-sm">No deliverables specified.</p>}</div>
     {item.milestones.map((milestone) => <div key={milestone.id} className="text-sm">
       <p>{milestone.description} — {milestone.status} ({milestone.due_date})</p>
+      <DeliverableHistory id={item.id} submissions={milestone.submissions}/>
       {item.status === "active" && milestone.status === "submitted" && <div className="flex gap-4">
         <button className="text-primary underline" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/confirm`)}>Confirm milestone</button>
-        <button className="text-primary underline" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/request-revision`)}>Request revision</button>
+        <div><label className="block">Revision instructions<textarea className="block w-full border rounded p-2" maxLength={5000} value={revision[milestone.id] ?? ""} onChange={e=>setRevision(v=>({...v,[milestone.id]:e.target.value}))}/></label><button className="text-primary underline" disabled={busy || !revision[milestone.id]?.trim()} onClick={()=>run(()=>updateEngagement(item.id,`milestones/${encodeURIComponent(milestone.id)}/request-revision`,{revision_instructions:revision[milestone.id].trim()}))}>Request revision</button></div>
       </div>}
     </div>)}
     {item.status === "completion_requested" && <div className="flex gap-4 text-sm">

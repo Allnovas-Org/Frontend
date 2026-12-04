@@ -16,7 +16,7 @@ import ConfirmWithdrawModal from "./modal/ConfirmWithdrawModal";
 
 interface JobApplicationPanelProps {
   onClose: () => void;
-  job: Job;
+  job: Job & { expected_deliverables?: string[] };
 }
 
 const INITIAL_VALUES: FormValues = {
@@ -247,7 +247,7 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
 
   return (
     <div className='min-h-screen bg-[#f8f7fa] pt-28 pb-12 px-4 sm:px-6'>
-      <div className='max-w-5xl mx-auto'>
+      <div className='max-w-5xl mx-auto'><section className="rounded-xl border border-purple-100 p-4 my-3"><h3 className="font-semibold text-[#650b83]">Expected deliverables</h3><ul className="list-disc pl-5 text-sm space-y-1">{job.expected_deliverables?.map((v,i) => <li key={i} className="break-words">{v}</li>)}</ul>{!job.expected_deliverables?.length && <p className="text-sm text-gray-500">No deliverables specified.</p>}</section>
         {statusMessage && (
           <div className='bg-light-green text-green px-6 py-3 rounded-lg mb-6' role='status'>
             {statusMessage}

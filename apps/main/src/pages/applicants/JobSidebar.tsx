@@ -7,7 +7,7 @@ import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobRe
 import { ArrowLeft, ArrowRight, X, Wallet, CalendarDays, Users, FileText, ListChecks, Layers, Heart, BriefcaseBusiness } from "lucide-react";
 
 export interface JobSidebarProps {
-  job: Job;
+  job: Job & { expected_deliverables?: string[] };
   open: boolean;
   onClose: () => void;
   onApplyNow: () => void;
@@ -73,7 +73,7 @@ const JobSidebar: React.FC<JobSidebarProps> = ({
             ))}
           </div>
           <div className='grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start'>
-            <main className='min-w-0 space-y-6'>
+            <main className='min-w-0 space-y-6'><section className="rounded-xl border border-purple-100 p-4 my-3"><h3 className="font-semibold text-[#650b83]">Expected deliverables</h3><ul className="list-disc pl-5 text-sm space-y-1">{job.expected_deliverables?.map((v,i) => <li key={i} className="break-words">{v}</li>)}</ul>{!job.expected_deliverables?.length && <p className="text-sm text-gray-500">No deliverables specified.</p>}</section>
               <section><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><FileText className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> About the role</h3><p className='text-sm leading-7 text-text whitespace-pre-wrap break-words'>{job.description}</p></section>
               {(responsibilityText || responsibilityItems.length > 0) && <section className='border-t border-[#eee9f1] pt-5'><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><ListChecks className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> Responsibilities</h3>{responsibilityText ? <p className='text-sm leading-7 text-text whitespace-pre-wrap break-words'>{responsibilityText}</p> : <DescriptionList items={responsibilityItems} />}</section>}
               {skills.length > 0 && <section className='border-t border-[#eee9f1] pt-5'><h3 className='flex items-center gap-2 text-base font-medium text-heading mb-3'><Layers className='w-5 h-5 text-[#650b83]' strokeWidth={1.7} /> Required skills</h3><div className='flex flex-wrap gap-2'>{skills.map((skill, index) => <span key={`${skill}-${index}`} className='rounded-md border border-[#e9d9f1] bg-[#faf5fc] px-3 py-1.5 text-xs text-[#650b83] break-all'>{skill}</span>)}</div></section>}

@@ -25,6 +25,7 @@ const emptyValues: PostJobFormValues = {
   title: "",
   description: "",
   responsibilities: "",
+  expectedDeliverables: "",
   category: "",
   freelancers: 1,
   budgetType: "",
@@ -250,6 +251,7 @@ const PostJob = () => {
               />
               <FieldError error={formik.touched.responsibilities ? formik.errors.responsibilities : undefined} />
             </div>
+            <div><label className="text-sm font-medium">Expected deliverables</label><textarea name="expectedDeliverables" rows={4} value={formik.values.expectedDeliverables ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} placeholder="One expected output per line" className="mt-1 w-full rounded-lg border border-input p-4" /><p className="text-xs text-gray-500">Up to 30 outputs, 500 characters each.</p><FieldError error={formik.errors.expectedDeliverables} /></div>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div>
                 <label className='text-sm font-medium'>Category</label>

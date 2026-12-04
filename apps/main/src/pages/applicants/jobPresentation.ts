@@ -13,7 +13,7 @@ const DURATION_LABELS: Record<string, string> = {
 	"3_to_6_months": "3 to 6 months",
 };
 
-export const toMarketplaceJob = (job: FreelancerJob): Job => {
+export const toMarketplaceJob = (job: FreelancerJob): Job & { expected_deliverables?: string[] } => {
 	const postedAt = Date.parse(job.published_at || job.created_at);
 	const experience = job.experience_level
 		? EXPERIENCE_LABELS[job.experience_level]
@@ -41,6 +41,7 @@ export const toMarketplaceJob = (job: FreelancerJob): Job => {
 		],
 		description: job.description,
 		responsibilities: job.responsibilities,
+        expected_deliverables: job.expected_deliverables,
 		skills: job.skills,
 		price: budget,
 		postedDate: Number.isFinite(postedAt) ? postedAt : 0,
