@@ -6,6 +6,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { queryClient } from './lib/react-query';
+import { SavedJobsProvider } from './store/SavedJobsProvider';
 import "@fontsource/mali"; // defaults to weight 400
 import "@fontsource/mali/600.css"; // optional extra weights
 
@@ -16,7 +17,9 @@ if (rootElement) {
     <React.StrictMode>
       <Router>
         <QueryClientProvider client={queryClient}>
-          <App />
+          <SavedJobsProvider>
+            <App />
+          </SavedJobsProvider>
           <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
       </Router>

@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getCurrentUser, login, toAuthUser } from "../../../../services/auth.service";
 import { useAuthStore } from "../../../../store/useAuthStore";
 import { useUIStore } from "../../../../store/useUIStore";
 import { getGenericAuthErrorMessage } from "../../../../utils/apiError";
+import { communityPostReturnPath } from "../../../community/communityLinks";
 
 interface LoginStepTwoProps {
 	onNext: () => void;
@@ -27,6 +28,7 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 	const [error, setError] = useState("");
 
 	const navigate = useNavigate();
+	const location = useLocation();
 	const setAuth = useAuthStore((s) => s.setAuth);
 	const closeSigninModal = useUIStore((s) => s.closeSigninModal);
 
@@ -59,7 +61,7 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 				authenticatedUser.userType === "Freelancer"
 					? "/applicants"
 					: "/clients";
-			navigate(dashboardRoute);
+			navigate(communityPostReturnPath(location.state) || dashboardRoute);
 		} catch (err) {
 			setError(
 				getGenericAuthErrorMessage(

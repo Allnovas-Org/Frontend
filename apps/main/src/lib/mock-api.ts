@@ -102,9 +102,8 @@ export function activateMockAPI() {
       const method = (config.method || "GET").toUpperCase();
       const url = config.url || "";
 
-      const key = `${method} ${url}`;
       const matchedKey = Object.keys(MOCK_RESPONSES).find((k) =>
-        url.includes(k.split(" ")[1]),
+        k.startsWith(`${method} `) && url.includes(k.split(" ")[1]),
       );
 
       if (matchedKey) {

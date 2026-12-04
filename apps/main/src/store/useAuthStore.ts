@@ -18,6 +18,7 @@ export interface User {
   dateOfBirth?: string;
   gender?: string;
   country?: string;
+  profileCompleted?: boolean;
 }
 
 interface AuthState {

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { api } from "../../../../lib/axios";
+import React, { useEffect, useState } from "react";
 import { Dialog, IconButton } from "@mui/material";
 import {
     Close,
@@ -9,11 +10,48 @@ import {
     WorkOutline,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import SecureAvatar from "../../../../components/SecureAvatar";
+import { useAuthStore } from "../../../../store/useAuthStore";
+import { getTalent, getTalentPortfolioImage } from "../../../../services/talent.service";
+import type { PortfolioProject } from "../../../../services/portfolio.service";
 import {
     createDirectConversation,
     updateConversationPreferences,
 } from "../../../../services/messaging.service";
+
+function PortfolioImage({ project, talentId, userId, slot }: { project: PortfolioProject; talentId: string; userId?: string; slot: "one" | "two" }) {
+    const image = useQuery({
+        queryKey: ["talent-portfolio-image", userId, talentId, project.id, project.updated_at, slot],
+        queryFn: () => getTalentPortfolioImage(talentId, project.id, slot),
+        enabled: Boolean(userId && (slot === "one" ? project.has_image_one : project.has_image_two)),
+        retry: false,
+    });
+    const [url, setUrl] = useState("");
+    useEffect(() => {
+        if (!image.data) { setUrl(""); return; }
+        const next = URL.createObjectURL(image.data);
+        setUrl(next);
+        return () => URL.revokeObjectURL(next);
+    }, [image.data]);
+    return <>
+        {url && <img src={url} alt={(slot === "one" ? project.image_one_title : project.image_two_title) || project.title} className="w-full h-48 object-cover" />}
+        {image.isError && <p role="alert" className="text-sm text-red-600 p-3">Could not load project image.</p>}
+    </>;
+}
+
+function PortfolioCard({ project, talentId, userId }: { project: PortfolioProject; talentId: string; userId?: string }) {
+    return <article className="border border-gray-200 rounded-lg overflow-hidden">
+        <PortfolioImage project={project} talentId={talentId} userId={userId} slot="one" />
+        <PortfolioImage project={project} talentId={talentId} userId={userId} slot="two" />
+        <div className="p-4">
+            <h4 className="font-semibold">{project.title}</h4>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{project.description}</p>
+            <p className="text-sm text-gray-500 mt-2">{project.skills.join(", ")}</p>
+            {project.link && <a className="text-red-500 underline text-sm" href={project.link} target="_blank" rel="noopener noreferrer">View project</a>}
+        </div>
+    </article>;
+}
 
 interface FreelancerInformationOverlayProps {
     open: boolean;
@@ -39,6 +77,8 @@ interface FreelancerInformationOverlayProps {
         isAvailable: boolean;
     };
     isSaved?: boolean;
+    saving?: boolean;
+    saveError?: boolean;
     onToggleSave?: (id: string) => void;
 }
 
@@ -49,10 +89,23 @@ const FreelancerInformationOverlay: React.FC<
     onClose,
     freelancer,
     isSaved = false,
+    saving = false,
+    saveError = false,
     onToggleSave,
 }) => {
     const navigate = useNavigate();
+    const userId = useAuthStore((state) => state.user?.id);
+    const detail = useQuery({
+        queryKey: ["talent-detail", userId, freelancer.id],
+        queryFn: () => getTalent(freelancer.id),
+        enabled: Boolean(open && userId),
+        retry: false,
+        staleTime: 0,
+    });
 
+    const cover = useQuery({ queryKey: ["talent-cover", userId, freelancer.id], queryFn: async () => (await api.get<Blob>(`/freelance/talents/${encodeURIComponent(freelancer.id)}/cover-photo/`, { responseType: "blob" })).data, enabled: Boolean(open && userId && detail.isSuccess && detail.data?.cover_photo), retry: false, staleTime: 0 });
+    const [coverUrl, setCoverUrl] = useState<{ id: string; url: string } | null>(null);
+    useEffect(() => { if (!open || !cover.data || cover.isError || !detail.data?.cover_photo || detail.isError) { setCoverUrl(null); return; } const url = URL.createObjectURL(cover.data); setCoverUrl({ id: `${userId}:${freelancer.id}`, url }); return () => URL.revokeObjectURL(url); }, [open, cover.data, cover.isError, detail.data?.cover_photo, detail.isError, userId, freelancer.id]);
     const [activeTab, setActiveTab] = useState<
         "about" | "portfolio" | "experience" | "reviews"
     >("about");
@@ -116,6 +169,8 @@ const FreelancerInformationOverlay: React.FC<
             }}
         >
             <div className="p-5 sm:p-8">
+                {open && detail.isSuccess && detail.data?.cover_photo && !cover.isError && coverUrl?.id === `${userId}:${freelancer.id}` && <img src={coverUrl.url} alt="Freelancer cover" className="w-full h-40 sm:h-52 object-cover rounded-xl mb-5" />}
+                {saveError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
                 <div className="flex items-start justify-between mb-6">
                     <div className="flex items-start gap-4">
                         <SecureAvatar
@@ -147,6 +202,8 @@ const FreelancerInformationOverlay: React.FC<
                     <div className="flex items-center gap-2">
                         {onToggleSave && (
                             <IconButton
+                                disabled={saving}
+                                aria-label={isSaved ? "Remove saved talent" : "Save talent"}
                                 onClick={() =>
                                     onToggleSave(freelancer.id)
                                 }
@@ -217,14 +274,16 @@ const FreelancerInformationOverlay: React.FC<
                 </div>
 
                 <div className="mb-8 max-h-96 overflow-y-auto">
-                    {activeTab === "about" && (
+                    {detail.isPending && <p role="status">Loading profile...</p>}
+                    {detail.isError && <p role="alert">Could not load this profile. <button className="underline" onClick={() => void detail.refetch()}>Retry</button></p>}
+                    {detail.isSuccess && activeTab === "about" && (
                         <div>
                             <h3 className="text-xl font-semibold mb-4">
                                 About {freelancer.name}
                             </h3>
 
                             <p className="text-gray-700 leading-relaxed mb-6 whitespace-pre-wrap">
-                                {freelancer.about}
+                                {detail.data.bio || detail.data.shbio || "No biography provided."}
                             </p>
 
                             <h4 className="font-semibold mb-3">
@@ -247,27 +306,33 @@ const FreelancerInformationOverlay: React.FC<
                                         </p>
                                     )}
                             </div>
+                            {detail.data && (detail.data.professional_categories?.length || detail.data.professional_subcategories?.length) ? <div className="mt-4"><h4 className="font-semibold mb-2">Professional categories</h4><div className="flex flex-wrap gap-2">{detail.data.professional_categories?.map((item) => <span key={`category-${item.id}`} className="px-3 py-1 bg-gray-100 rounded-full text-sm">{item.name}</span>)}{detail.data.professional_subcategories?.map((item) => <span key={`subcategory-${item.id}`} className="px-3 py-1 bg-purple-50 rounded-full text-sm">{item.name}</span>)}</div></div> : null}
+                            <h4 className="font-semibold mt-6 mb-3">Tools</h4>
+                            <p className="text-sm text-gray-700">{detail.data.tools.map((item) => [item.name, item.proficiency_level].filter(Boolean).join(" - ")).join(", ") || "No tools listed."}</p>
+                            <h4 className="font-semibold mt-6 mb-3">Languages</h4>
+                            <p className="text-sm text-gray-700">{detail.data.languages.map((item) => [item.language, item.proficiency_level].filter(Boolean).join(" - ")).join(", ") || "No languages listed."}</p>
+                            <h4 className="font-semibold mt-6 mb-3">Published services</h4>
+                            {detail.data.published_services.length ? detail.data.published_services.map((service) => <div key={service.id} className="border border-gray-200 rounded-lg p-4 mb-2"><p className="font-medium">{service.title}</p><p className="text-sm text-gray-700">{service.summary}</p></div>) : <p className="text-sm text-gray-500">No published services.</p>}
                         </div>
                     )}
 
-                    {activeTab === "portfolio" && (
-                        <div className="text-center py-12 text-gray-500">
-                            Portfolio information is not available yet.
+                    {detail.isSuccess && activeTab === "portfolio" && (
+                        detail.data.portfolio.length
+                            ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{detail.data.portfolio.map((project) => <PortfolioCard key={project.id} project={project} talentId={freelancer.id} userId={userId} />)}</div>
+                            : <p className="text-center py-12 text-gray-500">No portfolio projects yet.</p>
+                    )}
+
+                    {detail.isSuccess && activeTab === "experience" && (
+                        <div className="space-y-4">
+                            <h3 className="font-semibold">Work experience</h3>
+                            {detail.data.work_experience.length ? detail.data.work_experience.map((item, index) => <div key={index} className="border border-gray-200 rounded-lg p-4"><p className="font-medium">{item.jobTitle} {item.company && `- ${item.company}`}</p><p className="text-sm text-gray-500">{item.startMonth} {item.startYear} - {item.stillWorking ? "Present" : `${item.endMonth || ""} ${item.endYear || ""}`}</p><p className="text-sm text-gray-700 whitespace-pre-wrap">{item.jobDescription}</p></div>) : <p className="text-sm text-gray-500">No work experience listed.</p>}
+                            <h3 className="font-semibold">Education</h3>
+                            {detail.data.education.length ? detail.data.education.map((item, index) => <div key={index} className="border border-gray-200 rounded-lg p-4"><p className="font-medium">{item.degree}</p><p className="text-sm text-gray-700">{item.name}</p><p className="text-sm text-gray-500">{item.start_date} - {item.cs ? "Present" : item.end_date}</p></div>) : <p className="text-sm text-gray-500">No education listed.</p>}
                         </div>
                     )}
 
-                    {activeTab === "experience" && (
-                        <div className="text-center py-12 text-gray-500">
-                            {freelancer.yearsOfExperience != null
-                                ? `${freelancer.yearsOfExperience} years of experience`
-                                : "Experience information is not available yet."}
-                        </div>
-                    )}
-
-                    {activeTab === "reviews" && (
-                        <div className="text-center py-12 text-gray-500">
-                            Review information is not available yet.
-                        </div>
+                    {detail.isSuccess && activeTab === "reviews" && (
+                        detail.data.reviews.length ? <div className="space-y-4">{detail.data.reviews.map((review) => <div key={review.id} className="border border-gray-200 rounded-lg p-4"><p className="font-medium">{review.rating}/5</p><p className="text-sm text-gray-700 whitespace-pre-wrap">{review.comment}</p></div>)}</div> : <p className="text-center py-12 text-gray-500">No client reviews yet.</p>
                     )}
                 </div>
 
@@ -294,7 +359,7 @@ const FreelancerInformationOverlay: React.FC<
                         <button
                             type="button"
                             onClick={handleMessage}
-                            disabled={startingChat}
+                            disabled={startingChat || !detail.isSuccess}
                             className="px-6 py-3 border-2 border-red-500 text-red-500 rounded-lg font-medium hover:bg-red-50 flex items-center gap-2 disabled:opacity-50"
                         >
                             <Message sx={{ fontSize: 20 }} />
@@ -305,12 +370,12 @@ const FreelancerInformationOverlay: React.FC<
 
                         <button
                             type="button"
-                            disabled
-                            title="Hiring functionality is not connected yet"
-                            className="px-6 py-3 bg-red-500 text-white rounded-lg font-medium flex items-center gap-2 disabled:opacity-50"
+                            onClick={() => { onClose(); navigate("/clients/projects"); }}
+                            title="Hire from a proposal submitted to your job."
+                            className="px-6 py-3 bg-red-500 text-white rounded-lg font-medium flex items-center gap-2"
                         >
                             <WorkOutline sx={{ fontSize: 20 }} />
-                            Hire Now
+                            Review proposals to hire
                         </button>
                     </div>
                 </div>

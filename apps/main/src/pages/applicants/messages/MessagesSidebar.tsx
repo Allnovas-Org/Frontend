@@ -64,7 +64,8 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
   };
 
   return (
-    <div className="w-full sm:w-80 lg:w-96 shrink-0 bg-white border-r border-gray-200 flex flex-col h-full min-h-0">
+    <div className="w-full md:w-80 xl:w-96 shrink-0 bg-white border-r border-gray-200 flex flex-col h-full min-h-0">
+      <div className="px-5 pt-6 pb-3"><h1 className="text-2xl font-bold tracking-tight text-gray-900">Messages</h1><p className="mt-1 text-xs text-gray-500">Your professional conversations</p></div>
       {/* Tabs */}
       <div className="flex-shrink-0">
         <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
@@ -77,18 +78,18 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
-              type="text"
-              placeholder="Search"
+              type="text" aria-label="Search conversations"
+              placeholder="Search conversations"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
             />
           </div>
 
           {/* Filter Button with Dropdown */}
           <div className="relative" ref={filterRef}>
             <button 
-              onClick={() => setShowFilterDropdown(!showFilterDropdown)}
+              aria-label="Filter conversations" aria-expanded={showFilterDropdown} onClick={() => setShowFilterDropdown(!showFilterDropdown)}
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <SlidersHorizontal className="w-5 h-5 text-gray-600" />
@@ -100,7 +101,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
                 <button
                   onClick={() => handleFilterSelect('all')}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-                    activeTab === 'all' ? 'bg-gray-50 text-red-800' : 'text-gray-700'
+                    activeTab === 'all' ? 'bg-gray-50 text-[#650b83]' : 'text-gray-700'
                   }`}
                 >
                   <MessagesSquare className="w-4 h-4" />
@@ -110,7 +111,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
                 <button
                   onClick={() => handleFilterSelect('unread')}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-                    activeTab === 'unread' ? 'bg-gray-50 text-red-800' : 'text-gray-700'
+                    activeTab === 'unread' ? 'bg-gray-50 text-[#650b83]' : 'text-gray-700'
                   }`}
                 >
                   <MessageSquare className="w-4 h-4" />
@@ -120,7 +121,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
                 <button
                   onClick={() => handleFilterSelect('pinned')}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 transition-colors ${
-                    activeTab === 'pinned' ? 'bg-gray-50 text-red-800' : 'text-gray-700'
+                    activeTab === 'pinned' ? 'bg-gray-50 text-[#650b83]' : 'text-gray-700'
                   }`}
                 >
                   <Pin className="w-4 h-4" />
@@ -130,7 +131,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
                 <button
                   onClick={() => handleFilterSelect('archived')}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 transition-colors rounded-b-lg ${
-                    activeTab === 'archived' ? 'bg-gray-50 text-red-800' : 'text-gray-700'
+                    activeTab === 'archived' ? 'bg-gray-50 text-[#650b83]' : 'text-gray-700'
                   }`}
                 >
                   <Archive className="w-4 h-4" />
@@ -153,7 +154,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
       </div>
 
       {/* Messages List - Scrollable */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto px-2 py-2">
         {inbox.isPending && (
           <div className="p-8 text-center text-sm text-gray-500">Loading conversations...</div>
         )}

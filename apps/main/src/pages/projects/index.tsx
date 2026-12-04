@@ -8,7 +8,7 @@ import StatsCard from "./StatsCard";
 import EmptyState from "./EmptyState";
 import { useJobRateLimit } from "./hook/useJobRateLimit";
 import {
-  getClientJobs, getClientJobSummary, isClientJobStatus, jobStatusLabel,
+  getClientJobs, getClientJobCategories, getClientJobSummary, isClientJobStatus, jobStatusLabel,
   type ClientJobStatus,
 } from "../../services/client-jobs.service";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -25,6 +25,9 @@ const queryOptions = {
 const Projects = () => {
   const [status, setStatus] = useState<ClientJobStatus | "">("");
   const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
   const userId = useAuthStore((state) => state.user?.id);
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,9 +40,13 @@ const Projects = () => {
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.pathname, navigate, navigationState]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { setSearch(searchInput.trim()); setPage(1); }, 350);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
   const jobs = useQuery({
-    queryKey: ["client-jobs", userId, status, page],
-    queryFn: () => getClientJobs(page, status),
+    queryKey: ["client-jobs", userId, status, page, ...(search || category ? [search, category] : [])],
+    queryFn: () => getClientJobs(page, status, search, category),
     enabled: Boolean(userId),
     ...queryOptions,
   });
@@ -55,7 +62,13 @@ const Projects = () => {
     enabled: Boolean(userId),
     ...queryOptions,
   });
-  const limit = useJobRateLimit([jobs, allJobs, summary]);
+  const categories = useQuery({
+    queryKey: ["client-job-categories", userId],
+    queryFn: getClientJobCategories,
+    enabled: Boolean(userId),
+    ...queryOptions,
+  });
+  const limit = useJobRateLimit([jobs, allJobs, summary, categories]);
   const controlsDisabled = jobs.isFetching || limit.blocked;
   const retryLabel = limit.remaining > 0 ? `Retry in ${limit.remaining}s` : limit.unavailable ? "Retry unavailable" : "Retry";
   const failureStatus = (error: unknown) =>
@@ -80,7 +93,7 @@ const Projects = () => {
       </div>
 
       <div className='w-full mb-6 flex gap-4'>
-        <input disabled placeholder='Search jobs...' title='Search is not available yet' className='flex-1 w-full rounded-lg border border-input px-4 py-2 text-sm' aria-label='Search projects' />
+        <input placeholder='Search jobs...' maxLength={200} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className='flex-1 w-full rounded-lg border border-input px-4 py-2 text-sm' aria-label='Search projects' />
         <fieldset className='flex-1' disabled={controlsDisabled}>
           <Dropdown
             label={status ? jobStatusLabel(status) : "All Status"}
@@ -101,11 +114,12 @@ const Projects = () => {
             ]}
           />
         </fieldset>
-        <div className='flex-1'>
-          <button type='button' disabled title='Category filtering is not available yet' className='w-full rounded-lg border border-input px-4 py-2 text-left text-sm bg-white'>All Categories</button>
-        </div>
+        <fieldset className='flex-1' disabled={controlsDisabled || categories.isPending || categories.isError}>
+          <Dropdown label={category || "All Categories"} value={category} onChange={(value) => { setCategory(value); setPage(1); }}
+            options={[{ label: "All Categories", value: "" }, ...(categories.data ?? []).map((value) => ({ label: value, value }))]} />
+        </fieldset>
       </div>
-      <p className='-mt-4 mb-6 text-xs text-gray-dark'>Search and category filtering are not available yet.</p>
+      {categories.isError && <p role='alert' className='-mt-4 mb-6 text-xs text-red-700'>{getApiErrorMessage(categories.error, "Could not load job categories.")} {canRetry(categories.error) && <button type='button' className='underline' disabled={limit.blocked || categories.isFetching} onClick={() => void categories.refetch()}>{retryLabel}</button>}</p>}
 
       <div className='mb-6 grid grid-cols-4 p-7 rounded-md gap-4 border border-input'>
         <StatsCard label='Total Jobs' value={allJobs.isPending ? "Loading..." : allJobs.isError ? "Could not load" : allJobs.data.count} />
@@ -118,7 +132,7 @@ const Projects = () => {
         {getApiErrorMessage(summary.error, "Could not load job statistics.")}
         {canRetry(summary.error) && <button type='button' className='ml-2 underline' disabled={limit.blocked || summary.isFetching} onClick={() => void summary.refetch()}>{retryLabel}</button>}
       </div>}
-      {allJobs.isError && (status !== "" || page !== 1) && <div role='alert' className='mb-4 text-sm text-red-700'>
+      {allJobs.isError && (status !== "" || page !== 1 || search !== "" || category !== "") && <div role='alert' className='mb-4 text-sm text-red-700'>
         {getApiErrorMessage(allJobs.error, "Could not load the total number of jobs.")}
         {canRetry(allJobs.error) && <button type='button' className='ml-2 underline' disabled={limit.blocked || allJobs.isFetching} onClick={() => void allJobs.refetch()}>{retryLabel}</button>}
       </div>}
@@ -130,8 +144,8 @@ const Projects = () => {
           </div>
           : jobs.data.results.length === 0 ? <EmptyState
             icon={<BriefcaseBusiness />}
-            title={status ? "No jobs match this status." : "You haven't posted any jobs yet."}
-            description={status ? "Choose another status to see more jobs." : "Post a job to connect with talented freelancers."}
+            title={status || search || category ? "No jobs match these filters." : "You haven't posted any jobs yet."}
+            description={status || search || category ? "Try another search or filter to see more jobs." : "Post a job to connect with talented freelancers."}
             actionLabel='Post New Job'
             onAction={() => navigate("/clients/post-a-job")}
           /> : jobs.data.results.map((job) => <ProjectCard key={job.id} project={job} onActionSuccess={handleActionSuccess} />)}

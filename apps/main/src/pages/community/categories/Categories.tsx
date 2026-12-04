@@ -1,167 +1,62 @@
 import React, { useState } from "react";
+import CategoryIcon from "../CategoryIcon";
+import { ArrowUpRight, ArrowRight, Users, MessageSquare } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Search, KeyboardArrowDown } from "@mui/icons-material";
 import {
-	Avatar,
 	InputAdornment,
 	TextField,
 	MenuItem,
 	Select,
 	FormControl,
 } from "@mui/material";
-
-interface Category {
-	id: string;
-	name: string;
-	icon: string;
-	iconBg: string;
-	description: string;
-	posts: string;
-	members: string;
-	slug: string;
-}
+import { useQuery } from "@tanstack/react-query";
+import { useTaxonomy } from "../../../hooks/useTaxonomy";
+import { getCommunityCategoryStats } from "../../../services/community.service";
+import { useAuthStore } from "../../../store/useAuthStore";
 
 const Categories = () => {
 	const navigate = useNavigate();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [sortBy, setSortBy] = useState("Most Active");
-
-	const categories: Category[] = [
-		{
-			id: "1",
-			name: "UI/UX Design",
-			icon: "🎨",
-			iconBg: "#fef3c7",
-			description:
-				"website UI Design, Mobile App UI Design, Web App UI design, UX Research & User Flow, Wireframing....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "uiux-design",
-		},
-		{
-			id: "2",
-			name: "Web Development",
-			icon: "💻",
-			iconBg: "#dbeafe",
-			description:
-				"Frontend Dev, Backend DV, Full-Stack Dev, E-Commerce Dev, Web App Dev, landing page Dev....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "web-development",
-		},
-		{
-			id: "3",
-			name: "Video Editing",
-			icon: "🎬",
-			iconBg: "#fce7f3",
-			description:
-				"Motion Graphics, 2D Animation, Explainer Videos, Whiteboard Animation, Video Ads & promos, Intro &...",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "video-editing",
-		},
-		{
-			id: "4",
-			name: "Illustration & Digital Art",
-			icon: "🎨",
-			iconBg: "#e9d5ff",
-			description:
-				"Character Illustration, Children's Book Illustration, concept Art, Potrait illustration, Digital Painting.....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "illustration-digital-art",
-		},
-		{
-			id: "5",
-			name: "Social Media Design & Management",
-			icon: "📢",
-			iconBg: "#dbeafe",
-			description:
-				"Instagram post & stories, Facebook Ads Design, Social media Banners Content Calendar Creation",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "social-media-design",
-		},
-		{
-			id: "6",
-			name: "Presentation Design",
-			icon: "📊",
-			iconBg: "#fed7aa",
-			description:
-				"Pitch Decks, Investor Presentations, Company Profiles, Pitch Deck Design, Bussiness Presenta.....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "presentation-design",
-		},
-		{
-			id: "7",
-			name: "Graphic Design",
-			icon: "❄️",
-			iconBg: "#dbeafe",
-			description:
-				"Logo Design Brand Identity Design, Print Design, Package Design, Bussiness card & Stationery.....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "graphic-design",
-		},
-		{
-			id: "8",
-			name: "Mobile App Development",
-			icon: "📱",
-			iconBg: "#e9d5ff",
-			description:
-				"Andriod App Dev, iOS App Dev, Cross-Platform App Dev, Hybrid App Dev, Flutter App Dev, App UI/UX...",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "mobile-app-development",
-		},
-		{
-			id: "9",
-			name: "Programing & Tech",
-			icon: "🔧",
-			iconBg: "#e0e7ff",
-			description:
-				"Software Dev, Script & Automation, Blockchain Dev, Chatbot Dev, API Development & integration.....",
-			posts: "1.2k post",
-			members: "600 Members",
-			slug: "programming-tech",
-		},
-	];
-
-	const filteredCategories = categories.filter((category) =>
-		category.name.toLowerCase().includes(searchQuery.toLowerCase()),
-	);
+	const userId = useAuthStore((state) => state.user?.id);
+	const userType = useAuthStore((state) => state.user?.userType);
+	const taxonomy = useTaxonomy();
+	const stats = useQuery({ queryKey: ["community", userId, "category-stats"], queryFn: getCommunityCategoryStats, enabled: Boolean(userId), retry: false });
+	const filteredCategories = (taxonomy.data ?? []).map((category) => {
+		const count = stats.data?.find((item) => item.category_id === category.id);
+		return { ...category,
+			description: category.subcategories.map((item) => item.name).join(", "),
+			members: count?.members ?? 0, posts: count?.discussions ?? 0 };
+	}).filter((category) => `${category.name} ${category.description}`.toLowerCase().includes(searchQuery.toLowerCase()))
+		.sort((a, b) => sortBy === "Most Popular" ? b.members - a.members : sortBy === "Newest" ? b.created_at.localeCompare(a.created_at) : b.posts - a.posts);
 
 	const handleCategoryClick = (slug: string) => {
-		navigate(`/community/categories/${slug}`);
+		navigate(`/${userType === "Client" ? "clients" : "applicants"}/community/categories/${slug}`);
 	};
 
 	return (
-		<div className="w-full">
+		<div className="w-full min-w-0">
 			{/* Header */}
 			<div className="mb-8">
-				<h1 className="text-2xl font-bold mb-2">Categories</h1>
+				<h1 className="text-2xl font-semibold mb-2">Explore categories</h1>
 				<p className="text-gray-600 text-sm">
-					Browse discussion by skill and topic
+					Find your professional community. Connect, collaborate and grow.
 				</p>
 			</div>
 
 			{/* Search and Filter */}
-			<div className="flex items-center gap-4 mb-8">
-				<Avatar
-					src="https://i.pravatar.cc/150?img=50"
-					sx={{ width: 48, height: 48 }}
-				/>
+			<div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
 				<TextField
-					placeholder="Search Catergories"
+					placeholder="Find a skill or category..."
 					value={searchQuery}
 					onChange={(e) => setSearchQuery(e.target.value)}
 					variant="outlined"
 					size="small"
 					fullWidth
 					sx={{
-						maxWidth: 600,
-						backgroundColor: "white",
+
+						backgroundColor: "white", borderRadius: 3,
 						"& .MuiOutlinedInput-root": {
 							"& fieldset": {
 								borderColor: "#e5e7eb",
@@ -170,7 +65,7 @@ const Categories = () => {
 								borderColor: "#d1d5db",
 							},
 							"&.Mui-focused fieldset": {
-								borderColor: "#9ca3af",
+								borderColor: "#650b83",
 							},
 						},
 					}}
@@ -188,7 +83,7 @@ const Categories = () => {
 						onChange={(e) => setSortBy(e.target.value)}
 						displayEmpty
 						sx={{
-							backgroundColor: "white",
+							backgroundColor: "white", borderRadius: 3,
 							"& .MuiOutlinedInput-notchedOutline": {
 								borderColor: "#e5e7eb",
 							},
@@ -196,7 +91,7 @@ const Categories = () => {
 								borderColor: "#d1d5db",
 							},
 							"&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-								borderColor: "#9ca3af",
+								borderColor: "#650b83",
 							},
 						}}
 						IconComponent={KeyboardArrowDown}
@@ -209,34 +104,21 @@ const Categories = () => {
 			</div>
 
 			{/* Categories Grid */}
+			{(taxonomy.isPending || stats.isPending) && <p role="status">Loading categories...</p>}
+			{(taxonomy.isError || stats.isError) && <p role="alert" className="text-red-600">Could not load categories. <button className="underline" onClick={() => { void taxonomy.refetch(); void stats.refetch(); }}>Retry</button></p>}
+			{!taxonomy.isPending && !stats.isPending && !taxonomy.isError && !stats.isError && filteredCategories.length === 0 && <p>No categories match your search.</p>}
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				{filteredCategories.map((category) => (
-					<div
-						key={category.id}
-						onClick={() => handleCategoryClick(category.slug)}
-						className="bg-white rounded-lg p-6 border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all cursor-pointer"
-					>
-						<div className="flex items-start gap-3 mb-4">
-							<div
-								className="w-14 h-14 rounded-lg flex items-center justify-center text-2xl flex-shrink-0"
-								style={{ backgroundColor: category.iconBg }}
-							>
-								{category.icon}
-							</div>
-							<div className="flex-1">
-								<h3 className="font-semibold text-gray-900 text-lg mb-1">
-									{category.name}
-								</h3>
-							</div>
-						</div>
-						<p className="text-sm text-gray-600 mb-4 line-clamp-2">
-							{category.description}
-						</p>
-						<div className="flex items-center justify-between text-xs text-gray-500">
-							<span>{category.posts}</span>
-							<span>{category.members}</span>
-						</div>
-					</div>
+                    <button type="button" key={category.id} onClick={() => handleCategoryClick(category.slug)} className="group flex min-w-0 flex-col text-left bg-white rounded-2xl p-5 border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all focus-visible:outline-2 focus-visible:outline-purple-700">
+                        <div className="flex items-center justify-between mb-4"><CategoryIcon name={category.name} /><ArrowUpRight size={18} className="text-gray-400 group-hover:text-purple-700" /></div>
+                        <h3 className="font-medium text-gray-900 text-base mb-2">{category.name}</h3>
+                        <p title={category.description} className="text-sm text-gray-600 mb-4 line-clamp-2">{category.description}</p>
+                        <div className="mt-auto pt-4 border-t border-gray-100 flex flex-wrap gap-2 items-center justify-between text-xs text-gray-500">
+                            <span className="inline-flex items-center gap-1.5"><Users size={14} />{stats.isSuccess ? `${category.members} ${category.members === 1 ? "member" : "members"}` : "Members unavailable"}</span>
+                            <span className="inline-flex items-center gap-1.5"><MessageSquare size={14} />{stats.isSuccess ? `${category.posts} ${category.posts === 1 ? "post" : "posts"}` : "Posts unavailable"}</span>
+                        </div>
+                        <span className="mt-4 flex items-center justify-between rounded-xl bg-purple-50 px-3 py-2.5 text-sm font-medium text-[#650b83] group-hover:bg-purple-100">Explore community<ArrowRight size={16} /></span>
+                    </button>
 				))}
 			</div>
 		</div>

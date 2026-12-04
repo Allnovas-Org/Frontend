@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "../../../utils/apiError";
 import { useJobRateLimit } from "../hook/useJobRateLimit";
 import JobActionDialog from "../JobActionDialog";
 import { getResponsibilityText } from "../../../utils/jobResponsibilities";
+import ClientApplications from "./ClientApplications";
 
 const ProjectDetailsPage = () => {
   const { projectId } = useParams<{ projectId: string }>();
@@ -15,6 +16,7 @@ const ProjectDetailsPage = () => {
   const navigate = useNavigate();
   const [action, setAction] = useState<"cancel" | "delete" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [tab, setTab] = useState<"overview" | "applications" | "hire">("overview");
   const job = useQuery({
     queryKey: ["client-job-detail", userId, projectId],
     queryFn: () => {
@@ -56,11 +58,11 @@ const ProjectDetailsPage = () => {
       </div>
 
       <div className='mt-6 flex gap-2'>
-        <button type='button' className='rounded-lg px-4 py-2 text-sm bg-primary text-white'>Job Post Overview</button>
-        <button type='button' disabled title='Applications are not available yet' className='rounded-lg px-4 py-2 text-sm border border-input text-gray-dark disabled:opacity-50'>Review Applications</button>
-        <button type='button' disabled title='Hiring is not available yet' className='rounded-lg px-4 py-2 text-sm border border-input text-gray-dark disabled:opacity-50'>Hire</button>
+        <button type='button' onClick={() => setTab("overview")} className={`rounded-lg px-4 py-2 text-sm ${tab === "overview" ? "bg-primary text-white" : "border border-input text-gray-dark"}`}>Job Post Overview</button>
+        <button type='button' disabled={project.status === "draft"} title={project.status === "draft" ? "Available after publishing" : undefined} onClick={() => setTab("applications")} className={`rounded-lg px-4 py-2 text-sm disabled:opacity-50 ${tab === "applications" ? "bg-primary text-white" : "border border-input text-gray-dark"}`}>Review Applications</button>
+        <button type='button' disabled={project.status === "draft"} title={project.status === "draft" ? "Available after publishing" : undefined} onClick={() => setTab("hire")} className={`rounded-lg px-4 py-2 text-sm disabled:opacity-50 ${tab === "hire" ? "bg-primary text-white" : "border border-input text-gray-dark"}`}>Hire</button>
       </div>
-      <div className='mt-8 grid grid-cols-1 gap-10 lg:grid-cols-4'>
+      {tab === "overview" ? <div className='mt-8 grid grid-cols-1 gap-10 lg:grid-cols-4'>
         <div className='lg:col-span-3 space-y-6'>
           <div className='flex gap-4 text-sm text-gray-700'>
             <span>{project.status === "draft" ? "Created" : "Posted"} {jobDate(project.published_at || project.created_at)}</span>
@@ -96,7 +98,7 @@ const ProjectDetailsPage = () => {
             {project.status === "draft" && <button type='button' onClick={() => setAction("delete")} className='flex items-center gap-2 rounded px-3 py-2 text-left text-primary hover:bg-primary/10 transition'><CircleX size={16} /> Delete draft</button>}
           </div>
         </aside>
-      </div>
+      </div> : userId && <ClientApplications key={`${userId}:${project.id}:${tab}`} userId={userId} jobId={project.id} tab={tab} isOpen={project.status === "open"} />}
       {action && <JobActionDialog job={project} action={action} onClose={() => setAction(null)} onSuccess={(completed) => {
         setAction(null);
         if (completed === "delete") navigate("/clients/projects", { state: { jobNotice: "Draft deleted." } });

@@ -1,9 +1,11 @@
 import React from "react";
 import { useFormikContext, Field, ErrorMessage } from "formik";
 import type { CatalogueFormValues } from "../CreateCatalogue";
+import { useTaxonomy } from "../../../../hooks/useTaxonomy";
 
 const BasicInfo: React.FC = () => {
-  useFormikContext<CatalogueFormValues>();
+  const { values, setFieldValue, setValues } = useFormikContext<CatalogueFormValues>();
+  const taxonomy = useTaxonomy();
   return (
     <div className='space-y-6 animate-in fade-in duration-500'>
       <section>
@@ -31,20 +33,34 @@ const BasicInfo: React.FC = () => {
           <label className='block text-sm font-semibold text-gray-700'>
             Category
           </label>
-          <Field
-            as='select'
+          <select
             name='category'
+            value={values.category}
+            disabled={taxonomy.isPending || taxonomy.isError}
+            onChange={(event) => {
+              const category = taxonomy.data?.find((item) => item.name === event.target.value);
+              void setValues({ ...values, category: event.target.value, professionalCategory: category?.id ?? null, professionalSubcategory: null });
+            }}
             className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'
           >
             <option value=''>Select category</option>
-            <option value='Design'>Design</option>
-            <option value='Development'>Development</option>
-            <option value='Marketing'>Marketing</option>
-          </Field>
+            {values.category && !taxonomy.data?.some((item) => item.name === values.category) && <option value={values.category}>{values.category} (existing)</option>}
+            {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+          </select>
+          {taxonomy.isPending && <p role='status' className='text-xs text-gray-500'>Loading categories...</p>}
+          {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
           <ErrorMessage name='category'>
             {(msg) => <div className='text-xs text-red-500'>{msg}</div>}
           </ErrorMessage>
         </div>
+        {values.professionalCategory && <div className='space-y-4'>
+          <label htmlFor='catalogue-subcategory' className='block text-sm font-semibold text-gray-700'>Subcategory (optional)</label>
+          <select id='catalogue-subcategory' value={values.professionalSubcategory ?? ""} onChange={(event) => void setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'>
+            <option value=''>Select subcategory</option>
+            {values.professionalSubcategory && !taxonomy.data?.find((item) => item.id === values.professionalCategory)?.subcategories.some((item) => item.id === values.professionalSubcategory) && <option value={values.professionalSubcategory}>Existing subcategory (inactive)</option>}
+            {taxonomy.data?.find((item) => item.id === values.professionalCategory)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </div>}
       </div>
       <div className='space-y-4'>
         <label className='block text-sm font-semibold text-gray-700'>

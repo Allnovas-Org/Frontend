@@ -15,7 +15,7 @@ const months = [
   "Nov",
   "Dec",
 ];
-const years = Array.from({ length: 30 }, (_, i) => `${2025 - i}`);
+const years = Array.from({ length: 50 }, (_, i) => `${new Date().getFullYear() - i}`);
 
 interface DetailsStepProps {
   values: {
@@ -25,6 +25,7 @@ interface DetailsStepProps {
     startYear: string;
     endMonth: string;
     endYear: string;
+    link: string;
   };
   errors: {
     title?: string;
@@ -33,6 +34,7 @@ interface DetailsStepProps {
     startYear?: string;
     endMonth?: string;
     endYear?: string;
+    link?: string;
   };
 }
 
@@ -139,6 +141,11 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
         {errors.endYear && (
           <div className='text-red-500 text-xs mt-1'>{errors.endYear}</div>
         )}
+      </div>
+      <div className='mb-4'>
+        <label className='block text-sm font-medium mb-1'>Project Link</label>
+        <Field name='link' type='url' className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm' />
+        {errors.link && <div className='text-red-500 text-xs mt-1'>{errors.link}</div>}
       </div>
     </div>
   </div>

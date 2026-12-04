@@ -26,9 +26,11 @@ export interface Job {
   services?: string[];
   experience?: string;
   budget?: string;
+  currency?: string;
   delivery?: string;
   about?: string;
   hearted?: boolean;
+  applied?: boolean;
   category?: string;
   subcategory?: string;
 }
@@ -118,7 +120,7 @@ export interface Service {
   image: string;
   title: string;
   deliveryTime: string;
-  price: number;
+  price: number | string | null;
 }
 export interface FAQ {
   question: string;
@@ -136,6 +138,8 @@ export interface ProjectData {
     dashboard: string;
     gig: string;
     others: string[];
+    dashboardTitle?: string;
+    gigTitle?: string;
   };
 }
 

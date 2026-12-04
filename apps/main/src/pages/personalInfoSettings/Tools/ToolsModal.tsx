@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import ProfileModal from "../modals/PersonalInfoEditModal";
 import { X, Plus, Pencil } from "lucide-react";
+import type { FreelancerTool } from "../../../services/freelancer-onboarding.service";
 
 const allTools = [
   "Figma",
@@ -29,6 +30,9 @@ export interface ToolsModalProps {
   onClose: () => void;
   tools: string[];
   setTools: (tools: string[]) => void;
+  savedTools?: FreelancerTool[];
+  onSave?: (tools: FreelancerTool[]) => Promise<boolean>;
+  saveError?: string;
 }
 
 const ToolsModal: React.FC<ToolsModalProps> = ({
@@ -36,15 +40,23 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
   onClose,
   tools,
   setTools,
+  savedTools,
+  onSave,
+  saveError,
 }) => {
   const [input, setInput] = useState("");
   const [dropdown, setDropdown] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [localTools, setLocalTools] = useState<string[]>(tools);
+  const [levels, setLevels] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   React.useEffect(() => {
     setLocalTools(tools);
-  }, [tools, open]);
+    setLevels(Object.fromEntries((savedTools || []).map((tool) => [tool.name, tool.proficiency_level])));
+    setError("");
+  }, [tools, savedTools, open]);
 
   React.useEffect(() => {
     if (input) {
@@ -86,9 +98,23 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
     }
   };
 
-  const handleSave = () => {
-    setTools(localTools);
-    onClose();
+  const handleSave = async () => {
+    if (saving) return;
+    if (onSave) {
+      if (localTools.some((tool) => !levels[tool])) {
+        setError("Choose a proficiency level for each tool.");
+        return;
+      }
+      setSaving(true);
+      try {
+        if (await onSave(localTools.map((name) => ({ name, proficiency_level: levels[name] })))) onClose();
+      } finally {
+        setSaving(false);
+      }
+    } else {
+      setTools(localTools);
+      onClose();
+    }
   };
 
   if (!open) return null;
@@ -110,6 +136,20 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
               className='flex items-center bg-primary rounded-full px-4 py-1 text-sm font-medium text-white '
             >
               {tool}
+              {onSave && (
+                <select
+                  aria-label={`${tool} proficiency`}
+                  value={levels[tool] || ""}
+                  onChange={(event) => setLevels((current) => ({ ...current, [tool]: event.target.value }))}
+                  className='ml-2 text-gray-800 bg-white rounded'
+                >
+                  <option value=''>Select level</option>
+                  {levels[tool] && !["Beginner", "Intermediate", "Advanced", "Expert"].includes(levels[tool]) &&
+                    <option value={levels[tool]}>{levels[tool]}</option>}
+                  {["Beginner", "Intermediate", "Advanced", "Expert"].map((level) =>
+                    <option key={level} value={level}>{level}</option>)}
+                </select>
+              )}
               <button className='ml-2' onClick={() => handleRemoveTool(tool)}>
                 <X className='w-4 h-4 text-white' />
               </button>
@@ -178,10 +218,13 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
         </div>
       </div>
       {/* Save Button */}
+      {error && <p role='alert' className='text-sm text-red-600'>{error}</p>}
+      {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
       <div className='flex justify-end mt-8'>
         <button
           className='bg-primary rounded-lg px-3 py-2 text-white font-semibold '
-          onClick={handleSave}
+          onClick={() => void handleSave()}
+          disabled={saving}
         >
           Save
         </button>

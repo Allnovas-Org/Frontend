@@ -1,72 +1,21 @@
-import React, { useState } from "react";
-import OfferTypeSelector from "./offerSelector";
-import FixedPriceOffer from "./fixed";
-import MilestoneOffer from "./milestones";
-import { SecurePaymentPage } from "./securePayment";
-import { OfferSummary, OfferType } from "../../../../types";
+import React from "react";
+import { Link } from "react-router-dom";
 
-type Step = "selectType" | "offerForm" | "payment";
-
-const initialOffer: OfferSummary = {
-  projectTitle: "Landing Page Design for Spotify",
-  freelancerName: "Alex Johnson",
-  type: "fixed",
-  duration: "",
-  deliverables: "",
-  message: "",
-  budget: 0,
-  milestones: [],
-};
-
-const OfferFlow = () => {
-  const [step, setStep] = useState<Step>("selectType");
-  const [offer, setOffer] = useState<OfferSummary>(initialOffer);
-
-  const handleSelectType = (type: OfferType) => {
-    setOffer((prev) => ({
-      ...prev,
-      type,
-      milestones: type === "milestone" ? prev.milestones : [],
-    }));
-    setStep("offerForm");
-  };
-
-  return (
-    <div className='py-20 md:py-20 lg:py-32'>
-      {step === "selectType" && (
-        <OfferTypeSelector onSelect={handleSelectType} />
-      )}
-
-      {step === "offerForm" && offer.type === "fixed" && (
-        <FixedPriceOffer
-          offer={offer}
-          onChangeType={() => setStep("selectType")}
-          onSubmit={(updated) => {
-            setOffer(updated);
-            setStep("payment");
-          }}
-        />
-      )}
-
-      {step === "offerForm" && offer.type === "milestone" && (
-        <MilestoneOffer
-          offer={offer}
-          onChangeType={() => setStep("selectType")}
-          onSubmit={(updated) => {
-            setOffer(updated);
-            setStep("payment");
-          }}
-        />
-      )}
-
-      {step === "payment" && (
-        <SecurePaymentPage
-          offer={offer}
-          onEditOffer={() => setStep("offerForm")}
-        />
-      )}
+const OfferFlow = () => (
+  <div className="py-20 md:py-20 lg:py-32">
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold mb-2">Hire a freelancer</h1>
+        <p className="text-gray-500">Send an offer from a proposal submitted to one of your jobs.</p>
+      </div>
+      <div className="border border-input rounded-lg p-6">
+        <p className="text-sm text-gray-500 mb-4">Payments and escrow are not available on the platform.</p>
+        <Link to="/clients/projects" className="inline-block rounded-lg bg-red-500 px-6 py-2 text-sm font-semibold text-white">
+          View your jobs
+        </Link>
+      </div>
     </div>
-  );
-};
+  </div>
+);
 
 export default OfferFlow;

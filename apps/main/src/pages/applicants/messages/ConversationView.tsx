@@ -158,7 +158,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
 
   return (
     <div className="flex-1 flex flex-col bg-white min-w-0 min-h-0 h-full">
-      <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200">
+      <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center gap-3 min-w-0">
           <button type="button" onClick={() => navigate(prefix)} className="md:hidden p-1" aria-label="Back to conversations">
             <ArrowLeft className="w-5 h-5" />
@@ -168,7 +168,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           </button>
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-gray-900 truncate">{name}</h2>
-            {item.job_title && <p className="text-sm text-gray-500 truncate">{item.job_title}</p>}
+            <p className="text-xs text-gray-500 truncate">{item.job_title || "Conversation details"}</p>
           </div>
         </div>
         <div className="relative">
@@ -202,7 +202,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           const element = event.currentTarget;
           nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
         }}
-        className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"
+        className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 bg-[#f8f7fb]"
       >
         {history.hasNextPage && (
           <button type="button" onClick={() => void loadOlder()} disabled={history.isFetching} className="block mx-auto mb-4 text-sm text-red-700">

@@ -49,7 +49,7 @@ test("dashboard displays real counts and draft records without mock applications
 	assert.match(html, /Synthetic draft/);
 	assert.match(html, /N\/A applications/);
 	assert.doesNotMatch(html, /Landing Page Design for Spotify/);
-	assert.match(html, /Search and category filtering are not available yet/);
+	assert.doesNotMatch(html, /Search and category filtering are not available yet/);
 });
 
 test("a newly published job returned by the API appears on the dashboard", () => {
@@ -79,7 +79,7 @@ test("dashboard shows errors instead of false empty data and respects rate limit
 	assert.doesNotMatch(html, /You haven&#x27;t posted any jobs yet/);
 });
 
-test("owner-scoped draft details show draft-only deletion and disable unsupported actions", () => {
+test("owner-scoped draft details show draft-only deletion and disable applications until published", () => {
 	const queries = client();
 	queries.setQueryData(["client-job-detail", userId, "draft-1"], draft);
 	const html = details(queries);
@@ -88,7 +88,7 @@ test("owner-scoped draft details show draft-only deletion and disable unsupporte
 	assert.match(html, /Edit job posting/);
 	assert.match(html, /Delete draft/);
 	assert.match(html, /Reuse job posting/);
-	assert.match(html, /Applications are not available yet/);
+	assert.match(html, /Available after publishing/);
 	assert.doesNotMatch(html, /About the client|Client statistics are not available yet|Qualification|Not available\./);
 	assert.doesNotMatch(html, /Cancel Job Posting/);
 	assert.doesNotMatch(html, /Landing Page Design for Spotify|Shortlisted|100% hire rate/);

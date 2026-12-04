@@ -38,13 +38,14 @@ const ProjectDetail: React.FC<{ data: ProjectData }> = ({ data }) => {
           <p className='text-[10px] text-gray-400 mb-6 uppercase'>
             Published on {data.publishDate}
           </p>
-          <a
-            href={`https://${data.link}`}
+          {/^https?:\/\//i.test(data.link) && <a
+            href={data.link}
             target='_blank'
+            rel='noopener noreferrer'
             className='text-red-400 hover:text-red-500 underline text-sm block mb-8 transition-colors'
           >
             {data.link}
-          </a>
+          </a>}
           <button className='text-gray-500 hover:text-gray-900 text-xs font-bold underline transition-colors'>
             Report Issue
           </button>
@@ -52,26 +53,26 @@ const ProjectDetail: React.FC<{ data: ProjectData }> = ({ data }) => {
       </div>
 
       <div className='w-full md:w-80 space-y-10'>
-        <figure>
+        {data.images.dashboard && <figure>
           <img
             src={data.images.dashboard}
-            alt='Dashboard'
+            alt={data.images.dashboardTitle || "Dashboard"}
             className='rounded-xl w-full border border-gray-100 shadow-sm'
           />
           <figcaption className='text-center text-[10px] text-gray-400 mt-2 uppercase font-bold'>
-            Dashboard
+            {data.images.dashboardTitle || "Dashboard"}
           </figcaption>
-        </figure>
-        <figure>
+        </figure>}
+        {data.images.gig && <figure>
           <img
             src={data.images.gig}
-            alt='Gig'
+            alt={data.images.gigTitle || "Gig"}
             className='rounded-xl w-full border border-gray-100 shadow-sm'
           />
           <figcaption className='text-center text-[10px] text-gray-400 mt-2 uppercase font-bold'>
-            Gig Image
+            {data.images.gigTitle || "Gig Image"}
           </figcaption>
-        </figure>
+        </figure>}
         <div>
           <h4 className='text-xs font-bold text-gray-800 mb-4'>
             More by <span className='text-purple-700'>{data.author}</span>

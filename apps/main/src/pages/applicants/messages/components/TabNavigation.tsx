@@ -14,21 +14,19 @@ const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange })
   ] as const;
 
   return (
-    <div className="flex border-b border-gray-200">
+    <div className="flex gap-1 mx-3 p-1 bg-gray-100 rounded-xl">
       {tabs.map((tab) => (
         <button
-          key={tab.id}
+          key={tab.id} type="button" aria-pressed={activeTab === tab.id}
           onClick={() => onTabChange(tab.id)}
-          className={`flex-1 py-3 text-sm font-medium transition-colors relative ${
+          className={`flex-1 py-2 text-xs font-medium transition-colors rounded-lg relative ${
             activeTab === tab.id
-              ? 'text-red-800'
+              ? 'bg-white text-[#650b83] shadow-sm'
               : 'text-gray-500 hover:text-gray-700'
           }`}
         >
           {tab.label}
-          {activeTab === tab.id && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-500" />
-          )}
+
         </button>
       ))}
     </div>

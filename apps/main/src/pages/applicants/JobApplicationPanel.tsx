@@ -1,55 +1,25 @@
-import React, { useEffect, useState } from "react";
-import WithdrawModal from "./modal/WithdrawModal";
-import ConfirmWithdrawModal from "./modal/ConfirmWithdrawModal";
-import { useFormik, FormikValues } from "formik";
-import {
-  MagnifierIcon,
-  TimeIcon,
-  FilterIcon,
-  BackArrowIcon,
-} from "../../assets/applicants/customIcons";
-
-import { SuccessBanner } from "./help";
+import React, { useMemo, useState } from "react";
+import { FormikErrors, useFormik } from "formik";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getJobProposals, JobProposal, JobProposalPayload, ProposalAttachment, submitJobProposal, updateJobProposal, withdrawJobProposal } from "../../services/jobs.service";
+import { getApiErrorMessage } from "../../utils/apiError";
+import { useAuthStore } from "../../store/useAuthStore";
+import { Job } from "../../types";
+import { FormValues } from "../../store/FormContext";
+import { FormContext } from "../../store/FormContext";
+import { BackArrowIcon } from "../../assets/applicants/customIcons";
 import ApplicationDetails from "./ApplicationDetails";
 import FormSubmission from "./FormSubmission";
 import ProjectStructure from "./ProjectStructure";
-import { FormContext } from "../../store/FormContext";
+import WithdrawModal from "./modal/WithdrawModal";
+import ConfirmWithdrawModal from "./modal/ConfirmWithdrawModal";
 
 interface JobApplicationPanelProps {
   onClose: () => void;
-  job?: import("./JobCard").Job;
+  job: Job;
 }
 
-interface FormValues {
-  selectedOptions: string;
-  coverLetter: string;
-  attachments: any[];
-  duration: { compensated: boolean; unifiedPayment: boolean };
-  formRows: { description: string; dueDate: string; amount: string }[];
-}
-
-const tabs = [
-  {
-    key: "job-details",
-    label: "Job Details",
-    icon: "/images/applicants/global.svg",
-    content: <ApplicationDetails />,
-  },
-  {
-    key: "form-submission",
-    label: "Form Submission",
-    icon: "/images/applicants/tasksquare.svg",
-    content: <FormSubmission />,
-  },
-  {
-    key: "project-structure",
-    label: "Project Structure",
-    icon: "/images/applicants/calendar-2.svg",
-    content: <ProjectStructure />,
-  },
-];
-
-const initialValues: FormValues = {
+const INITIAL_VALUES: FormValues = {
   selectedOptions: "",
   coverLetter: "",
   attachments: [],
@@ -57,185 +27,348 @@ const initialValues: FormValues = {
   formRows: [{ description: "", dueDate: "", amount: "" }],
 };
 
-const validate = (values: FormValues) => {
-  const errors: Partial<Record<keyof FormValues, string>> = {};
-  if (
-    !values.selectedOptions ||
-    typeof values.selectedOptions !== "string" ||
-    values.selectedOptions.trim() === ""
-  ) {
+const DURATION_VALUES: Record<string, string> = {
+  "Less than 1 month": "less_than_1_month",
+  "1 to 3 months": "1_to_3_months",
+  "3 to 6 months": "3_to_6_months",
+  "More than 6 months": "more_than_6_months",
+};
+const DURATION_LABELS = Object.fromEntries(
+  Object.entries(DURATION_VALUES).map(([label, value]) => [value, label]),
+);
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHMENTS = 10;
+
+const toFormValues = (proposal: JobProposal | null): FormValues => {
+  if (!proposal) return INITIAL_VALUES;
+  return {
+    selectedOptions: DURATION_LABELS[proposal.duration] || "",
+    coverLetter: proposal.cover_letter,
+    attachments: [],
+    duration: {
+      compensated: proposal.progress_based,
+      unifiedPayment: proposal.unified_payment,
+    },
+    formRows: proposal.compensation_plan.length
+      ? proposal.compensation_plan.map((row) => ({ ...row }))
+      : INITIAL_VALUES.formRows,
+  };
+};
+
+const getAmountInCents = (amount: string): number | null => {
+  if (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,2})?$/.test(amount.trim())) {
+    return null;
+  }
+  const [whole, fraction = ""] = amount.trim().split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+};
+
+const validate = (values: FormValues): FormikErrors<FormValues> => {
+  const errors: FormikErrors<FormValues> = {};
+  if (!DURATION_VALUES[values.selectedOptions]) {
     errors.selectedOptions = "Select a duration.";
   }
-  if (
-    !values.coverLetter ||
-    typeof values.coverLetter !== "string" ||
-    values.coverLetter.trim() === ""
-  ) {
+  if (!values.coverLetter.trim()) {
     errors.coverLetter = "Cover letter is required.";
+  } else if (values.coverLetter.length > 10000) {
+    errors.coverLetter = "Cover letter must be 10,000 characters or fewer.";
+  }
+  if (!values.duration.compensated && !values.duration.unifiedPayment) {
+    errors.duration = { compensated: "Select at least one proposal payment preference." };
+  }
+  if (!values.formRows.length || values.formRows.length > 50) {
+    errors.formRows = "Add between 1 and 50 compensation phases.";
+  } else {
+    const invalidRow = values.formRows.some((row) => {
+      const amount = getAmountInCents(row.amount);
+      return (
+        !row.description.trim() ||
+        row.description.length > 500 ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(row.dueDate) ||
+        Number.isNaN(Date.parse(row.dueDate)) ||
+        amount === null ||
+        amount <= 0
+      );
+    });
+    if (invalidRow) {
+      errors.formRows =
+        "Each phase needs a description, valid due date, and positive amount with up to 2 decimals.";
+    }
   }
   if (
-    !values.duration ||
-    typeof values.duration !== "object" ||
-    (!values.duration.compensated && !values.duration.unifiedPayment)
+    values.attachments.length > MAX_ATTACHMENTS ||
+    values.attachments.some((file) => file.size > MAX_FILE_BYTES)
   ) {
-    errors.duration = "Select at least one payment method.";
-  }
-  if (
-    !values.formRows ||
-    !Array.isArray(values.formRows) ||
-    !values.formRows.every(
-      (row) =>
-        typeof row.description === "string" &&
-        row.description.trim() !== "" &&
-        typeof row.dueDate === "string" &&
-        row.dueDate.trim() !== "" &&
-        typeof row.amount === "string" &&
-        row.amount.trim() !== ""
-    )
-  ) {
-    errors.formRows = "Fill all fields in each compensation row.";
+    errors.attachments = "Attachments must be 25 MiB or smaller, up to 10 files.";
   }
   return errors;
 };
 
 const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   onClose,
+  job,
 }) => {
-  const [submitted, setSubmitted] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState("job-details");
+  const [savedProposal, setSavedProposal] = useState<JobProposal | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const saved = localStorage.getItem("jobApplicationForm");
-  const [activeTab, setActiveTab] = React.useState(tabs[0].key);
+  const userId = useAuthStore((state) => state.user?.id);
+
+  const proposalQuery = useQuery({
+    queryKey: ["job-proposals", userId, job.id],
+    queryFn: ({ signal }) => getJobProposals(job.id, signal),
+    enabled: Boolean(userId && job.id),
+  });
+  const proposal = savedProposal ?? proposalQuery.data?.results[0] ?? null;
+  const initialValues = useMemo(() => toFormValues(proposal), [proposal]);
 
   const formik = useFormik<FormValues>({
-    initialValues: saved ? JSON.parse(saved) : initialValues,
-    validate,
-    onSubmit: (values) => {
-      localStorage.setItem("jobApplicationForm", JSON.stringify(values));
-      setSubmitted(true);
-      console.log("Form submitted:", values);
-    },
+    initialValues,
     enableReinitialize: true,
+    validate,
+    onSubmit: async (values) => {
+      setActionError("");
+      setStatusMessage("");
+      const totalCents = values.formRows.reduce(
+        (sum, row) => sum + (getAmountInCents(row.amount) || 0),
+        0,
+      );
+      const payload: JobProposalPayload = {
+        job_id: job.id,
+        cover_letter: values.coverLetter.trim(),
+        duration: DURATION_VALUES[values.selectedOptions],
+        proposed_amount: (totalCents / 100).toFixed(2),
+        progress_based: values.duration.compensated,
+        unified_payment: values.duration.unifiedPayment,
+        compensation_plan: values.formRows.map((row) => ({
+          ...row,
+          description: row.description.trim(),
+          amount: Number(row.amount).toFixed(2),
+        })),
+        attachments: values.attachments,
+      };
+
+      try {
+        const result = proposal
+          ? await updateJobProposal(proposal.id, {
+              cover_letter: payload.cover_letter,
+              duration: payload.duration,
+              proposed_amount: payload.proposed_amount,
+              progress_based: payload.progress_based,
+              unified_payment: payload.unified_payment,
+              compensation_plan: payload.compensation_plan,
+              attachments: payload.attachments,
+            })
+          : await submitJobProposal(payload);
+        setSavedProposal(result);
+        setStatusMessage(
+          proposal ? "Your proposal changes were saved." : "Your proposal was submitted.",
+        );
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+          queryClient.invalidateQueries({ queryKey: ["job-proposals", userId, job.id] }),
+        ]);
+      } catch (failure) {
+        setActionError(
+          getApiErrorMessage(failure, "Could not save your proposal."),
+        );
+      }
+    },
   });
 
-  useEffect(() => {
-    localStorage.setItem("jobApplicationForm", JSON.stringify(formik.values));
-  }, [formik.values]);
+  const withdrawProposal = async () => {
+    if (!proposal) return;
+    setActionError("");
+    try {
+      const result = await withdrawJobProposal(proposal.id);
+      setSavedProposal(result);
+      setShowWithdrawModal(false);
+      setShowConfirmModal(true);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["jobs"] }),
+        queryClient.invalidateQueries({ queryKey: ["job-proposals", userId, job.id] }),
+      ]);
+    } catch (failure) {
+      setActionError(
+        getApiErrorMessage(failure, "Could not withdraw your proposal."),
+      );
+    }
+  };
 
-  const isFormFilled = Object.keys(validate(formik.values)).length === 0;
+  const formErrors = validate(formik.values);
+  const isFormFilled = Object.keys(formErrors).length === 0;
+  const tabs = [
+    { key: "job-details", label: "Job Details", icon: "/images/applicants/global.svg" },
+    { key: "form-submission", label: "Form Submission", icon: "/images/applicants/tasksquare.svg" },
+    { key: "project-structure", label: "Project Structure", icon: "/images/applicants/calendar-2.svg" },
+  ];
+  const existingAttachments: ProposalAttachment[] = proposal?.attachments ?? [];
+  const hasLoadedProposal = Boolean(proposal);
+  const proposalUnavailable =
+    Boolean(job.applied) && !proposal && !proposalQuery.isLoading && !proposalQuery.isError;
+  const proposalWithdrawn = proposal?.status === "withdrawn";
+
+  if (proposalQuery.isLoading) {
+    return (
+      <div className='min-h-screen flex items-center justify-center text-gray-500' role='status'>
+        Loading your proposal…
+      </div>
+    );
+  }
+
+  if (proposalQuery.isError || proposalUnavailable) {
+    return (
+      <div className='min-h-screen bg-white py-12 px-4'>
+        <div className='max-w-3xl mx-auto'>
+          <button onClick={onClose} type='button' className='mb-6 text-primary'>
+            <BackArrowIcon className='w-6 h-6' /> Back
+          </button>
+          <p className='text-red-600' role='alert'>
+            {proposalQuery.isError
+              ? getApiErrorMessage(proposalQuery.error, "Could not load your proposal.")
+              : "A proposal has already been recorded for this job, but its details are unavailable. Please try again later."}
+          </p>
+          {proposalQuery.isError && (
+            <button
+              className='mt-3 underline text-primary'
+              onClick={() => void proposalQuery.refetch()}
+              type='button'
+            >
+              Try again
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className='min-h-screen bg-white py-12 px-4 sm:px-6 lg:px-2'>
       <div className='max-w-6xl mx-auto'>
-        {/* Success Banner */}
-        {submitted ? <SuccessBanner /> : null}
+        {statusMessage && (
+          <div className='bg-light-green text-green px-6 py-3 rounded-lg mb-6' role='status'>
+            {statusMessage}
+          </div>
+        )}
         <div className='flex items-center justify-between mb-6'>
-          <h2 className='text-2xl font-bold text-heading'>Submit a Proposal</h2>
+          <div>
+            <h2 className='text-2xl font-bold text-heading'>
+              {hasLoadedProposal ? "Your Proposal" : "Submit a Proposal"}
+            </h2>
+            <p className='mt-1 text-sm text-gray-600'>{job.position}</p>
+          </div>
           <button
             onClick={onClose}
             className='text-gray-500 hover:text-gray-700 focus:outline-none'
+            type='button'
+            aria-label='Back to job listings'
           >
             <BackArrowIcon className='w-6 h-6' />
           </button>
         </div>
-        <div className='flex gap-3 mb-6'>
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              className={`flex items-center gap-2 px-5 py-2 rounded-full font-medium text-base border border-gray-lighter focus:outline-none transition-colors shadow-sm
-                ${
-                  activeTab === tab.key
-                    ? "bg-primary text-white"
-                    : " text-gray-700 hover:bg-primary/10 hover:text-primary"
-                }
-              `}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              <img src={tab.icon} alt='' className='w-5 h-5 text-gray-light' />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <FormContext.Provider value={formik}>
-          <form onSubmit={formik.handleSubmit}>
-            <div className='min-h-[120px]'>
-              {activeTab === "form-submission" ? (
-                <FormSubmission />
-              ) : activeTab === "project-structure" ? (
-                <ProjectStructure />
-              ) : (
-                tabs.find((tab) => tab.key === activeTab)?.content
-              )}
+
+        {proposalWithdrawn ? (
+          <div className='rounded-lg border border-input p-6'>
+            <h3 className='text-lg font-semibold text-heading mb-2'>
+              This proposal was withdrawn
+            </h3>
+            <p className='text-sm text-gray-600'>
+              A second proposal for this job cannot currently be submitted.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className='flex flex-wrap gap-3 mb-6'>
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={`flex items-center gap-2 px-5 py-2 rounded-full font-medium text-base border border-gray-lighter focus:outline-none transition-colors shadow-sm ${
+                    activeTab === tab.key
+                      ? "bg-primary text-white"
+                      : "text-gray-700 hover:bg-primary/10 hover:text-primary"
+                  }`}
+                  onClick={() => setActiveTab(tab.key)}
+                  type='button'
+                >
+                  <img src={tab.icon} alt='' className='w-5 h-5' />
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <div className='flex justify-end gap-4 mt-4'>
-              {!submitted || editing ? (
-                <>
-                  <button
-                    type='button'
-                    onClick={() => {
-                      setEditing(false);
-                      setSubmitted(false);
-                      setActiveTab(tabs[0].key);
-                    }}
-                    className='text-sm px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400'
-                  >
-                    Cancel
-                  </button>
+            <FormContext.Provider value={formik}>
+              <form onSubmit={formik.handleSubmit}>
+                <div className='min-h-[120px]'>
+                  {activeTab === "job-details" ? (
+                    <ApplicationDetails job={job} />
+                  ) : activeTab === "form-submission" ? (
+                    <FormSubmission
+                      job={job}
+                      existingAttachments={existingAttachments}
+                    />
+                  ) : (
+                    <ProjectStructure currency={job.currency || "Currency"} />
+                  )}
+                </div>
+                {actionError && (
+                  <p className='mt-4 text-sm text-red-600' role='alert'>
+                    {actionError}
+                  </p>
+                )}
+                {!isFormFilled && (
+                  <p className='mt-4 text-sm text-gray-600'>
+                    Complete the required fields in Form Submission and Project Structure before submitting.
+                  </p>
+                )}
+                <div className='flex justify-end gap-4 mt-4'>
+                  {proposal && (
+                    <button
+                      type='button'
+                      onClick={() => setShowWithdrawModal(true)}
+                      disabled={formik.isSubmitting}
+                      className='text-sm px-4 py-2 text-gray-darker rounded-lg border border-input disabled:opacity-50'
+                    >
+                      Withdraw proposal
+                    </button>
+                  )}
                   <button
                     type='submit'
-                    className={`text-sm px-4 py-2 rounded-lg font-semibold transition-colors
-                      ${
-                        isFormFilled
-                          ? "bg-primary text-white hover:bg-primary-dark"
-                          : "bg-gray-200 text-gray-400 cursor-not-allowed"
-                      }`}
-                    disabled={!isFormFilled}
+                    className={`text-sm px-4 py-2 rounded-lg font-semibold transition-colors ${
+                      isFormFilled && !formik.isSubmitting
+                        ? "bg-primary text-white hover:bg-primary-dark"
+                        : "bg-gray-200 text-gray-400 cursor-not-allowed"
+                    }`}
+                    disabled={!isFormFilled || formik.isSubmitting}
                   >
-                    Submit Proposal
+                    {formik.isSubmitting
+                      ? "Saving…"
+                      : proposal
+                        ? "Save proposal changes"
+                        : "Submit Proposal"}
                   </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type='button'
-                    onClick={() => setShowWithdrawModal(true)}
-                    className='text-sm px-4 py-2  text-gray-darker rounded-lg  font-normal border border-input'
-                  >
-                    Withdraw proposal
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => {
-                      setEditing(true);
-                      setActiveTab("form-submission");
-                      setSubmitted(false); // Hide SuccessBanner
-                      console.log("submitted state after click:", submitted);
-                    }}
-                    className='text-sm px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary font-normal border border-primary'
-                  >
-                    Edit proposal
-                  </button>
-                </>
-              )}
-            </div>
-          </form>
-        </FormContext.Provider>
-        {/* Withdraw Modal */}
-        {showWithdrawModal && (
-          <WithdrawModal
-            onCancel={() => setShowWithdrawModal(false)}
-            onContinue={() => {
-              setShowWithdrawModal(false);
-              setShowConfirmModal(true);
-            }}
-          />
-        )}
-        {/* Confirm Modal */}
-        {showConfirmModal && (
-          <ConfirmWithdrawModal onClose={() => setShowConfirmModal(false)} />
+                </div>
+              </form>
+            </FormContext.Provider>
+          </>
         )}
       </div>
+      {showWithdrawModal && (
+        <WithdrawModal
+          onCancel={() => setShowWithdrawModal(false)}
+          onContinue={() => void withdrawProposal()}
+        />
+      )}
+      {showConfirmModal && (
+        <ConfirmWithdrawModal
+          onClose={() => setShowConfirmModal(false)}
+          onExplore={() => {
+            setShowConfirmModal(false);
+            onClose();
+          }}
+        />
+      )}
     </div>
   );
 };

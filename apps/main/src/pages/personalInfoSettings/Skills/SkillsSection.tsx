@@ -4,11 +4,13 @@ import SkillsModal from "./SkillsModal";
 
 interface SkillsSectionProps {
   showEdit?: boolean;
+  skills: string[];
+  specializations?: string[];
+  onSave: (skills: string[], specializations: string[]) => Promise<boolean>;
+  saveError?: string;
 }
-const initialSkills = ["React", "TypeScript", "Tailwind", "Redux", "Next.js"];
 
-const SkillsSection: React.FC<SkillsSectionProps> = ({ showEdit }) => {
-  const [skills, setSkills] = useState<string[]>(initialSkills);
+const SkillsSection: React.FC<SkillsSectionProps> = ({ showEdit, skills, specializations, onSave, saveError }) => {
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,17 +31,23 @@ const SkillsSection: React.FC<SkillsSectionProps> = ({ showEdit }) => {
         {skills.map((skill) => (
           <span
             key={skill}
-            className='bg-transparent rounded-full px-4 py-1 text-sm font-medium text-gray-700 border border-input'
+            className='bg-[#f5edf9] rounded-full px-4 py-2 text-sm font-medium text-[#650b83]'
           >
             {skill}
           </span>
         ))}
       </div>
+      {!skills.length && <p className="text-sm text-gray-500">No skills added yet.</p>}
+      <h4 className="mt-5 mb-2 text-sm font-semibold">Specializations (previously entered)</h4>
+      <div className="flex flex-wrap gap-2">{specializations?.map((item, i) => <span key={i} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">{item}</span>)}</div>
+      {!specializations?.length && <p className="text-sm text-gray-500">Not provided</p>}
       <SkillsModal
         open={open}
         onClose={() => setOpen(false)}
         skills={skills}
-        setSkills={setSkills}
+        specializations={specializations}
+        setSkills={onSave}
+        saveError={saveError}
       />
     </div>
   );

@@ -19,6 +19,7 @@ interface FreelancerCardProps {
     hourlyRate?: number | null;
     currency?: string | null;
     isSaved?: boolean;
+    saving?: boolean;
     onToggleSave?: (id: string) => void;
     onSeeMore?: (id: string) => void;
 }
@@ -34,6 +35,7 @@ const FreelancerCard: React.FC<FreelancerCardProps> = ({
     hourlyRate,
     currency,
     isSaved = false,
+    saving = false,
     onToggleSave,
     onSeeMore,
 }) => {
@@ -53,6 +55,7 @@ const FreelancerCard: React.FC<FreelancerCardProps> = ({
                     }}
                     className="absolute top-3 right-3"
                     size="small"
+                    disabled={saving}
                     aria-label={isSaved ? "Remove saved talent" : "Save talent"}
                     sx={{
                         color: isSaved ? "#ef4444" : "#d1d5db",

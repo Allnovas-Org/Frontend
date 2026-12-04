@@ -1,12 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";
 import PricingTable from "./steps/PricingTable";
 import DescriptionFAQ from "./steps/DescriptionFAQ";
 import Requirements from "./steps/Requirements";
 import PublishStatus from "./steps/PublishStatus";
 import Gallery from "./steps/Gallery";
-import { Formik, Form } from "formik";
+import { Formik, Form, useFormikContext, type FormikHelpers } from "formik";
 import * as Yup from "yup";
+import { useQueryClient } from "@tanstack/react-query";
+import { getApiErrorMessage } from "../../../utils/apiError";
+import { useAuthStore } from "../../../store/useAuthStore";
+import { getCatalogueImage, saveCatalogue, setCataloguePublished, type CatalogueService, type SavedCatalogueService } from "../../../services/catalogue.service";
 
 const STEPS = [
   { id: "basic", label: "Basic Information" },
@@ -19,6 +23,8 @@ const STEPS = [
 
 interface CreateCatalogueProps {
   onClose?: () => void;
+  onSaved?: (published: boolean) => void;
+  initialService?: CatalogueService | null;
 }
 
 export interface PricingTier {
@@ -43,24 +49,29 @@ export interface RequirementsForm {
 }
 export interface UploadedFile {
   id: string;
-  file: File;
+  file: File | null;
   preview: string;
 }
 
 export interface CatalogueFormValues {
   title: string;
   category: string;
+  professionalCategory: number | null;
+  professionalSubcategory: number | null;
   summary: string;
   pricing: PricingTier[];
   description: string;
   faqs: Faq[];
   requirements: RequirementsForm;
   gallery: UploadedFile[];
+  process: string;
 }
 
-const initialValues: CatalogueFormValues & { process?: string } = {
+const initialValues: CatalogueFormValues = {
   title: "",
   category: "",
+  professionalCategory: null,
+  professionalSubcategory: null,
   summary: "",
   pricing: [
     { tier: "Basic", price: "", deliveryTime: "", features: [] },
@@ -103,7 +114,6 @@ const catalogueSchema = Yup.object().shape({
     .of(
       Yup.object().shape({
         id: Yup.string().required(),
-        file: Yup.mixed().required(),
         preview: Yup.string().required(),
       })
     )
@@ -183,7 +193,6 @@ function getStepCompletion(
     description:
       !!values.description &&
       Array.isArray(values.faqs) &&
-      values.faqs.length > 0 &&
       values.faqs.every(
         (faq, i) =>
           !!faq.q &&
@@ -208,7 +217,6 @@ function getStepCompletion(
       !!values.requirements &&
       !!values.requirements.general &&
       Array.isArray(values.requirements.specific) &&
-      values.requirements.specific.length > 0 &&
       values.requirements.specific.every((req) => !!req.label) &&
       !(
         errors.requirements &&
@@ -234,37 +242,129 @@ function getStepCompletion(
   };
 }
 
-export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({
-  onClose,
-}) => {
+const PreviewCleanup = () => {
+  const { values } = useFormikContext<CatalogueFormValues>();
+  const urls = useRef(new Set<string>());
+  values.gallery.forEach((image) => { if (image.preview.startsWith("blob:")) urls.current.add(image.preview); });
+  useEffect(() => {
+    const saved = urls.current;
+    return () => { saved.forEach((url) => URL.revokeObjectURL(url)); };
+  }, []);
+  return null;
+};
+
+export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSaved, initialService }) => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [service, setService] = useState(initialService || null);
+  const [existingImages, setExistingImages] = useState<UploadedFile[] | null>(initialService?.image_ids.length ? null : []);
+  const [loadError, setLoadError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const saving = useRef(false);
+  const userId = useAuthStore((state) => state.user?.id);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!initialService?.image_ids.length) return;
+    let active = true;
+    const urls: string[] = [];
+    Promise.all(initialService.image_ids.map((id) => getCatalogueImage(initialService.id, id)))
+      .then((blobs) => {
+        if (!active) return;
+        const loaded = blobs.map((blob, index) => {
+          const preview = URL.createObjectURL(blob);
+          urls.push(preview);
+          return { id: initialService.image_ids[index], file: null, preview };
+        });
+        setExistingImages(loaded);
+      })
+      .catch((error: unknown) => { if (active) setLoadError(getApiErrorMessage(error, "Could not load catalogue images.")); });
+    return () => { active = false; urls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [initialService]);
+
+  if (loadError) return <p role='alert'>{loadError} <button type='button' onClick={onClose}>Back</button></p>;
+  if (!existingImages) return <p role='status'>Loading catalogue...</p>;
+
+  const formInitial = initialService ? {
+    title: initialService.title,
+    category: initialService.category,
+    professionalCategory: initialService.professional_category ?? null,
+    professionalSubcategory: initialService.professional_subcategory ?? null,
+    summary: initialService.summary,
+    pricing: initialValues.pricing.map((tier) => initialService.pricing.find((item) => item.tier === tier.tier) || tier),
+    description: initialService.description,
+    faqs: initialService.faqs,
+    requirements: Object.keys(initialService.requirements).length ? initialService.requirements : initialValues.requirements,
+    process: initialService.process,
+    gallery: existingImages,
+  } : initialValues;
+
+  const persist = async (values: CatalogueFormValues, helpers: FormikHelpers<CatalogueFormValues>, publish: boolean) => {
+    if (saving.current) return;
+    saving.current = true;
+    setSaveError("");
+    const data = new FormData();
+    for (const field of ["title", "category", "summary", "description", "process"] as const) data.append(field, values[field]);
+    data.append("professional_category", values.professionalCategory?.toString() ?? "");
+    data.append("professional_subcategory", values.professionalSubcategory?.toString() ?? "");
+    data.append("pricing", JSON.stringify(values.pricing));
+    data.append("faqs", JSON.stringify(values.faqs));
+    data.append("requirements", JSON.stringify(values.requirements));
+    const retained = values.gallery.filter((image) => !image.file).map((image) => image.id);
+    data.append("retained_image_ids", JSON.stringify(retained));
+    values.gallery.forEach((image) => { if (image.file) data.append("gallery", image.file); });
+    let saved: SavedCatalogueService | undefined;
+    try {
+      saved = await saveCatalogue(data, service?.id);
+      setService(saved);
+      const newIds = saved.uploaded_image_ids;
+      if (newIds.length !== values.gallery.filter((image) => image.file).length) {
+        setLoadError("The catalogue was saved, but its images could not be matched. Reopen it before making further changes.");
+        await queryClient.invalidateQueries({ queryKey: ["catalogue", userId] });
+        return;
+      }
+      let nextId = 0;
+      helpers.setValues({ ...values, gallery: values.gallery.map((image) =>
+        image.file ? { ...image, id: newIds[nextId++], file: null } : image) });
+      await queryClient.invalidateQueries({ queryKey: ["catalogue", userId] });
+      if (publish) await setCataloguePublished(saved.id, true);
+      await queryClient.invalidateQueries({ queryKey: ["catalogue", userId] });
+      onSaved?.(publish || saved.published);
+      onClose?.();
+    } catch (error) {
+      setSaveError(`${saved && publish ? "The draft was saved, but publishing failed. " : ""}${getApiErrorMessage(error, "Could not save your catalogue.")}`);
+    } finally { saving.current = false; helpers.setSubmitting(false); }
+  };
 
   return (
     <Formik<CatalogueFormValues>
-      initialValues={initialValues}
+      initialValues={formInitial}
       validationSchema={catalogueSchema}
       validateOnMount
-      onSubmit={(values) => {
-        alert("Catalogue published!\n" + JSON.stringify(values, null, 2));
-      }}
+      onSubmit={(values, helpers) => persist(values, helpers, true)}
     >
-      {({ values, errors, isValid, isSubmitting }) => {
+      {(helpers) => {
+        const { values, errors, isValid, isSubmitting } = helpers;
         const completion = getStepCompletion(values, errors);
         const completedCount = Object.values(completion).filter(Boolean).length;
         const totalCount = Object.keys(completion).length;
         const percent = Math.round((completedCount / totalCount) * 100);
 
         const handleSaveDraft = () => {
-          alert("Draft saved!");
+          if (isSubmitting) return;
+          helpers.setSubmitting(true);
+          void persist(values, helpers, false);
         };
 
         return (
           <Form className='max-w-6xl mx-auto p-6 bg-white min-h-screen relative'>
+            <PreviewCleanup />
             {/* Back Arrow */}
             {onClose && (
               <button
+                type='button'
                 className='absolute top-6 right-6 text-gray-500 hover:text-gray-800 text-2xl'
                 onClick={onClose}
+                disabled={isSubmitting}
                 aria-label='Back'
               >
                 &#8592;
@@ -283,6 +383,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({
             <nav className='flex border-b border-gray-200 mb-8 overflow-x-auto'>
               {STEPS.map((step, index) => (
                 <button
+                  type='button'
                   key={step.id}
                   onClick={() => setCurrentStep(index)}
                   className={`px-6 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
@@ -322,6 +423,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({
                 />
               )}
             </main>
+            {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
 
             <footer className='mt-12 flex justify-between items-center pt-6'>
               <button

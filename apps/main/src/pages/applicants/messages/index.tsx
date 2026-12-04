@@ -49,14 +49,14 @@ const MessagesContent: React.FC = () => {
 
   return (
     <div
-      className="relative flex min-h-0 bg-gray-50 overflow-hidden"
+      className="relative flex min-h-0 bg-[#f8f7fb] overflow-hidden"
       style={{
         height: `calc(100dvh - ${navbar.bottom}px)`,
         marginTop: navbar.fixed ? navbar.bottom : undefined,
       }}
     >
       {/* Sidebar */}
-      <div className={`${id ? 'hidden md:flex' : 'flex'} w-full md:w-auto min-h-0`}>
+      <div className={`${id ? 'hidden md:flex' : 'flex'} w-full md:w-auto min-h-0 shrink-0`}>
         <MessagesSidebar activeConversationId={id} />
       </div>
 

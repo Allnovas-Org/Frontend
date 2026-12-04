@@ -12,11 +12,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, onView }) => {
     <div className='flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-hover hover:shadow-md'>
       {/* Thumbnail */}
       <div className='relative h-48 w-full overflow-hidden'>
-        <img
+        {service.image ? <img
           src={service.image}
           alt={service.title}
           className='h-full w-full object-cover'
-        />
+        /> : <div className='h-full w-full bg-gray-100' />}
       </div>
 
       {/* Content */}
@@ -27,7 +27,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, onView }) => {
 
         <div className='mt-3 flex items-center text-xs text-gray-500'>
           <Clock className='mr-1 h-4 w-4' />
-          <span>Deliver in {service.deliveryTime}</span>
+          <span>{service.deliveryTime ? `Deliver in ${service.deliveryTime}` : "Delivery not set"}</span>
         </div>
 
         <hr className='my-4 border-gray-100' />
@@ -39,7 +39,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, onView }) => {
               Starting within
             </span>
             <span className='text-lg font-bold text-gray-900'>
-              ${service.price}
+              {service.price == null ? "Not set" : `$${service.price}`}
             </span>
           </div>
 

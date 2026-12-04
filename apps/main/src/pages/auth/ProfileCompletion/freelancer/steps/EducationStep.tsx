@@ -1,7 +1,17 @@
-import React, { useState } from "react";
-import { X, Upload, GraduationCap, ChevronDown } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { X, Upload, GraduationCap } from "lucide-react";
+import {
+	deleteFreelancerEducation,
+	getFreelancerEducation,
+	saveFreelancerEducation,
+	updateFreelancerEducation,
+	type FreelancerEducation as SavedEducation,
+} from "../../../../../services/freelancer-onboarding.service";
+import { getApiErrorMessage } from "../../../../../utils/apiError";
+import type { FreelancerOnboardingStepProps } from "./types";
 
 interface Education {
+	id?: number;
 	institution: string;
 	degree: string;
 	isCurrentlyStudying: boolean;
@@ -10,36 +20,130 @@ interface Education {
 	endMonth: string;
 	endYear: string;
 	certificate?: File | null;
+	has_certificate?: boolean;
 }
 
-const EducationStep = () => {
+const months = [
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
+];
+
+const blankEducation = (): Education => ({
+	institution: "",
+	degree: "",
+	isCurrentlyStudying: false,
+	startMonth: "",
+	startYear: "",
+	endMonth: "",
+	endYear: "",
+	certificate: null,
+});
+
+const dateParts = (date: string) => {
+	const [year, month] = date.split("-");
+	return { year, month: Number(month) };
+};
+
+const EducationStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
 	const [showAddModal, setShowAddModal] = useState(false);
 	const [educations, setEducations] = useState<Education[]>([]);
-	const [currentEducation, setCurrentEducation] = useState<Education>({
-		institution: "",
-		degree: "",
-		isCurrentlyStudying: false,
-		startMonth: "",
-		startYear: "",
-		endMonth: "",
-		endYear: "",
-		certificate: null,
-	});
+	const [currentEducation, setCurrentEducation] = useState<Education>(blankEducation);
+	const [isLoaded, setIsLoaded] = useState(false);
+	const [formError, setFormError] = useState("");
 
-	const months = [
-		"January",
-		"February",
-		"March",
-		"April",
-		"May",
-		"June",
-		"July",
-		"August",
-		"September",
-		"October",
-		"November",
-		"December",
-	];
+	useEffect(() => {
+		let active = true;
+		getFreelancerEducation()
+			.then((saved) => {
+				if (active) {
+					setEducations(saved.map((entry: SavedEducation) => {
+						const start = dateParts(entry.start_date);
+						const end = dateParts(entry.end_date);
+						return {
+							id: entry.id,
+							institution: entry.name,
+							degree: entry.degree,
+							isCurrentlyStudying: entry.cs,
+							startMonth: months[start.month - 1] ?? "",
+							startYear: start.year,
+							endMonth: entry.cs ? "" : months[end.month - 1] ?? "",
+							endYear: entry.cs ? "" : end.year,
+							has_certificate: entry.has_certificate,
+						};
+					}));
+					setIsLoaded(true);
+				}
+			})
+			.catch((error) => {
+				if (active) onError(getApiErrorMessage(error, "Could not load your education records."));
+			});
+		return () => {
+			active = false;
+		};
+	}, [onError]);
+
+	const save = useCallback(async () => {
+		if (!isLoaded) throw new Error("Your education records are still loading.");
+		for (const education of educations) {
+			if (!education.institution.trim() || !education.degree.trim()) {
+				throw new Error("Each education record requires an institution and degree.");
+			}
+			if (!education.startMonth || !education.startYear) {
+				throw new Error("Choose a start month and year for each education record.");
+			}
+			if (!education.isCurrentlyStudying && (!education.endMonth || !education.endYear)) {
+				throw new Error("Choose an end month and year, or mark the record as currently studying.");
+			}
+			const start = `${education.startYear}-${String(months.indexOf(education.startMonth) + 1).padStart(2, "0")}-01`;
+			const end = education.isCurrentlyStudying
+				? new Date().toISOString().slice(0, 10)
+				: `${education.endYear}-${String(months.indexOf(education.endMonth) + 1).padStart(2, "0")}-01`;
+			if (start > end) throw new Error("An education end date cannot be before its start date.");
+
+			const payload = new FormData();
+			payload.append("name", education.institution.trim());
+			payload.append("degree", education.degree.trim());
+			payload.append("cs", String(education.isCurrentlyStudying));
+			payload.append("start_date", start);
+			payload.append("end_date", end);
+			if (education.certificate) payload.append("certificate", education.certificate);
+			if (education.id) {
+				await updateFreelancerEducation(education.id, payload);
+			} else {
+				await saveFreelancerEducation(payload);
+			}
+		}
+		const saved = await getFreelancerEducation();
+		setEducations(saved.map((entry) => {
+			const start = dateParts(entry.start_date);
+			const end = dateParts(entry.end_date);
+			return {
+				id: entry.id,
+				institution: entry.name,
+				degree: entry.degree,
+				isCurrentlyStudying: entry.cs,
+				startMonth: months[start.month - 1] ?? "",
+				startYear: start.year,
+				endMonth: entry.cs ? "" : months[end.month - 1] ?? "",
+				endYear: entry.cs ? "" : end.year,
+				has_certificate: entry.has_certificate,
+			};
+		}));
+	}, [educations, isLoaded]);
+
+	useEffect(() => {
+		registerSave(3, save);
+	}, [registerSave, save]);
 
 	const years = Array.from({ length: 50 }, (_, i) =>
 		(new Date().getFullYear() - i).toString(),
@@ -55,18 +159,49 @@ const EducationStep = () => {
 	};
 
 	const handleAddEducation = () => {
-		setEducations([...educations, currentEducation]);
+		if (
+			!currentEducation.institution.trim() ||
+			!currentEducation.degree.trim() ||
+			!currentEducation.startMonth ||
+			!currentEducation.startYear ||
+			(!currentEducation.isCurrentlyStudying &&
+				(!currentEducation.endMonth || !currentEducation.endYear))
+		) {
+			setFormError("Complete the required education details and dates.");
+			return;
+		}
+		const updated = currentEducation.id
+			? educations.map((education) =>
+				education.id === currentEducation.id ? currentEducation : education,
+			)
+			: [...educations, currentEducation];
+		const duplicate = updated.some((education, index) =>
+			index !== updated.indexOf(currentEducation) &&
+			education.institution.toLowerCase() === currentEducation.institution.toLowerCase() &&
+			education.degree.toLowerCase() === currentEducation.degree.toLowerCase() &&
+			education.startYear === currentEducation.startYear &&
+			education.startMonth === currentEducation.startMonth &&
+			education.isCurrentlyStudying === currentEducation.isCurrentlyStudying &&
+			education.endYear === currentEducation.endYear &&
+			education.endMonth === currentEducation.endMonth,
+		);
+		if (duplicate) {
+			setFormError("This education record is already in the list.");
+			return;
+		}
+		setEducations(updated);
+		setFormError("");
 		setShowAddModal(false);
-		setCurrentEducation({
-			institution: "",
-			degree: "",
-			isCurrentlyStudying: false,
-			startMonth: "",
-			startYear: "",
-			endMonth: "",
-			endYear: "",
-			certificate: null,
-		});
+		setCurrentEducation(blankEducation());
+	};
+
+	const handleDeleteEducation = async (education: Education, index: number) => {
+		try {
+			if (education.id) await deleteFreelancerEducation(education.id);
+			setEducations((items) => items.filter((_, itemIndex) => itemIndex !== index));
+		} catch (error) {
+			onError(getApiErrorMessage(error, "Could not delete this education record."));
+		}
 	};
 
 	return (
@@ -100,7 +235,7 @@ const EducationStep = () => {
 					<div className="space-y-4">
 						{educations.map((edu, index) => (
 							<div
-								key={index}
+								key={edu.id ?? index}
 								className="p-4 border border-gray-200 rounded-lg"
 							>
 								<div className="flex justify-between">
@@ -113,15 +248,29 @@ const EducationStep = () => {
 												? "Present"
 												: `${edu.endMonth} ${edu.endYear}`}
 										</p>
+										{edu.has_certificate && (
+											<p className="text-xs text-gray-500 mt-1">Certificate stored privately</p>
+										)}
 									</div>
-									<button
-										onClick={() =>
-											setEducations(educations.filter((_, i) => i !== index))
-										}
-										className="text-gray-400 hover:text-gray-600"
-									>
-										<X className="w-5 h-5" />
-									</button>
+									<div className="flex items-start gap-3">
+										<button
+											onClick={() => {
+												setCurrentEducation({ ...edu, certificate: null });
+												setFormError("");
+												setShowAddModal(true);
+											}}
+											className="text-sm text-[#6A0DAD] hover:underline"
+										>
+											Edit
+										</button>
+										<button
+											onClick={() => void handleDeleteEducation(edu, index)}
+											className="text-gray-400 hover:text-gray-600"
+											aria-label={`Delete ${edu.degree} education record`}
+										>
+											<X className="w-5 h-5" />
+										</button>
+									</div>
 								</div>
 							</div>
 						))}
@@ -134,13 +283,18 @@ const EducationStep = () => {
 				<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
 					<div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
 						<div className="flex justify-between items-center mb-6">
-							<h3 className="text-2xl font-bold">Add your Education History</h3>
+							<h3 className="text-2xl font-bold">
+								{currentEducation.id ? "Edit your Education History" : "Add your Education History"}
+							</h3>
 							<button onClick={() => setShowAddModal(false)}>
 								<X className="w-6 h-6" />
 							</button>
 						</div>
 
 						<div className="space-y-4">
+							{formError && (
+								<p role="alert" className="text-sm text-red-600">{formError}</p>
+							)}
 							{/* Institution Name */}
 							<div>
 								<label className="block text-sm font-medium mb-2">
@@ -302,7 +456,7 @@ const EducationStep = () => {
 											/>
 										</label>
 									</p>
-									<p className="text-xs text-gray-400">supports: (PDF, JPG)</p>
+									<p className="text-xs text-gray-400">Supports PDF, JPG and PNG up to 5MB</p>
 								</div>
 							</div>
 
@@ -318,7 +472,7 @@ const EducationStep = () => {
 										: "bg-gray-200 text-gray-400 cursor-not-allowed"
 								}`}
 							>
-								Add
+								{currentEducation.id ? "Save changes" : "Add"}
 							</button>
 						</div>
 					</div>
