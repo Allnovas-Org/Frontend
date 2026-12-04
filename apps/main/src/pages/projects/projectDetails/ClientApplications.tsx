@@ -18,30 +18,31 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
   const [comment, setComment] = useState("");
   const [revision,setRevision] = useState<Record<string,string>>({});
   const act = (name: string) => run(() => updateEngagement(item.id, name));
-  return <div className="flex flex-col gap-3 border-t border-input p-6">
-    <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><p className="text-sm">{item.status.replaceAll("_", " ")}</p></div>
+  return <div className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4">
+    <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-[#650b83] capitalize">{item.status.replaceAll("_", " ")}</span></div>
     <p className="text-sm text-gray-600">Proposed terms: {item.currency} {item.proposed_amount}. No payment is recorded.</p>
     {item.status === "offered" && <button className="self-start text-sm text-primary underline" disabled={busy} onClick={() => act("cancel-offer")}>Cancel offer</button>}
-    <div><h3 className="font-medium">Expected deliverables</h3>{item.expected_deliverables?.length ? <ul className="list-disc pl-5">{item.expected_deliverables.map((v,i)=><li key={i}>{v}</li>)}</ul> : <p className="text-sm">No deliverables specified.</p>}</div>
-    {item.milestones.map((milestone) => <div key={milestone.id} className="text-sm">
-      <p>{milestone.description} — {milestone.status} ({milestone.due_date})</p>
+    <div className="rounded-xl bg-[#faf8fc] p-4"><h3 className="font-semibold mb-3">Expected deliverables</h3>{item.expected_deliverables?.length ? <ul className="list-disc pl-5 space-y-2 text-sm text-gray-700">{item.expected_deliverables.map((v,i)=><li key={i}>{v}</li>)}</ul> : <p className="text-sm">No deliverables specified.</p>}</div>
+    <div className="rounded-xl border border-gray-200 p-4"><h3 className="font-semibold">Project progress</h3><p className="text-sm text-gray-500 my-2">{item.milestones.filter(m=>m.status==="completed").length} of {item.milestones.length} milestones completed</p>{item.milestones.length>0 && <progress className="w-full h-2 accent-[#650b83]" value={item.milestones.filter(m=>m.status==="completed").length} max={item.milestones.length}/>}</div>
+    {item.milestones.map((milestone,index) => <div key={milestone.id} className="rounded-2xl border border-gray-200 p-4 md:p-5 text-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex-1 min-w-0"><p className="text-xs font-semibold text-[#650b83] mb-1">Milestone {String(index+1).padStart(2,"0")}</p><p className="font-semibold text-gray-900">{milestone.description}</p><p className="mt-1 text-xs text-gray-500">Due {new Date(milestone.due_date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})} · {item.currency} {milestone.amount} proposed</p></div><span className={`rounded-full px-3 py-1 text-xs font-medium ${milestone.status==="completed"?"bg-green-100 text-green-800":"bg-amber-50 text-amber-800"}`}>{milestone.status==="completed"?"Completed":milestone.status==="submitted"?"Awaiting review":"Pending"}</span></div>
       <DeliverableHistory id={item.id} submissions={milestone.submissions}/>
-      {item.status === "active" && milestone.status === "submitted" && <div className="flex gap-4">
-        <button className="text-primary underline" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/confirm`)}>Confirm milestone</button>
-        <div><label className="block">Revision instructions<textarea className="block w-full border rounded p-2" maxLength={5000} value={revision[milestone.id] ?? ""} onChange={e=>setRevision(v=>({...v,[milestone.id]:e.target.value}))}/></label><button className="text-primary underline" disabled={busy || !revision[milestone.id]?.trim()} onClick={()=>run(()=>updateEngagement(item.id,`milestones/${encodeURIComponent(milestone.id)}/request-revision`,{revision_instructions:revision[milestone.id].trim()}))}>Request revision</button></div>
+      {item.status === "active" && milestone.status === "submitted" && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+        <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#500967] disabled:opacity-50" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/confirm`)}>Approve milestone</button>
+        <details className="rounded-xl border border-gray-200 p-3"><summary className="cursor-pointer font-medium text-[#650b83]">Request revision</summary><label className="block mt-3">Revision instructions<textarea className="mt-2 block w-full min-h-[96px] rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100" maxLength={5000} value={revision[milestone.id] ?? ""} onChange={e=>setRevision(v=>({...v,[milestone.id]:e.target.value}))}/></label><button className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled={busy || !revision[milestone.id]?.trim()} onClick={()=>run(()=>updateEngagement(item.id,`milestones/${encodeURIComponent(milestone.id)}/request-revision`,{revision_instructions:revision[milestone.id].trim()}))}>Send revision request</button></details>
       </div>}
     </div>)}
-    {item.status === "completion_requested" && <div className="flex gap-4 text-sm">
-      <button className="text-primary underline" disabled={busy} onClick={() => act("confirm-completion")}>Confirm project completion</button>
-      <button className="text-primary underline" disabled={busy} onClick={() => act("request-completion-revision")}>Request revision</button>
+    {item.status === "completion_requested" && <div className="flex flex-wrap gap-3 text-sm">
+      <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled={busy} onClick={() => act("confirm-completion")}>Confirm project completion</button>
+      <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled={busy} onClick={() => act("request-completion-revision")}>Request revision</button>
     </div>}
-    {item.status === "completed" && !item.review && <form className="space-y-2" onSubmit={(event) => {
+    {item.status === "completed" && !item.review && <form className="space-y-4 rounded-xl border border-gray-200 p-4" onSubmit={(event) => {
       event.preventDefault();
       run(() => reviewEngagement(item.id, Number(rating), comment.trim()));
     }}>
-      <label className="block text-sm">Rating <select value={rating} onChange={(event) => setRating(event.target.value)} className="border rounded p-1">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
-      <label className="block text-sm">Client feedback<textarea required maxLength={2000} value={comment} onChange={(event) => setComment(event.target.value)} className="block w-full border rounded p-2" /></label>
-      <button disabled={busy || !comment.trim()} className="rounded-lg bg-primary px-4 py-2 text-sm text-white">Submit review</button>
+      <h3 className="font-semibold">Review your freelancer</h3><div role="group" aria-label="Rating" className="flex gap-2">{[1,2,3,4,5].map(value=><button type="button" key={value} aria-label={`${value} stars`} aria-pressed={Number(rating)===value} onClick={()=>setRating(String(value))} className={`text-3xl ${value<=Number(rating)?"text-amber-500":"text-gray-300"}`}>★</button>)}</div>
+      <label className="block text-sm">Client feedback<textarea required maxLength={2000} value={comment} onChange={(event) => setComment(event.target.value)} className="mt-2 block w-full min-h-[96px] rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100" /></label>
+      <button disabled={busy || !comment.trim()} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#500967] disabled:opacity-50">Submit review</button>
     </form>}
     {item.review && <p className="text-sm">{item.review.rating}/5 — {item.review.comment}</p>}
   </div>;
