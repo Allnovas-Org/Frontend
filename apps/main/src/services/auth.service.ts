@@ -280,3 +280,40 @@ export const toAuthUser = (user: CurrentUserResponse) => ({
 	country: user.country,
 	profileCompleted: user.profile_completed,
 });
+
+export interface GoogleAuthPayload {
+        credential: string;
+        intent: "login" | "signup";
+        user_type?: UserRole;
+}
+
+export interface GoogleAuthResponse extends LoginResponse {
+        created: boolean;
+}
+
+export const requestGoogleNonce = async () => {
+        const response = await api.post<{
+                nonce: string;
+                expires_in: number;
+        }>("/auth/google/nonce/", {}, {
+                withCredentials: true,
+                headers: { Authorization: "" },
+        });
+
+        return response.data;
+};
+
+export const authenticateWithGoogle = async (
+        payload: GoogleAuthPayload,
+): Promise<GoogleAuthResponse> => {
+        const response = await api.post<GoogleAuthResponse>(
+                "/auth/google/",
+                payload,
+                {
+                        withCredentials: true,
+                        headers: { Authorization: "" },
+                },
+        );
+
+        return response.data;
+};

@@ -28,10 +28,16 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 	if (!isOpen) return null;
 
 	const handleNext = (method?: "email" | "google" | "linkedin") => {
-		if (method && method !== "email") {
+		if (method === "google") {
+                        useSignupStore.getState().clearError();
+                        setShowSuccessPopup(true);
+                        return;
+                }
+
+                if (method === "linkedin") {
 			useSignupStore
 				.getState()
-				.setError("Google and LinkedIn sign-up are not available yet.");
+				.setError("LinkedIn sign-up is not available yet.");
 			return;
 		}
 		if (method === "email") useSignupStore.getState().clearError();

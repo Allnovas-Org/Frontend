@@ -1,3 +1,4 @@
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
@@ -20,7 +21,11 @@ if (rootElement) {
       <Router>
         <QueryClientProvider client={queryClient}>
           <SavedJobsProvider>
-            <App />
+            <GoogleOAuthProvider
+              clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ""}
+            >
+              <App />
+            </GoogleOAuthProvider>
           </SavedJobsProvider>
           <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
