@@ -5,7 +5,7 @@ import LeftSide from "./LeftSide";
 import RightSide from "./RightSide";
 import SuccessPopup from "./SuccessPopup";
 import { useSignupStore } from "../../../store/useSignupStore";
-import { clearSignupSession } from "../../../utils/signupSession";
+import { clearSignupSession, getGoogleProfile } from "../../../utils/signupSession";
 
 interface SignupModalProps {
 	isOpen: boolean;
@@ -30,7 +30,7 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 	const handleNext = (method?: "email" | "google" | "linkedin") => {
 		if (method === "google") {
                         useSignupStore.getState().clearError();
-                        setShowSuccessPopup(true);
+                        setCurrentStep(6);
                         return;
                 }
 
@@ -51,7 +51,12 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 	const handleBack = () => {
 		// Clear any errors when going back
 		useSignupStore.getState().clearError();
-		setCurrentStep(currentStep - 1);
+		if (currentStep === 6 && getGoogleProfile()) {
+                        clearSignupSession();
+                        setCurrentStep(2);
+                        return;
+                }
+                setCurrentStep(currentStep - 1);
 	};
 
 	const handleClose = () => {

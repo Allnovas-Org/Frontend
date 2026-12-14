@@ -1,7 +1,9 @@
+import { useAuthStore } from "../../../../store/useAuthStore";
+import { useUIStore } from "../../../../store/useUIStore";
+import { useNavigate } from "react-router-dom";
 import GoogleAuthButton from "../../../../components/auth/GoogleAuthButton";
 import { getCurrentUser, toAuthUser } from "../../../../services/auth.service";
-import { useAuthStore } from "../../../../store/useAuthStore";
-import { clearSignupSession } from "../../../../utils/signupSession";
+import { clearSignupSession, storeSignupSession, storeGoogleProfile } from "../../../../utils/signupSession";
 import React from "react";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useSignupStore } from "../../../../store/useSignupStore";
@@ -12,6 +14,7 @@ interface StepTwoProps {
 }
 
 const StepTwo: React.FC<StepTwoProps> = ({ onNext, onBack }) => {
+        const navigate = useNavigate();
 	const error = useSignupStore((state) => state.error);
         const userType = useSignupStore((state) => state.userType);
 
@@ -59,15 +62,42 @@ const StepTwo: React.FC<StepTwoProps> = ({ onNext, onBack }) => {
                                         intent="signup"
                                         userType={userType}
                                         onSuccess={async (response) => {
-                                            const user = toAuthUser(
-                                                await getCurrentUser(response.token)
-                                            );
+                                            const details = await getCurrentUser(response.token);
+                                            const user = toAuthUser(details);
+
+                                            const personalInfoComplete = [
+                                                details.first_name,
+                                                details.last_name,
+                                                details.gender,
+                                                details.date_of_birth,
+                                                details.country,
+                                                details.country_code,
+                                                details.phone_number,
+                                            ].every(Boolean);
+
+                                            if (personalInfoComplete) {
+                                                clearSignupSession();
+                                                useAuthStore.getState().setAuth(
+                                                    user,
+                                                    response.token,
+                                                    response.expires_at
+                                                );
+                                                useSignupStore.getState().reset();
+                                                useUIStore.getState().closeSignupModal();
+                                                navigate(user.userType === "Freelancer"
+                                                    ? "/applicants"
+                                                    : "/clients");
+                                                return;
+                                            }
                                             clearSignupSession();
-                                            useAuthStore.getState().setAuth(
-                                                user,
-                                                response.token,
-                                                response.expires_at
-                                            );
+                                            storeSignupSession({
+                                                token: response.token,
+                                                expiresAt: response.expires_at,
+                                            });
+                                            storeGoogleProfile({
+                                                firstName: user.firstName || "",
+                                                lastName: user.lastName || "",
+                                            });
                                             useSignupStore.getState().setUserName(user.firstName);
                                             onNext("google");
                                         }}

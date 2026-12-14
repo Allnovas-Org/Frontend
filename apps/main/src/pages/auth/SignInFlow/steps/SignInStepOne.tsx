@@ -1,3 +1,9 @@
+import { useSignupStore } from "../../../../store/useSignupStore";
+import {
+    clearSignupSession,
+    storeSignupSession,
+    storeGoogleProfile,
+} from "../../../../utils/signupSession";
 import GoogleAuthButton from "../../../../components/auth/GoogleAuthButton";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getCurrentUser, toAuthUser } from "../../../../services/auth.service";
@@ -76,7 +82,43 @@ const SignInStepOne: React.FC<SignInStepOneProps> = ({ onNext, onBack }) => {
           <GoogleAuthButton
             intent="login"
             onSuccess={async (response) => {
-              const user = toAuthUser(await getCurrentUser(response.token));
+              const details = await getCurrentUser(response.token);
+              const user = toAuthUser(details);
+
+              const personalInfoComplete = [
+                details.first_name,
+                details.last_name,
+                details.gender,
+                details.date_of_birth,
+                details.country,
+                details.country_code,
+                details.phone_number,
+              ].every(Boolean);
+
+              if (!personalInfoComplete) {
+                clearSignupSession();
+
+                storeSignupSession({
+                  token: response.token,
+                  expiresAt: response.expires_at,
+                });
+
+                storeGoogleProfile({
+                  firstName: details.first_name || "",
+                  lastName: details.last_name || "",
+                });
+
+                const signup = useSignupStore.getState();
+                signup.reset();
+                signup.setEmail(details.email);
+                signup.setUserType(details.user_role);
+                signup.setUserName(details.first_name || "");
+                signup.setCurrentStep(6);
+
+                useUIStore.getState().closeSigninModal();
+                useUIStore.getState().openSignupModal();
+                return;
+              }
               useAuthStore.getState().setAuth(
                 user, response.token, response.expires_at
               );
