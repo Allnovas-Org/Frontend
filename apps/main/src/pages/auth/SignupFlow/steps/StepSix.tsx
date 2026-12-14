@@ -9,7 +9,7 @@ import {
 import { useAuthStore } from "../../../../store/useAuthStore";
 import { countries } from "../../../../utils/countries";
 import { getApiErrorMessage } from "../../../../utils/apiError";
-import { getSignupSession } from "../../../../utils/signupSession";
+import { getSignupSession, getGoogleProfile } from "../../../../utils/signupSession";
 
 interface StepSixProps {
 	onNext: () => void;
@@ -17,8 +17,8 @@ interface StepSixProps {
 }
 
 const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
-	const [firstName, setFirstName] = useState("");
-	const [lastName, setLastName] = useState("");
+	const [firstName, setFirstName] = useState(getGoogleProfile()?.firstName || "");
+	const [lastName, setLastName] = useState(getGoogleProfile()?.lastName || "");
 	const [gender, setGender] = useState<
 		"male" | "female" | "other" | "non-binary" | "prefer-not-to-say" | ""
 	>("");
@@ -78,10 +78,13 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 		)
 			return;
 
-			const signupSession = getSignupSession();
+			const isGoogleSignup = Boolean(getGoogleProfile());
+                        const signupSession = getSignupSession();
 			if (!signupSession) {
-				setError("Your verification session expired. Please verify your email again.");
-				useSignupStore.getState().setCurrentStep(4);
+				setError(isGoogleSignup
+        ? "Your session expired. Please continue with Google again."
+        : "Your verification session expired. Please verify your email again.");
+				useSignupStore.getState().setCurrentStep(isGoogleSignup ? 2 : 4);
 				return;
 			}
 

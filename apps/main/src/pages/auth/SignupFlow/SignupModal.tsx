@@ -5,7 +5,7 @@ import LeftSide from "./LeftSide";
 import RightSide from "./RightSide";
 import SuccessPopup from "./SuccessPopup";
 import { useSignupStore } from "../../../store/useSignupStore";
-import { clearSignupSession } from "../../../utils/signupSession";
+import { clearSignupSession, getGoogleProfile } from "../../../utils/signupSession";
 
 interface SignupModalProps {
 	isOpen: boolean;
@@ -28,10 +28,16 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 	if (!isOpen) return null;
 
 	const handleNext = (method?: "email" | "google" | "linkedin") => {
-		if (method && method !== "email") {
+		if (method === "google") {
+                        useSignupStore.getState().clearError();
+                        setCurrentStep(6);
+                        return;
+                }
+
+                if (method === "linkedin") {
 			useSignupStore
 				.getState()
-				.setError("Google and LinkedIn sign-up are not available yet.");
+				.setError("LinkedIn sign-up is not available yet.");
 			return;
 		}
 		if (method === "email") useSignupStore.getState().clearError();
@@ -45,7 +51,12 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 	const handleBack = () => {
 		// Clear any errors when going back
 		useSignupStore.getState().clearError();
-		setCurrentStep(currentStep - 1);
+		if (currentStep === 6 && getGoogleProfile()) {
+                        clearSignupSession();
+                        setCurrentStep(2);
+                        return;
+                }
+                setCurrentStep(currentStep - 1);
 	};
 
 	const handleClose = () => {
