@@ -1,9 +1,10 @@
+import ClassificationDropdown from "./ClassificationDropdown";
 import React, { useState } from "react";
 import { useTaxonomy } from "../../../hooks/useTaxonomy";
 import { useProfessionalClassifications } from "../../../hooks/useProfessionalClassifications";
 import type { FreelancerClassifications } from "../../../services/freelancer-onboarding.service";
 
-export function ClassificationFields({ value, onChange }: { value: FreelancerClassifications; onChange: (value: FreelancerClassifications) => void }) {
+export function ClassificationFields({ value, onChange, dropdown = false }: { value: FreelancerClassifications; onChange: (value: FreelancerClassifications) => void; dropdown?: boolean }) {
   const taxonomy = useTaxonomy();
   const currentIds = new Set((taxonomy.data ?? []).map((item) => item.id));
   const childIds = new Set((taxonomy.data ?? []).flatMap((item) => item.subcategories.map((child) => child.id)));
@@ -13,6 +14,76 @@ export function ClassificationFields({ value, onChange }: { value: FreelancerCla
       onChange({ categories: value.categories.filter((item) => item !== id), subcategories: value.subcategories.filter((item) => !children.includes(item)) });
     } else onChange({ ...value, categories: [...value.categories, id] });
   };
+  if (dropdown) {
+    return <div>
+      {taxonomy.isPending && <p role="status">Loading categories...</p>}
+      {taxonomy.isError && (
+        <p role="alert" className="text-sm text-red-600">
+          Could not load categories.{" "}
+          <button type="button" className="underline" onClick={() => void taxonomy.refetch()}>Retry</button>
+        </p>
+      )}
+
+      {taxonomy.data && <>
+        <ClassificationDropdown
+          label="Professional categories"
+          placeholder="Select or search categories"
+          options={taxonomy.data}
+          selected={value.categories}
+          onChange={(categories) => {
+            const removedChildren = taxonomy.data
+              ?.filter(item => value.categories.includes(item.id) && !categories.includes(item.id))
+              .flatMap(item => item.subcategories.map(child => child.id)) ?? [];
+
+            onChange({
+              categories,
+              subcategories: value.subcategories.filter(id => !removedChildren.includes(id)),
+            });
+          }}
+        />
+
+        {taxonomy.data
+          .filter(category => value.categories.includes(category.id))
+          .map(category => {
+            const ids = category.subcategories.map(item => item.id);
+            return (
+              <ClassificationDropdown
+                key={category.id}
+                label={`${category.name} specializations`}
+                placeholder="Select or search specializations"
+                options={category.subcategories}
+                selected={value.subcategories.filter(id => ids.includes(id))}
+                onChange={(selected) => onChange({
+                  ...value,
+                  subcategories: [
+                    ...value.subcategories.filter(id => !ids.includes(id)),
+                    ...selected,
+                  ],
+                })}
+              />
+            );
+          })}
+
+        {value.categories.filter(id => !currentIds.has(id)).map(id => (
+          <p key={id} className="text-sm mb-2">
+            Previously selected inactive category #{id}{" "}
+            <button type="button" className="text-purple-600 underline" onClick={() => toggleCategory(id)}>Remove</button>
+          </p>
+        ))}
+
+        {value.subcategories.filter(id => !childIds.has(id)).map(id => (
+          <p key={id} className="text-sm mb-2">
+            Previously selected inactive specialization #{id}{" "}
+            <button type="button" className="text-purple-600 underline" onClick={() => onChange({
+              ...value,
+              subcategories: value.subcategories.filter(item => item !== id),
+            })}>Remove</button>
+          </p>
+        ))}
+      </>}
+    </div>;
+  }
+
   return <div>
     <h3 className="font-medium mb-3">Professional categories</h3>
     {taxonomy.isPending && <p role="status" className="text-sm text-gray-500">Loading categories...</p>}

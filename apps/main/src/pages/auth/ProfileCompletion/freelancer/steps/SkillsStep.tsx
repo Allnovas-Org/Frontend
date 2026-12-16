@@ -85,15 +85,25 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 					<input
 						value={selectedSkill}
 						onChange={(e) => setSelectedSkill(e.target.value)}
-						placeholder="Type a technical skill"
+        onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                const skill = selectedSkill.trim();
+                if (skill && !skills.some(item => item.toLowerCase() === skill.toLowerCase())) {
+                    setSkills(previous => [...previous, skill]);
+                }
+                setSelectedSkill("");
+            }
+        }}
+						placeholder="Type a skill and press Enter"
 						maxLength={100}
-						className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
+						className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 					/>
 					<button
 						type="button"
 						onClick={() => {
 							const skill = selectedSkill.trim();
-							if (skill && !skills.includes(skill)) {
+							if (skill && !skills.some(item => item.toLowerCase() === skill.toLowerCase())) {
 								setSkills([...skills, skill]);
 								setSelectedSkill("");
 							}
@@ -142,12 +152,22 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 			<div>
 				<label className="block font-medium mb-3">Specialization Areas</label>
 				<div className="flex flex-wrap gap-2 mb-3">{selectedSpecializations.map((spec) => <span key={spec} className="px-4 py-2 bg-purple-100 text-[#6A0DAD] rounded-full text-sm">{spec} <button type="button" aria-label={`Remove ${spec}`} onClick={() => setSelectedSpecializations(selectedSpecializations.filter((item) => item !== spec))}>×</button></span>)}</div>
-				<div className="flex gap-3"><input value={specializationInput} maxLength={100} onChange={(event) => setSpecializationInput(event.target.value)} placeholder="Type a specialization" className="flex-1 px-4 py-3 border border-gray-300 rounded-lg" /><button type="button" className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg" onClick={() => { const item = specializationInput.trim(); if (item && !selectedSpecializations.includes(item)) { setSelectedSpecializations([...selectedSpecializations, item]); setSpecializationInput(""); } }}>+</button></div>
+				<div className="flex gap-3"><input value={specializationInput} maxLength={100} onChange={(event) => setSpecializationInput(event.target.value)}
+        onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                const item = specializationInput.trim();
+                if (item && !selectedSpecializations.some(value => value.toLowerCase() === item.toLowerCase())) {
+                    setSelectedSpecializations(previous => [...previous, item]);
+                }
+                setSpecializationInput("");
+            }
+        }} placeholder="Type a specialization and press Enter" className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-lg" /><button type="button" className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg" onClick={() => { const item = specializationInput.trim(); if (item && !selectedSpecializations.some(value => value.toLowerCase() === item.toLowerCase())) { setSelectedSpecializations([...selectedSpecializations, item]); setSpecializationInput(""); } }}>+</button></div>
 			</div>
 			<div className="mt-8">
 				{classificationQuery.isPending && <p role="status">Loading professional categories...</p>}
 				{classificationQuery.isError && <p role="alert" className="text-red-600">Could not load your saved categories. <button type="button" className="underline" onClick={() => void classificationQuery.refetch()}>Retry</button></p>}
-				{classificationQuery.isSuccess && <ClassificationFields value={classifications} onChange={setClassifications} />}
+				{classificationQuery.isSuccess && <ClassificationFields dropdown value={classifications} onChange={setClassifications} />}
 			</div>
 		</div>
 	);
