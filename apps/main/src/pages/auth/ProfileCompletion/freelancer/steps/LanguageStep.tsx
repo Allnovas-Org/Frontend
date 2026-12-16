@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ChevronDown, Minus } from "lucide-react";
+import { Globe2, Plus, Trash2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Autocomplete, TextField } from "@mui/material";
 import {
 	getFreelancerLanguages,
 	saveFreelancerLanguages,
@@ -110,50 +112,61 @@ const LanguageStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) 
 			{/* Language Section */}
 			<div className="mb-6">
 				<div className="flex justify-between items-center mb-4">
-					<h3 className="font-semibold text-lg">Language</h3>
+					<h3 className="font-semibold text-lg">Your languages</h3>
 					<button
-						onClick={addLanguage}
-						className="flex items-center gap-2 text-[#6A0DAD] font-medium hover:underline"
+						type="button" disabled={!isLoaded} onClick={addLanguage}
+						className="flex items-center gap-2 bg-[#6A0DAD] text-white rounded-xl px-4 py-3 text-sm font-medium hover:bg-[#580b91] transition-colors disabled:opacity-50"
 					>
-						<span>+</span> Add Language
+						<Plus size={18} /> Add Language
 					</button>
 				</div>
 
-				{/* Language Entries */}
+				{isLoaded && languages.length === 0 && (
+        <motion.div initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="rounded-2xl border border-dashed border-purple-200 bg-purple-50/30 p-10 text-center mb-5">
+            <Globe2 size={36} className="mx-auto mb-4 text-[#6A0DAD]" />
+            <h4 className="font-semibold">Connect beyond borders</h4>
+            <p className="text-sm text-gray-500 mt-2">
+                Add the languages you speak and your proficiency level.
+            </p>
+            <button type="button" onClick={addLanguage}
+                className="mt-5 text-[#6A0DAD] font-medium">
+                + Add your first language
+            </button>
+        </motion.div>
+    )}
+    {/* Language Entries */}
 				<div className="space-y-6">
 					{languages.map((lang, index) => (
-						<div key={index} className="relative">
+						<div key={index} className="relative rounded-2xl border border-gray-200 bg-white p-6 pt-10">
 							{/* Remove Button - positioned at top right */}
 							<button
-								onClick={() => removeLanguage(index)}
-								className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-md z-10"
+								type="button" onClick={() => removeLanguage(index)}
+								className="absolute top-2 right-3 p-2 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors"
 								title="Remove language"
 							>
-								<Minus size={16} />
+								<Trash2 size={17} />
 							</button>
 
-							<div className="grid grid-cols-2 gap-4">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 								{/* Language Select */}
 								<div>
 									<label className="block text-sm font-medium text-gray-700 mb-2">
 										Language
 									</label>
 									<div className="relative">
-										<select
-											value={lang.language}
-											onChange={(e) =>
-												updateLanguage(index, "language", e.target.value)
-											}
-											className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
-										>
-											<option value="">Search & Select</option>
-											{languageOptions.map((language) => (
-												<option key={language} value={language}>
-													{language}
-												</option>
-											))}
-										</select>
-										<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+										<Autocomplete
+        options={Array.from(new Set([...languageOptions, ...(lang.language ? [lang.language] : [])]))}
+        value={lang.language || null}
+        onChange={(_, value) => updateLanguage(index, "language", value || "")}
+        renderInput={(params) => (
+            <TextField {...params} placeholder="Language"
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            />
+        )}
+    />
+
 									</div>
 								</div>
 
@@ -163,21 +176,17 @@ const LanguageStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) 
 										Proficiency
 									</label>
 									<div className="relative">
-										<select
-											value={lang.proficiency}
-											onChange={(e) =>
-												updateLanguage(index, "proficiency", e.target.value)
-											}
-											className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
-										>
-											<option value="">My level is</option>
-											{proficiencyLevels.map((level) => (
-												<option key={level} value={level}>
-													{level}
-												</option>
-											))}
-										</select>
-										<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+										<Autocomplete
+        options={Array.from(new Set([...proficiencyLevels, ...(lang.proficiency ? [lang.proficiency] : [])]))}
+        value={lang.proficiency || null}
+        onChange={(_, value) => updateLanguage(index, "proficiency", value || "")}
+        renderInput={(params) => (
+            <TextField {...params} placeholder="Proficiency"
+                sx={{ "& .MuiOutlinedInput-root": { borderRadius: "12px" } }}
+            />
+        )}
+    />
+
 									</div>
 								</div>
 							</div>
