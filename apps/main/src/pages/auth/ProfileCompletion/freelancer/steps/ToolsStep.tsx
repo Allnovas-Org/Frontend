@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { X, ChevronDown } from "lucide-react";
+import { X } from "lucide-react";
+import ModernSelect from "../../../../../components/ui/ModernSelect";
 import {
 	getFreelancerTools,
 	saveFreelancerTools,
@@ -101,7 +102,7 @@ const ToolsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => 
 						className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 					/>
 					<button
-						onClick={addTool}
+						type="button" onClick={addTool}
 						className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg font-semibold hover:bg-[#5a0b92]"
 					>
 						+
@@ -112,11 +113,11 @@ const ToolsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => 
 			{/* Tools List */}
 			<div className="space-y-4">
 				{tools.map((tool, index) => (
-					<div key={index} className="p-4 border border-gray-200 rounded-lg">
+					<div key={tool.name} className="p-4 border border-gray-200 rounded-2xl bg-white transition-shadow hover:shadow-sm">
 						<div className="flex items-center justify-between mb-3">
 							<h3 className="font-semibold text-lg">{tool.name}</h3>
 							<button
-								onClick={() => removeTool(index)}
+								type="button" onClick={() => removeTool(index)}
 								className="text-gray-400 hover:text-gray-600"
 							>
 								<X className="w-5 h-5" />
@@ -128,18 +129,18 @@ const ToolsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => 
 								Proficiency Level
 							</label>
 							<div className="relative">
-								<select
-									value={tool.proficiency}
-									onChange={(e) => updateProficiency(index, e.target.value)}
-									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
-								>
-									<option value="">Select proficiency</option>
-									<option value="Beginner">Beginner</option>
-									<option value="Intermediate">Intermediate</option>
-									<option value="Advanced">Advanced</option>
-									<option value="Expert">Expert</option>
-								</select>
-								<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+								<ModernSelect
+    value={tool.proficiency}
+    onChange={(value) => updateProficiency(index, value)}
+    placeholder="Select proficiency"
+    label={`Proficiency level for ${tool.name}`}
+    options={[
+        { value: "Beginner", label: "Beginner", description: "Basic knowledge", level: 1 },
+        { value: "Intermediate", label: "Intermediate", description: "Comfortable with everyday tasks", level: 2 },
+        { value: "Advanced", label: "Advanced", description: "Strong practical experience", level: 3 },
+        { value: "Expert", label: "Expert", description: "Extensive knowledge and mastery", level: 4 },
+    ]}
+/>
 							</div>
 						</div>
 					</div>
