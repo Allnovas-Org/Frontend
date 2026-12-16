@@ -1117,3 +1117,108 @@
         transform: none !important;
     }
 }
+
+/* ALLNOVA — PERSONAL INFORMATION */
+
+.nova-personal-info {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    min-width: 0;
+    animation: novaContentReveal .4s ease-out both;
+}
+
+.nova-personal-info > h1 {
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.8px;
+}
+
+.nova-personal-info > p {
+    font-size: 13px;
+    margin-bottom: 22px;
+    color: #77717c;
+}
+
+.nova-personal-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.nova-personal-fields label {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.nova-personal-fields input,
+.nova-personal-fields select {
+    min-height: 42px;
+    min-width: 0;
+    border: 1px solid #dedbe3;
+    border-radius: 9px;
+    font-size: 13px;
+    background-color: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.nova-personal-fields input:focus,
+.nova-personal-fields select:focus {
+    outline: none;
+    border-color: #6A0DAD;
+    box-shadow: 0 0 0 3px #6a0dad0c;
+}
+
+.nova-birth-date {
+    display: grid;
+    grid-template-columns: .8fr 1.4fr 1fr;
+    gap: 8px;
+}
+
+.nova-birth-date select {
+    width: 100%;
+    padding: 10px 8px;
+    color: #35313a;
+    cursor: pointer;
+}
+
+.nova-birth-date select:invalid {
+    color: #888;
+}
+
+.nova-auth-form-panel:has(.nova-personal-info) {
+    overflow-y: auto;
+    display: block;
+    scrollbar-width: thin;
+    scrollbar-color: #ded5e7 transparent;
+}
+
+@media (max-width: 480px) {
+    .nova-personal-info > h1 {
+        font-size: 24px;
+    }
+
+    .nova-personal-fields input,
+    .nova-personal-fields select {
+        font-size: 16px;
+    }
+
+    .nova-personal-fields {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-personal-info {
+        animation: none;
+    }
+
+    .nova-personal-fields input,
+    .nova-personal-fields select {
+        transition: none;
+    }
+}
