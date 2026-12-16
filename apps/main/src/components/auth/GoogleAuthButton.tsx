@@ -20,7 +20,9 @@ export default function GoogleAuthButton({
 }: Props) {
   const [nonce, setNonce] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [buttonWidth, setButtonWidth] = useState(320);
   const [busy, setBusy] = useState(false);
   const active = useRef(true);
   const submitting = useRef(false);
@@ -48,6 +50,27 @@ export default function GoogleAuthButton({
     }
   };
 
+  useEffect(() => {
+    if (import.meta.env.VITE_GOOGLE_CLIENT_ID) {
+      void prepare();
+    }
+  }, []);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    const update = () => {
+      setButtonWidth(Math.min(400, Math.floor(element.clientWidth)));
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
   if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
     return (
       <button disabled className="w-full py-4 rounded-xl border text-gray-400">
@@ -57,7 +80,7 @@ export default function GoogleAuthButton({
   }
 
   return (
-    <div className="w-full space-y-2">
+    <div ref={containerRef} className="w-full space-y-2">
       {error && (
         <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {error}
@@ -74,7 +97,9 @@ export default function GoogleAuthButton({
             nonce={nonce}
             theme="outline"
             size="large"
-            shape="rectangular"
+            shape="pill"
+            width={String(buttonWidth)}
+            logo_alignment="center"
             text="continue_with"
             onSuccess={async ({ credential }) => {
               if (submitting.current) return;
@@ -123,7 +148,7 @@ export default function GoogleAuthButton({
           onClick={prepare}
           className="w-full py-4 px-6 rounded-xl border-2 border-gray-300 bg-white font-medium text-gray-700 hover:border-gray-400"
         >
-          {loading ? "Connecting to Google..." : "Continue with Google"}
+          {loading ? "Preparing Google sign-in..." : "Retry Google authentication"}
         </button>
       )}
     </div>
