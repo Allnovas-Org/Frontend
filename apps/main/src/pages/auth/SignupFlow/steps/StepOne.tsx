@@ -1,94 +1,105 @@
 import React from "react";
-import { Users, Briefcase } from "lucide-react";
+import logo from "../../../../assets/allnova-logo-black.png";
+import {
+  Laptop,
+  BriefcaseBusiness,
+  ArrowRight,
+  Check,
+} from "lucide-react";
 
 interface StepOneProps {
-	userType: "Freelancer" | "Client" | null;
-	setUserType: (type: "Freelancer" | "Client" | null) => void;
-	onNext: () => void;
+  userType: "Freelancer" | "Client" | null;
+  setUserType: (type: "Freelancer" | "Client" | null) => void;
+  onNext: () => void;
 }
 
-const StepOne: React.FC<StepOneProps> = ({ userType, setUserType, onNext }) => {
-	const handleContinue = () => {
-		if (userType) {
-			// userType is already stored in the persisted store via setUserType prop
-			onNext();
-		}
-	};
+const StepOne: React.FC<StepOneProps> = ({
+  userType,
+  setUserType,
+  onNext,
+}) => {
+  const options = [
+    {
+      type: "Freelancer" as const,
+      title: "Freelancer",
+      description:
+        "Find work",
+      icon: Laptop,
+    },
+    {
+      type: "Client" as const,
+      title: "Client",
+      description:
+        "Hire talent",
+      icon: BriefcaseBusiness,
+    },
+  ];
 
-	return (
-		<div className="flex flex-col h-full mt-25">
-			<h1 className="text-3xl font-bold mb-2">Welcome to Allnovas</h1>
-			<p className="text-gray-600 mb-8">
-				Let's get you started with the right setup.
-			</p>
+  return (
+    <div className="nova-account-selection">
+      <img
+        src={logo}
+        alt="Allnova"
+        className="nova-account-logo"
+      />
+      <div className="nova-account-eyebrow">
+        <span />
+        LET'S GET STARTED
+      </div>
 
-			<div className="grid grid-cols-2 gap-4 mb-8">
-				{/* Freelancer Option */}
-				<button
-				onClick={() => setUserType("Freelancer")}
-				className={`relative p-6 rounded-2xl border-2 transition-all ${
-					userType === "Freelancer"
-						? "border-[#6A0DAD] bg-purple-50"
-						: "border-gray-200 hover:border-gray-300"
-				}`}
-			>
-				<div className="flex flex-col items-center text-center">
-					<div
-						className={`mb-3 ${
-							userType === "Freelancer" ? "text-[#6A0DAD]" : "text-gray-400"
-						}`}
-					>
-						<Users size={32} />
-					</div>
-					<span className="font-medium">Continue as a freelancer</span>
-				</div>
-				{userType === "Freelancer" && (
-						<div className="absolute top-4 right-4 w-5 h-5 bg-[#6A0DAD] rounded-full flex items-center justify-center">
-							<div className="w-2 h-2 bg-white rounded-full"></div>
-						</div>
-					)}
-				</button>
+      <h1>Welcome to Allnova</h1>
 
-				{/* Client Option */}
-				<button
-				onClick={() => setUserType("Client")}
-				className={`relative p-6 rounded-2xl border-2 transition-all ${
-					userType === "Client"
-						? "border-[#6A0DAD] bg-purple-50"
-						: "border-gray-200 hover:border-gray-300"
-				}`}
-			>
-				<div className="flex flex-col items-center text-center">
-					<div
-						className={`mb-3 ${
-							userType === "Client" ? "text-[#6A0DAD]" : "text-gray-400"
-						}`}
-					>
-						<Briefcase size={32} />
-					</div>
-					<span className="font-medium">Continue as a client</span>
-				</div>
-				{userType === "Client" && (
-						<div className="absolute top-4 right-4 w-5 h-5 bg-[#6A0DAD] rounded-full flex items-center justify-center">
-							<div className="w-2 h-2 bg-white rounded-full"></div>
-						</div>
-					)}
-				</button>
-			</div>
+      <p className="nova-account-description">
+        Choose how you'd like to get started.
+      </p>
 
-			<button
-				onClick={handleContinue}
-				disabled={!userType}
-				className={`w-full py-4 rounded-full font-semibold transition-all ${
-					userType
-						? "bg-[#6A0DAD] text-white hover:bg-[#5a0b92] cursor-pointer"
-						: "bg-gray-200 text-gray-400 cursor-not-allowed"
-				}`}
-			>
-				Continue
-			</button>
-		</div>
-	);
+      <div className="nova-account-options">
+        {options.map((option) => {
+          const Icon = option.icon;
+          const selected = userType === option.type;
+
+          return (
+            <button
+              key={option.type}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setUserType(option.type)}
+              className={`nova-account-option ${
+                selected ? "is-selected" : ""
+              }`}
+            >
+              <div className="nova-account-icon">
+                <Icon size={25} strokeWidth={1.7} />
+              </div>
+
+              <div className="nova-account-option-text">
+                <h3>{option.title}</h3>
+                <p>{option.description}</p>
+              </div>
+
+              <div className="nova-account-check">
+                {selected && <Check size={13} />}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        disabled={!userType}
+        onClick={() => userType && onNext()}
+        className="nova-account-continue"
+      >
+        Continue
+        <ArrowRight size={19} />
+      </button>
+
+      <div className="nova-account-bottom">
+        Your skills. Your ambitions. Your future.
+      </div>
+    </div>
+  );
 };
 
 export default StepOne;

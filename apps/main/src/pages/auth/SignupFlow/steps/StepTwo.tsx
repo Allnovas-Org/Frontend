@@ -1,3 +1,4 @@
+import logo from "../../../../assets/allnova-logo-black.png";
 import { useAuthStore } from "../../../../store/useAuthStore";
 import { useUIStore } from "../../../../store/useUIStore";
 import { useNavigate } from "react-router-dom";
@@ -5,7 +6,7 @@ import GoogleAuthButton from "../../../../components/auth/GoogleAuthButton";
 import { getCurrentUser, toAuthUser } from "../../../../services/auth.service";
 import { clearSignupSession, storeSignupSession, storeGoogleProfile } from "../../../../utils/signupSession";
 import React from "react";
-import { ArrowLeft, Mail } from "lucide-react";
+import { ArrowLeft, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import { useSignupStore } from "../../../../store/useSignupStore";
 
 interface StepTwoProps {
@@ -20,39 +21,51 @@ const StepTwo: React.FC<StepTwoProps> = ({ onNext, onBack }) => {
 
 
 	return (
-		<div className="flex flex-col h-full">
-			<button
-				onClick={onBack}
-				className="flex items-center gap-2 text-gray-700 mb-6 hover:text-gray-900 transition w-fit"
-				aria-label="Go back"
-			>
-				<ArrowLeft size={20} />
-				<span>Back</span>
-			</button>
+    <div className="nova-auth-method">
+      <div className="nova-auth-method-top">
+        <img src={logo} alt="Allnova" />
+        <button
+          type="button"
+          onClick={onBack}
+          className="nova-auth-back"
+          aria-label="Go back"
+        >
+          <ArrowLeft size={17} />
+          Back
+        </button>
+      </div>
 
-			<h1 className="text-3xl font-bold mb-2">
-				Welcome! How would you like to join?
-			</h1>
-			{error && (
+      <div className="nova-account-eyebrow">
+        <span />
+        CREATE YOUR ACCOUNT
+      </div>
+
+      <h1>Create your account</h1>
+      <p className="nova-auth-method-description">
+        Get started with your preferred method.
+      </p>
+
+      {error && (
 				<div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
 					{error}
 				</div>
 			)}
 
-			<div className="space-y-4 mt-8">
+			<div className="nova-auth-method-options">
 				{/* Email Option */}
 				<button
 					onClick={() => onNext("email")}
-					className="w-full py-4 px-6 rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center justify-center gap-3 bg-white"
+					className="nova-auth-email-button"
 				>
-					<Mail size={20} className="text-gray-600" />
-					<span className="font-medium text-gray-700">Continue with email</span>
+					<Mail size={20} className="nova-auth-email-icon" />
+					<span>Continue with email</span>
+<ArrowRight size={18} className="nova-auth-email-arrow" />
 				</button>
 
 				{/* OR Divider */}
-				<div className="flex items-center gap-4 my-6">
+				<div className="nova-auth-divider">
 					<div className="flex-1 h-px bg-gray-200" />
-					<span className="text-sm text-gray-500">OR</span>
+					<span className="text-sm text-gray-500">or</span>
 					<div className="flex-1 h-px bg-gray-200" />
 				</div>
 
@@ -107,7 +120,7 @@ const StepTwo: React.FC<StepTwoProps> = ({ onNext, onBack }) => {
                                 {/* LinkedIn Option */}
 				<button
 					onClick={() => onNext("linkedin")}
-					className="w-full py-4 px-6 rounded-xl border-2 border-gray-200 hover:border-gray-300 transition-all flex items-center justify-center gap-3 bg-white"
+					className="nova-auth-social-button"
 				>
 					<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
 						<path
@@ -118,7 +131,12 @@ const StepTwo: React.FC<StepTwoProps> = ({ onNext, onBack }) => {
 					<span className="font-medium text-gray-700">Continue with LinkedIn</span>
 				</button>
 			</div>
-		</div>
+
+      <div className="nova-auth-security">
+        <ShieldCheck size={16} />
+        <span>Connect securely with Allnova.</span>
+      </div>
+    </div>
 	);
 };
 
