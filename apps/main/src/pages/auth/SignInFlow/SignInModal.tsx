@@ -1,3 +1,4 @@
+import "../auth-modern.css";
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import LeftSide from "./LeftSide";
@@ -60,19 +61,19 @@ const SignInModal: React.FC<SignInModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-6xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+    <div className="nova-auth-overlay">
+      <div className="nova-auth-modal">
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className="absolute top-6 right-6 z-110 p-2 rounded-full hover:bg-gray-100 transition-colors"
+          type="button" aria-label="Close authentication" className="nova-auth-close"
         >
-          <X className="w-6 h-6 text-gray-700" />
+          <X className="w-5 h-5" />
         </button>
 
-        <div className="flex flex-col lg:flex-row h-full lg:h-[650px]">
+        <div className="nova-auth-layout">
           {/* Left Side - Steps */}
-          <div className="w-full lg:w-1/2 p-8 lg:p-14 flex flex-col overflow-y-auto">
+          <div className="nova-auth-form-panel">
             <LeftSide
               currentStep={currentStep}
               showForgotPassword={showForgotPassword}
