@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useRef } from "react";
-import { ArrowLeft, Camera, Loader2, ChevronDown } from "lucide-react";
+import React, { useState, useCallback } from "react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useSignupStore } from "../../../../store/useSignupStore";
 import {
 	addProfile,
@@ -22,13 +22,36 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 	const [gender, setGender] = useState<
 		"male" | "female" | "other" | "non-binary" | "prefer-not-to-say" | ""
 	>("");
-	const [dateOfBirth, setDateOfBirth] = useState("");
+	const [birthDay, setBirthDay] = useState("");
+        const [birthMonth, setBirthMonth] = useState("");
+        const [birthYear, setBirthYear] = useState("");
+
+        const today = new Date();
+        const currentYear = today.getFullYear();
+
+        const daysInMonth = birthMonth
+            ? new Date(Number(birthYear || 2000), Number(birthMonth), 0).getDate()
+            : 31;
+
+        const candidateDate = birthYear && birthMonth && birthDay
+            ? `${birthYear}-${birthMonth.padStart(2, "0")}-${birthDay.padStart(2, "0")}`
+            : "";
+
+        const todayDate = `${currentYear}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+        const dateOfBirth = candidateDate &&
+            Number(birthDay) <= daysInMonth &&
+            candidateDate <= todayDate
+            ? candidateDate : "";
+
+        const months = [
+            "January", "February", "March", "April",
+            "May", "June", "July", "August",
+            "September", "October", "November", "December"
+        ];
 	const [country, setCountry] = useState("");
 	const [phoneCode, setPhoneCode] = useState("");
 	const [phoneNumber, setPhoneNumber] = useState("");
-	const [profileImage, setProfileImage] = useState<string | null>(null);
-	const [profileFile, setProfileFile] = useState<File | null>(null);
-	const fileInputRef = useRef<HTMLInputElement>(null);
 
 	const { isLoading, setLoading, error, setError, clearError } =
 		useSignupStore();
@@ -42,29 +65,6 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 			setPhoneCode(found.code);
 		}
 	};
-
-	const handleImageChange = useCallback(
-		(e: React.ChangeEvent<HTMLInputElement>) => {
-			const file = e.target.files?.[0];
-			if (file) {
-				if (file.size > 5 * 1024 * 1024) {
-					setError("File size must be less than 5MB");
-					return;
-				}
-				setProfileFile(file);
-				const reader = new FileReader();
-				reader.onloadend = () => {
-					setProfileImage(reader.result as string);
-				};
-				reader.readAsDataURL(file);
-			}
-		},
-		[setError],
-	);
-
-	const handleImageClick = useCallback(() => {
-		fileInputRef.current?.click();
-	}, []);
 
 	const handleContinue = useCallback(async () => {
 		if (
@@ -101,7 +101,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 					country,
 					code: phoneCode,
 					phone_number: phoneNumber,
-					profile_picture: profileFile,
+					profile_picture: null,
 				},
 				signupSession.token,
 			);
@@ -123,7 +123,6 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 		country,
 		phoneCode,
 		phoneNumber,
-		profileFile,
 		onNext,
 		clearError,
 		setLoading,
@@ -141,7 +140,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 		phoneNumber.length > 0;
 
 	return (
-		<div className="flex flex-col h-full">
+		<div className="nova-personal-info">
 			<button
 				onClick={onBack}
 				className="flex items-center gap-2 text-gray-700 mb-6 hover:text-gray-900 transition w-fit"
@@ -151,8 +150,8 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 				<span>Back</span>
 			</button>
 
-			<h1 className="text-3xl font-bold mb-2">Who's Joining Us Today?</h1>
-			<p className="text-gray-600 mb-6">Let's personalize your profile.</p>
+			<h1 className="text-3xl font-bold mb-2">Tell us about yourself</h1>
+			<p className="text-gray-600 mb-6">Let's complete your personal information.</p>
 
 			{error && (
 				<div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -160,46 +159,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 				</div>
 			)}
 
-			{/* Profile Image Upload */}
-			<div className="flex flex-col items-center mb-6">
-				<button
-					onClick={handleImageClick}
-					className="w-20 h-20 rounded-full bg-purple-200 hover:bg-purple-300 transition flex items-center justify-center mb-2 overflow-hidden relative group"
-					aria-label="Upload profile picture"
-					disabled={isLoading}
-				>
-					{profileImage ? (
-						<img
-							src={profileImage}
-							alt="Profile"
-							className="w-full h-full object-cover"
-						/>
-					) : (
-						<Camera size={28} className="text-purple-600" />
-					)}
-					<div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-						<Camera size={20} className="text-white" />
-					</div>
-				</button>
-				<p className="text-xs text-gray-500">
-					<button
-						onClick={handleImageClick}
-						className="text-[#6A0DAD] font-semibold hover:underline"
-					>
-						Select a photo
-					</button>{" "}
-					(Max 5MB)
-				</p>
-				<input
-					ref={fileInputRef}
-					type="file"
-					accept="image/*"
-					onChange={handleImageChange}
-					className="hidden"
-				/>
-			</div>
-
-			<div className="space-y-4 mb-6 overflow-y-auto max-h-[45vh] pr-1">
+			<div className="nova-personal-fields">
 				{/* Name Fields */}
 				<div className="grid grid-cols-2 gap-4">
 					<div>
@@ -272,13 +232,56 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 					<label className="block text-sm font-medium text-gray-700 mb-1">
 						Date of Birth
 					</label>
-					<input
-						type="date"
-						value={dateOfBirth}
-						onChange={(e) => setDateOfBirth(e.target.value)}
-						className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] focus:border-transparent"
-						disabled={isLoading}
-					/>
+					<div className="nova-birth-date">
+            <select
+                aria-label="Birth day"
+                value={birthDay}
+                onChange={(e) => setBirthDay(e.target.value)}
+                disabled={isLoading}
+            >
+                <option value="" disabled>Day</option>
+                {Array.from({ length: daysInMonth }, (_, i) => (
+                    <option key={i + 1} value={i + 1}>{i + 1}</option>
+                ))}
+            </select>
+
+            <select
+                aria-label="Birth month"
+                value={birthMonth}
+                onChange={(e) => {
+                    setBirthMonth(e.target.value);
+                    setBirthDay("");
+                }}
+                disabled={isLoading}
+            >
+                <option value="" disabled>Month</option>
+                {months.map((month, i) => (
+                    <option key={month} value={i + 1}>{month}</option>
+                ))}
+            </select>
+
+            <select
+                aria-label="Birth year"
+                value={birthYear}
+                onChange={(e) => {
+                    setBirthYear(e.target.value);
+                    setBirthDay("");
+                }}
+                disabled={isLoading}
+            >
+                <option value="" disabled>Year</option>
+                {Array.from({ length: 121 }, (_, i) => (
+                    <option key={currentYear - i} value={currentYear - i}>
+                        {currentYear - i}
+                    </option>
+                ))}
+            </select>
+        </div>
+        {candidateDate && !dateOfBirth && (
+            <p className="text-xs text-red-600 mt-1">
+                Please select a valid date of birth.
+            </p>
+        )}
 				</div>
 
 				{/* Country */}
@@ -341,7 +344,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 							value={phoneNumber}
 							onChange={(e) => setPhoneNumber(e.target.value)}
 							placeholder="Enter your phone number"
-							className="flex-1 px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] focus:border-transparent"
+							className="flex-1 min-w-0 px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] focus:border-transparent"
 							disabled={isLoading}
 						/>
 					</div>
@@ -351,7 +354,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 			<button
 				onClick={handleContinue}
 				disabled={!isValid || isLoading}
-				className={`w-full py-4 rounded-full font-semibold transition-all flex items-center justify-center gap-2 ${
+				className={`w-full py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${
 					isValid && !isLoading
 						? "bg-[#6A0DAD] text-white hover:bg-[#5a0b92] cursor-pointer"
 						: "bg-gray-200 text-gray-400 cursor-not-allowed"
