@@ -75,7 +75,6 @@ export interface LoginResponse {
 
 // Signup
 export interface SignupEmailResponse {
-	beta_signup_code?: string;
 	message: string;
 	info: {
 		expires_in_seconds: number;

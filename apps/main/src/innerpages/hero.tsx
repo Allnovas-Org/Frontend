@@ -1,8 +1,69 @@
+import { useHomepageSearch } from "../hooks/useHomepageSearch";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import scribble from "../assets/images/misc-06.png";
+import "./hero-modern.css";
+
+const HeroScene = React.lazy(() => import("./HeroScene"));
+
+class HeroSceneBoundary extends React.Component<
+    React.PropsWithChildren,
+    { failed: boolean }
+> {
+    state = { failed: false };
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    render() {
+        return this.state.failed ? null : this.props.children;
+    }
+}
+
+function HeroSculpture({ coral = false }: { coral?: boolean }) {
+    const [enabled, setEnabled] = React.useState(false);
+
+    React.useEffect(() => {
+        const media = window.matchMedia(
+            "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
+        );
+
+        const update = () => setEnabled(media.matches);
+        update();
+
+        media.addEventListener("change", update);
+        return () => media.removeEventListener("change", update);
+    }, []);
+
+    if (!enabled) return null;
+
+    return (
+        <HeroSceneBoundary>
+            <React.Suspense fallback={null}>
+                <HeroScene coral={coral} />
+            </React.Suspense>
+        </HeroSceneBoundary>
+    );
+}
 
 function HeroSection() {
+    const homepageSearch = useHomepageSearch();
+    const [keyword, setKeyword] = useState("");
+
+    const submitSearch = (value: string) => {
+        homepageSearch(value);
+    };
+
+        const heroRef = React.useRef<HTMLElement>(null);
+
+        const handlePointer = (event: React.PointerEvent<HTMLElement>) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            heroRef.current?.style.setProperty("--mx", String((x - 0.5) * 2));
+            heroRef.current?.style.setProperty("--my", String((y - 0.5) * 2));
+        };
 	const testimonials = [
 		{
 			text: "We found an amazing talent for our project in no time",
@@ -128,15 +189,54 @@ function HeroSection() {
 	return (
 		<section
 			id="home"
-			className="shrink-0 min-h-fit w-full flex flex-col md:py-24 lg:justify-center items-center py-8"
+			ref={heroRef}
+                        onPointerMove={handlePointer}
+                        onPointerLeave={() => {
+                            heroRef.current?.style.setProperty("--mx", "0");
+                            heroRef.current?.style.setProperty("--my", "0");
+                        }}
+                        className="nova-hero"
 		>
-			<p className="text-sm font-medium text-pinkish">
+			<div className="nova-world" aria-hidden="true">
+        <div className="nova-grid" />
+        <div className="nova-cursor-energy" />
+        <div className="nova-cursor-halo" />
+        <div className="nova-glow nova-glow-one" />
+        <div className="nova-glow nova-glow-two" />
+        <div className="nova-orbit-system">
+            <div className="nova-ring nova-ring-one" />
+            <div className="nova-ring nova-ring-two" />
+            <div className="nova-ring nova-ring-three" />
+        </div>
+
+<div className="nova-real-3d nova-real-3d-left">
+    <HeroSculpture />
+</div>
+
+
+<div className="nova-real-3d nova-real-3d-right">
+    <HeroSculpture coral />
+</div>
+
+        <div className="nova-sphere nova-sphere-three" />
+        <div className="nova-sphere nova-sphere-four" />
+        {Array.from({length: 18}, (_, i) => (
+            <span key={i} className="nova-particle"
+                style={{
+                    left: `${(i * 37 + 11) % 100}%`,
+                    top: `${(i * 23 + 7) % 100}%`,
+                    animationDelay: `${i * -0.7}s`
+                }}
+            />
+        ))}
+    </div>
+    <p className="nova-eyebrow">
 				Designed for modern collaboration
 			</p>
 
-			<div className="inline-flex justify-center items-center w-full max-w-5xl">
+			<div className="nova-stage">
 				{/* Left card */}
-				<div className="relative max-lg:hidden max-w-[250px] min-w-[250px] h-[150px]">
+				<div className="nova-floating-card max-lg:hidden">
 					<AnimatePresence initial={false}>
 						<motion.div
 							key={currentCard1}
@@ -150,7 +250,7 @@ function HeroSection() {
 							<motion.div
 								whileHover={{ rotate: 10, scale: 1.02 }}
 								transition={{ duration: 0.3 }}
-								className="bg-[#FFDDC1] p-4 shadow-2xl relative inline-flex items-center"
+								className="nova-glass-card"
 								style={{
 									transform: `rotate(${testimonials[currentCard1].rotate}deg)`,
 								}}
@@ -178,11 +278,11 @@ function HeroSection() {
 				</div>
 
 				{/* Hero text */}
-				<div className="text-center p-0 m-0 mx-6 flex flex-col">
-					<span className="text-[2.5rem] font-bold leading-tight">
+				<div className="nova-heading">
+					<motion.span initial={{opacity:0,y:40,filter:"blur(12px)"}} animate={{opacity:1,y:0,filter:"blur(0px)"}} transition={{duration:0.9,delay:0.2}} className="nova-title-line">
 						Co-Creating Your Vision,
-					</span>
-					<span className="relative text-[2.5rem] text-[#F05658] font-bold leading-tight">
+					</motion.span>
+					<span className="nova-title-line nova-gradient">
 						One Step at a Time
 						<motion.div
 							initial={{ opacity: 0, scale: 0 }}
@@ -201,7 +301,7 @@ function HeroSection() {
 				</div>
 
 				{/* Right card */}
-				<div className="relative max-lg:hidden max-w-[250px] min-w-[250px] h-[150px]">
+				<div className="nova-floating-card max-lg:hidden">
 					<AnimatePresence initial={false}>
 						<motion.div
 							key={currentCard2}
@@ -215,7 +315,7 @@ function HeroSection() {
 							<motion.div
 								whileHover={{ rotate: -10, scale: 1.02 }}
 								transition={{ duration: 0.3 }}
-								className="bg-[#FFDDC1] p-4 shadow-2xl relative inline-flex items-center"
+								className="nova-glass-card"
 								style={{
 									transform: `rotate(${testimonials2[currentCard2].rotate}deg)`,
 								}}
@@ -244,20 +344,35 @@ function HeroSection() {
 				</div>
 			</div>
 
-			<p className="text-gray-600 text-center -mt-3 max-lg:mt-4 max-w-lg">
-				From concept to final deliverables, we build with transparency at every
-				stage, keeping you inspired throughout the journey
-			</p>
+			<p className="nova-description">
+    <span className="nova-description-desktop">
+        From concept to final deliverables, we build with transparency at every
+        stage, keeping you inspired throughout the journey
+    </span>
+    <span className="nova-description-mobile">
+        Bringing your ideas to life through talent,
+        transparency and seamless collaboration.
+    </span>
+</p>
 
 			{/* Search Bar */}
-			<div className="mt-12 w-full max-w-lg flex justify-center px-4">
-				<div className="w-full flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2">
+			<div className="nova-search-wrap">
+				<div className="nova-search">
 					<input
 						type="text"
 						placeholder="What are you looking for?"
+                                                aria-label="Search jobs"
+                                                value={keyword}
+                                                onChange={(event) => setKeyword(event.target.value)}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === "Enter") {
+                                                        event.preventDefault();
+                                                        submitSearch(keyword);
+                                                    }
+                                                }}
 						className="flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-400"
 					/>
-					<button className="bg-[#F05658] hover:bg-[#f056589f] px-2 py-2 rounded-full hover:opacity-90 transition-opacity cursor-pointer">
+					<button type="button" aria-label="Search jobs" className="nova-search-button" onClick={() => submitSearch(keyword)}>
 						<svg
 							className="w-5 h-5 text-white hover:animate-bounce"
 							fill="none"
@@ -276,7 +391,7 @@ function HeroSection() {
 			</div>
 
 			{/* Popular search terms */}
-			<div className="flex flex-wrap justify-center items-center gap-4 py-6 max-w-5xl px-4">
+			<div className="nova-popular">
 				<span className="text-gray-600 text-sm">Popular Search:</span>
 
 				{[
@@ -294,7 +409,7 @@ function HeroSection() {
 						transition={{ duration: 0.3, delay: 0.8 + index * 0.1 }}
 						whileHover={{ scale: 1.05 }}
 						whileTap={{ scale: 0.95 }}
-						className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-xs text-gray-800 font-medium rounded-full transition-colors duration-200"
+						className="nova-chip" type="button" onClick={() => submitSearch(term)}
 					>
 						{term}
 					</motion.button>

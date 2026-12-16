@@ -1,214 +1,195 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Plus } from 'lucide-react';
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+    ArrowUpRight,
+    ArrowRight,
+    Plus,
+    GraduationCap,
+    Video,
+    BookOpen,
+    Lightbulb,
+    Play,
+    Layers3,
+    Sparkles
+} from "lucide-react";
+import "./resources-modern.css";
+
+const resources = [
+    {
+        title: "Tutorials by Experts:",
+        description: "Master new techniques with step-by-step guides created by industry leaders.",
+        icon: GraduationCap,
+        visual: Play,
+        color: "#6A0DAD",
+    },
+    {
+        title: "Interactive Webinars:",
+        description: "Learn directly from the pros in live sessions, complete with Q&A.",
+        icon: Video,
+        visual: Video,
+        color: "#F05658",
+    },
+    {
+        title: "eBooks and Templates:",
+        description: "Access downloadable guides and templates to speed up your projects.",
+        icon: BookOpen,
+        visual: Layers3,
+        color: "#6A0DAD",
+    },
+    {
+        title: "Tips and Trends:",
+        description: "Stay ahead with insights into cutting-edge design trends.",
+        icon: Lightbulb,
+        visual: Sparkles,
+        color: "#F05658",
+    }
+];
 
 export default function AllNovaSections() {
-  const [hasPlayed, setHasPlayed] = useState(false);
-  const [isResourcesVisible, setIsResourcesVisible] = useState(false);
-  const videoRef = useRef<HTMLDivElement>(null);
-  const resourcesRef = useRef(null);
+    const reduced = useReducedMotion();
 
-  useEffect(() => {
-    const checkVideoInView = () => {
-      if (hasPlayed || !videoRef.current) return;
-
-      const rect = videoRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight || document.documentElement.clientHeight;
-
-      if (rect.top <= windowHeight * 0.5 && rect.bottom >= windowHeight * 0.5) {
-        const iframe = videoRef.current.querySelector('iframe');
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.postMessage(
-            '{"event":"command","func":"playVideo","args":""}',
-            '*'
-          );
-          setHasPlayed(true);
-        }
-      }
-    };
-
-    window.addEventListener('scroll', checkVideoInView);
-    checkVideoInView();
-
-    return () => window.removeEventListener('scroll', checkVideoInView);
-  }, [hasPlayed]);
-
-  // Intersection Observer for Resources Section
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsResourcesVisible(true);
-        }
-      },
-      {
-        threshold: 0.2,
-      }
-    );
-
-    const resources = resourcesRef.current;
-    if (resources) {
-      observer.observe(resources);
-    }
-
-    return () => {
-      if (resources) {
-        observer.unobserve(resources);
-      }
-    };
-  }, []);
-
-  const resources = [
-    {
-      iconSrc: '/images/teacher.svg', 
-      title: 'Tutorials by Experts:',
-      description: 'Master new techniques with step-by-step guides created by industry leaders.',
-    },
-    {
-      iconSrc: '/images/people.svg', 
-      title: 'Interactive Webinars:',
-      description: 'Learn directly from the pros in live sessions, complete with Q&A.',
-    },
-    {
-      iconSrc: '/images/book.svg', 
-      title: 'eBooks and Templates:',
-      description: 'Access downloadable guides and templates to speed up your projects.',
-    },
-    {
-      iconSrc: '/images/lamp-on.svg',
-      title: 'Tips and Trends:',
-      description: 'Stay ahead with insights into cutting-edge design trends.',
-    }
-  ];
-
-  return (
-    <div className="bg-white py-16 px-5 relative overflow-hidden">
-      {/* Animated Background Blobs */}
-      {/* <div className="absolute top-0 left-0 w-96 h-96 bg-purple-200 rounded-full blur-3xl opacity-20 animate-blob"></div>
-      <div className="absolute top-1/2 right-0 w-96 h-96 bg-red-200 rounded-full blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-      <div className="absolute bottom-0 left-1/3 w-96 h-96 bg-blue-200 rounded-full blur-3xl opacity-20 animate-blob animation-delay-4000"></div> */}
-
-      {/* Resources Section */}
-      <div ref={resourcesRef} className="max-w-6xl mx-auto relative z-10">
-        {/* Title */}
-        <div className={`text-center mb-12 transform transition-all duration-1000 ${
-          isResourcesVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-10'
-        }`}>
-          <h3 className="text-xl md:text-2xl lg:text-3xl font-medium text-gray-900 mb-4">
-            Grow Your Skills With Free Resources From Allnovas
-          </h3>
-          <p className="text-sm md:text-base text-gray-600 leading-relaxed max-w-3xl mx-auto">
-            Positioning tech experts to grow with carefully curated tutorials, templates and ebooks
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center mt-12">
-          {/* Image - Rectangle/Landscape */}
-          <div 
-            className={`transform transition-all duration-1000 ${
-              isResourcesVisible 
-                ? 'opacity-100 translate-x-0' 
-                : 'opacity-0 -translate-x-20'
-            }`}
-          >
-            <div className="rounded-3xl overflow-hidden shadow-xl">
-              <img
-                src="/images/grow.png"
-                alt="Collaborative workspace with people learning"
-                className="w-full h-64 md:h-80 lg:h-96 object-cover"
-              />
-            </div>
-          </div>
-
-          {/* Resources List */}
-          <div>
-            <div className="flex flex-col gap-6">
-              {resources.map((resource, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start gap-5 transform transition-all duration-700 ${
-                    isResourcesVisible 
-                      ? 'opacity-100 translate-x-0' 
-                      : 'opacity-0 translate-x-20'
-                  }`}
-                  style={{ 
-                    transitionDelay: `${(index + 2) * 150}ms`,
-                  }}
-                >
-                  {/* Icon Image */}
-                  <div className="shrink-0">
-                    <img
-                      src={resource.iconSrc}
-                      alt={resource.title}
-                      className="w-5 h-5 object-contain mt-1"
-                    />
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1">
-                    <h4 className="font-medium text-gray-900 mb-2">
-                      {resource.title}
-                    </h4>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      {resource.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Buttons */}
-            <div 
-              className={`flex flex-col sm:flex-row gap-4 mt-10 transform transition-all duration-1000 ${
-                isResourcesVisible 
-                  ? 'opacity-100 translate-y-0' 
-                  : 'opacity-0 translate-y-10'
-              }`}
-              style={{ transitionDelay: '800ms' }}
+    return (
+        <section className="resources-modern">
+            <motion.div
+                className="resources-heading"
+                initial={reduced ? false : { opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: reduced ? 0 : 0.8 }}
             >
-              <button className="group px-6 py-3 bg-[#F05658] text-white rounded-xl text-sm font-semibold shadow-lg cursor-pointer flex items-center justify-center gap-2 relative overflow-hidden">
-                <ArrowRight className="w-4 h-4 transition-all duration-500 ease-in-out group-hover:opacity-0 group-hover:-translate-x-8" />
-                Explore Free Resources
-                <ArrowRight className="w-4 h-4 opacity-0 -translate-x-8 transition-all duration-500 ease-in-out group-hover:opacity-100 group-hover:translate-x-0" />
-              </button>
-              
-              <button className="group px-6 py-3 bg-white text-[#F05658] border-2 border-[#F05658] rounded-xl text-sm font-semibold shadow-md cursor-pointer flex items-center justify-center gap-2">
-                Register for free Resources
-                <Plus className="w-0 h-4 opacity-0 group-hover:w-4 group-hover:opacity-100 transition-all duration-300" />
-              </button>
+                <h2>
+                    Grow Your Skills With{" "}
+                    <span>Free Resources</span>{" "}
+                    From Allnovas
+                </h2>
+
+                <p>
+                    Positioning tech experts to grow with carefully curated
+                    tutorials, templates and ebooks
+                </p>
+            </motion.div>
+
+            <div className="resources-bento">
+
+                <motion.div
+                    className="resources-feature"
+                    initial={reduced ? false : {
+                        opacity: 0, y: 40
+                    }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: reduced ? 0 : 0.8 }}
+                >
+                    <img
+                        src="/images/grow.png"
+                        alt="Collaborative workspace with people learning"
+                        loading="lazy"
+                    />
+
+                    <div className="resources-feature-overlay" />
+
+                    <div className="resources-feature-orbit" />
+
+                    <div className="resources-floating-icon resources-floating-one">
+                        <GraduationCap size={36} strokeWidth={1.5} />
+                    </div>
+
+                    <div className="resources-floating-icon resources-floating-two">
+                        <BookOpen size={27} strokeWidth={1.5} />
+                    </div>
+
+                    <div className="resources-floating-icon resources-floating-three">
+                        <Sparkles size={25} strokeWidth={1.5} />
+                    </div>
+
+                    <div className="resources-feature-bottom">
+                        <div className="resources-feature-brand">
+                            <GraduationCap size={23} />
+                            <span>Allnovas</span>
+                        </div>
+                    </div>
+                </motion.div>
+
+                {resources.map((resource, index) => {
+                    const Icon = resource.icon;
+                    const Visual = resource.visual;
+
+                    return (
+                        <motion.article
+                            key={resource.title}
+                            className={`resource-tile resource-tile-${index}`}
+                            style={{
+                                "--resource-accent": resource.color
+                            } as React.CSSProperties}
+                            initial={reduced ? false : {
+                                opacity: 0, y: 35
+                            }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{
+                                duration: reduced ? 0 : 0.65,
+                                delay: reduced ? 0 : index * 0.1
+                            }}
+                        >
+                            <div className="resource-tile-glow" />
+
+                            <div className="resource-tile-top">
+                                <div className="resource-small-icon">
+                                    <Icon size={22} strokeWidth={1.8} />
+                                </div>
+
+                                <span className="resource-number">
+                                    0{index + 1}
+                                </span>
+                            </div>
+
+                            <div
+                                className="resource-visual"
+                                aria-hidden="true"
+                            >
+                                <div className="resource-visual-orbit" />
+
+                                <div className="resource-object-back" />
+
+                                <div className="resource-object">
+                                    <Visual size={39} strokeWidth={1.5} />
+                                </div>
+
+                                <div className="resource-visual-dot" />
+                            </div>
+
+                            <div className="resource-tile-content">
+                                <h3>{resource.title}</h3>
+                                <p>{resource.description}</p>
+                            </div>
+                        </motion.article>
+                    );
+                })}
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Custom Animations CSS */}
-      <style>{`
-        @keyframes blob {
-          0%, 100% {
-            transform: translate(0, 0) scale(1);
-          }
-          25% {
-            transform: translate(20px, -50px) scale(1.1);
-          }
-          50% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
-          75% {
-            transform: translate(50px, 50px) scale(1.05);
-          }
-        }
+            <motion.div
+                className="resources-actions"
+                initial={reduced ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: reduced ? 0 : 0.6 }}
+            >
+                <button
+                    type="button"
+                    className="resources-primary"
+                >
+                    Explore Free Resources
+                    <ArrowUpRight size={19} />
+                </button>
 
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-      `}</style>
-    </div>
-  );
+                <button
+                    type="button"
+                    className="resources-secondary"
+                >
+                    Register for free Resources
+                    <Plus size={19} />
+                </button>
+            </motion.div>
+        </section>
+    );
 }

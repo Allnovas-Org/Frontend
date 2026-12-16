@@ -1,0 +1,358 @@
+
+.mission-modern {
+    position: relative;
+    width: 100%;
+    padding: 110px 28px;
+    background: #ffffff;
+    isolation: isolate;
+}
+
+.mission-heading {
+    max-width: 850px;
+    margin: 0 auto 65px;
+    text-align: center;
+}
+
+.mission-eyebrow {
+    display: inline-block;
+    padding: 9px 22px;
+    border: 1px solid #6a0dad18;
+    border-radius: 100px;
+    color: #6a0dad;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    margin-bottom: 24px;
+}
+
+.mission-heading h2 {
+    color: #0f0f0f;
+    font-size: clamp(30px, 3.5vw, 54px);
+    line-height: 1.18;
+    font-weight: 750;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+
+.mission-heading h2 span {
+    background: linear-gradient(110deg, #6a0dad, #f05658);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.mission-subtitle {
+    color: #64646d;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-top: 24px;
+}
+
+.mission-cards {
+    display: flex;
+    gap: 22px;
+    max-width: 1240px;
+    margin: 0 auto;
+    perspective: 1400px;
+}
+
+.mission-card {
+    flex: 1;
+    min-width: 0;
+    transition: flex .65s cubic-bezier(.2,.8,.2,1);
+}
+
+.mission-card.mission-active {
+    flex: 1.4;
+}
+
+.mission-card-surface {
+    position: relative;
+    min-height: 440px;
+    height: 100%;
+    border: 1px solid #eae5ef;
+    border-radius: 28px;
+    background: #ffffff;
+    box-shadow: 0 15px 50px #24113c08;
+    overflow: hidden;
+    transition: box-shadow .4s, border-color .4s;
+}
+
+.mission-active .mission-card-surface {
+    border-color: var(--card-accent);
+    box-shadow: 0 25px 65px #6a0dad12;
+}
+
+.mission-card-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse at 50% 20%,
+        var(--card-tint),
+        transparent 65%
+    );
+    opacity: .65;
+    pointer-events: none;
+}
+
+.mission-card-number {
+    position: absolute;
+    top: 24px;
+    left: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--card-accent);
+}
+
+.mission-visual {
+    position: relative;
+    height: 230px;
+    display: grid;
+    place-items: center;
+    perspective: 800px;
+}
+
+.mission-icon-platform {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    display: grid;
+    place-items: center;
+    border-radius: 30px;
+    background: linear-gradient(
+        145deg,
+        white,
+        var(--card-tint)
+    );
+    border: 1px solid white;
+    box-shadow:
+        8px 12px 0 var(--card-tint),
+        8px 22px 30px #24113c18,
+        inset 0 2px 2px white;
+    animation: mission-float 6s ease-in-out infinite;
+    z-index: 2;
+}
+
+.mission-icon-glass {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 23px;
+    color: white;
+    background: linear-gradient(
+        145deg,
+        var(--card-accent),
+        #341047
+    );
+    box-shadow:
+        inset 0 2px 4px #ffffff60,
+        0 8px 20px #24113c20;
+}
+
+.mission-orbit {
+    position: absolute;
+    width: 210px;
+    height: 125px;
+    border: 1px solid var(--card-accent);
+    border-radius: 50%;
+    opacity: .13;
+}
+
+.mission-orbit-one {
+    animation: mission-orbit 18s linear infinite;
+}
+
+.mission-orbit-two {
+    animation: mission-orbit 25s linear infinite reverse;
+}
+
+.mission-orbit-three {
+    width: 175px;
+    height: 175px;
+    border-style: dashed;
+    animation: mission-orbit 32s linear infinite;
+}
+
+.mission-satellite {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    top: 22%;
+    right: 22%;
+    background: radial-gradient(
+        circle at 25% 20%,
+        white,
+        var(--card-accent)
+    );
+    box-shadow: 0 8px 18px #24113c20;
+    animation: mission-float 5s ease-in-out infinite;
+}
+
+.mission-satellite-two {
+    width: 10px;
+    height: 10px;
+    top: 75%;
+    right: 76%;
+    animation-delay: -2s;
+}
+
+.mission-card-content {
+    position: relative;
+    padding: 0 26px 30px;
+    text-align: center;
+}
+
+.mission-card-content h3 {
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    color: #0f0f0f;
+}
+
+.mission-card-content p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #64646d;
+    max-width: 290px;
+    margin: 16px auto 24px;
+    min-height: 74px;
+}
+
+.mission-action {
+    display: flex;
+    justify-content: center;
+    transition: transform .3s;
+}
+
+.mission-action:hover {
+    transform: translateY(-3px);
+}
+
+@keyframes mission-float {
+    0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+    50% {
+        transform: translateY(-14px) rotate(6deg);
+    }
+}
+
+@keyframes mission-orbit {
+    from {
+        transform: rotateZ(0deg) rotateX(45deg);
+    }
+    to {
+        transform: rotateZ(360deg) rotateX(45deg);
+    }
+}
+
+@media (max-width: 1023px) {
+    .mission-modern {
+        padding: 80px 24px;
+    }
+
+    .mission-cards {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .mission-card,
+    .mission-card.mission-active {
+        flex: 1 1 280px;
+        max-width: 420px;
+    }
+}
+
+@media (max-width: 600px) {
+    .mission-modern {
+        padding: 65px 18px;
+    }
+
+    .mission-heading {
+        margin-bottom: 35px;
+    }
+
+    .mission-cards {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mission-card,
+    .mission-card.mission-active {
+        flex: auto;
+        max-width: none;
+    }
+
+    .mission-card-surface {
+        min-height: 380px;
+    }
+
+    .mission-visual {
+        height: 185px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mission-modern *,
+    .mission-modern *::before,
+    .mission-modern *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* Premium mobile mission cards */
+@media (max-width: 767px) {
+    .mission-modern {
+        padding: 48px 20px;
+    }
+
+    .mission-heading {
+        margin-bottom: 28px;
+    }
+
+    .mission-heading h2 {
+        font-size: clamp(26px, 7vw, 34px);
+        letter-spacing: -1px;
+    }
+
+    .mission-subtitle {
+        font-size: 14px;
+    }
+
+    .mission-cards {
+        gap: 14px;
+    }
+
+    .mission-card-surface {
+        min-height: 0;
+        height: auto;
+        border-radius: 22px;
+    }
+
+    .mission-visual {
+        height: 155px;
+        overflow: hidden;
+    }
+
+    .mission-icon-platform {
+        scale: .82;
+    }
+
+    .mission-card-content {
+        padding: 0 22px 24px;
+    }
+
+    .mission-card-content h3 {
+        font-size: 22px;
+    }
+
+    .mission-card-content p {
+        min-height: 0;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+}

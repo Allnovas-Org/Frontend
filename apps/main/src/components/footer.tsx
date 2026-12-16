@@ -1,7 +1,67 @@
+import { useHomepageSearch } from "../hooks/useHomepageSearch";
+import { useUIStore } from "../store/useUIStore";
+import { useAuthStore } from "../store/useAuthStore";
+import { useHomepageAction } from "../hooks/useHomepageAction";
+import "./footer-modern.css";
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function AllNovaFooter() {
+    const homepageAction = useHomepageAction();
+    const homepageSearch = useHomepageSearch();
+    const user = useAuthStore((state) => state.user);
+    const openSignup = useUIStore((state) => state.openSignupModal);
+    const openSignin = useUIStore((state) => state.openSigninModal);
+
+    const destinations: Record<string, string> = {
+        "How it works": "/#how-it-works",
+        "FAQs": "/#faqs",
+        "Marketplace": "/find-jobs",
+        "Find Jobs": "/find-jobs",
+    };
+
+    const renderFooterLink = (label: string) => {
+        if (label === "Find Jobs" || label === "Marketplace") {
+            return <button type="button" className="nova-footer-link" onClick={() => homepageSearch()}>{label}</button>;
+        }
+
+        if (destinations[label]) {
+            return <Link to={destinations[label]} className="nova-footer-link">{label}</Link>;
+        }
+
+        if (label === "Community" || label === "Community Forums") {
+            return <button type="button" className="nova-footer-link" onClick={() => homepageAction("community")}>{label}</button>;
+        }
+
+        if (label === "Join as a freelancer" && !user) {
+            return <button type="button" className="nova-footer-link" onClick={openSignup}>{label}</button>;
+        }
+
+        if (label === "Join as a freelancer" && user?.userType === "Freelancer") {
+            return <Link to="/applicants" className="nova-footer-link">{label}</Link>;
+        }
+
+        if (label === "Hire Freelancers" || label === "Post a job") {
+            if (user?.userType === "Client") {
+                return <Link className="nova-footer-link" to={label === "Post a job" ? "/clients/post-a-job" : "/clients"}>{label}</Link>;
+            }
+            if (!user) {
+                return <button type="button" className="nova-footer-link" onClick={openSignup}>{label}</button>;
+            }
+        }
+
+        if (label === "Articles" || label === "Help and Support") {
+            if (user?.userType === "Freelancer") {
+                return <Link className="nova-footer-link" to={label === "Articles" ? "/applicants/articles" : "/applicants/help"}>{label}</Link>;
+            }
+            if (!user) {
+                return <button type="button" className="nova-footer-link" onClick={openSignin}>{label}</button>;
+            }
+        }
+
+        return <span className="nova-footer-link nova-link-unavailable" title="Currently unavailable">{label}</span>;
+    };
+
 	const [email, setEmail] = useState("");
 
 	const handleSubmit = () => {
@@ -11,18 +71,16 @@ export default function AllNovaFooter() {
 
 	const footerLinks = {
 		categories: [
-			"Graphic Design",
-			"UI/UX Design",
-			"Web Development",
-			"Mobile App Development",
-			"Programming and Tech",
-			"Video Editing",
-			"Animation",
-			"Social Media Design",
-			"Social Media Management",
-			"Presentation Design",
-			"Illustration and Digital Art",
-		],
+        "Graphic Design",
+        "UI/UX Design",
+        "Web Development",
+        "Mobile App Development",
+        "Programming & Tech",
+        "Video Editing & Animation",
+        "Social Media Design & Management",
+        "Presentation Design",
+        "Illustration & Digital Art",
+    ],
 		explore: [
 			"How it works",
 			"Help and Support",
@@ -39,7 +97,7 @@ export default function AllNovaFooter() {
 			"Success Stories",
 		],
 		company: [
-			{ label: "About Allnova", to: "" },
+			{ label: "About Allnova", to: "/about" },
 			{ label: "Contact Us", to: "" },
 			{ label: "Privacy Policy", to: "/privacy-policy" },
 			{ label: "Terms of Service", to: "/terms-of-service" },
@@ -48,30 +106,37 @@ export default function AllNovaFooter() {
 	};
 
 	return (
-		<footer className="bg-white border-t border-gray-200">
+		<footer className="nova-footer">
 			{/* Newsletter Section */}
-			<div className="max-w-7xl mx-auto px-5 py-12 border-b border-gray-200">
-				<div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-					<div className="max-w-md">
-						<h3 className="text-2xl font-bold text-gray-900 mb-2">
-							Become the smartest person in the room.
+			<div className="nova-newsletter">
+				<div className="nova-newsletter-decoration" aria-hidden="true">
+        <div className="nova-footer-orbit orbit-one" />
+        <div className="nova-footer-orbit orbit-two" />
+        <div className="nova-footer-orbit orbit-three" />
+        <div className="nova-footer-sphere sphere-one" />
+        <div className="nova-footer-sphere sphere-two" />
+    </div>
+    <div className="nova-newsletter-layout">
+					<div className="nova-newsletter-copy">
+						<h3 className="nova-newsletter-title">
+							Become the smartest person <span>in the room.</span>
 						</h3>
-						<p className="text-gray-600 text-sm">
+						<p className="nova-newsletter-description">
 							Subscribe for practical insights and proven strategies straight to
 							your inbox
 						</p>
 					</div>
-					<div className="flex gap-3 w-full md:w-auto">
+					<div className="nova-subscribe">
 						<input
 							type="email"
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							placeholder="Enter email"
-							className="px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent w-full md:w-64"
+							className="nova-email" aria-label="Email address"
 						/>
 						<button
 							onClick={handleSubmit}
-							className="px-6 py-3 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600 transition-colors whitespace-nowrap"
+							className="nova-subscribe-button"
 						>
 							Unlock Insights
 						</button>
@@ -80,22 +145,23 @@ export default function AllNovaFooter() {
 			</div>
 
 			{/* Footer Links */}
-			<div className="max-w-7xl mx-auto px-5 py-12">
-				<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-12">
+			<div className="nova-footer-navigation">
+				<div className="nova-footer-columns">
 					{/* Categories */}
 					<div>
-						<h4 className="text-sm font-semibold text-gray-900 mb-4">
+						<h4 className="nova-footer-heading">
 							Categories
 						</h4>
 						<ul className="space-y-3">
 							{footerLinks.categories.map((link, index) => (
 								<li key={index}>
-									<a
-										href="#"
-										className="text-sm text-gray-600 hover:underline transition-colors"
-									>
-										{link}
-									</a>
+									<button
+            type="button"
+            className="nova-footer-link"
+            onClick={() => homepageSearch(link)}
+        >
+            {link}
+        </button>
 								</li>
 							))}
 						</ul>
@@ -103,18 +169,13 @@ export default function AllNovaFooter() {
 
 					{/* Explore */}
 					<div>
-						<h4 className="text-sm font-semibold text-gray-900 mb-4">
+						<h4 className="nova-footer-heading">
 							Explore
 						</h4>
 						<ul className="space-y-3">
 							{footerLinks.explore.map((link, index) => (
 								<li key={index}>
-									<a
-										href="#"
-										className="text-sm text-gray-600 hover:underline transition-colors"
-									>
-										{link}
-									</a>
+									{renderFooterLink(link)}
 								</li>
 							))}
 						</ul>
@@ -122,18 +183,13 @@ export default function AllNovaFooter() {
 
 					{/* For Freelancers */}
 					<div>
-						<h4 className="text-sm font-semibold text-gray-900 mb-4">
+						<h4 className="nova-footer-heading">
 							For Freelancers
 						</h4>
 						<ul className="space-y-3">
 							{footerLinks.forFreelancers.map((link, index) => (
 								<li key={index}>
-									<a
-										href="#"
-										className="text-sm text-gray-600 hover:underline transition-colors"
-									>
-										{link}
-									</a>
+									{renderFooterLink(link)}
 								</li>
 							))}
 						</ul>
@@ -141,7 +197,7 @@ export default function AllNovaFooter() {
 
 					{/* Company */}
 					<div>
-						<h4 className="text-sm font-semibold text-gray-900 mb-4">
+						<h4 className="nova-footer-heading">
 							Company
 						</h4>
 						<ul className="space-y-3">
@@ -150,14 +206,14 @@ export default function AllNovaFooter() {
 									{link.to ? (
 										<Link
 											to={link.to}
-											className="text-sm text-gray-600 hover:underline transition-colors"
+											className="nova-footer-link"
 										>
 											{link.label}
 										</Link>
 									) : (
 										<a
 											href="#"
-											className="text-sm text-gray-600 hover:underline transition-colors"
+											className="nova-footer-link"
 										>
 											{link.label}
 										</a>
@@ -169,18 +225,13 @@ export default function AllNovaFooter() {
 
 					{/* For Clients */}
 					<div>
-						<h4 className="text-sm font-semibold text-gray-900 mb-4">
+						<h4 className="nova-footer-heading">
 							For Clients
 						</h4>
 						<ul className="space-y-3">
 							{footerLinks.forClients.map((link, index) => (
 								<li key={index}>
-									<a
-										href="#"
-										className="text-sm text-gray-600 hover:underline transition-colors"
-									>
-										{link}
-									</a>
+									{renderFooterLink(link)}
 								</li>
 							))}
 						</ul>
@@ -189,14 +240,14 @@ export default function AllNovaFooter() {
 			</div>
 
 			{/* Bottom Bar */}
-			<div className="border-t border-gray-200">
-				<div className="max-w-7xl mx-auto px-5 py-6">
-					<div className="flex flex-col md:flex-row justify-between items-center gap-4">
+			<div className="nova-footer-bottom">
+				<div className="nova-footer-bottom-inner">
+					<div className="nova-footer-bottom-layout">
 						{/* Social Icons */}
-						<div className="flex items-center gap-4">
+						<div className="nova-footer-socials">
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="Twitter"
 							>
 								<svg
@@ -209,7 +260,7 @@ export default function AllNovaFooter() {
 							</a>
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="Facebook"
 							>
 								<svg
@@ -222,7 +273,7 @@ export default function AllNovaFooter() {
 							</a>
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="Telegram"
 							>
 								<svg
@@ -235,7 +286,7 @@ export default function AllNovaFooter() {
 							</a>
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="Instagram"
 							>
 								<svg
@@ -248,7 +299,7 @@ export default function AllNovaFooter() {
 							</a>
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="YouTube"
 							>
 								<svg
@@ -261,7 +312,7 @@ export default function AllNovaFooter() {
 							</a>
 							<a
 								href="#"
-								className="text-gray-600 hover:text-gray-800 transition-colors"
+								className="nova-social-icon"
 								aria-label="LinkedIn"
 							>
 								<svg
@@ -275,8 +326,8 @@ export default function AllNovaFooter() {
 						</div>
 
 						{/* Copyright */}
-						<div className="text-sm text-gray-500">
-							© 2025 Allnova. All rights reserved.
+						<div className="nova-copyright">
+							© {new Date().getFullYear()} Allnova. All rights reserved.
 						</div>
 					</div>
 				</div>
