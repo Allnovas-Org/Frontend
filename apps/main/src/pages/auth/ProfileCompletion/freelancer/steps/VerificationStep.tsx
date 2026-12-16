@@ -17,6 +17,30 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 	const [hasGovernmentId, setHasGovernmentId] = useState(false);
 	const [hasAddressDocument, setHasAddressDocument] = useState(false);
 	const [isLoaded, setIsLoaded] = useState(false);
+        const [failedPreview, setFailedPreview] = useState<string | null>(null);
+
+        const selectFile = (
+                event: React.ChangeEvent<HTMLInputElement>,
+                setter: (file: File | null) => void,
+                allowPdf = false,
+        ) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                const allowed = allowPdf
+                        ? /\.(pdf|jpe?g|png)$/i
+                        : /\.(jpe?g|png)$/i;
+                if (!allowed.test(file.name)) {
+                        onError("Please select a supported file format.");
+                        return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                        onError("Your file must not exceed 5MB.");
+                        return;
+                }
+                setFailedPreview(null);
+                setter(file);
+        };
 	const avatar = useAuthStore((state) => state.user?.avatar);
 	const fetchUser = useAuthStore((state) => state.fetchUser);
 
@@ -80,99 +104,114 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 				and do not automatically approve your identity.
 			</p>
 
-			<div className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+			<div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 mb-6">
 				<div className="flex items-start gap-4">
-					<div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center shrink-0">
-						<User className="w-6 h-6 text-gray-600" />
+					<div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center shrink-0">
+						<User className="w-6 h-6 text-[#6A0DAD]" />
 					</div>
-					<div className="flex-1">
+					<div className="flex-1 min-w-0">
 						<h3 className="font-semibold text-lg mb-1">Profile Photo</h3>
 						<p className="text-gray-600 text-sm mb-4">
 							Upload a professional photo of yourself
 						</p>
 						<div className="flex items-center gap-4">
-							<div className="w-16 h-16 bg-gray-100 rounded-full overflow-hidden flex items-center justify-center">
-								{photoPreview ? (
-									<img src={photoPreview} alt="Profile preview" className="w-full h-full object-cover" />
+							<div className="w-24 h-24 shrink-0 border-2 border-purple-100 bg-purple-50 rounded-full overflow-hidden flex items-center justify-center">
+								{photoPreview && failedPreview !== photoPreview ? (
+									<img onError={() => setFailedPreview(photoPreview)} src={photoPreview} alt="Profile preview" className="w-full h-full object-cover" />
 								) : (
 									<User className="w-8 h-8 text-gray-400" />
 								)}
 							</div>
-							<label className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-50 flex items-center gap-2">
+							<label className="px-4 py-2.5 border border-purple-200 text-[#6A0DAD] rounded-xl text-sm font-medium cursor-pointer hover:bg-purple-50 flex items-center gap-2">
 								<Upload className="w-4 h-4" />
-								{profilePhoto ? profilePhoto.name : "Upload Photo"}
+								{profilePhoto || hasProfilePhoto ? "Change Photo" : "Upload Photo"}
 								<input
 									type="file"
 									accept=".jpg,.jpeg,.png"
-									onChange={(event) => setProfilePhoto(event.target.files?.[0] ?? null)}
+									disabled={!isLoaded} onChange={(event) => selectFile(event, setProfilePhoto)}
 									className="hidden"
 								/>
 							</label>
-							{hasProfilePhoto && <CheckCircle className="w-5 h-5 text-green-500" aria-label="Profile photo saved" />}
+							{hasProfilePhoto && !profilePhoto && <CheckCircle className="w-5 h-5 text-green-500" aria-label="Profile photo saved" />}
 						</div>
 						<p className="text-xs text-gray-400 mt-2">JPG or PNG up to 5MB</p>
+                                                {profilePhoto && <p className="text-sm text-[#6A0DAD] mt-2 break-all">Selected: {profilePhoto.name} — save to upload</p>}
+                                                {hasProfilePhoto && !profilePhoto && <p className="text-xs text-green-700 mt-2">Profile photo saved</p>}
+                                                {photoPreview && failedPreview === photoPreview && <p className="text-xs text-amber-700 mt-2">Photo preview unavailable. You can select a replacement.</p>}
 					</div>
 				</div>
 			</div>
 
 			<h3 className="font-semibold text-lg mb-4">Identity Verification</h3>
 			<div className="space-y-4">
-				<div className="bg-white border border-gray-200 rounded-xl p-6">
-					<div className="flex items-center justify-between gap-4">
+				<div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
+					<div className="flex flex-wrap items-center justify-between gap-4">
 						<div className="flex items-center gap-4">
-							<div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-								<User className="w-5 h-5 text-gray-600" />
+							<div className="w-10 h-10 bg-purple-50 rounded-2xl flex items-center justify-center">
+								<User className="w-5 h-5 text-[#6A0DAD]" />
 							</div>
 							<div>
 								<h4 className="font-semibold">Government ID</h4>
+                                                                { governmentId ? (
+                                                                    <p className="text-xs text-[#6A0DAD] mt-1 break-all">Selected — save to upload</p>
+                                                                ) : hasGovernmentId ? (
+                                                                    <p className="text-xs text-green-700 mt-1">Document saved — not identity approval</p>
+                                                                ) : null }
+
 								<p className="text-sm text-gray-600">
 									PDF, JPG or PNG up to 5MB
 								</p>
 							</div>
 						</div>
-						<label className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer">
-							{governmentId?.name ?? (hasGovernmentId ? "Replace ID" : "Upload ID")}
+						<label className="px-4 py-2.5 border border-purple-200 text-[#6A0DAD] rounded-xl text-sm font-medium hover:bg-purple-50 cursor-pointer">
+							{governmentId || hasGovernmentId ? "Replace ID" : "Upload ID"}
 							<input
 								type="file"
 								accept=".pdf,.jpg,.jpeg,.png"
-								onChange={(event) => setGovernmentId(event.target.files?.[0] ?? null)}
+								disabled={!isLoaded} onChange={(event) => selectFile(event, setGovernmentId, true)}
 								className="hidden"
 							/>
 						</label>
 					</div>
 				</div>
 
-				<div className="bg-white border border-gray-200 rounded-xl p-6">
-					<div className="flex items-center justify-between gap-4">
+				<div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
+					<div className="flex flex-wrap items-center justify-between gap-4">
 						<div className="flex items-center gap-4">
-							<div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-								<MapPin className="w-5 h-5 text-gray-600" />
+							<div className="w-10 h-10 bg-purple-50 rounded-2xl flex items-center justify-center">
+								<MapPin className="w-5 h-5 text-[#6A0DAD]" />
 							</div>
 							<div>
 								<h4 className="font-semibold">Address Verification</h4>
+                                                                { addressDocument ? (
+                                                                    <p className="text-xs text-[#6A0DAD] mt-1 break-all">Selected — save to upload</p>
+                                                                ) : hasAddressDocument ? (
+                                                                    <p className="text-xs text-green-700 mt-1">Document saved — not identity approval</p>
+                                                                ) : null }
+
 								<p className="text-sm text-gray-600">
 									PDF, JPG or PNG up to 5MB
 								</p>
 							</div>
 						</div>
-						<label className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 cursor-pointer">
-							{addressDocument?.name ?? (hasAddressDocument ? "Replace Document" : "Upload Document")}
+						<label className="px-4 py-2.5 border border-purple-200 text-[#6A0DAD] rounded-xl text-sm font-medium hover:bg-purple-50 cursor-pointer">
+							{addressDocument || hasAddressDocument ? "Replace Document" : "Upload Document"}
 							<input
 								type="file"
 								accept=".pdf,.jpg,.jpeg,.png"
-								onChange={(event) => setAddressDocument(event.target.files?.[0] ?? null)}
+								disabled={!isLoaded} onChange={(event) => selectFile(event, setAddressDocument, true)}
 								className="hidden"
 							/>
 						</label>
 					</div>
 				</div>
 
-				<div className="bg-white border border-gray-200 rounded-xl p-6">
+				<div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6">
 					<div className="flex items-center gap-4">
-						<div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
-							<Phone className="w-5 h-5 text-gray-600" />
+						<div className="w-10 h-10 bg-purple-50 rounded-2xl flex items-center justify-center">
+							<Phone className="w-5 h-5 text-[#6A0DAD]" />
 						</div>
-						<div className="flex-1">
+						<div className="flex-1 min-w-0">
 							<label htmlFor="freelancer-verification-phone" className="font-semibold">
 								Phone Number
 							</label>
@@ -182,7 +221,7 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 								value={phone}
 								onChange={(event) => setPhone(event.target.value)}
 								placeholder="+12025550123"
-								className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg"
+								className="mt-3 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 							/>
 							<p className="text-xs text-gray-500 mt-1">
 								Saved as contact information only; SMS verification is not available.
