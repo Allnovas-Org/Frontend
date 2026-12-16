@@ -49,7 +49,6 @@ const StepThree: React.FC<StepThreeProps> = ({
 
 			phase = "processing response";
 			storeEmail(normalizedEmail);
-			useSignupStore.getState().setBetaCode(response.beta_signup_code || "");
 			storeSignupResendCooldown(response.info.resend_after_seconds);
 			onCodeSent(response.info.resend_after_seconds);
 			onNext();

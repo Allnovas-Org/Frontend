@@ -1,201 +1,213 @@
-import React, { useState, useEffect, useRef } from "react";
-import qst from "../assets/question.png";
+import React, { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+    BadgeCheck,
+    Network,
+    ShieldCheck,
+    ArrowUpRight,
+    Sparkles
+} from "lucide-react";
+import "./workflow-modern.css";
+
+const benefits = [
+    {
+        title: "Verified Freelancers",
+        description: "Every talent is vetted and reviewed for quality assurance",
+        icon: BadgeCheck,
+        color: "#6A0DAD",
+    },
+    {
+        title: "Smart Matching",
+        description: "Instantly connect with freelancers tailored to your needs",
+        icon: Network,
+        color: "#F05658",
+    },
+    {
+        title: "Secure Payments",
+        description: "Only release funds when milestones are met",
+        icon: ShieldCheck,
+        color: "#6A0DAD",
+    },
+];
 
 const ElevateWorkflow = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef(null);
+    const [active, setActive] = useState(0);
+    const reduced = useReducedMotion();
+    const ActiveIcon = benefits[active].icon;
 
-  const benefits = [
-    {
-      title: 'Verified Freelancers',
-      description: 'Every talent is vetted and reviewed for quality assurance',
-      icon: '1',
-    },
-    {
-      title: 'Smart Matching',
-      description: 'Instantly connect with freelancers tailored to your needs',
-      icon: '2',
-    },
-    {
-      title: 'Secure Payments',
-      description: 'Only release funds when milestones are met',
-      icon: '3',
-    },
-  ];
+    return (
+        <section className="workflow-modern">
+            <div className="workflow-layout">
 
-  // Intersection Observer to trigger animations when section is in view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      {
-        threshold: 0.2, // Trigger when 20% of the section is visible
-      }
-    );
-
-    const section = sectionRef.current;
-    if (section) {
-      observer.observe(section);
-    }
-
-    return () => {
-      if (section) {
-        observer.unobserve(section);
-      }
-    };
-  }, []);
-
-  return (
-    <section ref={sectionRef} className="py-20 px-5 bg-white relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute top-10 right-10 w-72 h-72 bg-purple-200 rounded-full blur-3xl opacity-20 animate-pulse"></div>
-      <div className="absolute bottom-20 left-10 w-96 h-96 bg-red-100 rounded-full blur-3xl opacity-20 animate-pulse" style={{ animationDelay: '1s' }}></div>
-      
-      <div className="max-w-6xl mx-auto 2xl:px-[200px] relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left Side - Image with Bounce Animation */}
-          <div className="relative">
-            <div 
-              className={`relative transform transition-all duration-1000 ${
-                isVisible 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : 'opacity-0 translate-y-20 scale-95'
-              }`}
-            >
-              {/* Main Image Container with Floating Animation - Landscape Orientation */}
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl animate-float">
-                <img
-                  src={qst}
-                  alt="Question mark with stones"
-                  className="w-full h-[300px] md:h-[350px] object-cover transform hover:scale-105 transition-transform duration-700"
-                />
-                {/* Subtle overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-br from-gray-900/10 to-transparent"></div>
-              </div>
-
-              {/* Decorative animated circles */}
-              <div className="absolute -bottom-8 -right-8 w-40 h-40 bg-[#F05658]/20 rounded-full blur-3xl animate-pulse-slow"></div>
-              <div className="absolute -top-8 -left-8 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: '1s' }}></div>
-              
-              {/* Floating accent shapes */}
-              <div className="absolute top-1/4 -right-4 w-20 h-20 bg-[#F05658]/30 rounded-full blur-2xl animate-bounce-slow"></div>
-              <div className="absolute bottom-1/4 -left-4 w-16 h-16 bg-purple-400/30 rounded-full blur-2xl animate-bounce-slow" style={{ animationDelay: '0.5s' }}></div>
-            </div>
-          </div>
-
-          {/* Right Side - Content with Staggered Animations */}
-          <div>
-            {/* Title - Fade in from right */}
-            <h2 
-              className={`text-3xl md:text-4xl font-semibold text-gray-900 mb-4 leading-tight transform transition-all duration-1000 ${
-                isVisible 
-                  ? 'opacity-100 translate-x-0' 
-                  : 'opacity-0 translate-x-10'
-              }`}
-            >
-              Elevate Your Workflow with Allnovas.
-            </h2>
-
-            {/* Subtitle - Fade in from right with delay */}
-            <p 
-              className={`text-gray-600 text-lg mb-12 transform transition-all duration-1000 delay-200 ${
-                isVisible 
-                  ? 'opacity-100 translate-x-0' 
-                  : 'opacity-0 translate-x-10'
-              }`}
-            >
-              Here's how Allnovas can help you do what you do
-            </p>
-
-            {/* Benefits List - Staggered drop-in animation */}
-            <div className="space-y-4">
-              {benefits.map((benefit, index) => (
-                <div
-                  key={index}
-                  className={`flex items-start space-x-4 transform transition-all duration-700 ${
-                    isVisible 
-                      ? 'opacity-100 translate-y-0' 
-                      : 'opacity-0 -translate-y-10'
-                  }`}
-                  style={{ 
-                    transitionDelay: `${(index + 1) * 200}ms`,
-                  }}
+                <motion.div
+                    className="workflow-visual"
+                    initial={reduced ? false : {
+                        opacity: 0, scale: 0.92
+                    }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: reduced ? 0 : 0.9 }}
+                    style={{
+                        "--workflow-accent": benefits[active].color
+                    } as React.CSSProperties}
                 >
-                  {/* Icon Badge with Gradient */}
-                  <div className="shrink-0">
-                    <div className="w-6 h-6 mt-1 rounded-full bg-linear-to-b from-[#5e1e2a] via-[#C73E42] to-[#E55A5D] text-white flex items-center justify-center font-bold text-base shadow-md">
-                      {benefit.icon}
+                    <div className="workflow-grid" />
+                    <div className="workflow-light" />
+                    <div className="workflow-orbit workflow-orbit-one" />
+                    <div className="workflow-orbit workflow-orbit-two" />
+
+                    <svg
+                        className="workflow-connections"
+                        viewBox="0 0 500 500"
+                        aria-hidden="true"
+                    >
+                        {[
+                            "M250 250 C170 250 125 170 125 105",
+                            "M250 250 C330 250 380 170 380 105",
+                            "M250 250 C250 320 250 355 250 410"
+                        ].map((path, index) => (
+                            <g key={index}>
+                                <path
+                                    d={path}
+                                    fill="none"
+                                    stroke="#E8DDF0"
+                                    strokeWidth="2"
+                                />
+                                <path
+                                    d={path}
+                                    fill="none"
+                                    stroke={benefits[index].color}
+                                    strokeWidth={active === index ? 3 : 1}
+                                    className={
+                                        active === index
+                                            ? "workflow-energy"
+                                            : "workflow-inactive-line"
+                                    }
+                                />
+                            </g>
+                        ))}
+                    </svg>
+
+                    <div className="workflow-core">
+                        <div className="workflow-core-inner">
+                            <motion.div
+                                key={active}
+                                initial={reduced ? false : {
+                                    scale: 0.65,
+                                    opacity: 0,
+                                    rotate: -20
+                                }}
+                                animate={{
+                                    scale: 1,
+                                    opacity: 1,
+                                    rotate: 0
+                                }}
+                                transition={{
+                                    duration: reduced ? 0 : 0.45
+                                }}
+                            >
+                                <ActiveIcon size={68} strokeWidth={1.5} />
+                            </motion.div>
+                        </div>
+
+                        <div className="workflow-core-label">
+                            {benefits[active].title}
+                        </div>
                     </div>
-                  </div>
 
-                  {/* Content */}
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 mb-2">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      {benefit.description}
+                    {benefits.map((benefit, index) => {
+                        const Icon = benefit.icon;
+
+                        return (
+                            <button
+                                key={benefit.title}
+                                type="button"
+                                className={`workflow-node workflow-node-${index}
+                                    ${active === index ? "workflow-node-active" : ""}`}
+                                onClick={() => setActive(index)}
+                                aria-label={benefit.title}
+                                aria-pressed={active === index}
+                            >
+                                <Icon size={30} strokeWidth={1.7} />
+                            </button>
+                        );
+                    })}
+
+                    <div className="workflow-sparkle" aria-hidden="true">
+                        <Sparkles size={25} />
+                    </div>
+                </motion.div>
+
+                <motion.div
+                    className="workflow-content"
+                    initial={reduced ? false : {
+                        opacity: 0, x: 35
+                    }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: reduced ? 0 : 0.8 }}
+                >
+                    <h2>
+                        Elevate Your Workflow with{" "}
+                        <span>Allnovas.</span>
+                    </h2>
+
+                    <p className="workflow-subtitle">
+                        Here's how Allnovas can help you do what you do
                     </p>
-                  </div>
-                </div>
-              ))}
+
+                    <div className="workflow-benefits">
+                        {benefits.map((benefit, index) => {
+                            const Icon = benefit.icon;
+
+                            return (
+                                <motion.button
+                                    key={benefit.title}
+                                    type="button"
+                                    className={`workflow-benefit
+                                        ${active === index ? "workflow-benefit-active" : ""}`}
+                                    style={{
+                                        "--benefit-accent": benefit.color
+                                    } as React.CSSProperties}
+                                    onClick={() => setActive(index)}
+                                    onPointerEnter={event => {
+                                        if (event.pointerType === "mouse") {
+                                            setActive(index);
+                                        }
+                                    }}
+                                    aria-pressed={active === index}
+                                    initial={reduced ? false : {
+                                        opacity: 0, y: 20
+                                    }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{
+                                        duration: reduced ? 0 : 0.5,
+                                        delay: reduced ? 0 : index * 0.12
+                                    }}
+                                >
+                                    <div className="workflow-benefit-icon">
+                                        <Icon size={25} strokeWidth={1.8} />
+                                    </div>
+
+                                    <div className="workflow-benefit-text">
+                                        <h3>{benefit.title}</h3>
+                                        <p>{benefit.description}</p>
+                                    </div>
+
+                                    <ArrowUpRight
+                                        size={18}
+                                        className="workflow-arrow"
+                                        aria-hidden="true"
+                                    />
+                                </motion.button>
+                            );
+                        })}
+                    </div>
+                </motion.div>
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Custom CSS for animations */}
-      <style>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-20px);
-          }
-        }
-
-        @keyframes pulse-slow {
-          0%, 100% {
-            opacity: 0.2;
-            transform: scale(1);
-          }
-          50% {
-            opacity: 0.3;
-            transform: scale(1.1);
-          }
-        }
-
-        @keyframes bounce-slow {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-15px);
-          }
-        }
-
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-
-        .animate-pulse-slow {
-          animation: pulse-slow 4s ease-in-out infinite;
-        }
-
-        .animate-bounce-slow {
-          animation: bounce-slow 3s ease-in-out infinite;
-        }
-
-        .delay-200 {
-          transition-delay: 200ms;
-        }
-      `}</style>
-    </section>
-  );
+        </section>
+    );
 };
 
 export default ElevateWorkflow;

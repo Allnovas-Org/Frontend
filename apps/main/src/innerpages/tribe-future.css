@@ -1,0 +1,462 @@
+.tribe-section {
+    background: #fff;
+    padding: 100px 28px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.tribe-layout {
+    max-width: 1360px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: .95fr 1.05fr;
+    align-items: center;
+    gap: 65px;
+}
+
+.tribe-content {
+    position: relative;
+    z-index: 5;
+}
+
+.tribe-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border: 1px solid #6a0dad18;
+    border-radius: 100px;
+    color: #6a0dad;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: .07em;
+}
+
+.tribe-badge > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f05658;
+    box-shadow: 0 0 12px #f0565850;
+}
+
+.tribe-content h2 {
+    font-size: clamp(36px, 4vw, 62px);
+    line-height: 1.13;
+    font-weight: 750;
+    letter-spacing: -.045em;
+    color: #101010;
+    margin: 30px 0 24px;
+}
+
+.tribe-content h2 strong {
+    font-weight: inherit;
+    background: linear-gradient(110deg, #6a0dad, #f05658);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.tribe-content p {
+    color: #666;
+    font-size: 17px;
+    line-height: 1.9;
+    max-width: 530px;
+}
+
+.tribe-join {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 35px;
+    padding: 18px 30px;
+    border: none;
+    border-radius: 15px;
+    background: #f05658;
+    color: white;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 12px 28px #f0565825;
+    transition: transform .3s, box-shadow .3s;
+}
+
+.tribe-join:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 35px #f0565840;
+}
+
+.tribe-join span {
+    font-size: 23px;
+    transition: transform .3s;
+}
+
+.tribe-join:hover span {
+    transform: translate(3px, -3px);
+}
+
+.tribe-visual {
+    position: relative;
+    aspect-ratio: 1;
+    perspective: 1200px;
+    isolation: isolate;
+}
+
+.tribe-glow {
+    position: absolute;
+    inset: 8%;
+    background: radial-gradient(
+        ellipse,
+        #6a0dad15,
+        #f0565808 45%,
+        transparent 72%
+    );
+    filter: blur(30px);
+}
+
+.tribe-ring {
+    position: absolute;
+    inset: 9%;
+    border: 1px solid #6a0dad20;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.tribe-ring-one {
+    transform: rotateX(50deg) rotateZ(-30deg);
+    animation: tribe-ring-spin 30s linear infinite;
+}
+
+.tribe-ring-two {
+    inset: 4% 18%;
+    border-color: #f0565820;
+    transform: rotate(35deg);
+}
+
+.tribe-connections {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #a76cda;
+    stroke-width: 1.2;
+    stroke-opacity: .35;
+    stroke-dasharray: 6 10;
+    animation: tribe-network 18s linear infinite;
+}
+
+.tribe-image-frame {
+    position: absolute;
+    top: 22%;
+    left: 17%;
+    width: 66%;
+    height: 56%;
+    border-radius: 30px;
+    padding: 9px;
+    background: white;
+    border: 1px solid #6a0dad18;
+    box-shadow:
+        0 35px 65px #29143c20,
+        0 9px 0 #eee8f3;
+    z-index: 3;
+    animation: tribe-float 7s ease-in-out infinite;
+}
+
+.tribe-image-frame > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 22px;
+}
+
+.tribe-image-label {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+    background: #ffffffd9;
+    backdrop-filter: blur(16px);
+    border: 1px solid #ffffff90;
+    border-radius: 15px;
+    padding: 13px 18px;
+    color: #36104f;
+    font-weight: 700;
+}
+
+.tribe-image-label span {
+    color: #6a0dad;
+    margin-right: 8px;
+}
+
+.tribe-avatar {
+    position: absolute;
+    width: 15%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    padding: 5px;
+    background: white;
+    border: 1px solid #6a0dad25;
+    box-shadow: 0 15px 35px #34114e20;
+    z-index: 5;
+    animation: tribe-float 6s ease-in-out infinite;
+}
+
+.tribe-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.tribe-avatar > span {
+    position: absolute;
+    width: 14%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f05658;
+    border: 2px solid white;
+    right: 2%;
+    bottom: 5%;
+}
+
+.tribe-avatar-0 {
+    top: 10%;
+    left: 7%;
+}
+
+.tribe-avatar-1 {
+    top: 13%;
+    right: 6%;
+    animation-delay: -1.5s;
+}
+
+.tribe-avatar-2 {
+    bottom: 10%;
+    left: 12%;
+    animation-delay: -3s;
+}
+
+.tribe-avatar-3 {
+    bottom: 8%;
+    right: 12%;
+    animation-delay: -4.5s;
+}
+
+.tribe-chip {
+    position: absolute;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ffffffed;
+    backdrop-filter: blur(15px);
+    border: 1px solid #6a0dad15;
+    border-radius: 15px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #30183d;
+    box-shadow: 0 15px 35px #29143c12;
+    animation: tribe-float 7s ease-in-out infinite;
+}
+
+.tribe-chip span {
+    color: #6a0dad;
+    font-size: 20px;
+}
+
+.tribe-chip-one {
+    top: 3%;
+    left: 38%;
+}
+
+.tribe-chip-two {
+    top: 47%;
+    right: -2%;
+    animation-delay: -2s;
+}
+
+.tribe-chip-three {
+    bottom: 1%;
+    left: 40%;
+    animation-delay: -4s;
+}
+
+.tribe-chip-three span {
+    color: #f05658;
+}
+
+@keyframes tribe-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -13px; }
+}
+
+@keyframes tribe-network {
+    to { stroke-dashoffset: -160; }
+}
+
+@keyframes tribe-ring-spin {
+    from { transform: rotateX(50deg) rotateZ(0deg); }
+    to { transform: rotateX(50deg) rotateZ(360deg); }
+}
+
+@media (max-width: 900px) {
+    .tribe-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .tribe-content {
+        text-align: center;
+    }
+
+    .tribe-content p {
+        margin-inline: auto;
+    }
+
+    .tribe-visual {
+        width: 100%;
+        max-width: 600px;
+        margin: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .tribe-section {
+        padding: 65px 20px;
+    }
+
+    .tribe-chip {
+        padding: 7px 10px;
+        font-size: 11px;
+        gap: 5px;
+    }
+
+    .tribe-image-frame {
+        padding: 5px;
+        border-radius: 20px;
+    }
+
+    .tribe-image-frame > img {
+        border-radius: 15px;
+    }
+
+    .tribe-image-label {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tribe-section * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.tribe-section {
+    padding-block: 85px;
+}
+
+.tribe-join {
+    padding: 17px 34px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #f0565820;
+}
+
+.tribe-visual {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+}
+
+.tribe-image-frame {
+    top: 18%;
+    left: 18%;
+    width: 64%;
+    height: 64%;
+    border-radius: 45% 45% 28% 28%;
+    padding: 7px;
+    box-shadow:
+        0 40px 80px #6a0dad20,
+        0 12px 0 #eae2f0,
+        0 0 60px #6a0dad12;
+}
+
+.tribe-image-frame > img {
+    border-radius: inherit;
+    object-position: center;
+}
+
+.tribe-ring-one {
+    inset: 2%;
+    border: 2px solid #6a0dad25;
+    animation: tribe-ring-spin 18s linear infinite;
+}
+
+.tribe-ring-two {
+    inset: 5% 12%;
+    border: 2px solid #f0565825;
+    animation: tribe-second-orbit 22s linear infinite;
+}
+
+.tribe-avatar {
+    width: 13%;
+    padding: 4px;
+    box-shadow:
+        0 15px 35px #6a0dad25,
+        0 0 0 7px #6a0dad08;
+}
+
+.tribe-avatar-0 {
+    top: 8%;
+    left: 15%;
+}
+
+.tribe-avatar-1 {
+    top: 20%;
+    right: 2%;
+}
+
+.tribe-avatar-2 {
+    bottom: 20%;
+    left: 2%;
+}
+
+.tribe-avatar-3 {
+    bottom: 6%;
+    right: 18%;
+}
+
+.tribe-connections {
+    stroke-width: 2;
+    stroke-opacity: .45;
+    stroke-dasharray: 4 14;
+    animation: tribe-network 6s linear infinite;
+}
+
+.tribe-glow {
+    background: radial-gradient(
+        ellipse,
+        #6a0dad18,
+        #f0565808 50%,
+        transparent 75%
+    );
+}
+
+@keyframes tribe-second-orbit {
+    from {
+        transform: rotateY(55deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateY(55deg) rotateZ(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tribe-section * {
+        animation: none !important;
+    }
+}

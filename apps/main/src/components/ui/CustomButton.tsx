@@ -7,10 +7,12 @@ const CustomButton = ({
 	otherStyles = "",
 	reverseAnimate = false,
 	customStyles = false,
+        onClick = undefined as React.MouseEventHandler<HTMLButtonElement> | undefined,
 }) => {
 	return (
 		<motion.button
-			whileHover="hover"
+			onClick={onClick}
+                        whileHover="hover"
 			whileTap="hover"
 			className={`cursor-pointer ${
 				customStyles

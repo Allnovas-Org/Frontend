@@ -3,7 +3,8 @@ import logo from "../assets/allnova-logo-black.png";
 import user from "../assets/applicants/user.png";
 import { Drawer } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import { Bell } from "lucide-react";
+import { Bell, X, ArrowUpRight, Users, Layers3, GraduationCap, Info, Globe } from "lucide-react";
+import "./navbar-mobile.css";
 import SignupModal from "../pages/auth/SignupFlow/SignupModal";
 import SignInModal from "../pages/auth/SignInFlow/SignInModal";
 import { Link, useLocation } from "react-router-dom";
@@ -224,77 +225,126 @@ const Navbar = () => {
 				</nav>
 
 				{/* Mobile Navigation */}
-				<nav className="max-w-6xl w-full hidden max-md:flex items-center justify-between">
-					<button
-						onClick={toggleMobileNav}
-						className="text-3xl font-bold"
-						aria-label="Toggle mobile menu"
-						aria-expanded={openMobileNav}
-					>
-						<MenuIcon />
-					</button>
+<nav className="nova-mobile-nav max-w-6xl w-full hidden max-md:flex items-center justify-between">
+    <button
+        onClick={toggleMobileNav}
+        className="nova-mobile-menu-button"
+        aria-label="Open mobile menu"
+        aria-expanded={openMobileNav}
+    >
+        <MenuIcon />
+    </button>
 
-					<Link to="/">
-						<img src={logo} alt="AllNova Logo" className="w-[120px]" />
-					</Link>
+    <Link to="/">
+        <img src={logo} alt="Allnova Logo" className="nova-mobile-logo" />
+    </Link>
 
-					{isHomePage ? (
-						<button
-							onClick={openSignupModal}
-							className="bg-transparent text-primary px-[1.2rem] py-[0.45rem] rounded-md hover:text-primary/80 transition"
-						>
-							Join
-						</button>
-					) : (
-						<div className="w-[1.2rem]"></div>
-					)}
-				</nav>
+    {isHomePage ? (
+        <button
+            onClick={openSignupModal}
+            className="nova-mobile-join"
+        >
+            Join
+        </button>
+    ) : (
+        <div className="w-[1.2rem]" />
+    )}
+</nav>
 
-				{/* Mobile Drawer - only show on home page */}
-				{isHomePage && (
-					<Drawer anchor="left" open={openMobileNav} onClose={toggleMobileNav}>
-						<div className="w-64 p-4 flex flex-col justify-between h-full pb-8">
-							<ul className="flex flex-col space-y-6">
-								<button
-									onClick={() => handleNavClick("#home")}
-									className="w-4/5 mx-auto"
-								>
-									<img src={logo} alt="AllNova Logo" className="w-full" />
-								</button>
-								{headerLinks.map((link) => (
-									<li
-										key={link.title}
-										onClick={() => handleNavClick(link.url)}
-										className="text-black font-medium hover:text-gray-500 transition cursor-pointer"
-									>
-										{link.title}
-									</li>
-								))}
-							</ul>
-							<div className="flex flex-col gap-y-3">
-								<button
-									onClick={() => {
-										openSigninModal();
-										setOpenMobileNav(false);
-									}}
-									className="bg-transparent text-primary px-[1.2rem] py-[0.45rem] rounded-md hover:text-primary/80 transition border border-primary"
-								>
-									Sign in
-								</button>
-								<button
-									onClick={() => {
-										openSignupModal();
-										setOpenMobileNav(false);
-									}}
-									className="bg-primary text-white px-[1.2rem] py-[0.45rem] rounded-full hover:bg-primary/70 transition"
-								>
-									Join
-								</button>
-							</div>
-						</div>
-					</Drawer>
-				)}
-			</header>
+{isHomePage && (
+    <Drawer
+        anchor="left"
+        open={openMobileNav}
+        onClose={() => setOpenMobileNav(false)}
+        PaperProps={{ className: "nova-mobile-drawer-paper" }}
+    >
+        <div className="nova-mobile-drawer">
+            <div className="nova-drawer-header">
+                <Link to="/" onClick={() => {
+                    handleNavClick("#home");
+                    setOpenMobileNav(false);
+                }}>
+                    <img src={logo} alt="Allnova" />
+                </Link>
+
+                <button
+                    type="button"
+                    className="nova-drawer-close"
+                    aria-label="Close menu"
+                    onClick={() => setOpenMobileNav(false)}
+                >
+                    <X size={20} />
+                </button>
+            </div>
+
+            <div className="nova-drawer-content">
+                <p className="nova-drawer-label">EXPLORE ALLNOVA</p>
+
+                {headerLinks.map((link, index) => {
+                    const Icon = [Users, Layers3, GraduationCap, Info, Globe][index];
+
+                    const content = (
+                        <>
+                            <span className="nova-drawer-icon">
+                                <Icon size={20} strokeWidth={1.7} />
+                            </span>
+                            <span className="nova-drawer-link-title">{link.title}</span>
+                            <ArrowUpRight size={16} className="nova-drawer-arrow" />
+                        </>
+                    );
+
+                    return link.type === "route" ? (
+                        <Link
+                            key={link.title}
+                            to={link.url}
+                            className="nova-drawer-link"
+                            onClick={() => setOpenMobileNav(false)}
+                        >
+                            {content}
+                        </Link>
+                    ) : (
+                        <button
+                            key={link.title}
+                            type="button"
+                            className="nova-drawer-link"
+                            onClick={() => handleNavClick(link.url)}
+                        >
+                            {content}
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div className="nova-drawer-bottom">
+                <div className="nova-drawer-message">
+                    <strong>Your vision. Our niche.</strong>
+                    <p>Connect, create and grow together.</p>
+                </div>
+
+                <button
+                    className="nova-drawer-signin"
+                    onClick={() => {
+                        setOpenMobileNav(false);
+                        openSigninModal();
+                    }}
+                >
+                    Sign In
+                </button>
+
+                <button
+                    className="nova-drawer-join"
+                    onClick={() => {
+                        setOpenMobileNav(false);
+                        openSignupModal();
+                    }}
+                >
+                    Join Allnova
+                </button>
+            </div>
+        </div>
+    </Drawer>
+)}
+</header>
 
 			{/* Signup Modal */}
 			<SignupModal

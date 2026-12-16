@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import { useUIStore } from "../../store/useUIStore";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, SlidersHorizontal, ChevronDown } from "lucide-react";
@@ -38,13 +40,22 @@ const FindJobs: React.FC = () => {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showApplicationPanel, setShowApplicationPanel] = useState(false);
-  const [searchText, setSearchText] = useState("");
-  const [search, setSearch] = useState("");
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get("search") || "";
+  const [searchText, setSearchText] = useState(initialSearch);
+  const [search, setSearch] = useState(initialSearch);
+
+  useEffect(() => {
+    setSearchText(initialSearch);
+    setSearch(initialSearch);
+    setCurrentPage(1);
+  }, [initialSearch]);
   const [sortOption, setSortOption] = useState("Most Recent");
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
   const [filters, setFilters] = useState<Filters>({});
   const userId = useAuthStore((state) => state.user?.id);
+  const openSigninModal = useUIStore((state) => state.openSigninModal);
 
   const savedJobsContext = useContext(SavedJobsContext);
   if (!savedJobsContext) {
@@ -117,6 +128,31 @@ const FindJobs: React.FC = () => {
     if (diffDays <= 0) return "Posted today";
     if (diffDays === 1) return "Posted 1 day ago";
     return `Posted ${diffDays} days ago`;
+  }
+
+  if (!userId) {
+    return (
+      <div className="min-h-[65vh] flex flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-3xl font-semibold text-[#0F0F0F]">
+          Discover opportunities on Allnova
+        </h1>
+        {searchText && (
+          <p className="mt-4 text-gray-600">
+            Your search: {searchText}
+          </p>
+        )}
+        <p className="mt-3 text-gray-500">
+          Sign in to explore available jobs and apply.
+        </p>
+        <button
+          type="button"
+          onClick={openSigninModal}
+          className="mt-6 px-8 py-3 rounded-full bg-[#F05658] text-white font-medium"
+        >
+          Sign In
+        </button>
+      </div>
+    );
   }
 
   return (
