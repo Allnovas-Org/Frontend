@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { DashboardLayout } from './layout/DashboardLayout.tsx'
 import { PublicLayout } from './layout/PublicLayout.tsx'
+import { TutorLayout } from './tutor/TutorLayout'
+import { TutorRouteGuard } from './tutor/TutorRouteGuard'
 
 export const appRouter = createBrowserRouter([
   {
@@ -201,6 +203,137 @@ export const appRouter = createBrowserRouter([
         lazy: async () => ({
           Component: (await import('./pages/dashboard/settings/index.tsx'))
             .SettingsPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: '/tutor',
+    element: <TutorRouteGuard><TutorLayout /></TutorRouteGuard>,
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      {
+        path: 'onboarding',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorOnboardingPage,
+        }),
+      },
+      {
+        path: 'dashboard',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorDashboardPage,
+        }),
+      },
+      {
+        path: 'courses',
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('./tutor/TutorPages')).TutorCoursesPage,
+            }),
+          },
+          {
+            path: 'new',
+            lazy: async () => ({
+              Component: (await import('./tutor/CourseBuilderPage')).CourseBuilderPage,
+            }),
+          },
+          {
+            path: ':courseId/edit',
+            lazy: async () => ({
+              Component: (await import('./tutor/CourseBuilderPage')).CourseBuilderPage,
+            }),
+          },
+        ],
+      },
+      {
+        path: 'paths',
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('./tutor/TutorPages')).TutorLearningPathsPage,
+            }),
+          },
+          {
+            path: 'new',
+            lazy: async () => ({
+              Component: (await import('./tutor/LearningPathBuilderPage')).LearningPathBuilderPage,
+            }),
+          },
+        ],
+      },
+      {
+        path: 'students',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorStudentsPage,
+        }),
+      },
+      {
+        path: 'assessments',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorAssessmentsPage,
+        }),
+      },
+      {
+        path: 'submissions',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSubmissionsPage,
+        }),
+      },
+      {
+        path: 'submissions/:submissionId',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSubmissionDetailPage,
+        }),
+      },
+      {
+        path: 'messages',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorMessagesPage,
+        }),
+      },
+      {
+        path: 'community',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorCommunityPage,
+        }),
+      },
+      {
+        path: 'reviews',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorReviewsPage,
+        }),
+      },
+      {
+        path: 'earnings',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorEarningsPage,
+        }),
+      },
+      {
+        path: 'withdrawals',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorWithdrawalsPage,
+        }),
+      },
+      {
+        path: 'profile',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorProfilePage,
+        }),
+      },
+      {
+        path: 'settings',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSettingsPage,
+        }),
+      },
+      {
+        path: '*',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorNotFoundPage,
         }),
       },
     ],

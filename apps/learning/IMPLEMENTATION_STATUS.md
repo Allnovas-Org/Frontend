@@ -1,87 +1,37 @@
 # Allnova Learning implementation status
 
-## Completed screens
+## Tutor experience added
 
-- Public landing, paths/courses marketing, features, how it works, and about pages (existing).
-- Sign in, sign up, password recovery, email sent, and create password screens (existing).
-- Learner dashboard overview with progress, projects, events, and recommendations (existing).
-- Course detail and curriculum with module accordions, instructor/review tabs, bookmark action, and enrollment preview.
-- Career learning view with expandable modules, lesson selection, preview player state, resources, and project submission form.
-- Saved courses with empty state and cross-route save/remove behavior.
-- Community feed, trending, opportunities, showcase, saved posts, events, and mentorship routes.
-- Mentorship directory with search, topic filters, and a request form.
-- Internship overview and all-opportunities view with search and role filters.
-- Learner profile with profile/skill editing, projects, progress, and showcase link.
-- Messaging with All/Unread/Pinned/Archived views, conversation search, pin/archive controls, compose flow, and local message sending.
-- Earnings overview, transaction view, payout setup, and local payout-method preview.
-- Settings sections for Account, Profile, Notifications, Security, Payment & Billing, Preferences, and Help & Support.
-- Responsive dashboard navigation, mobile menu, header search routing, and accessible focus states.
+- Signup now begins with a required Student/Tutor role choice and validates matching passwords. Tutor signup leads to a frontend onboarding preview; Student signup retains the existing dashboard flow.
+- Tutor routes are isolated under `/tutor/*` behind a frontend-only role guard. The selected role is held in React memory and is cleared on sign out; it is not authentication or authorization.
+- Added a Tutor dashboard shell with responsive navigation and dedicated dashboard, courses, learning paths, students, assessments, submissions/grading preview, messages, community, reviews, earnings, withdrawals, profile, settings, and onboarding screens.
+- Added a seven-step course builder and nine-step learning-path builder, including editable local draft fields, curriculum/stage controls, readiness previews, and path-name prefill from the Manage path action.
+- Assessment questions can be added, edited, selected for correct answer, and removed in local draft state. Course and path thumbnails validate image type and a 5 MB maximum; lesson media selections are local only.
 
-## Partially completed screens
+## Existing Student experience
 
-- Dashboard activity and community lists use the app's existing demo content; real learner-specific data requires APIs.
-- Course curriculum, lesson media, projects, and course enrollment use frontend preview content. The video control is a preview state until lesson media URLs are provided.
-- Internship, mentorship, message, earning, profile, and community data are local demonstration content and are not persisted to a backend.
-- Preferences currently preview theme selection; app-wide dark theme support is not implemented.
-- Account/security controls validate the frontend forms but do not change credentials, sessions, or account state.
+- Existing Student dashboard, learning, course, community, mentorship-directory, internships, messaging, profile, earnings, and settings routes remain in place.
+- Existing learner data and interactions remain frontend previews and are not persisted to a backend.
 
-## Remaining screens and work
+## Routes
 
-- Tutor dashboard, tutor course management, and tutor analytics: no tutor routes or role-specific surfaces were present in `apps/learning` during this pass.
-- Full career-path authoring and learner-specific roadmap data.
-- Real course catalogue, enrollment/checkout, lesson media, project storage/review, and certificate integrations.
-- Real-time messaging, notifications, mentorship scheduling, internship applications, earnings ledger, and payout processing.
-- Persistence and API-backed profile/settings updates.
-- The standalone documentation/code-snippet reference was not mapped to an existing Learning route.
+Tutor routes include `/tutor/dashboard`, `/tutor/courses`, `/tutor/courses/new`, `/tutor/courses/:courseId/edit`, `/tutor/paths`, `/tutor/paths/new`, `/tutor/students`, `/tutor/assessments`, `/tutor/submissions`, `/tutor/submissions/:submissionId`, `/tutor/messages`, `/tutor/community`, `/tutor/reviews`, `/tutor/earnings`, `/tutor/withdrawals`, `/tutor/profile`, `/tutor/settings`, and `/tutor/onboarding`.
 
-## New components and shared modules
+## Preview-only boundaries and backend requirements
 
-- `src/shared/data/learningCatalog.ts` — isolated course preview data shared by course and bookmark pages.
-- `src/shared/context/SavedCoursesContext.tsx`, `src/shared/context/savedCoursesContext.ts`, `src/shared/hooks/useSavedCourses.ts` — in-session saved-course state.
-- Responsive mobile dashboard menu and revised shell behavior in the shared dashboard layout, sidebar, and navbar.
-- Reusable settings card, field, save button, and toggle primitives in the settings page.
-- `src/pages/dashboard/internship/all/index.tsx` now implements the pre-existing all-listings screen.
-
-## Modified components and pages
-
-- Dashboard layout, navigation, search, sidebar, and global focus/font rules.
-- Dashboard course, career map, bookmark, community mentorship, internship overview/all listings, message, profile, and settings pages.
-- Internship preview catalogue and dashboard route registration.
-- Community index redirects to its implemented feed instead of showing a placeholder.
-
-## Design references
-
-- The supplied image previews were available in the request and reviewed. No image file was inaccessible.
-- The code-snippet/documentation card has no corresponding Learning route identified and remains unimplemented as a standalone screen.
-
-## Backend integration requirements
-
-- Authentication/session context and authorization; current dashboard identity remains a frontend placeholder.
-- Courses, modules, lessons, media URLs, enrollment, payments, certificates, and project upload/review.
-- User profile and settings persistence, account deletion, password updates, two-factor authentication, and session revocation.
-- Notification preferences and delivery.
-- Community feed/posts/reactions/saved items, events, mentorship profiles and booking, and internship listings/applications.
-- Messaging delivery/read status/attachments and earnings ledger/payout verification.
-
-No new API endpoints were invented. Existing authentication and API integrations were not replaced.
-
-## Known issues
-
-- Learner-facing preview data and controls are not substitutes for backend persistence or payment processing.
-- Browser UI automation could not reach the local Vite server from the integrated browser; local HTTP response, TypeScript build, and lint are used for validation.
-- `npm ci` reported 3 dependency advisories (1 moderate, 1 high, 1 critical); dependency versions were not changed as part of this UI task.
+- There are no connected authentication, session, role authorization, or Tutor APIs. Reloading clears the selected signup role; backend session/role checks are required before treating Tutor routes as protected.
+- Course/path publishing, resource uploads, messaging, reviews, grading, student records, earnings, withdrawals, and payout actions do not contact services or persist data. File selections do not upload file contents.
+- Production integration requires documented authentication and authorization contracts, Tutor/course/path APIs, media storage, assessment/grading, messaging/notifications, and payment/payout services. No API endpoints were invented.
+- Mentorship management and live-session scheduling are not implemented; the available designs did not make their expected scope clear. A number of supplied Community screenshots could not be visually rendered in the available image viewer, so not all designs could be reviewed.
 
 ## Build and testing
 
-- `cd apps/learning && npm run build` — passed after all changes, including mentorship and route updates.
-- `cd apps/learning && npm run lint` — passed after all changes, including mentorship and route updates.
-- The repository-level workspace build/lint commands were also attempted initially; they ran into dependency/setup and pre-existing `apps/main` validation errors. No files outside `apps/learning` were changed, and app-scoped commands above are the final validation.
-- Automated test script: none is defined in `apps/learning/package.json`.
-- Local smoke check: `curl --max-time 3 -sS -I http://127.0.0.1:5173/dashboard` — returned HTTP 200. Integrated browser navigation was blocked by the local networking boundary.
+- `npm run build --workspace=apps/learning` — passed.
+- `npm run lint --workspace=apps/learning` — passed.
+- `apps/learning/package.json` defines no automated test script.
+- `git diff --check` — passed.
+- Browser smoke tests were attempted, but the integrated browser could not connect to the local Vite server, and the server was no longer reachable on `127.0.0.1:5173`; signup, navigation, and mobile behavior were not browser-verified.
 
-## Recommended next steps
+## Scope
 
-1. Connect the existing preview screens to documented Learning APIs without changing the route or auth contracts.
-2. Provide tutor role requirements and route designs before adding tutor-specific screens.
-3. Add app-wide theme persistence and appropriate dark-theme surfaces if that preference is in scope.
-4. Add focused component tests for settings validation, saved courses, and messaging once the app's test tooling is selected.
+Changes are limited to `apps/learning`. No commit, push, merge, or deployment was performed.
