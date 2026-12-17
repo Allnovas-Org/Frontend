@@ -14,10 +14,9 @@ test("work history sidebar displays selected genuine-data filters", () => {
   assert.match(html, /USD proposals only/);
 });
 
-test("empty work history distinguishes no matches and retains the search controls", () => {
+test("empty work history distinguishes no matches and offers a filter reset", () => {
   const html = renderToStaticMarkup(<MemoryRouter><WorkHistoryEmpty filters={{ search: "Morgan" }} onChange={() => {}} /></MemoryRouter>);
   assert.match(html, /No work history matches your filters/);
-  assert.match(html, /value="Morgan"/);
-  assert.match(html, /More Filters/);
+  assert.match(html, /Reset filters/);
   assert.doesNotMatch(html, /disabled=""/);
 });
