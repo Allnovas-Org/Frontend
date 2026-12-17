@@ -1,12 +1,12 @@
 import React from "react";
 import {
+    ArrowUpRight,
+    Heart,
     Star,
-    ArrowForward,
-    Favorite,
-    FavoriteBorder,
-} from "@mui/icons-material";
-import { IconButton } from "@mui/material";
+    UserRound,
+} from "lucide-react";
 import SecureAvatar from "./SecureAvatar";
+import "./freelancer-premium.css";
 
 interface FreelancerCardProps {
     id: string;
@@ -39,114 +39,111 @@ const FreelancerCard: React.FC<FreelancerCardProps> = ({
     onToggleSave,
     onSeeMore,
 }) => {
-
     const rateLabel =
         hourlyRate != null && Number.isFinite(hourlyRate)
-            ? `${currency || ""} ${hourlyRate.toFixed(2)}/hr`.trim()
-            : "Rate not specified";
+            ? `${currency || ""} ${hourlyRate.toFixed(2)}`.trim()
+            : null;
+
+    const hasRating =
+        rating != null && Number.isFinite(rating);
 
     return (
-        <div className="bg-white rounded-xl p-5 border border-gray-200 hover:shadow-md transition-all cursor-pointer group relative">
+        <article className="nova-talent-card">
+            <div className="nova-talent-card-banner" aria-hidden="true">
+                <div className="nova-talent-banner-ring" />
+                <div className="nova-talent-banner-ring second" />
+                <div className="nova-talent-banner-sphere" />
+            </div>
+
             {onToggleSave && (
-                <IconButton
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleSave(id);
-                    }}
-                    className="absolute top-3 right-3"
-                    size="small"
-                    disabled={saving}
-                    aria-label={isSaved ? "Remove saved talent" : "Save talent"}
-                    sx={{
-                        color: isSaved ? "#ef4444" : "#d1d5db",
-                        "&:hover": {
-                            backgroundColor: isSaved
-                                ? "#fee2e2"
-                                : "#f3f4f6",
-                        },
-                    }}
-                >
-                    {isSaved ? (
-                        <Favorite sx={{ fontSize: 20 }} />
-                    ) : (
-                        <FavoriteBorder sx={{ fontSize: 20 }} />
-                    )}
-                </IconButton>
-            )}
-
-            <div className="flex items-start gap-3 mb-4">
-               <SecureAvatar
-    name={name}
-    endpoint={
-        profileImage
-            ? `/freelance/talents/${id}/photo/`
-            : null
-    }
-    size={48}
-/>
-
-                <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">
-                        {name}
-                    </h3>
-                    <p className="text-sm text-gray-600">
-                        {title}
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex items-center gap-1 mb-4">
-                {rating != null ? (
-                    <>
-                        <Star
-                            sx={{
-                                fontSize: 16,
-                                color: "#fbbf24",
-                            }}
-                        />
-                        <span className="text-sm font-medium">
-                            {rating}/5
-                            {jobCount != null
-                                ? ` (${jobCount} jobs)`
-                                : ""}
-                        </span>
-                    </>
-                ) : (
-                    <span className="text-sm text-gray-500">
-                        Rating unavailable
-                    </span>
-                )}
-            </div>
-
-            <div className="flex flex-wrap gap-2 mb-4">
-                {skills.slice(0, 4).map((skill, index) => (
-                    <span
-                        key={index}
-                        className="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded-full"
-                    >
-                        {skill}
-                    </span>
-                ))}
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                <span className="text-lg font-semibold">
-                    {rateLabel}
-                </span>
-
                 <button
                     type="button"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        onSeeMore?.(id);
+                    className={`nova-talent-save ${isSaved ? "is-saved" : ""}`}
+                    disabled={saving}
+                    aria-pressed={isSaved}
+                    aria-label={isSaved ? "Remove saved talent" : "Save talent"}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onToggleSave(id);
                     }}
-                    className="text-red-500 font-medium flex items-center gap-1 hover:gap-2 transition-all"
                 >
-                    See more
-                    <ArrowForward sx={{ fontSize: 16 }} />
+                    <Heart size={19} fill={isSaved ? "currentColor" : "none"} />
                 </button>
+            )}
+
+            <div className="nova-talent-card-body">
+                <div className="nova-talent-avatar">
+                    <SecureAvatar
+                        name={name}
+                        endpoint={
+                            profileImage
+                                ? `/freelance/talents/${encodeURIComponent(id)}/photo/`
+                                : null
+                        }
+                        size={76}
+                    />
+                </div>
+
+                <div className="nova-talent-identity">
+                    <h3>{name}</h3>
+                    <p>{title || "Professional title not specified"}</p>
+                </div>
+
+                <div className="nova-talent-rating">
+                    {hasRating ? (
+                        <>
+                            <Star size={15} fill="#eab308" color="#eab308" />
+                            <span>
+                                {rating}/5
+                                {jobCount != null && Number.isFinite(jobCount)
+                                    ? ` (${jobCount} jobs)`
+                                    : ""}
+                            </span>
+                        </>
+                    ) : (
+                        <>
+                            <UserRound size={15} />
+                            <span>Rating unavailable</span>
+                        </>
+                    )}
+                </div>
+
+                <div className="nova-talent-skills">
+                    {skills.slice(0, 4).map((skill, index) => (
+                        <span key={index}>{skill}</span>
+                    ))}
+                    {skills.length > 4 && (
+                        <span>+{skills.length - 4}</span>
+                    )}
+                </div>
+
+                <div className="nova-talent-card-footer">
+                    <div className="nova-talent-rate">
+                        <span className="nova-talent-rate-label">
+                            Hourly rate
+                        </span>
+                        <strong>
+                            {rateLabel || "Not specified"}
+                            {rateLabel && <small>/hr</small>}
+                        </strong>
+                    </div>
+
+                    {onSeeMore && (
+                        <button
+                            type="button"
+                            className="nova-talent-profile-button"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onSeeMore(id);
+                            }}
+                        >
+                            View Profile
+                            <ArrowUpRight size={16} />
+                        </button>
+                    )}
+                </div>
             </div>
-        </div>
+        </article>
     );
 };
 
