@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Check } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Check, ChevronDown } from "lucide-react";
 
 interface Option {
   label: string;
@@ -15,21 +15,36 @@ interface Props {
 
 const Dropdown = ({ label, options, value, onChange }: Props) => {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
 
   return (
-    <div className='relative w-full'>
+    <div ref={root} className='nova-project-dropdown relative w-full'>
       <button
-        onClick={() => setOpen(!open)}
-        className='w-full rounded-lg border border-input px-4 py-2 text-left text-sm bg-white'
+        type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className='nova-project-dropdown-trigger'
       >
-        {label}
+        <span>{label}</span><ChevronDown size={16} />
       </button>
 
       {open && (
-        <div className='absolute z-10 mt-2 w-full rounded-lg border border-input bg-white shadow'>
+        <div className='nova-project-dropdown-panel absolute z-20 mt-2 w-full bg-white'>
           {options.map((option) => (
             <button
-              key={option.value}
+              key={option.value} type="button" aria-pressed={value === option.value}
               onClick={() => {
                 onChange(option.value);
                 setOpen(false);

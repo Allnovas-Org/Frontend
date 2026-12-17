@@ -16,7 +16,7 @@ const EmptyState = ({
   icon,
 }: EmptyStateProps) => {
   return (
-    <div className='flex min-h-[60vh] flex-col items-center justify-center px-4 text-center'>
+    <div className='nova-project-empty flex flex-col items-center justify-center px-4 text-center'>
       {/* Icon */}
       {icon && (
         <div className='mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100'>
