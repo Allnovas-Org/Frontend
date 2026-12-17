@@ -1,4 +1,7 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { Heart, ArrowRight, ArrowLeft, Bookmark, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import "./saved-jobs-premium.css";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { SavedJobsContext } from "../../store/SavedJobsContext";
@@ -6,10 +9,6 @@ import { getSavedJobs } from "../../services/jobs.service";
 import { getApiErrorMessage } from "../../utils/apiError";
 import JobCard from "./JobCard";
 import Pagination from "../../components/Pagination";
-import {
-  BackArrowIcon,
-  FrontArrowIcon,
-} from "../../assets/applicants/customIcons";
 import { toMarketplaceJob } from "./jobPresentation";
 import { useAuthStore } from "../../store/useAuthStore";
 import JobSidebar from "./JobSidebar";
@@ -20,6 +19,7 @@ const PAGE_SIZE = 16;
 
 const SavedJobs: React.FC = () => {
   const [page, setPage] = useState(1);
+  const reducedMotion = useReducedMotion();
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [showApplication, setShowApplication] = useState(false);
   const userId = useAuthStore((state) => state.user?.id);
@@ -45,81 +45,159 @@ const SavedJobs: React.FC = () => {
     ? getApiErrorMessage(query.error, "Could not load your saved jobs.")
     : saveError;
 
+  useEffect(() => {
+    if (query.isSuccess && page > Math.max(1, totalPages)) {
+      setPage(Math.max(1, totalPages));
+    }
+  }, [query.isSuccess, page, totalPages]);
+
+  if (showApplication && currentJob) {
+    return (
+      <div className="max-w-5xl mx-auto py-8 px-4">
+        <JobApplicationPanel
+          key={`${userId}:${currentJob.id}`}
+          job={currentJob}
+          onClose={() => setShowApplication(false)}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className='max-w-5xl mx-auto py-8 px-4'>
-      {showApplication && currentJob ? <JobApplicationPanel key={`${userId}:${currentJob.id}`} job={currentJob} onClose={() => setShowApplication(false)} /> : <>
-      <button
-        className='flex items-center gap-2 text-primary font-medium text-sm mb-9 focus:outline-none'
-        onClick={() => navigate("/applicants")}
-        type='button'
-      >
-        <BackArrowIcon className='w-6 h-6' />
-        <span>Return to find jobs</span>
+    <main className="nova-saved-page">
+      <button type="button" className="nova-saved-back"
+        onClick={() => navigate("/applicants")}>
+        <ArrowLeft size={17} /> Return to find jobs
       </button>
-      <h1 className='text-2xl font-bold text-heading mb-6'>Saved jobs</h1>
+
+      <section className="nova-saved-hero">
+        <div className="nova-saved-art" aria-hidden="true">
+          <div className="nova-saved-orbit" />
+          <div className="nova-saved-orbit orbit-two" />
+          <div className="nova-saved-glass glass-back">
+            <Bookmark />
+          </div>
+          <div className="nova-saved-glass glass-front">
+            <span /><span />
+            <Heart className="nova-saved-heart" />
+          </div>
+          <div className="nova-saved-sphere" />
+          <Sparkles className="nova-saved-sparkle" />
+        </div>
+
+        <div className="nova-saved-hero-copy">
+          <span className="nova-saved-eyebrow">
+            YOUR NEXT OPPORTUNITY
+          </span>
+          <h1>Saved Jobs<span>.</span></h1>
+          <p>Keep the opportunities that matter to you.
+            Come back whenever you are ready to apply.</p>
+        </div>
+      </section>
+
+      <div className="nova-saved-toolbar">
+        <div>
+          <h2>Your collection</h2>
+          <p>Opportunities worth coming back to.</p>
+        </div>
+        {query.isSuccess && (
+          <div className="nova-saved-count" aria-live="polite">
+            <Heart size={16} />
+            {query.data.count} saved {query.data.count === 1 ? "job" : "jobs"}
+          </div>
+        )}
+      </div>
+
       {error && (
-        <div className='mb-5 text-sm text-red-600' role='alert'>
+        <div className="nova-saved-error" role="alert">
           {error}
           {query.isError && (
-            <button
-              className='ml-2 underline'
-              onClick={() => void query.refetch()}
-              type='button'
-            >
+            <button type="button"
+              onClick={() => void query.refetch()}>
               Try again
             </button>
           )}
         </div>
       )}
-      {query.isLoading ? (
-        <p className='py-12 text-center text-gray-500' role='status'>
-          Loading saved jobs…
-        </p>
-      ) : query.isError ? (
-        <p className='py-12 text-center text-gray-500'>Saved jobs could not be loaded.</p>
-      ) : savedJobs.length === 0 ? (
-        <div className='flex flex-col items-center justify-center min-h-[50vh]'>
-          <div className='flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4'>
-            <img
-              src='/images/applicants/notefavorite.svg'
-              alt=''
-              className='w-8 h-8'
-            />
+
+      {!userId ? (
+        <p role="alert">Sign in to view your saved jobs.</p>
+      ) : query.isLoading ? (
+        <div role="status" className="nova-saved-loading">
+          <span>Loading saved jobs...</span>
+          <div className="nova-saved-grid">
+            {[0, 1, 2].map(i => (
+              <div key={i} className="nova-saved-skeleton" />
+            ))}
           </div>
-          <p className='text-lg font-semibold text-gray-dark mb-4 text-center'>
-            Save jobs you’re interested in and return to them here.
-          </p>
-          <button
-            className='flex items-center gap-2 bg-primary text-white px-5 py-2 rounded-lg font-semibold shadow hover:bg-primary-dark transition mt-2'
-            onClick={() => navigate("/applicants")}
-            type='button'
-          >
-            <span className='font-medium'>Browse openings</span>
-            <FrontArrowIcon className='w-5 h-5' />
+        </div>
+      ) : query.isError ? (
+        <div className="nova-saved-empty">
+          <p>Saved jobs could not be loaded.</p>
+        </div>
+      ) : savedJobs.length === 0 ? (
+        <div className="nova-saved-empty">
+          <div className="nova-saved-empty-art" aria-hidden="true">
+            <div className="nova-saved-empty-ring" />
+            <div className="nova-saved-empty-tile">
+              <Heart size={46} strokeWidth={1.4} />
+            </div>
+            <Sparkles className="nova-saved-empty-sparkle" />
+          </div>
+          <h2>Great opportunities are worth saving.</h2>
+          <p>Save jobs you are interested in and return
+            to them here whenever you need them.</p>
+          <button type="button" className="nova-saved-browse"
+            onClick={() => navigate("/applicants")}>
+            Browse openings <ArrowRight size={18} />
           </button>
         </div>
       ) : (
         <>
-          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-            {savedJobs.map(({ job }) => {
-              const displayJob = toMarketplaceJob({ ...job, has_saved: true });
-              return <div key={job.id} onClick={() => setSelectedJob(displayJob)} className='cursor-pointer'>
-                <JobCard job={displayJob} />
-              </div>;
-            })}
+          <div className="nova-saved-grid">
+            <AnimatePresence initial={false}>
+              {savedJobs.map(({ job }, index) => {
+                const displayJob = toMarketplaceJob({
+                  ...job, has_saved: true
+                });
+                return (
+                  <motion.div
+                    key={job.id}
+                    layout={!reducedMotion}
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.25, delay: reducedMotion ? 0 : Math.min(index * 0.04, 0.2) }}
+                    className="nova-saved-card-wrapper"
+                    onClick={() => setSelectedJob(displayJob)}
+                  >
+                    <JobCard job={displayJob} />
+                    <button type="button"
+                      className="nova-saved-accessible-open"
+                      onClick={event => {
+                        event.stopPropagation();
+                        setSelectedJob(displayJob);
+                      }}>
+                      View {displayJob.position}
+                    </button>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
           {totalPages > 1 && (
-            <Pagination
-              current={page}
-              total={totalPages}
-              onPageChange={setPage}
-            />
+            <Pagination current={page}
+              total={totalPages} onPageChange={setPage} />
           )}
         </>
       )}
-      {currentJob && <JobSidebar job={currentJob} open onClose={() => setSelectedJob(null)} onApplyNow={() => setShowApplication(true)} />}
-      </>}
-    </div>
+
+      {currentJob && (
+        <JobSidebar job={currentJob} open
+          onClose={() => setSelectedJob(null)}
+          onApplyNow={() => setShowApplication(true)} />
+      )}
+    </main>
   );
 };
 
