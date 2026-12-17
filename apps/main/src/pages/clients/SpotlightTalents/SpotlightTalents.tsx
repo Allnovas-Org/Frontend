@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Search, Favorite } from "@mui/icons-material";
+import { Search } from "@mui/icons-material";
+import { UsersRound, Sparkles, Heart, ArrowUpRight, Search as SearchIcon } from "lucide-react";
+import "./talents-premium.css";
 import {
     InputAdornment,
     TextField,
     Pagination,
-    CircularProgress,
+    MenuItem,
+    Select,
+    FormControl,
 } from "@mui/material";
 import FreelancerCard from "../../../components/FreelancerCard";
 import FreelancerInformationOverlay from "./modals/FreelancerInformationOverlay";
@@ -56,94 +60,155 @@ const SpotlightTalents = () => {
     }, [searchQuery]);
 
     return (
-        <div className="min-h-screen bg-white">
-            <div className="max-w-7xl mx-auto px-4 py-8 mb-4">
+        <div className="nova-talents-page min-h-screen">
+            <div className="nova-talents-container">
 
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-                    <div className="text-sm text-gray-600">
-                        All freelancers
-                    </div>
 
-                    <div className="flex flex-wrap gap-3 mb-6">
-                        <select aria-label="Filter talents by category" disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setCurrentPage(1); }} className="border border-gray-200 rounded-lg px-4 py-2 text-sm"><option value="">All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-                        {category && <select aria-label="Filter talents by subcategory" value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setCurrentPage(1); }} className="border border-gray-200 rounded-lg px-4 py-2 text-sm"><option value="">All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
-                        {taxonomy.isPending && <span role="status" className="text-sm text-gray-500">Loading categories...</span>}
-                        {taxonomy.isError && <span role="alert" className="text-sm text-red-600">Could not load categories. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></span>}
-                    </div>
+<section className="nova-talents-hero">
+    <div className="nova-talents-hero-content">
+        <span className="nova-talents-eyebrow">
+            <Sparkles size={13} /> ALLNOVA TALENT NETWORK
+        </span>
+        <h1>Hire top freelancers<span>.</span></h1>
+        <p>Discover talented professionals with the skills you need to bring your next project to life.</p>
+        <div className="nova-talents-actions">
+            <Link to="/clients/post-a-job" className="nova-talents-primary">
+                Post a job <ArrowUpRight size={16} />
+            </Link>
+            <Link to="/clients/saved-talents" className="nova-talents-secondary">
+                <Heart size={17} /> Saved Talents
+            </Link>
+            <Link to="/clients/catalogue" className="nova-talents-secondary">
+                Browse Services
+            </Link>
+        </div>
+    </div>
 
-                    <TextField
-                        placeholder="Search names, titles or skills"
-                        value={searchQuery}
-                        onChange={(e) =>
-                            setSearchQuery(e.target.value)
-                        }
-                        variant="outlined"
-                        size="small"
-                        sx={{
-                            width: 320,
-                            maxWidth: "100%",
-                            backgroundColor: "white",
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <Search
-                                        sx={{
-                                            color: "#9ca3af",
-                                            fontSize: 20,
-                                        }}
-                                    />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-                </div>
+    <div className="nova-talents-art" aria-hidden="true">
+        <div className="nova-talents-orbit" />
+        <div className="nova-talents-orbit second" />
+        <div className="nova-talents-orbit third" />
+        <div className="nova-talents-main-object">
+            <UsersRound size={76} strokeWidth={1.3} />
+        </div>
+        <div className="nova-talents-mini-object">
+            <SearchIcon size={34} />
+        </div>
+        <div className="nova-talents-heart-object">
+            <Heart size={25} fill="currentColor" />
+        </div>
+        <div className="nova-talents-ball" />
+        <span className="nova-talents-star">✦</span>
+    </div>
+</section>
 
-                <div className="mb-8">
-                    <h1 className="text-2xl font-semibold mb-2">
-                        Hire top freelancers
-                    </h1>
+<div className="nova-talents-toolbar">
+    <TextField
+        placeholder="Search names, titles or skills"
+        value={searchQuery}
+        onChange={(event) => setSearchQuery(event.target.value)}
+        variant="outlined"
+        size="small"
+        className="nova-talents-search"
+        inputProps={{
+            maxLength: 200,
+            "aria-label": "Search freelancers"
+        }}
+        InputProps={{
+            startAdornment: (
+                <InputAdornment position="start">
+                    <Search sx={{ color: "#9466b4", fontSize: 21 }} />
+                </InputAdornment>
+            ),
+        }}
+    />
 
-                    <p className="text-gray-600 mb-6">
-                        Check out freelancers with the skills you
-                        need for your next job.
-                    </p>
+    <FormControl size="small" className="nova-talents-filter">
+        <Select
+            displayEmpty
+            value={category ?? ""}
+            disabled={taxonomy.isPending || taxonomy.isError}
+            inputProps={{ "aria-label": "Filter talents by category" }}
+            onChange={(event) => {
+                setCategory(event.target.value ? Number(event.target.value) : undefined);
+                setSubcategory(undefined);
+                setCurrentPage(1);
+            }}
+        >
+            <MenuItem value="">All categories</MenuItem>
+            {taxonomy.data?.map((item) => (
+                <MenuItem key={item.id} value={item.id}>
+                    {item.name}
+                </MenuItem>
+            ))}
+        </Select>
+    </FormControl>
 
-                    <div className="flex flex-wrap gap-3">
-                        <Link
-                            to="/clients/post-a-job"
-                            className="px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium"
-                        >
-                            Post a job
-                        </Link>
+    {category && (
+        <FormControl size="small" className="nova-talents-filter">
+            <Select
+                displayEmpty
+                value={subcategory ?? ""}
+                disabled={taxonomy.isPending || taxonomy.isError}
+                inputProps={{ "aria-label": "Filter talents by subcategory" }}
+                onChange={(event) => {
+                    setSubcategory(event.target.value ? Number(event.target.value) : undefined);
+                    setCurrentPage(1);
+                }}
+            >
+                <MenuItem value="">All subcategories</MenuItem>
+                {taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => (
+                    <MenuItem key={item.id} value={item.id}>
+                        {item.name}
+                    </MenuItem>
+                ))}
+            </Select>
+        </FormControl>
+    )}
 
-                        <Link
-                            to="/clients/saved-talents"
-                            className="px-6 py-2.5 bg-white border-2 border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition flex items-center gap-2"
-                        >
-                            <Favorite sx={{ fontSize: 18 }} />
-                            Saved Talents
-                        </Link>
-                        <Link
-                            to="/clients/catalogue"
-                            className="px-6 py-2.5 bg-white border-2 border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition flex items-center gap-2"
-                        >
-                            Browse Services
-                        </Link>
-                    </div>
-                </div>
+    {(searchQuery || category || subcategory) && (
+        <button
+            type="button"
+            className="nova-talents-reset"
+            onClick={() => {
+                setSearchQuery("");
+                setSearch("");
+                setCategory(undefined);
+                setSubcategory(undefined);
+                setCurrentPage(1);
+            }}
+        >
+            Clear filters
+        </button>
+    )}
+</div>
 
-                {saved.isError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
-                {loading && (
-                    <div className="flex flex-col items-center justify-center py-20 gap-4">
-                        <CircularProgress size={30} />
-                        <p className="text-sm text-gray-500">
-                            Loading freelancers...
-                        </p>
-                    </div>
-                )}
+{taxonomy.isPending && (
+    <p role="status" className="text-sm text-gray-500 mb-4">
+        Loading categories...
+    </p>
+)}
 
-                {!loading && error && (
+{taxonomy.isError && (
+    <p role="alert" className="text-sm text-red-600 mb-4">
+        Could not load categories.{" "}
+        <button type="button" className="underline" onClick={() => void taxonomy.refetch()}>
+            Retry
+        </button>
+    </p>
+)}
+
+{saved.isError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
+
+{loading && (
+    <div className="nova-talents-grid" role="status" aria-label="Loading freelancers">
+        {[0, 1, 2].map((item) => (
+            <div key={item} className="nova-talents-skeleton" />
+        ))}
+    </div>
+)}
+
+{!loading && error && (
                     <div
                         role="alert"
                         className="text-center py-16"
@@ -164,28 +229,31 @@ const SpotlightTalents = () => {
 
                 {!loading && !error && (
                     <>
-                        <p className="text-sm text-gray-500 mb-4">
-                            {totalCount}{" "}
-                            {totalCount === 1
-                                ? "freelancer"
-                                : "freelancers"}{" "}
-                            found
-                        </p>
 
-                        {freelancers.length === 0 ? (
-                            <div className="text-center py-20">
+<div className="nova-talents-results">
+    <h2>Explore talent</h2>
+    <span>
+        {totalCount} {totalCount === 1 ? "freelancer" : "freelancers"} found
+    </span>
+</div>
+
+{freelancers.length === 0 ? (
+                            <div className="nova-talents-empty">
+        <div className="nova-talents-empty-icon">
+            <UsersRound size={34} />
+        </div>
                                 <h2 className="text-lg font-semibold mb-2">
                                     No freelancers found
                                 </h2>
 
                                 <p className="text-gray-500">
-                                    {search
+                                    {search || category || subcategory
                                         ? "Try searching for a different name or skill."
                                         : "Freelancers will appear here when their profiles become available."}
                                 </p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <div className="nova-talents-grid">
                                 {freelancers.map((talent) => (
                                     <FreelancerCard
                                         key={talent.id}

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Search, TuneOutlined, KeyboardArrowDown, SearchOutlined } from "@mui/icons-material";
-import { CircularProgress, InputAdornment, TextField, MenuItem, Select, FormControl, Pagination } from "@mui/material";
+import { Heart, Sparkles, ArrowLeft, UsersRound } from "lucide-react";
+import "./talents-premium.css";
+import { Search, TuneOutlined, KeyboardArrowDown } from "@mui/icons-material";
+import { InputAdornment, TextField, MenuItem, Select, FormControl, Pagination } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import FreelancerCard from "../../../components/FreelancerCard";
@@ -46,22 +48,43 @@ const SavedTalents = () => {
 	const emptyCollection = query.data?.count === 0 && !search && selectedCategory === "All Categories" && selectedRelevance.length === 0;
 
 	return (
-		<div className="min-h-screen bg-white">
-			<div className="max-w-7xl mx-auto px-4 py-8">
-				<div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-					<div>
-						<h1 className="text-2xl font-bold mb-1">Saved Talents</h1>
-						<p className="text-gray-600 text-sm">Keep track of talents you'd like to hire</p>
-					</div>
-					{!emptyCollection && <Link to="/clients" className="px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition flex items-center gap-2"><SearchOutlined sx={{ fontSize: 18 }} />Spotlight Talent</Link>}
-				</div>
-				<div className="flex flex-wrap gap-3 mb-8">
-					<TextField placeholder="Search by name or keyword" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} variant="outlined" size="small" inputProps={{ maxLength: 200 }}
-						sx={{ width: 300, maxWidth: "100%", backgroundColor: "white", "& .MuiOutlinedInput-root fieldset": { borderColor: "#e5e7eb" } }}
+		<div className="nova-talents-page min-h-screen">
+			<div className="nova-talents-container">
+
+<section className="nova-talents-hero nova-saved-talents-hero">
+    <div className="nova-talents-hero-content">
+        <span className="nova-talents-eyebrow">
+            <Sparkles size={13} /> YOUR TALENT COLLECTION
+        </span>
+        <h1>Saved Talents<span>.</span></h1>
+        <p>Keep your favourite professionals close and find the right people for your next project.</p>
+        <div className="nova-talents-actions">
+            <Link to="/clients" className="nova-talents-primary">
+                <ArrowLeft size={16} /> Spotlight Talent
+            </Link>
+        </div>
+    </div>
+    <div className="nova-talents-art" aria-hidden="true">
+        <div className="nova-talents-orbit" />
+        <div className="nova-talents-orbit second" />
+        <div className="nova-talents-main-object">
+            <Heart size={76} strokeWidth={1.4} />
+        </div>
+        <div className="nova-talents-mini-object">
+            <UsersRound size={34} />
+        </div>
+        <div className="nova-talents-ball" />
+        <span className="nova-talents-star">✦</span>
+    </div>
+</section>
+
+<div className="nova-talents-toolbar">
+					<TextField placeholder="Search by name or keyword" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} variant="outlined" size="small" className="nova-talents-search" inputProps={{ maxLength: 200, "aria-label": "Search saved talents" }}
+
 						InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ color: "#9ca3af", fontSize: 20 }} /></InputAdornment> }} />
-					<button onClick={() => setRelevanceModalOpen(true)} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2"><TuneOutlined sx={{ fontSize: 18 }} />Relevance</button>
-					<FormControl size="small" sx={{ minWidth: 180 }}>
-						<Select value={selectedCategory} disabled={taxonomy.isPending || taxonomy.isError} onChange={(e) => { setSelectedCategory(e.target.value); setSelectedRelevance([]); setPage(1); }} displayEmpty IconComponent={KeyboardArrowDown}
+					<button onClick={() => setRelevanceModalOpen(true)} className="nova-talents-relevance"><TuneOutlined sx={{ fontSize: 18 }} />Relevance</button>
+					<FormControl size="small" className="nova-talents-filter">
+						<Select inputProps={{ "aria-label": "Filter saved talents by category" }} value={selectedCategory} disabled={taxonomy.isPending || taxonomy.isError} onChange={(e) => { setSelectedCategory(e.target.value); setSelectedRelevance([]); setPage(1); }} displayEmpty IconComponent={KeyboardArrowDown}
 							sx={{ backgroundColor: "white", "& .MuiOutlinedInput-notchedOutline": { borderColor: "#e5e7eb" } }}>
 							<MenuItem value="All Categories">All Categories</MenuItem>
 							{taxonomy.data?.map((item) => <MenuItem key={item.id} value={String(item.id)}>{item.name}</MenuItem>)}
@@ -71,21 +94,44 @@ const SavedTalents = () => {
 				{taxonomy.isPending && <p role="status" className="text-sm text-gray-500">Loading categories...</p>}
 				{taxonomy.isError && <p role="alert" className="text-sm text-red-600">Could not load categories. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></p>}
 				{saved.isError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
-				{query.isLoading && <div className="text-center py-16"><CircularProgress size={30} /><p>Loading saved talents...</p></div>}
+				{query.isLoading && (
+        <div className="nova-talents-grid" role="status" aria-label="Loading saved talents">
+            {[0, 1, 2].map((item) => (
+                <div key={item} className="nova-talents-skeleton" />
+            ))}
+        </div>
+    )}
 				{query.isError && <div role="alert" className="text-center py-16"><p className="text-red-600 mb-4">Unable to load saved talents.</p><button onClick={() => void query.refetch()} className="px-5 py-2 bg-red-500 text-white rounded-lg">Try again</button></div>}
-				{!query.isLoading && !query.isError && emptyCollection && <>
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-						{[{ emoji: "❓", title: "Your Next Superstar" }, { emoji: "💡", title: "Vision-ready Talent" }, { emoji: "🎯", title: "Strategic Partner" }].map((card) =>
-							<div key={card.title} className="bg-gray-50 rounded-2xl p-12 flex flex-col items-center justify-center border border-gray-200">
-								<div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mb-6"><span className="text-3xl">{card.emoji}</span></div>
-								<h3 className="text-gray-700 text-base font-medium text-center">{card.title}</h3>
-							</div>)}
-					</div>
-					<div className="text-center"><p className="text-gray-500 mb-6 text-sm">You haven't saved any available talents yet.</p><Link to="/clients" className="inline-flex px-6 py-2.5 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition items-center gap-2"><SearchOutlined sx={{ fontSize: 18 }} />Spotlight Talent</Link></div>
-				</>}
-				{!query.isLoading && !query.isError && !emptyCollection && <>
-					{freelancers.length === 0 ? <p className="text-center text-gray-500 py-16">No saved talents match these filters.</p> :
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{freelancers.map((talent) =>
+
+{!query.isLoading && !query.isError && emptyCollection && (
+    <div className="nova-talents-empty">
+        <div className="nova-talents-empty-icon">
+            <Heart size={36} />
+        </div>
+        <h2>Build your dream team</h2>
+        <p>You haven't saved any available talents yet.</p>
+        <p>Save professionals you would love to work with and find them here whenever you need them.</p>
+    </div>
+)}
+
+{!query.isLoading && !query.isError && !emptyCollection && <>
+					{freelancers.length === 0 ? <div className="nova-talents-empty">
+        <h2>No saved talents match these filters.</h2>
+        <button
+            type="button"
+            className="nova-talents-reset"
+            onClick={() => {
+                setSearchQuery("");
+                setSearch("");
+                setSelectedCategory("All Categories");
+                setSelectedRelevance([]);
+                setPage(1);
+            }}
+        >
+            Clear filters
+        </button>
+    </div> :
+						<div className="nova-talents-grid">{freelancers.map((talent) =>
 							<FreelancerCard key={talent.id} id={talent.id} name={talent.full_name} title={talent.title} profileImage={talent.profile_picture} skills={talent.skills}
 								hourlyRate={talentRate(talent)} currency={talent.currency} isSaved={talent.is_saved} saving={saved.isPending} onToggleSave={() => toggleSave(talent)} onSeeMore={() => setSelectedFreelancer(talent)} />)}</div>}
 					{(query.data?.count ?? 0) > 20 && <div className="flex justify-center mt-8"><Pagination count={Math.ceil((query.data?.count ?? 0) / 20)} page={page} onChange={(_, value) => setPage(value)} sx={{ "& .MuiPaginationItem-root.Mui-selected": { backgroundColor: "#6A0DAD", color: "white" } }} /></div>}
