@@ -36,11 +36,11 @@ const WorkHistorySideBar: React.FC<Props> = ({ filters, onChange }) => {
 	];
 
 	return (
-		<div className="w-full max-w-xs bg-white p-6 rounded-lg shadow-sm mt-20">
+		<div className="nova-work-filters">
 			{/* Header */}
 			<div className="flex items-center justify-between mb-8">
 				<h2 className="text-xl font-semibold text-gray-900">Filters</h2>
-				<button type="button" onClick={() => { onChange({}); setOpenDropdown(null); }} className="text-sm font-medium text-red-500 hover:text-red-600 transition-colors">
+				<button type="button" onClick={() => { onChange({}); setOpenDropdown(null); }} className="text-sm font-medium text-purple-700 hover:text-purple-900 transition-colors">
 					Reset all
 				</button>
 			</div>
@@ -81,7 +81,7 @@ const WorkHistorySideBar: React.FC<Props> = ({ filters, onChange }) => {
 									openDropdown === dropdown.label ? null : dropdown.label,
 								)
 							}
-							className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm text-gray-700 bg-white text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors"
+							className="nova-work-dropdown" aria-expanded={openDropdown === dropdown.label}
 						>
 							{dropdown.options.find(([value]) => value === (filters[dropdown.key] ?? ""))?.[1]}
 							<ChevronDown
@@ -93,7 +93,7 @@ const WorkHistorySideBar: React.FC<Props> = ({ filters, onChange }) => {
 
 						{/* Dropdown Menu */}
 						{openDropdown === dropdown.label && (
-							<div className="absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-md z-10 overflow-hidden">
+							<div className="nova-work-dropdown-menu">
 								{dropdown.options.map(([value, label]) => (
 									<button
 										key={value}
@@ -102,7 +102,7 @@ const WorkHistorySideBar: React.FC<Props> = ({ filters, onChange }) => {
 											onChange({ ...filters, [dropdown.key]: value || undefined });
 											setOpenDropdown(null);
 										}}
-										className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+										className={`nova-work-option ${value === (filters[dropdown.key] ?? "") ? "selected" : ""}`}
 									>
 										{label}
 									</button>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, Star } from 'lucide-react';
+import { Calendar, Clock, Star, BriefcaseBusiness, ArrowUpRight } from 'lucide-react';
 
 interface WorkHistoryCardProps {
   id: string | number;
@@ -59,23 +59,21 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
       tabIndex={0}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className="bg-white border border-gray-200 rounded-xl p-5 flex gap-6 cursor-pointer hover:shadow-md hover:border-gray-300 transition-all focus:outline-none"
+      className="nova-work-card"
     >
       {/* Image */}
-      <div className="w-64 h-44 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden">
+      <div className="nova-work-project-icon">
         {imageUrl ? (
           <img src={imageUrl} alt={title} className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
-            Project Image
-          </div>
+          <BriefcaseBusiness size={32} strokeWidth={1.5} />
         )}
       </div>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Header Row */}
-        <div className="flex items-start justify-between mb-2">
+        <div className="nova-work-card-heading">
           <div className="flex items-center gap-3 flex-wrap">
             <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
             <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">
@@ -93,13 +91,13 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
               {status}
             </span>
           </div>
-          <span className="text-lg font-bold text-gray-900">{price}</span>
+          <div className="nova-work-price"><small>PROPOSED BUDGET</small><strong>{price.replace(/^Proposed: /, "")}</strong></div>
         </div>
 
         {/* Client & Rating */}
-        <div className="flex items-center gap-4 mb-3">
+        <div className="flex flex-wrap items-center gap-4 mb-3">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+
             <span className="text-sm text-gray-600">{client}</span>
           </div>
           {rating !== null && <div className="flex items-center gap-1">
@@ -112,7 +110,7 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
         <p className="text-sm text-gray-600 mb-4 line-clamp-2">{description}</p>
 
         {/* Tools */}
-        <div className="flex items-center gap-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
           {tools.map((tool) => (
             <span
               key={tool}
@@ -124,7 +122,7 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-6 text-sm text-gray-500">
+        <div className="nova-work-card-footer">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4" />
             <span>Duration: {duration}</span>
@@ -133,6 +131,9 @@ const WorkHistoryCard: React.FC<WorkHistoryCardProps> = ({
             <Calendar className="w-4 h-4" />
             <span>Completed: {completedDate}</span>
           </div>
+        </div>
+        <div className="nova-work-view" aria-hidden="true">
+          View project <ArrowUpRight size={17} />
         </div>
       </div>
     </div>
