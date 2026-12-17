@@ -12,10 +12,10 @@ interface ChatMessageProps {
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ text, timestamp, isSent, conversationId, attachments }) => {
   return (
-    <div className={`flex ${isSent ? 'justify-end' : 'justify-start'} mb-4`}>
+    <div className={`nova-message-row flex ${isSent ? 'justify-end' : 'justify-start'} mb-4`}>
       <div className={`min-w-0 max-w-[90%] sm:max-w-[75%] lg:max-w-lg ${isSent ? 'order-2' : 'order-1'}`}>
         <div
-          className={`rounded-2xl px-4 py-3 shadow-sm ${
+          className={`nova-message-bubble ${isSent ? "nova-sent" : "nova-received"} rounded-2xl px-4 py-3 shadow-sm ${
             isSent
               ? 'bg-[#650b83] text-white rounded-br-sm'
               : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm'

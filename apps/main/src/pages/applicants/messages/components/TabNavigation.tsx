@@ -14,7 +14,7 @@ const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange })
   ] as const;
 
   return (
-    <div className="flex gap-1 mx-3 p-1 bg-gray-100 rounded-xl">
+    <div className="nova-message-tabs flex gap-1 mx-3 p-1">
       {tabs.map((tab) => (
         <button
           key={tab.id} type="button" aria-pressed={activeTab === tab.id}

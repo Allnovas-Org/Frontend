@@ -81,7 +81,7 @@ const AttachmentItem: React.FC<Props> = ({ conversationId, attachment }) => {
   };
 
   return (
-    <div className="my-2 rounded-xl border border-gray-200 bg-white p-3 text-gray-800 max-w-sm min-w-0">
+    <div className="nova-message-attachment my-2 rounded-xl border border-gray-200 bg-white p-3 text-gray-800 max-w-sm min-w-0">
       {attachment.kind === 'image' && preview && (
         <button type="button" onClick={() => setExpanded(true)} aria-label={`Enlarge ${attachment.original_name}`}>
           <img src={preview} alt={attachment.original_name} className="max-h-64 w-full rounded-lg object-contain" onError={() => setError('Image preview is unavailable.')} />
