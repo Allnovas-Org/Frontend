@@ -1,3 +1,4 @@
+import "./projects-premium.css";
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BriefcaseBusiness, Plus } from "lucide-react";
@@ -80,19 +81,29 @@ const Projects = () => {
   };
 
   return (
-    <section className='max-w-6xl mx-auto min-h-screen bg-white py-20 md:py-20 lg:py-32 px-4 md:px-6'>
+    <section className='nova-projects-page mx-auto min-h-screen'>
       {notice && <div role='status' className='mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800'>{notice} <button type='button' className='ml-2 underline' onClick={() => setNotice(null)}>Dismiss</button></div>}
-      <div className='mb-6 flex items-center justify-between'>
+      <div className='nova-projects-hero'>
         <div>
-          <h1 className='text-xl font-semibold'>My Projects</h1>
+          <span className='nova-projects-eyebrow'>CLIENT WORKSPACE</span>
+          <h1>My Projects</h1>
           <p className='text-sm text-gray-dark'>Manage and track all your freelance projects in one place</p>
         </div>
-        <button className='rounded-lg bg-primary px-4 py-2 flex gap-2 text-sm text-white' onClick={() => navigate("/clients/post-a-job")}>
+        <button className='nova-projects-post' onClick={() => navigate("/clients/post-a-job")}>
           <Plus className='w-4 h-4' /> Post New Job
         </button>
+        <div className='nova-projects-art' aria-hidden='true'>
+          <div className='nova-projects-orbit' />
+          <div className='nova-projects-orbit second' />
+          <div className='nova-projects-float'>
+            <BriefcaseBusiness size={76} strokeWidth={1.3} />
+          </div>
+          <div className='nova-projects-sphere' />
+          <div className='nova-projects-spark'>✦</div>
+        </div>
       </div>
 
-      <div className='w-full mb-6 flex gap-4'>
+      <div className='nova-projects-filters'>
         <input placeholder='Search jobs...' maxLength={200} value={searchInput} onChange={(event) => setSearchInput(event.target.value)} className='flex-1 w-full rounded-lg border border-input px-4 py-2 text-sm' aria-label='Search projects' />
         <fieldset className='flex-1' disabled={controlsDisabled}>
           <Dropdown
@@ -121,11 +132,11 @@ const Projects = () => {
       </div>
       {categories.isError && <p role='alert' className='-mt-4 mb-6 text-xs text-red-700'>{getApiErrorMessage(categories.error, "Could not load job categories.")} {canRetry(categories.error) && <button type='button' className='underline' disabled={limit.blocked || categories.isFetching} onClick={() => void categories.refetch()}>{retryLabel}</button>}</p>}
 
-      <div className='mb-6 grid grid-cols-4 p-7 rounded-md gap-4 border border-input'>
+      <div className='nova-projects-stats'>
         <StatsCard label='Total Jobs' value={allJobs.isPending ? "Loading..." : allJobs.isError ? "Could not load" : allJobs.data.count} />
         <StatsCard label='Active Jobs' value={summary.isPending ? "Loading..." : summary.isError ? "Could not load" : summary.data.total_open + summary.data.total_in_progress} />
-        <StatsCard label='Total Applications' value='N/A' />
-        <StatsCard label='Total Budget' value='N/A' />
+        <StatsCard label='Completed Jobs' value={summary.isPending ? "Loading..." : summary.isError ? "Could not load" : summary.data.total_completed} />
+        <StatsCard label='Cancelled Jobs' value={summary.isPending ? "Loading..." : summary.isError ? "Could not load" : summary.data.total_cancelled} />
       </div>
 
       {summary.isError && <div role='alert' className='mb-4 text-sm text-red-700'>
@@ -136,8 +147,14 @@ const Projects = () => {
         {getApiErrorMessage(allJobs.error, "Could not load the total number of jobs.")}
         {canRetry(allJobs.error) && <button type='button' className='ml-2 underline' disabled={limit.blocked || allJobs.isFetching} onClick={() => void allJobs.refetch()}>{retryLabel}</button>}
       </div>}
-      <div className='space-y-4'>
-        {jobs.isPending ? <p role='status' className='text-sm text-gray-dark'>Loading your jobs...</p>
+      <div className='nova-projects-list-heading'>
+        <h2>Your projects</h2>
+        {jobs.isSuccess && <span>{jobs.data.count} matching jobs</span>}
+      </div>
+      <div className='nova-projects-list'>
+        {jobs.isPending ? <div role='status' aria-label='Loading your jobs' className='nova-projects-loading'>
+            {[0, 1, 2].map((item) => <div key={item} className='nova-projects-skeleton' />)}
+          </div>
           : jobs.isError ? <div role='alert' className='text-sm text-red-700'>
             {getApiErrorMessage(jobs.error, "Could not load your jobs.")}
             {canRetry(jobs.error) && <button type='button' className='ml-2 underline' disabled={limit.blocked || jobs.isFetching} onClick={() => void jobs.refetch()}>{retryLabel}</button>}
@@ -146,11 +163,15 @@ const Projects = () => {
             icon={<BriefcaseBusiness />}
             title={status || search || category ? "No jobs match these filters." : "You haven't posted any jobs yet."}
             description={status || search || category ? "Try another search or filter to see more jobs." : "Post a job to connect with talented freelancers."}
-            actionLabel='Post New Job'
-            onAction={() => navigate("/clients/post-a-job")}
+            actionLabel={status || search || category ? "Clear filters" : "Post New Job"}
+            onAction={() => {
+              if (status || search || category) {
+                setStatus(""); setSearch(""); setSearchInput(""); setCategory(""); setPage(1);
+              } else navigate("/clients/post-a-job");
+            }}
           /> : jobs.data.results.map((job) => <ProjectCard key={job.id} project={job} onActionSuccess={handleActionSuccess} />)}
       </div>
-      <div className='flex items-center gap-3 mt-4 text-sm'>
+      <div className='nova-projects-pagination'>
         <button type='button' className='text-primary underline disabled:text-gray-400' disabled={controlsDisabled || page === 1 || (jobs.isSuccess && !jobs.data.previous)} onClick={() => setPage((current) => current - 1)}>Previous</button>
         <span>Page {page}</span>
         <button type='button' className='text-primary underline disabled:text-gray-400' disabled={controlsDisabled || !jobs.data?.next} onClick={() => setPage((current) => current + 1)}>Next</button>
