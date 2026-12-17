@@ -157,10 +157,10 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
     : location.pathname.startsWith('/applicants/') ? '/applicants/messages' : '/messages';
 
   return (
-    <div className="flex-1 flex flex-col bg-white min-w-0 min-h-0 h-full">
-      <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200 bg-white">
+    <div className="nova-chat-workspace flex-1 flex flex-col min-w-0 min-h-0 h-full">
+      <div className="nova-chat-header shrink-0 flex items-center justify-between px-4 sm:px-6 py-4">
         <div className="flex items-center gap-3 min-w-0">
-          <button type="button" onClick={() => navigate(prefix)} className="md:hidden p-1" aria-label="Back to conversations">
+          <button type="button" onClick={() => navigate(prefix)} className="nova-chat-back md:hidden" aria-label="Back to conversations">
             <ArrowLeft className="w-5 h-5" />
           </button>
           <button type="button" onClick={onToggleProfile} className="w-10 h-10 rounded-full overflow-hidden shrink-0" aria-label="Open conversation profile">
@@ -202,7 +202,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           const element = event.currentTarget;
           nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
         }}
-        className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 bg-[#f8f7fb]"
+        className="nova-chat-stream flex-1 min-h-0 overflow-y-auto p-4 sm:p-6"
       >
         {history.hasNextPage && (
           <button type="button" onClick={() => void loadOlder()} disabled={history.isFetching} className="block mx-auto mb-4 text-sm text-red-700">
@@ -222,7 +222,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           );
         })}
       </div>
-      <MessageInput onSend={send} />
+      <div className="nova-chat-composer"><MessageInput onSend={send} /></div>
     </div>
   );
 };

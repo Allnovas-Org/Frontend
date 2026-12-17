@@ -1,3 +1,4 @@
+import "./messaging-premium.css";
 // src/pages/applicants/messages/MessagesSidebar.tsx
 import React, { useState, useRef, useEffect } from 'react';
 import { Search, SlidersHorizontal, Edit, Pin, MessageSquare, MessagesSquare, Archive } from 'lucide-react';
@@ -64,18 +65,18 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
   };
 
   return (
-    <div className="w-full md:w-80 xl:w-96 shrink-0 bg-white border-r border-gray-200 flex flex-col h-full min-h-0">
-      <div className="px-5 pt-6 pb-3"><h1 className="text-2xl font-bold tracking-tight text-gray-900">Messages</h1><p className="mt-1 text-xs text-gray-500">Your professional conversations</p></div>
+    <div className="nova-inbox-sidebar w-full md:w-80 xl:w-96 shrink-0 flex flex-col h-full min-h-0">
+      <div className="nova-inbox-heading px-5 pt-6 pb-3"><h1 className="text-2xl font-bold tracking-tight text-gray-900">Messages<span>.</span></h1><p className="mt-1 text-xs text-gray-500">Your professional conversations</p></div>
       {/* Tabs */}
       <div className="flex-shrink-0">
         <TabNavigation activeTab={activeTab} onTabChange={handleTabChange} />
       </div>
 
       {/* Search and Actions */}
-      <div className="flex-shrink-0 p-4 border-b border-gray-200">
+      <div className="nova-inbox-search flex-shrink-0 p-4">
         <div className="flex items-center gap-2">
           {/* Search Input */}
-          <div className="flex-1 relative">
+          <div className="flex-1 relative min-w-0">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text" aria-label="Search conversations"
@@ -88,9 +89,9 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
 
           {/* Filter Button with Dropdown */}
           <div className="relative" ref={filterRef}>
-            <button 
+            <button
               aria-label="Filter conversations" aria-expanded={showFilterDropdown} onClick={() => setShowFilterDropdown(!showFilterDropdown)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="nova-inbox-action"
             >
               <SlidersHorizontal className="w-5 h-5 text-gray-600" />
             </button>
@@ -145,7 +146,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
           <button
             type="button"
             onClick={() => navigate(location.pathname.startsWith('/clients/') ? '/clients' : '/applicants')}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="nova-inbox-action"
             aria-label="Explore talent or jobs"
           >
             <Edit className="w-5 h-5 text-gray-600" />
@@ -154,7 +155,7 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
       </div>
 
       {/* Messages List - Scrollable */}
-      <div className="flex-1 overflow-y-auto px-2 py-2">
+      <div className="nova-inbox-list flex-1 min-h-0 overflow-y-auto px-3 py-3">
         {inbox.isPending && (
           <div className="p-8 text-center text-sm text-gray-500">Loading conversations...</div>
         )}

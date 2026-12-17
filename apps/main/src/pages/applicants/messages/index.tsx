@@ -49,7 +49,7 @@ const MessagesContent: React.FC = () => {
 
   return (
     <div
-      className="relative flex min-h-0 bg-[#f8f7fb] overflow-hidden"
+      className="nova-messaging-layout relative flex min-h-0 overflow-hidden"
       style={{
         height: `calc(100dvh - ${navbar.bottom}px)`,
         marginTop: navbar.fixed ? navbar.bottom : undefined,
@@ -64,16 +64,16 @@ const MessagesContent: React.FC = () => {
       {id ? (
         <>
           <ConversationView key={id} onToggleProfile={toggleProfile} />
-          
+
           {/* Profile Panel - Shows on all screen sizes when toggled */}
           {showProfile && (
             <>
               {/* Mobile/Tablet Overlay */}
-              <div 
+              <div
                 className="absolute inset-0 bg-black/50 z-40 lg:hidden"
                 onClick={closeProfile}
               />
-              
+
               {/* Profile Panel */}
               <div className={`
                 absolute lg:relative

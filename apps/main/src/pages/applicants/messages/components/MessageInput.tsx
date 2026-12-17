@@ -163,7 +163,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void handleSend(); }
   };
   return (
-    <div className="border-t border-gray-200 bg-white p-3 sm:p-4 shrink-0 max-h-[50%] overflow-y-auto">
+    <div className="nova-composer-body bg-white p-3 sm:p-4 shrink-0">
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {files.length > 0 && <div className="flex flex-wrap gap-2 mb-2">{files.map((item, index) =>
         <SelectedFile key={`${item.file.name}-${index}`} item={item} disabled={sending} remove={() => { changeDraft(); setFiles((previous) => previous.filter((_, i) => i !== index)); }} />
@@ -172,20 +172,20 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
         <audio controls src={voiceUrl} className="max-w-[75%]" />
         <button type="button" disabled={sending} onClick={() => { changeDraft(); setVoiceBlob(undefined); }} aria-label="Remove voice note"><X className="w-4 h-4" /></button>
       </div>}
-      {recording && <div className="flex items-center gap-3 mb-2 text-sm text-red-700">
+      {recording && <div className="nova-recording flex items-center gap-3 mb-2 text-sm text-red-700">
         Recording {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, '0')}
         <button type="button" onClick={() => stopRecording()} className="underline">Stop</button>
         <button type="button" onClick={() => stopRecording(true)} className="underline">Cancel</button>
       </div>}
       {sending && <div className="mb-2 text-sm">Uploading: {progress}% <button type="button" onClick={() => upload.current?.abort()} className="text-red-700 underline ml-2">Cancel</button></div>}
-      <div className="flex flex-wrap sm:flex-nowrap items-end gap-1 sm:gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-2">
+      <div className="nova-composer-controls flex flex-wrap sm:flex-nowrap items-end gap-1 sm:gap-2 p-2">
         <input ref={filesInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={(event) => { chooseFiles(event.target.files); event.target.value = ''; }} />
         <input ref={photosInput} type="file" multiple accept={PHOTO_ACCEPT} className="hidden" onChange={(event) => { chooseFiles(event.target.files); event.target.value = ''; }} />
         <button type="button" disabled={sending} onClick={() => filesInput.current?.click()} aria-label="Attach files" className="p-2 rounded-xl hover:bg-purple-100 text-gray-600"><Paperclip className="w-5 h-5" /></button>
         <button type="button" disabled={sending} onClick={() => photosInput.current?.click()} aria-label="Add photos" className="p-2 rounded-xl hover:bg-purple-100 text-gray-600"><ImagePlus className="w-5 h-5" /></button>
         <button type="button" disabled={sending || starting || Boolean(voiceBlob)} onClick={() => recording ? stopRecording() : void startRecording()} aria-label={recording ? 'Stop recording' : 'Record voice note'} className="p-2 rounded-xl hover:bg-purple-100 text-gray-600">{recording ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}</button>
         <textarea rows={1} maxLength={10000} disabled={sending} aria-label="Message" value={message} onChange={(event) => { changeDraft(); setMessage(event.target.value); }} onKeyDown={handleKeyDown} placeholder="Type a message..." className="flex-1 min-w-[100px] resize-none px-3 py-2.5 max-h-32 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
-        <button type="button" onClick={() => void handleSend()} disabled={(!message.trim() && !files.length && !voiceBlob) || sending || recording || starting} className="p-3 bg-[#650b83] hover:bg-[#4c0863] disabled:bg-gray-200 rounded-full transition-colors flex-shrink-0" aria-label="Send message"><Send className="w-5 h-5 text-white" /></button>
+        <button type="button" onClick={() => void handleSend()} disabled={(!message.trim() && !files.length && !voiceBlob) || sending || recording || starting} className="nova-send-button p-3 bg-[#650b83] hover:bg-[#4c0863] disabled:bg-gray-200 rounded-full transition-colors flex-shrink-0" aria-label="Send message"><Send className="w-5 h-5 text-white" /></button>
       </div>
     </div>
   );
