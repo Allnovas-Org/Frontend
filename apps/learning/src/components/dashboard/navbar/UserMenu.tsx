@@ -1,4 +1,5 @@
 import { Bell, Settings } from "lucide-react";
+import { Link } from "react-router-dom";
 
 interface UserMenuProps {
   userName: string;
@@ -8,13 +9,14 @@ interface UserMenuProps {
 export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
   return (
     <div className="flex items-center gap-2">
-      <button
-        type="button"
+      <Link
+        to="/dashboard/settings?tab=notifications"
         aria-label="Notifications"
-        className="text-gray-700 hover:text-gray-900"
+        className="relative rounded-lg p-2 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
       >
         <Bell size={22} strokeWidth={1.5} />
-      </button>
+        <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" />
+      </Link>
 
       {avatarUrl ? (
         <img
@@ -28,13 +30,13 @@ export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
         </div>
       )}
 
-      <button
-        type="button"
+      <Link
+        to="/dashboard/settings"
         aria-label="Settings"
-        className="text-gray-700 hover:text-gray-900"
+        className="hidden rounded-lg p-2 text-gray-700 hover:bg-gray-50 hover:text-gray-900 sm:inline-flex"
       >
         <Settings size={22} strokeWidth={1.5} />
-      </button>
+      </Link>
     </div>
   );
 }

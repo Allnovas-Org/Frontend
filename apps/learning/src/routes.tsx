@@ -169,6 +169,13 @@ export const appRouter = createBrowserRouter([
         }),
       },
       {
+        path: 'internship/all',
+        lazy: async () => ({
+          Component: (await import('./pages/dashboard/internship/all/index.tsx'))
+            .AllInternshipsPage,
+        }),
+      },
+      {
         path: 'earning',
         lazy: async () => ({
           Component: (await import('./pages/dashboard/earning/index.tsx'))

@@ -12,6 +12,12 @@ import {
 
 export function InternshipPage() {
   const [activeRole, setActiveRole] = useState("All Roles");
+  const filteredListings = internshipPreviewListings.filter((listing) => {
+    if (activeRole === "All Roles") return true;
+    if (activeRole === "Remote") return listing.location.includes("Remote");
+    if (activeRole === "Full-stack") return listing.title.includes("Full-stack");
+    return listing.title.toLowerCase().includes(activeRole.toLowerCase());
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -31,9 +37,9 @@ export function InternshipPage() {
       </div>
 
       <div className="flex flex-col gap-4">
-        {internshipPreviewListings.map((listing) => (
+        {filteredListings.length ? filteredListings.map((listing) => (
           <InternshipCard key={listing.id} listing={listing} />
-        ))}
+        )) : <p className="rounded-xl border border-dashed border-gray-200 bg-white p-8 text-center text-sm text-gray-500">No roles match this filter. Try another role.</p>}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "../../../components/dashboard/shared/ComingSoonPage";
+import { Navigate } from "react-router-dom";
 
 export function CommunityPage() {
-  return <ComingSoonPage sectionName="Community" />;
+  return <Navigate to="/dashboard/community/feed" replace />;
 }
