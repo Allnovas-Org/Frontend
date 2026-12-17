@@ -1,4 +1,6 @@
 import "./marketplace-future.css";
+import { motion, useReducedMotion } from "framer-motion";
+
 import { useSearchParams } from "react-router-dom";
 import { useUIStore } from "../../store/useUIStore";
 import React, { useContext, useEffect, useMemo, useState } from "react";
@@ -15,6 +17,21 @@ import { getApiErrorMessage } from "../../utils/apiError";
 import { SavedJobsContext } from "../../store/SavedJobsContext";
 import { toMarketplaceJob } from "./jobPresentation";
 import { useAuthStore } from "../../store/useAuthStore";
+
+const MarketplaceScene = React.lazy(() => import("./MarketplaceScene"));
+
+class MarketplaceArtBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 interface Filters {
   budget?: string;
@@ -37,6 +54,7 @@ const PAYMENT_FILTERS: Record<string, string> = {
 };
 
 const FindJobs: React.FC = () => {
+  const reduceMotion = useReducedMotion();
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -166,34 +184,27 @@ const FindJobs: React.FC = () => {
         />
       ) : (
         <div className='max-w-7xl mx-auto pt-6 pb-12'>
-          <section className="nova-market-hero">
-            <div className="nova-hero-art" aria-hidden="true">
-              <div className="nova-orbit nova-orbit-one" />
-              <div className="nova-orbit nova-orbit-two" />
-              <div className="nova-ring" />
-              <div className="nova-sphere nova-sphere-one" />
-              <div className="nova-sphere nova-sphere-two" />
-              <div className="nova-sphere nova-sphere-three" />
+          <section className="nova-market-hero nova-premium-hero">
+            <div className="nova-premium-art" aria-hidden="true">
+              {!reduceMotion && (
+                <MarketplaceArtBoundary>
+                  <React.Suspense fallback={null}>
+                    <MarketplaceScene />
+                  </React.Suspense>
+                </MarketplaceArtBoundary>
+              )}
             </div>
             <div className="nova-hero-content">
               <div className="nova-hero-eyebrow">
                 <span className="nova-pulse" />
-                THE ALLNOVA MARKETPLACE
+                THE OPPORTUNITY SPACE
               </div>
-              <h1>Your talent.<br />
-                <span>Your next big move.</span>
+              <h1>Find your next<br />
+                <span>big opportunity.</span>
               </h1>
-              <p>Discover meaningful projects, connect with clients
-                and turn your skills into opportunities.</p>
-              <button type="button" className="nova-explore"
-                onClick={() => document.getElementById("nova-job-search")?.focus()}>
-                Explore opportunities <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </section>
-
-          <div className='nova-searchbar flex flex-wrap items-center justify-between gap-4'>
-            <div className='relative w-full max-w-xl'>
+              <p>Great work starts with the right connection.</p>
+              <div className="nova-integrated-search">
+                <div className='relative w-full max-w-xl'>
               <span className='absolute left-3 top-1/2 -translate-y-1/2 flex items-center'>
                 <Search className='w-4 h-4 text-[#91869a]' aria-hidden='true' />
               </span>
@@ -208,6 +219,21 @@ const FindJobs: React.FC = () => {
                 className='w-full pl-10 pr-4 py-2 rounded-xl border border-[#e7e2eb] bg-white text-base text-heading focus:outline-none focus:ring-2 focus:ring-[#650b83]/20 focus:border-[#650b83]'
                 aria-label='Search open jobs'
               />
+            </div>
+              </div>
+            </div>
+          </section>
+
+          <div className="nova-market-toolbar">
+            <div className="nova-results-heading">
+              <div>
+                <h2>Discover projects</h2>
+                <p aria-live="polite">{jobsQuery.isLoading
+                  ? "Discovering projects..."
+                  : jobsQuery.isError
+                    ? "Projects unavailable"
+                    : `${jobsQuery.data?.count ?? 0} matching opportunities`}</p>
+              </div>
             </div>
 
             <div className='flex items-center space-x-4'>
@@ -270,18 +296,6 @@ const FindJobs: React.FC = () => {
             </div>
           </div>
 
-          <div className="nova-results-heading">
-            <div>
-              <h2>Explore opportunities</h2>
-              <p>{jobsQuery.isLoading
-                ? "Discovering projects..."
-                : jobsQuery.isError
-                  ? "Projects unavailable"
-                  : `${jobsQuery.data?.count ?? 0} matching opportunities`}</p>
-            </div>
-            <span className="nova-results-label">Marketplace</span>
-          </div>
-
           {error && (
             <div className='mb-5 text-sm text-red-600' role='alert'>
               {error}
@@ -314,11 +328,14 @@ const FindJobs: React.FC = () => {
           ) : (
             <>
               <div className='nova-job-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8'>
-                {jobs.map((job) => {
+                {jobs.map((job, index) => {
                   const displayJob = toMarketplaceJob(job);
                   return (
-                    <div
+                    <motion.div
                       key={job.id}
+                      initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.45, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.055 }}
                       onClick={() => {
                         setSelectedJob(displayJob);
                         setSidebarOpen(true);
@@ -331,7 +348,7 @@ const FindJobs: React.FC = () => {
                           posted: getPostedText(displayJob.postedDate),
                         }}
                       />
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
