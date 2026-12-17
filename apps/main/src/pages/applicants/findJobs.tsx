@@ -1,3 +1,4 @@
+import "./marketplace-future.css";
 import { useSearchParams } from "react-router-dom";
 import { useUIStore } from "../../store/useUIStore";
 import React, { useContext, useEffect, useMemo, useState } from "react";
@@ -156,7 +157,7 @@ const FindJobs: React.FC = () => {
   }
 
   return (
-    <div className='min-h-screen bg-white px-4 sm:px-6 lg:px-2'>
+    <div className='nova-marketplace min-h-screen px-4 sm:px-6 lg:px-6'>
       {showApplicationPanel && selectedJob ? (
         <JobApplicationPanel
           key={`${userId}:${selectedJob.id}`}
@@ -164,24 +165,41 @@ const FindJobs: React.FC = () => {
           job={selectedJob}
         />
       ) : (
-        <div className='max-w-6xl mx-auto pt-8'>
-          <div className='text-left flex justify-start flex-col'>
-            <h1 className='text-2xl font-semibold mb-2 text-heading'>
-              Find Your Dream Job Here
-            </h1>
-            <p className='text-base mb-8 text-text'>
-              Discover open opportunities and apply with a proposal.
-            </p>
-          </div>
+        <div className='max-w-7xl mx-auto pt-6 pb-12'>
+          <section className="nova-market-hero">
+            <div className="nova-hero-art" aria-hidden="true">
+              <div className="nova-orbit nova-orbit-one" />
+              <div className="nova-orbit nova-orbit-two" />
+              <div className="nova-ring" />
+              <div className="nova-sphere nova-sphere-one" />
+              <div className="nova-sphere nova-sphere-two" />
+              <div className="nova-sphere nova-sphere-three" />
+            </div>
+            <div className="nova-hero-content">
+              <div className="nova-hero-eyebrow">
+                <span className="nova-pulse" />
+                THE ALLNOVA MARKETPLACE
+              </div>
+              <h1>Your talent.<br />
+                <span>Your next big move.</span>
+              </h1>
+              <p>Discover meaningful projects, connect with clients
+                and turn your skills into opportunities.</p>
+              <button type="button" className="nova-explore"
+                onClick={() => document.getElementById("nova-job-search")?.focus()}>
+                Explore opportunities <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
 
-          <div className='flex flex-wrap items-center justify-between mb-10 gap-4'>
-            <div className='relative w-full max-w-lg'>
+          <div className='nova-searchbar flex flex-wrap items-center justify-between gap-4'>
+            <div className='relative w-full max-w-xl'>
               <span className='absolute left-3 top-1/2 -translate-y-1/2 flex items-center'>
                 <Search className='w-4 h-4 text-[#91869a]' aria-hidden='true' />
               </span>
               <input
-                type='search'
-                placeholder='Job title or keyword'
+                id='nova-job-search' type='search'
+                placeholder='Find your next opportunity...'
                 value={searchText}
                 onChange={(event) => {
                   setSearchText(event.target.value);
@@ -252,6 +270,18 @@ const FindJobs: React.FC = () => {
             </div>
           </div>
 
+          <div className="nova-results-heading">
+            <div>
+              <h2>Explore opportunities</h2>
+              <p>{jobsQuery.isLoading
+                ? "Discovering projects..."
+                : jobsQuery.isError
+                  ? "Projects unavailable"
+                  : `${jobsQuery.data?.count ?? 0} matching opportunities`}</p>
+            </div>
+            <span className="nova-results-label">Marketplace</span>
+          </div>
+
           {error && (
             <div className='mb-5 text-sm text-red-600' role='alert'>
               {error}
@@ -283,7 +313,7 @@ const FindJobs: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8'>
+              <div className='nova-job-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8'>
                 {jobs.map((job) => {
                   const displayJob = toMarketplaceJob(job);
                   return (
