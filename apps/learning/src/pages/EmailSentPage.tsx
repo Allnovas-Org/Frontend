@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { MailCheck } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { registrationService } from '../shared/api/registration'
+import { passwordRecovery } from '../shared/api/passwordRecovery'
 
 export function EmailSentPage() {
   const navigate = useNavigate()
@@ -11,7 +12,14 @@ export function EmailSentPage() {
   const isRegistration =
     location.state?.flow === 'registration'
 
-  const pending = registrationService.getPending()
+  const isRecovery =
+    location.state?.flow === 'recovery'
+
+  const pending = isRecovery
+    ? passwordRecovery.getPending()
+    : isRegistration
+      ? registrationService.getPending()
+      : null
 
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,12 +38,17 @@ export function EmailSentPage() {
     setMessage('')
 
     try {
-      await registrationService.verify(code)
+      if (isRecovery) {
+        await passwordRecovery.verify(code)
+        navigate('/create-password', { replace: true })
+      } else {
+        await registrationService.verify(code)
 
-      navigate('/signin', {
-        replace: true,
-        state: { registrationCompleted: true },
-      })
+        navigate('/signin', {
+          replace: true,
+          state: { registrationCompleted: true },
+        })
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -55,7 +68,11 @@ export function EmailSentPage() {
     setMessage('')
 
     try {
-      await registrationService.resend()
+      if (isRecovery) {
+        await passwordRecovery.resend()
+      } else {
+        await registrationService.resend()
+      }
       setCode('')
       setMessage(
         'If eligible, a verification code has been sent.',
@@ -84,7 +101,7 @@ export function EmailSentPage() {
           Check your mail
         </p>
 
-        {isRegistration ? (
+        {isRegistration || isRecovery ? (
           pending ? (
             <form
               className="mt-6 space-y-5"
@@ -161,8 +178,14 @@ export function EmailSentPage() {
               </p>
 
               <Link
-                to="/signup"
-                onClick={() => registrationService.clear()}
+                to={isRecovery ? '/forgot-password' : '/signup'}
+                onClick={() => {
+                  if (isRecovery) {
+                    passwordRecovery.clear()
+                  } else {
+                    registrationService.clear()
+                  }
+                }}
                 className="text-sm font-medium text-primary hover:underline"
               >
                 Change email address
@@ -171,21 +194,21 @@ export function EmailSentPage() {
           ) : (
             <div className="mt-6 space-y-4">
               <p role="alert" className="text-sm text-slate-600">
-                Your registration session has expired.
+                Your verification session has expired.
                 Please start again.
               </p>
               <Link
-                to="/signup"
+                to={isRecovery ? '/forgot-password' : '/signup'}
                 className="block w-full rounded-lg bg-[#6B11B0] py-3.5 font-bold text-white"
               >
-                Return to signup
+                {isRecovery ? 'Restart password recovery' : 'Return to signup'}
               </Link>
             </div>
           )
         ) : (
           <button
             type="button"
-            onClick={() => navigate('/create-password')}
+            onClick={() => navigate('/forgot-password')}
             className="mt-10 w-full rounded-lg bg-[#6B11B0] py-3.5 font-bold text-white"
           >
             Continue
