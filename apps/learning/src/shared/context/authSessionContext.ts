@@ -15,6 +15,7 @@ export interface AuthSessionContextValue {
     password: string,
   ) => Promise<LearningProfile>
   signOut: () => Promise<void>
+  signOutAll: () => Promise<void>
   unlockBeta: (code: string) => Promise<void>
 }
 

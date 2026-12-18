@@ -15,7 +15,9 @@ import {
   X,
   WalletCards,
 } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuthSession } from "../../../shared/hooks/useAuthSession";
+import { useSessionRole } from "../../../shared/hooks/useSessionRole";
 
 type SettingsTab =
   | "Account"
@@ -41,6 +43,39 @@ export function SettingsPage() {
   const initialTab = (searchParams.get("tab") === "notifications" ? "Notifications" : "Account") as SettingsTab;
   const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [notice, setNotice] = useState("");
+  const [revoking, setRevoking] = useState(false);
+  const [securityError, setSecurityError] = useState("");
+  const { signOutAll } = useAuthSession();
+  const { setRegistrationRole } = useSessionRole();
+  const navigate = useNavigate();
+
+  async function revokeAllSessions() {
+    if (revoking) return;
+
+    if (!window.confirm("Log out from all devices? This will also sign you out here.")) {
+      return;
+    }
+
+    setRevoking(true);
+    setSecurityError("");
+
+    try {
+      await signOutAll();
+      setRegistrationRole(null);
+      navigate("/signin", {
+        replace: true,
+        state: { signedOutAll: true },
+      });
+    } catch (error) {
+      setSecurityError(
+        error instanceof Error
+          ? error.message
+          : "Unable to revoke sessions. Please try again."
+      );
+    } finally {
+      setRevoking(false);
+    }
+  }
 
   function chooseTab(tab: SettingsTab) {
     setActiveTab(tab);
@@ -50,6 +85,11 @@ export function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      {securityError && (
+        <p role="alert" className="mb-4 text-sm text-rose-600">
+          {securityError}
+        </p>
+      )}
       {notice && <p role="status" className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><Check size={16} />{notice}</p>}
       <div className="grid gap-5 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
         <aside>
@@ -83,7 +123,7 @@ export function SettingsPage() {
           {activeTab === "Account" && <AccountSettings onSave={() => setNotice("Changes saved successfully.")} onDelete={() => setNotice("Account deletion requires secure account verification.")} />}
           {activeTab === "Profile" && <ProfileSettings onSave={() => setNotice("Profile settings saved successfully.")} />}
           {activeTab === "Notifications" && <NotificationSettings />}
-          {activeTab === "Security" && <SecuritySettings onSave={() => setNotice("Password updated successfully.")} onRevoke={() => setNotice("Session sign-out will be available when authentication is connected.")} />}
+          {activeTab === "Security" && <SecuritySettings onSave={() => navigate("/forgot-password")} onRevoke={() => void revokeAllSessions()} />}
           {activeTab === "Payment & Billing" && <BillingSettings onNotice={setNotice} />}
           {activeTab === "Preferences" && <PreferenceSettings />}
           {activeTab === "Help & Support" && <SupportSettings onNotice={setNotice} />}

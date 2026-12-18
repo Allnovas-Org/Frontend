@@ -109,6 +109,23 @@ export function AuthSessionProvider({
     }
   }, [session, betaSession])
 
+  const signOutAll = useCallback(async () => {
+    const current = session
+
+    if (!current) {
+      throw new Error('Authentication is required.')
+    }
+
+    const attempt = generation.current
+
+    await authApi.logoutAll(current.token)
+
+    if (attempt === generation.current) {
+      generation.current += 1
+      setSession(null)
+    }
+  }, [session])
+
   const unlockBeta = useCallback(async (code: string) => {
     const result = await authApi.validateInvitation(
       code.trim(),
@@ -146,12 +163,14 @@ export function AuthSessionProvider({
     betaSession,
     signIn,
     signOut,
+    signOutAll,
     unlockBeta,
   }), [
     session,
     betaSession,
     signIn,
     signOut,
+    signOutAll,
     unlockBeta,
   ])
 

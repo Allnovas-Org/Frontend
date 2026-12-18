@@ -45,6 +45,13 @@ export const appRouter = createBrowserRouter([
     ],
   },
   {
+    path: '/logout',
+    lazy: async () => {
+      const { LogoutPage } = await import('./pages/LogoutPage')
+      return { Component: LogoutPage }
+    },
+  },
+  {
     path: '/signin',
     lazy: async () => ({
       Component: (await import('./pages/SignInPage.tsx')).SignInPage,

@@ -117,6 +117,13 @@ export const authApi = {
     })
   },
 
+  logoutAll(token: string) {
+    return apiRequest<unknown>(`${AUTH}logoutall/`, {
+      method: 'POST',
+      token,
+    })
+  },
+
   betaStatus(betaSession?: string) {
     return apiRequest<BetaStatus>(
       `${AUTH}beta/access/session/`,

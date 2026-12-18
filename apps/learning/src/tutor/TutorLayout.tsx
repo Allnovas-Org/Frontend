@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Bell, ChevronDown, Menu, Search, Settings, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/allnova-logo.png'
-import { useSessionRole } from '../shared/hooks/useSessionRole'
 import { tutorAccountNavigation, tutorNavigation } from './data'
 
 export function TutorLayout() {
@@ -11,7 +10,6 @@ export function TutorLayout() {
   const [search, setSearch] = useState('')
   const navigate = useNavigate()
   const location = useLocation()
-  const { setRegistrationRole } = useSessionRole()
 
   const searchTo = () => {
     const query = search.trim().toLowerCase()
@@ -147,8 +145,8 @@ export function TutorLayout() {
             </NavLink>
           ))}
           <NavLink
-            to="/signin"
-            onClick={() => setRegistrationRole(null)}
+            to="/logout"
+            onClick={closeNav}
             className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] text-white/75 transition hover:bg-white/10 hover:text-white"
           >
             <X size={17} strokeWidth={1.6} />

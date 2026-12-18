@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { EyeOff, Eye } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { useAuthSession } from '../shared/hooks/useAuthSession'
@@ -7,6 +7,17 @@ import { useSessionRole } from '../shared/hooks/useSessionRole'
 
 export function SignInPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const successMessage = location.state?.signedOutAll
+    ? 'All your active sessions have been revoked.'
+    : location.state?.registrationCompleted
+    ? 'Your account has been created successfully. Please sign in.'
+    : location.state?.passwordResetCompleted
+      ? 'Your password has been updated successfully. Please sign in.'
+      : location.state?.signedOut
+        ? 'You have been signed out.'
+        : ''
   const [showPassword, setShowPassword] = useState(false)
 
   const { signIn } = useAuthSession()
@@ -86,6 +97,18 @@ export function SignInPage() {
 			</div>
 
 			<form className="space-y-5" onSubmit={handleSubmit}>
+        {successMessage && (
+          <p role="status" className="text-sm text-emerald-700">
+            {successMessage}
+          </p>
+        )}
+
+        {location.state?.logoutUnconfirmed && (
+          <p role="alert" className="text-sm text-amber-700">
+            You have been signed out locally, but server logout
+            could not be confirmed.
+          </p>
+        )}
 				<div className="space-y-2">
 					<label className="block text-sm font-medium text-slate-700">
 						Email
