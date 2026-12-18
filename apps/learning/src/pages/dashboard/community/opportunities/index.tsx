@@ -12,11 +12,6 @@ import {
   activeOpportunitiesCount,
 } from "./data/mockOpportunitiesData";
 
-const currentUser = {
-  name: "Adeyemi Aduke",
-  avatarUrl: undefined,
-};
-
 export function CommunityOpportunitiesPage() {
   const [activeType, setActiveType] = useState("All Types");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
@@ -79,8 +74,6 @@ export function CommunityOpportunitiesPage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="general"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

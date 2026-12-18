@@ -5,7 +5,7 @@ import { useCommunityState } from "../../../../pages/dashboard/community/communi
 import { PostImageGrid } from "./PostImageGrid";
 
 export function PostCard({ post }: { post: Post }) {
-  const { savedIds, likedIds, comments, toggleSaved, toggleLiked, addComment, updatePost } = useCommunityState();
+  const { currentUser, savedIds, likedIds, comments, toggleSaved, toggleLiked, addComment, updatePost } = useCommunityState();
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [comment, setComment] = useState("");
@@ -16,7 +16,7 @@ export function PostCard({ post }: { post: Post }) {
   const postComments = comments[post.id] ?? [];
   const liked = likedIds.includes(post.id);
   const saved = savedIds.includes(post.id);
-  const ownPost = post.author.name === "Adeyemi Aduke";
+  const ownPost = Boolean(post.author.id && post.author.id === currentUser.id);
 
   function submitComment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +54,7 @@ export function PostCard({ post }: { post: Post }) {
       </div>
       {commentsOpen && <div className="mt-3 border-t border-gray-100 pt-3">
         {post.commentCount > 0 && <p className="mb-2 text-xs text-gray-500">Existing comments are unavailable in this preview.</p>}
-        <ul className="space-y-2">{postComments.map((item) => <li key={item.id} className="rounded bg-gray-50 p-2 text-xs"><strong>Adeyemi Aduke</strong>{item.replyTo && <span className="text-gray-500"> replying to Adeyemi Aduke</span>}<p className="mt-1 whitespace-pre-wrap">{item.text}</p><button type="button" onClick={() => setReplyTo(item.id)} className="mt-1 text-[#7800B3]">Reply</button></li>)}</ul>
+        <ul className="space-y-2">{postComments.map((item) => <li key={item.id} className="rounded bg-gray-50 p-2 text-xs"><strong>{item.author.name}</strong>{item.replyTo && <span className="text-gray-500"> replying to {postComments.find((comment) => comment.id === item.replyTo)?.author.name}</span>}<p className="mt-1 whitespace-pre-wrap">{item.text}</p><button type="button" onClick={() => setReplyTo(item.id)} className="mt-1 text-[#7800B3]">Reply</button></li>)}</ul>
         <form onSubmit={submitComment} className="mt-3 flex gap-2"><input aria-label={replyTo ? "Write a reply" : "Write a comment"} value={comment} onChange={(event) => setComment(event.target.value)} placeholder={replyTo ? "Write a reply..." : "Write a comment..."} className="min-w-0 flex-1 rounded border border-gray-200 px-3 py-2 text-xs" /><button type="submit" className="rounded bg-[#7800B3] px-3 text-xs text-white">Add</button></form>
         {replyTo && <button type="button" onClick={() => setReplyTo(undefined)} className="mt-2 text-xs text-gray-500">Cancel reply</button>}
         <p className="mt-2 text-xs text-gray-500">Comments are local preview only.</p>

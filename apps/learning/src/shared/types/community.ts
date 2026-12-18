@@ -7,6 +7,8 @@ export interface CommunityNavItem {
 }
 
 export interface PostAuthor {
+  id?: string;
+  accountRole?: "student" | "tutor";
   name: string;
   role: string;
   avatarInitials: string;

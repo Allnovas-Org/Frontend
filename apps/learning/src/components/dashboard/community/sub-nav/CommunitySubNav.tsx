@@ -1,7 +1,7 @@
 import { communitySubNavItems } from "./communitySubNavConfig";
 import { CommunitySubNavItem } from "./CommunitySubNavItem";
 
-export function CommunitySubNav() {
+export function CommunitySubNav({ basePath }: { basePath: string }) {
   return (
     <nav
       aria-label="Community sections"
@@ -9,7 +9,7 @@ export function CommunitySubNav() {
                  sm:w-44 sm:flex-col sm:overflow-visible sm:border-r sm:border-gray-200 sm:py-0 sm:pr-4"
     >
       {communitySubNavItems.map((item) => (
-        <CommunitySubNavItem key={item.path} item={item} />
+        <CommunitySubNavItem key={item.path} item={item} basePath={basePath} />
       ))}
     </nav>
   );

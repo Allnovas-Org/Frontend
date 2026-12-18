@@ -1,5 +1,23 @@
 # Allnova Learning implementation status
 
+## Shared Student and Tutor Community
+
+- Both dashboards now use the same Community route definition, layout, pages, mock data, components and in-memory state logic. The separate Tutor-only Community preview was removed; existing feed, composer, post, reaction, comment, search, filter, saved, opportunity, showcase, event and mentorship behavior is reused.
+- Student routes remain `/dashboard/community/feed`, `/dashboard/community/trending`, `/dashboard/community/opportunities`, `/dashboard/community/showcase`, `/dashboard/community/saved`, `/dashboard/community/events` and `/dashboard/community/mentorship`. The equivalent Tutor routes are `/tutor/community/feed`, `/tutor/community/trending`, `/tutor/community/opportunities`, `/tutor/community/showcase`, `/tutor/community/saved`, `/tutor/community/events` and `/tutor/community/mentorship`. Both Community index routes redirect to their own `feed`.
+- The existing Tutor sidebar Community item already used the same Users icon as the Student sidebar and remains in its existing position. Its destination now resolves to the shared Community within `TutorLayout`; the Tutor navbar, profile context and `TutorRouteGuard` remain in place. Community subnavigation and the event link use the current dashboard namespace.
+- The shared layout supplies the current role's demo author to the composer, posts and comments. Demo author IDs are used for local edit controls instead of comparing names; the author model can distinguish Student and Tutor roles. This is not authorization. The current mock state is isolated to each mounted Community layout and resets on leaving it or reloading, so neither role's saved items, reactions or drafts are copied into the other dashboard.
+- Created `src/communityRoutes.tsx`; updated `src/routes.tsx`, `src/shared/types/community.ts` and `src/tutor/TutorPages.tsx`. Updated `src/pages/dashboard/community/CommunityLayout.tsx`, `communityState.ts`, `index.tsx` and the `feed`, `trending`, `opportunities`, `showcase`, `saved` and `events` page files. Updated the Community `CreatePostInput`, `PostCard`, `PostComposerModal`, `UpcomingEventCard`, `CommunitySubNav`, `CommunitySubNavItem` and `communitySubNavConfig` components. Other Tutor screens and the guard were not modified.
+- Image attachments are local previews; non-image attachments, cross-account feed synchronization, persistence, real-time communication and role-based permissions are not implemented. Showcase submission still creates a feed preview rather than a gallery item. Backend integration must identify users, scope private saved/preferences/reactions to the authenticated user, persist Community data and enforce permissions server-side. The earlier Challenge and mentorship design ambiguities remain unresolved.
+
+### Shared Community validation
+
+- `npm run build --workspace=apps/learning` — passed.
+- `npm run lint --workspace=apps/learning` — passed.
+- `git diff --check` — passed; `git diff --no-index --check /dev/null apps/learning/src/communityRoutes.tsx` — no whitespace errors (exit 1 because the files differ).
+- Terminal-based Vite SSR checks matched all 14 Student/Tutor section routes, verified that each pair loads the same page component and that index redirects and rendered Community links stay within the role namespace. Additional server-rendered checks verified both dashboard shells and the Student/Tutor composer identities. These are not browser interaction or responsive tests.
+- Browser test unavailable: the integrated browser received connection refused even though the temporary Vite server returned HTTP 200 locally. The server was stopped. Responsive behavior and interactive workflows still require browser testing; no persistent server was left running.
+- Remaining work: connect real user/session and Community APIs; add automated interaction tests; verify keyboard, responsive and visual behavior in a reachable browser; resolve the existing design ambiguities.
+
 ## Student Community redesign
 
 ### Design-to-route checklist

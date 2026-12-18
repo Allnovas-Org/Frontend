@@ -586,23 +586,6 @@ export function TutorMessagesPage() {
   )
 }
 
-export function TutorCommunityPage() {
-  const [tab, setTab] = useState('Trending')
-  const [notice, setNotice] = useState('')
-  const posts = [
-    { author: 'Amara Osei-Mensah', time: '2h ago', title: 'What tools are you using for your design workflow in 2025?', detail: 'I’m exploring ways to keep student projects collaborative. Share your favourite tools and why they work for your classes.', replies: 28, tag: 'Discussion' },
-    { author: 'Michael Kim', time: 'Yesterday', title: 'A new way to teach design systems', detail: 'I made a small interactive exercise that helps students understand tokens through hands-on practice.', replies: 16, tag: 'Teaching tip' },
-    { author: 'Laura Thompson', time: '2 days ago', title: 'How do you structure project feedback?', detail: 'Would love to hear how other tutors balance detailed feedback with helping learners find their own solutions.', replies: 9, tag: 'Question' },
-  ].filter((post) => tab === 'Trending' || (tab === 'Questions' ? post.tag === 'Question' : post.tag !== 'Question'))
-  return (
-    <>
-      <PageHeader title="Tutor community" description="Share ideas, learn from other educators, and support the Allnova teaching community." action={<PrimaryButton onClick={() => setNotice('Post composer is a preview only; community publishing requires a connected service.')}><Plus size={15} /> Create post</PrimaryButton>} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]"><div><div className="mb-4 flex gap-1">{['Trending', 'Questions', 'Teaching tips'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-lg px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>{value}</button>)}</div><div className="space-y-3">{posts.map((post) => <Card key={post.title} className="p-4 sm:p-5"><div className="flex items-center gap-2 text-xs"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 font-semibold text-primary">{post.author.split(' ').map((n) => n[0]).join('')}</span><span><strong className="block">{post.author}</strong><span className="text-[10px] text-slate-400">{post.time} · {post.tag}</span></span><button type="button" aria-label="Post options" onClick={() => setNotice('Community post options are not connected to a service.')} className="ml-auto text-slate-400"><MoreHorizontal size={17} /></button></div><h2 className="mt-4 text-sm font-semibold">{post.title}</h2><p className="mt-2 text-xs leading-5 text-slate-600">{post.detail}</p><div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="text-[10px] text-slate-400">{post.replies} replies · Active now</span><button type="button" onClick={() => setNotice('Replies are not connected; you can view this preview but cannot post to the live community.')} className="text-xs font-medium text-primary">Join discussion <ArrowRight size={12} className="inline" /></button></div></Card>)}</div></div><div className="space-y-4"><Card className="p-4"><SectionTitle>Community guidelines</SectionTitle><ul className="space-y-2 text-xs leading-5 text-slate-500"><li>• Be respectful and supportive.</li><li>• Share practical teaching insights.</li><li>• Keep student information private.</li></ul></Card><Card className="p-4"><SectionTitle>Popular topics</SectionTitle><div className="flex flex-wrap gap-2">{['#design-education', '#teaching-tips', '#course-creation', '#mentorship'].map((tag) => <button key={tag} type="button" onClick={() => setNotice(`Topic ${tag} is filtered in this local preview.`)} className="rounded-full bg-violet-50 px-3 py-1.5 text-[10px] text-primary">{tag}</button>)}</div></Card></div></div>
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
-    </>
-  )
-}
-
 export function TutorProfilePage() {
   const [notice, setNotice] = useState('')
   return (

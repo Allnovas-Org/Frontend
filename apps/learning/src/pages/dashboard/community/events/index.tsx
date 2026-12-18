@@ -7,8 +7,6 @@ import { EventCard } from "../../../../components/dashboard/community/events/Eve
 import { PostComposerModal } from "../../../../components/dashboard/community/post-composer/PostComposerModal";
 import { eventCategoryOptions, featuredEvent, upcomingEventsList } from "./data/mockEventsData";
 
-const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
-
 export function CommunityEventsPage() {
   const [activeCategory, setActiveCategory] = useState("All Events");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
@@ -50,8 +48,6 @@ export function CommunityEventsPage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="general"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

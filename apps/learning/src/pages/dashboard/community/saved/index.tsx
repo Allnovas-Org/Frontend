@@ -13,12 +13,10 @@ import {
   hiringNowJobs,
 } from "../feed/data/mockFeedData";
 
-const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
-
 export function CommunitySavedPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
-  const { posts, savedIds } = useCommunityState();
+  const { posts, savedIds, currentUser } = useCommunityState();
   const filteredPosts = posts.filter((post) => savedIds.includes(post.id) && (activeCategory === "All" || post.categories?.includes(activeCategory)));
 
   return (
@@ -26,7 +24,7 @@ export function CommunitySavedPage() {
       <div className="min-w-0 flex-1 space-y-4">
         <CreatePostInput
           userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
+          avatarInitials={currentUser.accountRole === "tutor" ? currentUser.avatarInitials : undefined}
           onClick={() => setIsComposerOpen(true)}
         />
 
@@ -54,8 +52,6 @@ export function CommunitySavedPage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="general"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

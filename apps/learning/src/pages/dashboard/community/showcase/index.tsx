@@ -9,10 +9,7 @@ import {
   editorsPicks,
   featuredShowcaseItem,
   showcaseGridItems,
-  recentShowcaseUploads,
 } from "./data/mockShowcaseData";
-
-const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
 
 export function CommunityShowcasePage() {
   const [isComposerOpen, setIsComposerOpen] = useState(false);
@@ -41,9 +38,6 @@ export function CommunityShowcasePage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="showcase"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
-          recentImages={recentShowcaseUploads}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

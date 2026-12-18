@@ -1,17 +1,18 @@
 interface CreatePostInputProps {
   userName: string;
   avatarUrl?: string;
+  avatarInitials?: string;
   onClick: () => void;
 }
 
-export function CreatePostInput({ userName, avatarUrl, onClick }: CreatePostInputProps) {
+export function CreatePostInput({ userName, avatarUrl, avatarInitials, onClick }: CreatePostInputProps) {
   return (
     <div className="flex items-center gap-3">
       {avatarUrl ? (
         <img src={avatarUrl} alt={userName} className="h-10 w-10 flex-shrink-0 rounded-full object-cover" />
       ) : (
         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-medium text-[#7800B3]">
-          {userName.charAt(0)}
+          {avatarInitials ?? userName.charAt(0)}
         </div>
       )}
       <button

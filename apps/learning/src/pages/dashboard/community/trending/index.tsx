@@ -19,8 +19,6 @@ import {
   hiringNowJobs,
 } from "../feed/data/mockFeedData";
 
-const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
-
 export function CommunityTrendingPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
@@ -67,8 +65,6 @@ export function CommunityTrendingPage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="general"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

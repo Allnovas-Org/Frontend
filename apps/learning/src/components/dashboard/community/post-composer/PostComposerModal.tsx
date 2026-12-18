@@ -5,14 +5,11 @@ import { feedCategoryOptions } from "../../../../pages/dashboard/community/feed/
 
 interface PostComposerModalProps {
   entryPoint: "general" | "showcase";
-  userName: string;
-  avatarUrl?: string;
-  recentImages?: string[];
   onClose: () => void;
 }
 
-export function PostComposerModal({ entryPoint, userName, avatarUrl, onClose }: PostComposerModalProps) {
-  const { addPost } = useCommunityState();
+export function PostComposerModal({ entryPoint, onClose }: PostComposerModalProps) {
+  const { addPost, currentUser } = useCommunityState();
   const [text, setText] = useState("");
   const [images, setImages] = useState<string[]>([]);
   const [audience, setAudience] = useState("Everyone");
@@ -88,9 +85,9 @@ export function PostComposerModal({ entryPoint, userName, avatarUrl, onClose }: 
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/45 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <form ref={dialogRef} role="dialog" aria-modal="true" aria-label={entryPoint === "showcase" ? "Share your work" : "Create a post"} onSubmit={submit} className="flex h-[90dvh] w-full flex-col overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:h-[min(80vh,680px)] sm:max-w-3xl sm:rounded-xl sm:p-7">
         <div className="flex items-start gap-3">
-          {avatarUrl ? <img src={avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-[#7800B3]">AA</span>}
+          <span className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold ${currentUser.avatarColorClass}`}>{currentUser.avatarInitials}</span>
           <div className="relative">
-            <button type="button" onClick={() => setMenu(menu === "audience" ? null : "audience")} aria-expanded={menu === "audience"} className="flex items-center gap-2 text-sm font-semibold text-gray-900">{userName} <CaretDown size={14} /></button>
+            <button type="button" onClick={() => setMenu(menu === "audience" ? null : "audience")} aria-expanded={menu === "audience"} className="flex items-center gap-2 text-sm font-semibold text-gray-900">{currentUser.name} <CaretDown size={14} /></button>
             <p className="text-xs text-gray-500">{group && audience === "Community" ? group : audience}</p>
             {menu && <div className="absolute left-0 top-12 z-10 w-52 rounded-lg border border-violet-100 bg-white p-3 shadow-lg">
               <p className="mb-2 text-sm font-semibold">{menu === "audience" ? "Choose audience" : "Select group"}</p>

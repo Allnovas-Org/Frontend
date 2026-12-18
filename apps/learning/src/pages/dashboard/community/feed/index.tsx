@@ -13,13 +13,11 @@ import {
 } from "./data/mockFeedData";
 import { useCommunityState } from "../communityState";
 
-const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
-
 export function CommunityFeedPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { posts } = useCommunityState();
+  const { posts, currentUser } = useCommunityState();
   const filteredPosts = posts.filter((post) =>
     (activeCategory === "All" || post.categories?.includes(activeCategory)) &&
     `${post.body} ${post.author.name} ${post.tags.join(" ")}`.toLowerCase().includes(query.trim().toLowerCase())
@@ -30,7 +28,7 @@ export function CommunityFeedPage() {
       <div className="min-w-0 flex-1 space-y-4">
         <CreatePostInput
           userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
+          avatarInitials={currentUser.accountRole === "tutor" ? currentUser.avatarInitials : undefined}
           onClick={() => setIsComposerOpen(true)}
         />
 
@@ -60,8 +58,6 @@ export function CommunityFeedPage() {
       {isComposerOpen && (
         <PostComposerModal
           entryPoint="general"
-          userName={currentUser.name}
-          avatarUrl={currentUser.avatarUrl}
           onClose={() => setIsComposerOpen(false)}
         />
       )}

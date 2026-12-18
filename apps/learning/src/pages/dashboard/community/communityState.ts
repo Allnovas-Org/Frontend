@@ -1,13 +1,16 @@
 import { useOutletContext } from "react-router-dom";
-import type { Post } from "../../../shared/types/community";
+import type { Post, PostAuthor } from "../../../shared/types/community";
 
 export interface CommunityComment {
   id: string;
   text: string;
+  author: PostAuthor;
   replyTo?: string;
 }
 
 export interface CommunityState {
+  basePath: string;
+  currentUser: PostAuthor;
   posts: Post[];
   savedIds: string[];
   likedIds: string[];

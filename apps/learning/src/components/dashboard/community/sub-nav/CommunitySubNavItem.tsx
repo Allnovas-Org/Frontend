@@ -4,14 +4,15 @@ import { cn } from "../../../../shared/utils/cn";
 
 interface CommunitySubNavItemProps {
   item: CommunityNavItem;
+  basePath: string;
 }
 
-export function CommunitySubNavItem({ item }: CommunitySubNavItemProps) {
+export function CommunitySubNavItem({ item, basePath }: CommunitySubNavItemProps) {
   const { label, path, icon: Icon } = item;
 
   return (
     <NavLink
-      to={path}
+      to={`${basePath}/${path}`}
       className={({ isActive }) =>
         cn(
           "flex flex-shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm transition-colors",

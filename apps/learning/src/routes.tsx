@@ -3,6 +3,7 @@ import { DashboardLayout } from './layout/DashboardLayout.tsx'
 import { PublicLayout } from './layout/PublicLayout.tsx'
 import { TutorLayout } from './tutor/TutorLayout'
 import { TutorRouteGuard } from './tutor/TutorRouteGuard'
+import { communityRoute } from './communityRoutes'
 
 export const appRouter = createBrowserRouter([
   {
@@ -104,65 +105,7 @@ export const appRouter = createBrowserRouter([
             .BookmarkPage,
         }),
       },
-      {
-        path: 'community',
-        lazy: async () => ({
-          Component: (await import('./pages/dashboard/community/CommunityLayout.tsx'))
-            .CommunityLayout,
-        }),
-        children: [
-          { index: true, element: <Navigate to="feed" replace /> },
-          {
-            path: 'feed',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/feed/index.tsx'))
-                .CommunityFeedPage,
-            }),
-          },
-          {
-            path: 'trending',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/trending/index.tsx'))
-                .CommunityTrendingPage,
-            }),
-          },
-          {
-            path: 'opportunities',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/opportunities/index.tsx'))
-                .CommunityOpportunitiesPage,
-            }),
-          },
-          {
-            path: 'showcase',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/showcase/index.tsx'))
-                .CommunityShowcasePage,
-            }),
-          },
-          {
-            path: 'saved',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/saved/index.tsx'))
-                .CommunitySavedPage,
-            }),
-          },
-          {
-            path: 'events',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/events/index.tsx'))
-                .CommunityEventsPage,
-            }),
-          },
-          {
-            path: 'mentorship',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/mentorship/index.tsx'))
-                .CommunityMentorshipPage,
-            }),
-          },
-        ],
-      },
+      communityRoute('student'),
       {
         path: 'internship',
         lazy: async () => ({
@@ -294,12 +237,7 @@ export const appRouter = createBrowserRouter([
           Component: (await import('./tutor/TutorPages')).TutorMessagesPage,
         }),
       },
-      {
-        path: 'community',
-        lazy: async () => ({
-          Component: (await import('./tutor/TutorPages')).TutorCommunityPage,
-        }),
-      },
+      communityRoute('tutor'),
       {
         path: 'reviews',
         lazy: async () => ({
