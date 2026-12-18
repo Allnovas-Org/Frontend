@@ -1,12 +1,15 @@
 import { RouterProvider } from 'react-router-dom'
 import { SessionRoleProvider } from './shared/context/SessionRoleProvider'
 import { appRouter } from './routes'
+import { AuthSessionProvider } from './shared/context/AuthSessionProvider'
 
 function App() {
   return (
-    <SessionRoleProvider>
-      <RouterProvider router={appRouter} />
-    </SessionRoleProvider>
+    <AuthSessionProvider>
+      <SessionRoleProvider>
+        <RouterProvider router={appRouter} />
+      </SessionRoleProvider>
+    </AuthSessionProvider>
   )
 }
 

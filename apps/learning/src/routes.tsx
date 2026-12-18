@@ -4,6 +4,7 @@ import { PublicLayout } from './layout/PublicLayout.tsx'
 import { TutorLayout } from './tutor/TutorLayout'
 import { TutorRouteGuard } from './tutor/TutorRouteGuard'
 import { communityRoute } from './communityRoutes'
+import { LearningRouteGuard } from './shared/components/LearningRouteGuard'
 
 export const appRouter = createBrowserRouter([
   {
@@ -75,7 +76,11 @@ export const appRouter = createBrowserRouter([
   },
   {
     path: '/dashboard',
-    element: <DashboardLayout />,
+    element: (
+      <LearningRouteGuard role="student">
+        <DashboardLayout />
+      </LearningRouteGuard>
+    ),
     children: [
       {
         index: true,

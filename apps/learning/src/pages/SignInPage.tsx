@@ -2,14 +2,50 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { EyeOff, Eye } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
+import { useAuthSession } from '../shared/hooks/useAuthSession'
+import { useSessionRole } from '../shared/hooks/useSessionRole'
 
 export function SignInPage() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const { signIn } = useAuthSession()
+  const { setRegistrationRole } = useSessionRole()
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    navigate('/dashboard')
+
+    if (submitting) return
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') || '')
+    const password = String(formData.get('password') || '')
+
+    setSubmitting(true)
+    setError('')
+
+    try {
+      const profile = await signIn(email, password)
+
+      setRegistrationRole(profile.role)
+
+      navigate(
+        profile.role === 'tutor'
+          ? '/tutor/dashboard'
+          : '/dashboard',
+        { replace: true },
+      )
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign in. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -55,7 +91,7 @@ export function SignInPage() {
 						Email
 					</label>
 					<input
-						type="email"
+						type="email" name="email" autoComplete="email"
 						required
 						placeholder="Adeyemoaduke@gmail.com"
 						className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
@@ -68,7 +104,7 @@ export function SignInPage() {
 					</label>
 					<div className="relative">
 						<input
-							type={showPassword ? "text" : "password"}
+							type={showPassword ? "text" : "password"} name="password" autoComplete="current-password"
 							required
 							placeholder="Enter your password"
 							className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
@@ -102,12 +138,19 @@ export function SignInPage() {
 					</Link>
 				</div>
 
-				<button
-					type="submit"
+				{error && (
+        <p role="alert" className="text-sm text-rose-600">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
 					className="w-full rounded-xl bg-primary py-4 text-sm font-bold text-white transition-all hover:bg-primary active:scale-[0.98]"
 				>
-					Continue
-				</button>
+{submitting ? 'Signing in...' : 'Continue'}
+</button>
 			</form>
 
 			<p className="mt-8 text-center text-sm text-slate-600">
