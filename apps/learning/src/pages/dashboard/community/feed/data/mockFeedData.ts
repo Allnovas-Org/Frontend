@@ -24,6 +24,7 @@ export const feedPosts: Post[] = [
     likeCount: 84,
     commentCount: 21,
     repostCount: 12,
+    categories: ["Design", "Development", "Startups"],
   },
   {
     id: "post-2",
@@ -34,6 +35,7 @@ export const feedPosts: Post[] = [
     likeCount: 84,
     commentCount: 21,
     repostCount: 12,
+    categories: ["Freelancing", "Writing"],
   },
   {
     id: "post-3",
@@ -48,6 +50,7 @@ export const feedPosts: Post[] = [
     likeCount: 84,
     commentCount: 21,
     repostCount: 12,
+    categories: ["AI", "Remote"],
   },
   {
     id: "post-4",
@@ -58,6 +61,7 @@ export const feedPosts: Post[] = [
     likeCount: 84,
     commentCount: 21,
     repostCount: 12,
+    categories: ["Learning", "Design"],
   },
 ];
 

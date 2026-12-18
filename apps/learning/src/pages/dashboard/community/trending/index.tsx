@@ -9,10 +9,9 @@ import { TopTrendingTopicsSection } from "../../../../components/dashboard/commu
 import { HottestPostsSection } from "../../../../components/dashboard/community/trending/HottestPostsSection";
 import {
   trendingCategoryOptions,
-  trendingFeedPosts,
   topTrendingTopics,
-  hottestPosts,
 } from "./data/mockTrendingData";
+import { useCommunityState } from "../communityState";
 import {
   upcomingEvents,
   trendingTopics,
@@ -25,6 +24,8 @@ const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
 export function CommunityTrendingPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const { posts } = useCommunityState();
+  const filteredPosts = posts.filter((post) => activeCategory === "All" || post.categories?.includes(activeCategory));
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
@@ -45,14 +46,15 @@ export function CommunityTrendingPage() {
         />
 
         <div className="flex flex-col gap-4">
-          {trendingFeedPosts.map((post) => (
+          {filteredPosts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
+          {filteredPosts.length === 0 && <p className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No posts match this category.</p>}
         </div>
 
         <TopTrendingTopicsSection topics={topTrendingTopics} />
 
-        <HottestPostsSection posts={hottestPosts} />
+        <HottestPostsSection posts={filteredPosts.slice(0, 1)} />
       </div>
 
       <CommunityRightRail

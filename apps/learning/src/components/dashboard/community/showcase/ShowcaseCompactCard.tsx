@@ -9,7 +9,7 @@ export function ShowcaseCompactCard({ item }: ShowcaseCompactCardProps) {
   const { title, description, imageUrl, authorName, authorInitials, authorColorClass, likeCount } = item;
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)]">
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
       <img src={imageUrl} alt={title} className="h-40 w-full object-cover sm:h-52" />
       <div className="p-3">
         <p className="truncate text-sm font-semibold text-gray-900">{title}</p>

@@ -22,7 +22,7 @@ export function FeaturedEventCard({
   onLearnMore,
 }: FeaturedEventCardProps) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)] sm:p-6">
+    <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-[#7800B3] px-3 py-1 text-xs font-medium text-white">Featured</span>
         {isVirtual && (

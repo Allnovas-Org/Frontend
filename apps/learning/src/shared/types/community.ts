@@ -23,6 +23,7 @@ export interface Post {
   likeCount: number;
   commentCount: number;
   repostCount: number;
+  categories?: string[];
 }
 
 export interface UpcomingEventSummary {

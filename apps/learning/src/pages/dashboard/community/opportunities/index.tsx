@@ -20,6 +20,13 @@ const currentUser = {
 export function CommunityOpportunitiesPage() {
   const [activeType, setActiveType] = useState("All Types");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const visibleJobs = recentOpportunities.filter((job) => {
+    if (activeType === "All Types") return true;
+    if (activeType === "Remote") return job.location.toLowerCase().includes("remote");
+    if (activeType === "Paid") return Boolean(job.salaryRange);
+    return job.employmentType.toLowerCase() === activeType.toLowerCase();
+  });
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,6 +44,7 @@ export function CommunityOpportunitiesPage() {
         activeOption={activeType}
         onSelect={setActiveType}
       />
+      {notice && <p role="status" className="rounded-lg bg-violet-50 p-3 text-xs text-violet-800">{notice}</p>}
 
       <FeaturedOpportunitiesSection
         opportunities={featuredOpportunities}
@@ -62,9 +70,10 @@ export function CommunityOpportunitiesPage() {
       </div>
 
       <div className="flex flex-col gap-4">
-        {recentOpportunities.map((job) => (
-          <OpportunityCard key={job.id} job={job} />
+        {visibleJobs.map((job) => (
+          <OpportunityCard key={job.id} job={job} onApply={() => setNotice("Applications are not connected in this preview; no application was sent.")} />
         ))}
+        {visibleJobs.length === 0 && <p className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No opportunities match this type.</p>}
       </div>
 
       {isComposerOpen && (

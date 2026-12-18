@@ -7,7 +7,7 @@ interface TrendingTopicsCardProps {
 
 export function TrendingTopicsCard({ topics }: TrendingTopicsCardProps) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)]">
+    <div className="rounded-lg border border-gray-200 bg-white p-3">
       <div className="mb-3 flex items-center gap-2">
         <Fire size={18} weight="fill" className="text-orange-500" aria-hidden="true" />
         <p className="text-sm font-bold text-gray-900">Trending topics</p>

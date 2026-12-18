@@ -4,7 +4,8 @@ import { FilterPills } from "../../../../components/dashboard/community/filter-p
 import { PostCard } from "../../../../components/dashboard/community/post-card/PostCard";
 import { CommunityRightRail } from "../../../../components/dashboard/community/right-rail/CommunityRightRail";
 import { PostComposerModal } from "../../../../components/dashboard/community/post-composer/PostComposerModal";
-import { savedCategoryOptions, savedPosts } from "./data/mockSavedData";
+import { savedCategoryOptions } from "./data/mockSavedData";
+import { useCommunityState } from "../communityState";
 import {
   upcomingEvents,
   trendingTopics,
@@ -17,6 +18,8 @@ const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
 export function CommunitySavedPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const { posts, savedIds } = useCommunityState();
+  const filteredPosts = posts.filter((post) => savedIds.includes(post.id) && (activeCategory === "All" || post.categories?.includes(activeCategory)));
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
@@ -34,9 +37,10 @@ export function CommunitySavedPage() {
         />
 
         <div className="flex flex-col gap-4">
-          {savedPosts.map((post) => (
+          {filteredPosts.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}
+          {filteredPosts.length === 0 && <p className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No saved posts in this category.</p>}
         </div>
       </div>
 

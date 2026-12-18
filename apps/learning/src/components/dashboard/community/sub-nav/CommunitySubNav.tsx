@@ -4,9 +4,9 @@ import { CommunitySubNavItem } from "./CommunitySubNavItem";
 export function CommunitySubNav() {
   return (
     <nav
-      className="flex flex-shrink-0 gap-2 overflow-x-auto px-4 py-3
-                 sm:flex-col sm:gap-2 sm:overflow-visible sm:px-0 sm:py-0
-                 sm:w-56 sm:flex-shrink-0"
+      aria-label="Community sections"
+      className="flex shrink-0 gap-2 overflow-x-auto py-2
+                 sm:w-44 sm:flex-col sm:overflow-visible sm:border-r sm:border-gray-200 sm:py-0 sm:pr-4"
     >
       {communitySubNavItems.map((item) => (
         <CommunitySubNavItem key={item.path} item={item} />

@@ -3,13 +3,14 @@ import type { JobListing } from "../../../../shared/types/community";
 
 interface OpportunityCardProps {
   job: JobListing;
+  onApply: () => void;
 }
 
-export function OpportunityCard({ job }: OpportunityCardProps) {
+export function OpportunityCard({ job, onApply }: OpportunityCardProps) {
   const { title, companyName, companyInitials, postedAt, description, location, salaryRange, employmentType, skills } = job;
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)] sm:p-5">
+    <div className="rounded-lg border border-gray-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-[#7800B3] text-sm font-bold text-white">
@@ -25,6 +26,7 @@ export function OpportunityCard({ job }: OpportunityCardProps) {
         </div>
         <button
           type="button"
+          onClick={onApply}
           className="hidden flex-shrink-0 rounded-full bg-[#F1EFFF] px-4 py-1.5 text-xs font-medium text-[#7800B3] hover:bg-[#E6D2FF] sm:block"
         >
           Apply
@@ -54,6 +56,7 @@ export function OpportunityCard({ job }: OpportunityCardProps) {
 
       <button
         type="button"
+        onClick={onApply}
         className="mt-3 w-full rounded-full bg-[#F1EFFF] py-2 text-xs font-medium text-[#7800B3] hover:bg-[#E6D2FF] sm:hidden"
       >
         Apply

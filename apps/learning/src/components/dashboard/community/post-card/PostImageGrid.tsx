@@ -15,7 +15,7 @@ export function PostImageGrid({ images }: PostImageGridProps) {
 
   return (
     <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-lg">
-      {images.slice(0, 2).map((src, i) => (
+      {images.map((src, i) => (
         <img key={i} src={src} alt="" className="h-40 w-full object-cover sm:h-64" />
       ))}
     </div>

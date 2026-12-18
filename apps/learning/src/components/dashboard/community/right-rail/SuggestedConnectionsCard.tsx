@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Star } from "@phosphor-icons/react";
 import type { SuggestedConnection } from "../../../../shared/types/community";
 
@@ -6,8 +7,9 @@ interface SuggestedConnectionsCardProps {
 }
 
 export function SuggestedConnectionsCard({ connections }: SuggestedConnectionsCardProps) {
+  const [following, setFollowing] = useState<string[]>([]);
   return (
-    <div className="rounded-xl bg-white p-4 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)]">
+    <div className="rounded-lg border border-gray-200 bg-white p-3">
       <div className="mb-3 flex items-center gap-2">
         <Star size={18} weight="regular" className="text-[#7800B3]" aria-hidden="true" />
         <p className="text-sm font-bold text-gray-900">Suggested connections</p>
@@ -26,13 +28,16 @@ export function SuggestedConnectionsCard({ connections }: SuggestedConnectionsCa
             </div>
             <button
               type="button"
+              aria-pressed={following.includes(person.id)}
+              onClick={() => setFollowing((items) => items.includes(person.id) ? items.filter((id) => id !== person.id) : [...items, person.id])}
               className="flex-shrink-0 rounded-full border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
             >
-              + Follow
+              {following.includes(person.id) ? "Following" : "+ Follow"}
             </button>
           </div>
         ))}
       </div>
+      {following.length > 0 && <p className="mt-2 text-xs text-gray-500">Following is a local preview.</p>}
     </div>
   );
 }

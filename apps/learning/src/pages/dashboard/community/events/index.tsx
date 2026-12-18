@@ -12,6 +12,8 @@ const currentUser = { name: "Adeyemi Aduke", avatarUrl: undefined };
 export function CommunityEventsPage() {
   const [activeCategory, setActiveCategory] = useState("All Events");
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const visibleEvents = upcomingEventsList.filter((event) => activeCategory === "All Events" || activeCategory.toLowerCase() === `${event.category.toLowerCase()}s` || activeCategory === event.category);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,8 +31,9 @@ export function CommunityEventsPage() {
         activeOption={activeCategory}
         onSelect={setActiveCategory}
       />
+      {notice && <p role="status" className="rounded-lg bg-violet-50 p-3 text-xs text-violet-800">{notice}</p>}
 
-      <FeaturedEventCard {...featuredEvent} />
+      {activeCategory === "All Events" && <FeaturedEventCard {...featuredEvent} onRegister={() => setNotice("Event registration is not connected; no registration was sent.")} onLearnMore={() => setNotice(`${featuredEvent.title}: ${featuredEvent.description}`)} />}
 
       <div className="flex items-center gap-2">
         <CalendarBlank size={18} weight="regular" className="text-gray-700" aria-hidden="true" />
@@ -38,9 +41,10 @@ export function CommunityEventsPage() {
       </div>
 
       <div className="flex flex-col gap-4">
-        {upcomingEventsList.map((event) => (
-          <EventCard key={event.id} event={event} isVirtual={event.location.toLowerCase().includes("virtual")} />
+        {visibleEvents.map((event) => (
+          <EventCard key={event.id} event={event} isVirtual={event.location.toLowerCase().includes("virtual")} onAction={() => setNotice("Event registration is not connected; no registration was sent.")} />
         ))}
+        {visibleEvents.length === 0 && <p className="rounded-lg border border-dashed border-gray-200 bg-white p-6 text-center text-sm text-gray-500">No events match this category.</p>}
       </div>
 
       {isComposerOpen && (
