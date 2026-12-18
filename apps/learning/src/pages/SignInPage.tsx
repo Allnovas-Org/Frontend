@@ -5,6 +5,8 @@ import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { useAuthSession } from '../shared/hooks/useAuthSession'
 import { useSessionRole } from '../shared/hooks/useSessionRole'
 
+import { ApiError } from '../shared/api/client'
+
 export function SignInPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -53,6 +55,25 @@ export function SignInPage() {
         { replace: true },
       )
     } catch (err) {
+      if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        typeof err.data === 'object' &&
+        err.data !== null &&
+        'code' in err.data &&
+        err.data.code === 'learning_role_required'
+      ) {
+        navigate('/signup', {
+          replace: true,
+          state: {
+            activateLearning: true,
+            email,
+            rememberMe: formData.has('rememberMe'),
+          },
+        })
+        return
+      }
+
       setError(
         err instanceof Error
           ? err.message

@@ -111,7 +111,7 @@ export function EmailSentPage() {
           <MailCheck size={48} />
         </div>
 
-        <h2 className="text-2xl font-bold">Email Sent</h2>
+        <h2 className="text-2xl font-bold">{isRegistration ? 'Verify your email' : 'Email Sent'}</h2>
 
         <p className="mt-2 text-sm text-slate-500">
           Check your mail
@@ -124,7 +124,7 @@ export function EmailSentPage() {
               onSubmit={handleVerify}
             >
               <p className="text-sm text-slate-500">
-                Enter the verification code sent to
+                If eligible, a verification code will be sent to
                 {' '}
                 <span className="font-medium text-slate-700">
                   {pending.email}
@@ -192,6 +192,19 @@ export function EmailSentPage() {
                   Resend code
                 </button>
               </p>
+
+              {isRegistration && (
+                <p className="text-sm text-slate-600">
+                  Already have an Allnova account?{' '}
+                  <Link
+                    to="/signin"
+                    onClick={() => registrationService.clear()}
+                    className="font-bold text-primary hover:underline"
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              )}
 
               <Link
                 to={isRecovery ? '/forgot-password' : '/signup'}

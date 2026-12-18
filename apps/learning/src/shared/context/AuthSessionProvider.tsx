@@ -108,6 +108,7 @@ export function AuthSessionProvider({
     email: string,
     password: string,
     rememberMe = false,
+    role?: 'student' | 'tutor',
   ) => {
     if (operation.current) {
       throw new Error('Please wait for the current request.')
@@ -125,6 +126,7 @@ export function AuthSessionProvider({
         email.trim(),
         password,
         rememberMe,
+        role,
       )
 
       const authenticated = validateSession(result)

@@ -15,6 +15,7 @@ export interface AuthSessionContextValue {
     email: string,
     password: string,
     rememberMe?: boolean,
+    role?: 'student' | 'tutor',
   ) => Promise<LearningProfile>
   signOut: () => Promise<void>
   signOutAll: () => Promise<void>

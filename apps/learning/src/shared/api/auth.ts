@@ -52,6 +52,7 @@ export const authApi = {
     email: string,
     password: string,
     rememberMe: boolean,
+    role?: 'student' | 'tutor',
   ) {
     const csrfToken = await authApi.csrfToken()
 
@@ -64,7 +65,7 @@ export const authApi = {
         body: {
           email,
           password,
-          remember_me: rememberMe,
+          remember_me: rememberMe, ...(role ? { role } : {}),
         },
       },
     )
