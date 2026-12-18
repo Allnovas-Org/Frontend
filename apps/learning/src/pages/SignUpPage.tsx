@@ -4,6 +4,8 @@ import { ArrowRight, BookOpen, BriefcaseBusiness, Check, Eye, EyeOff, Graduation
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { type RegistrationRole } from '../shared/context/sessionRoleContext'
 import { useSessionRole } from '../shared/hooks/useSessionRole'
+import { useAuthSession } from '../shared/hooks/useAuthSession'
+import { registrationService } from '../shared/api/registration'
 
 const roleOptions: {
   id: RegistrationRole
@@ -46,22 +48,53 @@ export function SignUpPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [passwordError, setPasswordError] = useState('')
   const [serviceMessage, setServiceMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const { betaSession } = useAuthSession()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
+    if (submitting) return
+
     if (!registrationRole) {
       setStep('role')
       return
     }
 
     const formData = new FormData(event.currentTarget)
-    if (formData.get('password') !== formData.get('confirmPassword')) {
+    const email = String(formData.get('email') || '')
+    const password = String(formData.get('password') || '')
+    const confirmPassword = String(formData.get('confirmPassword') || '')
+
+    if (password !== confirmPassword) {
       setPasswordError('Your passwords do not match.')
       return
     }
 
     setPasswordError('')
-    navigate(registrationRole === 'tutor' ? '/tutor/onboarding' : '/dashboard')
+    setServiceMessage('')
+    setSubmitting(true)
+
+    try {
+      await registrationService.start({
+        email,
+        role: registrationRole,
+        password,
+        confirmPassword,
+      }, betaSession ?? undefined)
+
+      navigate('/email-sent', {
+        state: { flow: 'registration' },
+      })
+    } catch (error) {
+      setPasswordError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to register. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -128,7 +161,7 @@ export function SignUpPage() {
       ) : (
         <>
       <div className="text-center">
-        <button type="button" onClick={() => setStep('role')} className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+        <button type="button" disabled={submitting} onClick={() => setStep('role')} className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
           <BookOpen size={14} /> {registrationRole === 'tutor' ? 'Tutor' : 'Student'} account · Change
         </button>
         <h2 className="text-2xl font-bold text-slate-900">Create your Allnova account</h2>
@@ -154,15 +187,12 @@ export function SignUpPage() {
       </div>
 
       <form className="space-y-5" onSubmit={handleSubmit}>
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-          Preview only: registration is not connected to an account service.
-        </p>
         <div>
           <label htmlFor="signup-email" className="mb-2 block text-sm font-medium text-slate-700">Email</label>
           <input
             id="signup-email"
             type="email"
-            name="email"
+            name="email" autoComplete="email" disabled={submitting}
             required
             placeholder="Adeyemoaduke@gmail.com"
             className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none ring-1 ring-slate-200 focus:ring-1 focus:ring-primary"
@@ -173,7 +203,7 @@ export function SignUpPage() {
           <div className="relative">
             <input
               id="signup-password"
-              name="password"
+              name="password" autoComplete="new-password" disabled={submitting}
               type={showPassword ? 'text' : 'password'}
               required
               placeholder="Enter password"
@@ -194,7 +224,7 @@ export function SignUpPage() {
           <div className="relative">
             <input
               id="signup-confirm-password"
-              name="confirmPassword"
+              name="confirmPassword" autoComplete="new-password" disabled={submitting}
               type={showConfirmPassword ? 'text' : 'password'}
               required
               placeholder="Confirm password"
@@ -213,8 +243,8 @@ export function SignUpPage() {
 
         {passwordError && <p role="alert" className="text-sm text-rose-600">{passwordError}</p>}
         {serviceMessage && <p role="status" className="text-sm text-amber-700">{serviceMessage}</p>}
-        <button className="w-full rounded-lg bg-primary py-3.5 text-white transition hover:bg-[#570a91]" type="submit">
-          Continue
+        <button className="w-full rounded-lg bg-primary py-3.5 text-white transition hover:bg-[#570a91]" type="submit" disabled={submitting}>
+          {submitting ? 'Creating account...' : 'Continue'}
         </button>
       </form>
 
