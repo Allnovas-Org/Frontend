@@ -82,6 +82,8 @@ export function DashboardOverviewPage() {
         <DailyStreakCard streakCount={56} filledDays={3} />
       </div>
 
+      <SkillAssessmentPrompt />
+
       <BadgeMilestoneRow badges={badges} />
       <CurrentProjectsSection projects={currentProjects} />
       <RecommendedCoursesSection courses={recommendedCourses} />

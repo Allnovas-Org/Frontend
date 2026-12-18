@@ -1,5 +1,19 @@
 # Allnova Learning implementation status
 
+## Student onboarding and personalised learning assessment
+
+- Reviewed all 21 supplied images. The Student designs cover the assessment introduction, six question states, recommendation loading, and the UI/UX Design, Frontend Development, AI & Automation, and Product Management results. The attached `SIGN UP.png` is an existing unified signup design and was not changed.
+- Added the standalone, Student-guarded route `/dashboard/onboarding`. It reuses the authenticated session role from `LearningRouteGuard` and renders outside the dashboard shell, as shown in the full-page designs. Unauthenticated users are sent to `/signin`; Tutor profiles are redirected to `/tutor/dashboard`. No global onboarding redirect or completion-status mutation was added.
+- `src/onboarding/assessment.ts` defines typed answer and recommendation models, six question option sets, four result descriptions, skills and career outcomes, and a deterministic recommendation function. `src/pages/onboarding/StudentOnboardingPage.tsx` implements the introduction, progress, answer selection, validation, back/next navigation, exit confirmation, loading state, result cards, full-path detail dialog and retake flow.
+- The existing Student dashboard assessment prompt now links to the new route and reflects six questions; its visual layout is unchanged.
+- Assessment answers exist only in component memory. Skipping and exiting return to the existing Student dashboard; results are recommendations only and do not enroll the Student. “Explore all paths manually” links to the existing public `/courses` page.
+- The scoring combines interests (6 points), work preference (2–4), goal (1–3), experience/readiness (1), learning-method fit (1), and weekly-time fit (1). When scores tie, the fixed order is UI/UX, Frontend, AI & Automation, then Product Management. Experience, learning method and weekly availability are also included in the personalized study guidance. This is frontend demonstration logic, not an AI service.
+- The later assessment sequence consistently shows five interest choices (`Designing apps & websites`, `Building software & coding`, `Working with AI tools`, `Managing digital products`, `Still exploring`). One earlier refinement screenshot instead shows four broader categories and omits `Still exploring`; the five-option version was used because it appears in the complete assessment sequence. The design set also repeats `User Research` twice in the Product Management skills; both chips are preserved.
+- The designs do not specify recommendation weights or explain how experience, learning method, and time should break ties. The documented weights and tie order are explicit frontend heuristics and should be reviewed against product-approved recommendation rules before backend integration.
+- No backend assessment/profile persistence, enrollment, course curriculum retrieval, recommendation API, or onboarding status endpoint was identified or added. Backend integration must accept the typed `StudentAssessmentPayload`, authenticate/authorize Student role, persist assessment answers and recommendation, and expose any real curriculum/enrollment actions. No answers, tokens, or profile data are written to browser storage.
+- Validation: `npm run build --workspace=apps/learning`, `npm run lint --workspace=apps/learning`, and `git diff --check` passed. A standalone recommendation smoke test verified all four outcomes, six question counts, deterministic results, and required-answer checking.
+- Browser interaction and responsive tests could not be completed. The temporary Vite server returned HTTP 200 to `curl`, but the integrated browser returned `ERR_CONNECTION_REFUSED`; the server was stopped. Existing unauthenticated/role-mismatch redirect behavior was reviewed in `LearningRouteGuard`, but no authenticated browser session was available to exercise it.
+
 ## Shared Student and Tutor Community
 
 - Both dashboards now use the same Community route definition, layout, pages, mock data, components and in-memory state logic. The separate Tutor-only Community preview was removed; existing feed, composer, post, reaction, comment, search, filter, saved, opportunity, showcase, event and mentorship behavior is reused.
@@ -89,3 +103,16 @@ Tutor routes include `/tutor/dashboard`, `/tutor/courses`, `/tutor/courses/new`,
 ## Scope
 
 Changes are limited to `apps/learning`. No commit, push, merge, or deployment was performed.
+
+### Student assessment backend integration
+
+- Connected assessment retrieval, completion and skip APIs.
+- Uses existing Learning cookie authentication and CSRF.
+- New Students receive the optional assessment before dashboard access.
+- Completed recommendations are restored from the backend.
+- Retakes update saved results only after successful submission.
+- Exiting the assessment saves the skip decision.
+- Dashboard prompt displays the saved recommendation.
+- Verified Python and TypeScript scoring parity across all 3,840 combinations.
+- Assessment completion remains separate from personal profile completion and course enrollment.
+- Production deployment and authenticated browser testing remain pending.

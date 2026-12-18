@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 import { DashboardLayout } from './layout/DashboardLayout.tsx'
 import { PublicLayout } from './layout/PublicLayout.tsx'
 import { TutorLayout } from './tutor/TutorLayout'
 import { TutorRouteGuard } from './tutor/TutorRouteGuard'
 import { communityRoute } from './communityRoutes'
 import { LearningRouteGuard } from './shared/components/LearningRouteGuard'
+import { StudentAssessmentGuard } from './shared/components/StudentAssessmentGuard'
 
 export const appRouter = createBrowserRouter([
   {
@@ -82,10 +83,30 @@ export const appRouter = createBrowserRouter([
     }),
   },
   {
+    path: '/dashboard/onboarding',
+    element: (
+      <LearningRouteGuard role="student">
+        <Outlet />
+      </LearningRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (
+            await import('./pages/onboarding/StudentOnboardingPage')
+          ).StudentOnboardingPage,
+        }),
+      },
+    ],
+  },
+  {
     path: '/dashboard',
     element: (
       <LearningRouteGuard role="student">
-        <DashboardLayout />
+        <StudentAssessmentGuard>
+          <DashboardLayout />
+        </StudentAssessmentGuard>
       </LearningRouteGuard>
     ),
     children: [
