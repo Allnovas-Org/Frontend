@@ -2,21 +2,22 @@ import { createContext } from 'react'
 import type { LearningProfile } from '../api/auth'
 
 export interface AuthenticatedSession {
-  token: string
   expiresAt: string
   profile: LearningProfile
 }
 
 export interface AuthSessionContextValue {
   session: AuthenticatedSession | null
-  betaSession: string | null
+  restoring: boolean
+  restorationError: string | null
+  restoreSession: () => Promise<void>
   signIn: (
     email: string,
     password: string,
+    rememberMe?: boolean,
   ) => Promise<LearningProfile>
   signOut: () => Promise<void>
   signOutAll: () => Promise<void>
-  unlockBeta: (code: string) => Promise<void>
 }
 
 export const AuthSessionContext =

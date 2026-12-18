@@ -29,7 +29,8 @@ interface ApiOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   token?: string
-  betaSession?: string
+  csrfToken?: string
+  includeCookies?: boolean
   signal?: AbortSignal
 }
 
@@ -65,7 +66,7 @@ export async function apiRequest<T>(
 
   if (
     url.origin !== baseUrl.origin ||
-    !url.pathname.startsWith('/api/v1/')
+    !url.pathname.startsWith('/api/v1/learning/')
   ) {
     throw new Error('Invalid API endpoint.')
   }
@@ -82,8 +83,8 @@ export async function apiRequest<T>(
     headers.set('Authorization', `Bearer ${options.token}`)
   }
 
-  if (options.betaSession) {
-    headers.set('X-Beta-Session', options.betaSession)
+  if (options.csrfToken) {
+    headers.set('X-CSRFToken', options.csrfToken)
   }
 
   let response: Response
@@ -95,7 +96,9 @@ export async function apiRequest<T>(
       body: options.body === undefined
         ? undefined
         : JSON.stringify(options.body),
-      credentials: 'omit',
+      credentials: options.includeCookies
+        ? 'include'
+        : 'omit',
       cache: 'no-store',
       redirect: 'error',
       signal: options.signal,

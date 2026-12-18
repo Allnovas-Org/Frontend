@@ -4,7 +4,6 @@ import { ArrowRight, BookOpen, BriefcaseBusiness, Check, Eye, EyeOff, Graduation
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { type RegistrationRole } from '../shared/context/sessionRoleContext'
 import { useSessionRole } from '../shared/hooks/useSessionRole'
-import { useAuthSession } from '../shared/hooks/useAuthSession'
 import { registrationService } from '../shared/api/registration'
 
 const roleOptions: {
@@ -49,7 +48,6 @@ export function SignUpPage() {
   const [passwordError, setPasswordError] = useState('')
   const [serviceMessage, setServiceMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const { betaSession } = useAuthSession()
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -81,7 +79,7 @@ export function SignUpPage() {
         role: registrationRole,
         password,
         confirmPassword,
-      }, betaSession ?? undefined)
+      })
 
       navigate('/email-sent', {
         state: { flow: 'registration' },

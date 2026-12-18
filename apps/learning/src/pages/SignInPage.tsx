@@ -10,7 +10,7 @@ export function SignInPage() {
   const location = useLocation()
 
   const successMessage = location.state?.signedOutAll
-    ? 'All your active sessions have been revoked.'
+    ? 'All your active Learning sessions have been revoked.'
     : location.state?.registrationCompleted
     ? 'Your account has been created successfully. Please sign in.'
     : location.state?.passwordResetCompleted
@@ -38,7 +38,11 @@ export function SignInPage() {
     setError('')
 
     try {
-      const profile = await signIn(email, password)
+      const profile = await signIn(
+        email,
+        password,
+        formData.has('rememberMe'),
+      )
 
       setRegistrationRole(profile.role)
 
@@ -146,7 +150,7 @@ export function SignInPage() {
 				<div className="flex items-center justify-between py-1">
 					<label className="flex cursor-pointer items-center gap-2">
 						<input
-							type="checkbox"
+							type="checkbox" name="rememberMe"
 							className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
 						/>
 						<span className="text-xs font-medium text-slate-600">

@@ -7,13 +7,43 @@ import {
   type ReactNode,
 } from 'react'
 
-import { authApi } from '../api/auth'
+import {
+  authApi,
+  type CookieSessionResponse,
+} from '../api/auth'
+
 import { ApiError } from '../api/client'
 
 import {
   AuthSessionContext,
   type AuthenticatedSession,
 } from './authSessionContext'
+
+function validateSession(
+  result: CookieSessionResponse,
+): AuthenticatedSession {
+  const expiresAt = Date.parse(result?.expires_at)
+
+  if (
+    !result?.profile ||
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= Date.now()
+  ) {
+    throw new Error('Invalid authentication session.')
+  }
+
+  if (
+    result.profile.role !== 'student' &&
+    result.profile.role !== 'tutor'
+  ) {
+    throw new Error('Invalid Learning account role.')
+  }
+
+  return {
+    expiresAt: result.expires_at,
+    profile: result.profile,
+  }
+}
 
 export function AuthSessionProvider({
   children,
@@ -23,125 +53,129 @@ export function AuthSessionProvider({
   const [session, setSession] =
     useState<AuthenticatedSession | null>(null)
 
-  const [betaSession, setBetaSession] =
+  const [restoring, setRestoring] = useState(true)
+
+  const [restorationError, setRestorationError] =
     useState<string | null>(null)
 
   const generation = useRef(0)
+  const operation = useRef(false)
+
+  const restoreSession = useCallback(async () => {
+    if (operation.current) return
+
+    const attempt = ++generation.current
+
+    setRestoring(true)
+    setRestorationError(null)
+
+    try {
+      const result = await authApi.currentSession()
+      const restored = validateSession(result)
+
+      if (attempt === generation.current) {
+        setSession(restored)
+      }
+    } catch (error) {
+      if (attempt !== generation.current) return
+
+      setSession(null)
+
+      if (!(error instanceof ApiError && error.status === 401)) {
+        setRestorationError(
+          'Unable to restore your session. Please try again.',
+        )
+      }
+    } finally {
+      if (attempt === generation.current) {
+        setRestoring(false)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      void restoreSession()
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timeout)
+      generation.current += 1
+    }
+  }, [restoreSession])
 
   const signIn = useCallback(async (
     email: string,
     password: string,
+    rememberMe = false,
   ) => {
-    const attempt = ++generation.current
+    if (operation.current) {
+      throw new Error('Please wait for the current request.')
+    }
 
+    operation.current = true
+    generation.current += 1
+
+    setRestoring(false)
+    setRestorationError(null)
     setSession(null)
-
-    const result = await authApi.login(
-      email.trim(),
-      password,
-      betaSession ?? undefined,
-    )
 
     try {
-      const expiresAt = Date.parse(result.expires_at)
-
-      if (
-        !result.token ||
-        !Number.isFinite(expiresAt) ||
-        expiresAt <= Date.now()
-      ) {
-        throw new Error('Invalid authentication session.')
-      }
-
-      const profile = await authApi.profile(
-        result.token,
-        betaSession ?? undefined,
+      const result = await authApi.loginWithCookie(
+        email.trim(),
+        password,
+        rememberMe,
       )
 
-      if (
-        profile.role !== 'student' &&
-        profile.role !== 'tutor'
-      ) {
-        throw new Error('Invalid Learning account role.')
-      }
+      const authenticated = validateSession(result)
 
-      if (attempt !== generation.current) {
-        throw new Error('Authentication request cancelled.')
-      }
+      setSession(authenticated)
 
-      setSession({
-        token: result.token,
-        expiresAt: result.expires_at,
-        profile,
-      })
-
-      return profile
-    } catch (error) {
-      if (result.token) {
-        await authApi.logout(
-          result.token,
-          betaSession ?? undefined,
-        ).catch(() => undefined)
-      }
-
-      if (error instanceof ApiError && error.status === 404) {
-        throw new Error(
-          'This account does not have a Learning profile.',
-        )
-      }
-
-      throw error
+      return authenticated.profile
+    } finally {
+      operation.current = false
     }
-  }, [betaSession])
+  }, [])
 
   const signOut = useCallback(async () => {
+    if (operation.current) {
+      throw new Error('Please wait for the current request.')
+    }
+
+    operation.current = true
     generation.current += 1
 
-    const current = session
-
     setSession(null)
+    setRestoring(false)
+    setRestorationError(null)
 
-    if (current) {
-      await authApi.logout(
-        current.token,
-        betaSession ?? undefined,
-      )
+    try {
+      await authApi.logoutWithCookie()
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 401)) {
+        throw error
+      }
+    } finally {
+      operation.current = false
     }
-  }, [session, betaSession])
+  }, [])
 
   const signOutAll = useCallback(async () => {
-    const current = session
-
-    if (!current) {
-      throw new Error('Authentication is required.')
+    if (operation.current) {
+      throw new Error('Please wait for the current request.')
     }
 
-    const attempt = generation.current
-
-    await authApi.logoutAll(current.token)
-
-    if (attempt === generation.current) {
-      generation.current += 1
-      setSession(null)
-    }
-  }, [session])
-
-  const unlockBeta = useCallback(async (code: string) => {
-    const result = await authApi.validateInvitation(
-      code.trim(),
-    )
-
-    if (
-      !result.session_token ||
-      !Number.isFinite(Date.parse(result.expires_at)) ||
-      Date.parse(result.expires_at) <= Date.now()
-    ) {
-      throw new Error('Invalid beta access session.')
-    }
-
+    operation.current = true
     generation.current += 1
-    setSession(null)
-    setBetaSession(result.session_token)
+
+    try {
+      await authApi.logoutAllWithCookie()
+      setSession(null)
+      setRestoring(false)
+      setRestorationError(null)
+    } finally {
+      operation.current = false
+    }
   }, [])
 
   useEffect(() => {
@@ -160,18 +194,20 @@ export function AuthSessionProvider({
 
   const value = useMemo(() => ({
     session,
-    betaSession,
+    restoring,
+    restorationError,
+    restoreSession,
     signIn,
     signOut,
     signOutAll,
-    unlockBeta,
   }), [
     session,
-    betaSession,
+    restoring,
+    restorationError,
+    restoreSession,
     signIn,
     signOut,
     signOutAll,
-    unlockBeta,
   ])
 
   return (

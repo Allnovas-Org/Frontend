@@ -1,7 +1,8 @@
 import { apiRequest } from './client'
 import type { RegistrationRole } from '../context/sessionRoleContext'
 
-const AUTH = '/api/v1/auth/'
+const LEARNING_AUTH = '/api/v1/learning/auth/'
+const SESSION = '/api/v1/learning/session/'
 
 export interface LearningProfile {
   id: string | number
@@ -13,11 +14,6 @@ export interface LearningProfile {
   created_at: string
 }
 
-export interface LoginResponse {
-  token: string
-  expires_at: string
-  user_role: string
-}
 
 interface VerificationResponse {
   token: string
@@ -26,58 +22,117 @@ interface VerificationResponse {
 
 interface SignupResponse {
   message?: string
-  beta_signup_code?: string
 }
 
-interface BetaAccessResponse {
-  session_token: string
+
+
+export interface CookieSessionResponse {
+  profile: LearningProfile
   expires_at: string
 }
 
-interface BetaStatus {
-  private_beta_enabled: boolean
-  active: boolean
-  expires_at: string | null
-}
-
 export const authApi = {
-  login(email: string, password: string, betaSession?: string) {
-    return apiRequest<LoginResponse>(`${AUTH}login/`, {
-      method: 'POST',
-      body: { email, password },
-      betaSession,
-    })
+  async csrfToken() {
+    const result = await apiRequest<{ csrf_token: string }>(
+      `${SESSION}csrf/`,
+      { includeCookies: true },
+    )
+
+    if (
+      typeof result?.csrf_token !== 'string' ||
+      !result.csrf_token
+    ) {
+      throw new Error('Unable to establish a secure session.')
+    }
+
+    return result.csrf_token
   },
 
-  signup(email: string, role: RegistrationRole, betaSession?: string) {
-    return apiRequest<SignupResponse>(`${AUTH}signup/email/`, {
+  async loginWithCookie(
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ) {
+    const csrfToken = await authApi.csrfToken()
+
+    return apiRequest<CookieSessionResponse>(
+      `${SESSION}login/`,
+      {
+        method: 'POST',
+        includeCookies: true,
+        csrfToken,
+        body: {
+          email,
+          password,
+          remember_me: rememberMe,
+        },
+      },
+    )
+  },
+
+  currentSession(signal?: AbortSignal) {
+    return apiRequest<CookieSessionResponse>(
+      `${SESSION}current/`,
+      {
+        includeCookies: true,
+        signal,
+      },
+    )
+  },
+
+  async logoutWithCookie() {
+    const csrfToken = await authApi.csrfToken()
+
+    return apiRequest<unknown>(
+      `${SESSION}logout/`,
+      {
+        method: 'POST',
+        includeCookies: true,
+        csrfToken,
+      },
+    )
+  },
+
+  async logoutAllWithCookie() {
+    const csrfToken = await authApi.csrfToken()
+
+    return apiRequest<unknown>(
+      `${SESSION}logout-all/`,
+      {
+        method: 'POST',
+        includeCookies: true,
+        csrfToken,
+      },
+    )
+  },
+
+
+  signup(email: string, role: RegistrationRole) {
+    return apiRequest<SignupResponse>(`${LEARNING_AUTH}signup/email/`, {
       method: 'POST',
       body: {
         email,
         user_type: role === 'student' ? 'Student' : 'Tutor',
       },
-      betaSession,
     })
   },
 
-  verifySignup(email: string, code: string, betaSession?: string) {
+  verifySignup(email: string, code: string) {
     return apiRequest<VerificationResponse>(
-      `${AUTH}signup/verify-token/`,
+      `${LEARNING_AUTH}signup/verify-token/`,
       {
         method: 'POST',
         body: { email, token: code },
-        betaSession,
       },
     )
   },
 
-  resendSignupCode(email: string, betaSession?: string) {
+  resendSignupCode(email: string) {
     return apiRequest<SignupResponse>(
-      `${AUTH}signup/resend-code/`,
+      `${LEARNING_AUTH}signup/resend-code/`,
       {
         method: 'POST',
         body: { email },
-        betaSession,
       },
     )
   },
@@ -86,14 +141,12 @@ export const authApi = {
     token: string,
     password: string,
     confirmPassword: string,
-    betaSession?: string,
   ) {
     return apiRequest<unknown>(
-      `${AUTH}signup/create-password/`,
+      `${LEARNING_AUTH}signup/create-password/`,
       {
         method: 'POST',
         token,
-        betaSession,
         body: {
           password,
           confirm_password: confirmPassword,
@@ -102,52 +155,17 @@ export const authApi = {
     )
   },
 
-  profile(token: string, betaSession?: string, signal?: AbortSignal) {
-    return apiRequest<LearningProfile>(
-      '/api/v1/learning/profile/',
-      { token, betaSession, signal },
-    )
-  },
 
-  logout(token: string, betaSession?: string) {
-    return apiRequest<unknown>(`${AUTH}logout/`, {
-      method: 'POST',
-      token,
-      betaSession,
-    })
-  },
 
-  logoutAll(token: string) {
-    return apiRequest<unknown>(`${AUTH}logoutall/`, {
-      method: 'POST',
-      token,
-    })
-  },
 
-  betaStatus(betaSession?: string) {
-    return apiRequest<BetaStatus>(
-      `${AUTH}beta/access/session/`,
-      { betaSession },
-    )
-  },
 
-  validateInvitation(code: string) {
-    return apiRequest<BetaAccessResponse>(
-      `${AUTH}beta/access/validate/`,
-      {
-        method: 'POST',
-        body: { code },
-      },
-    )
-  },
 
-  requestPasswordReset(email: string, betaSession?: string) {
+  requestPasswordReset(email: string) {
     return apiRequest<unknown>(
-      `${AUTH}password/send-email-token/`,
+      `${LEARNING_AUTH}password/send-email-token/`,
       {
         method: 'POST',
         body: { email },
-        betaSession,
       },
     )
   },
@@ -155,14 +173,12 @@ export const authApi = {
   verifyPasswordReset(
     email: string,
     code: string,
-    betaSession?: string,
   ) {
     return apiRequest<{ url: string }>(
-      `${AUTH}password/verify-email-token/`,
+      `${LEARNING_AUTH}password/verify-email-token/`,
       {
         method: 'POST',
         body: { email, code },
-        betaSession,
       },
     )
   },
@@ -171,11 +187,9 @@ export const authApi = {
     resetUrl: string,
     password: string,
     confirmPassword: string,
-    betaSession?: string,
   ) {
     return apiRequest<unknown>(resetUrl, {
       method: 'POST',
-      betaSession,
       body: {
         password,
         confirm_password: confirmPassword,

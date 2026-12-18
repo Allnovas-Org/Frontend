@@ -89,7 +89,7 @@ export const passwordRecovery = {
 
     if (
       resetUrl.origin !== origin.origin ||
-      !/^\/api\/v1\/auth\/password\/reset-password\/[^/]+\/$/.test(
+      !/^\/api\/v1\/learning\/auth\/password\/reset-password\/[A-Za-z0-9_.-]{1,2048}\/$/.test(
         resetUrl.pathname,
       ) ||
       resetUrl.search ||

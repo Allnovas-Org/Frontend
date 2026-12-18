@@ -9,7 +9,6 @@ interface RegistrationDetails {
 }
 
 interface PendingRegistration extends RegistrationDetails {
-  betaSession?: string
   verificationToken?: string
   verificationExpiresAt?: number
 }
@@ -29,7 +28,6 @@ function clearRegistration() {
 export const registrationService = {
   async start(
     details: RegistrationDetails,
-    betaSession?: string,
   ) {
     const email = details.email.trim().toLowerCase()
 
@@ -53,13 +51,11 @@ export const registrationService = {
     const response = await authApi.signup(
       email,
       details.role,
-      betaSession,
     )
 
     pendingRegistration = {
       ...details,
       email,
-      betaSession,
     }
 
     registrationTimer = setTimeout(
@@ -90,7 +86,6 @@ export const registrationService = {
 
     return authApi.resendSignupCode(
       pending.email,
-      pending.betaSession,
     )
   },
 
@@ -119,7 +114,6 @@ export const registrationService = {
       const verification = await authApi.verifySignup(
         pending.email,
         verificationCode,
-        pending.betaSession,
       )
 
       if (
@@ -150,7 +144,6 @@ export const registrationService = {
       pending.verificationToken,
       pending.password,
       pending.confirmPassword,
-      pending.betaSession,
     )
 
     if (pendingRegistration === pending) {
