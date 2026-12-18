@@ -58,10 +58,16 @@ export function SignInPage() {
       if (
         err instanceof ApiError &&
         err.status === 409 &&
-        typeof err.data === 'object' &&
-        err.data !== null &&
-        'code' in err.data &&
-        err.data.code === 'learning_role_required'
+        (
+          (
+            typeof err.data === 'object' &&
+            err.data !== null &&
+            'code' in err.data &&
+            err.data.code === 'learning_role_required'
+          ) ||
+          err.message.trim() ===
+            'Select Student or Tutor to activate Learning.'
+        )
       ) {
         navigate('/signup', {
           replace: true,
