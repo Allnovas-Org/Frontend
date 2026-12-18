@@ -1,16 +1,25 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { EyeOff, Eye } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { passwordRecovery } from '../shared/api/passwordRecovery'
 
+import { registrationService } from '../shared/api/registration'
+
 export function CreatePasswordPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const isRegistration =
+    location.state?.flow === 'registration'
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(
+    typeof location.state?.passwordError === 'string'
+      ? location.state.passwordError
+      : '',
+  )
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -25,11 +34,23 @@ export function CreatePasswordPage() {
     setError('')
 
     try {
-      await passwordRecovery.reset(password, confirmPassword)
+      if (isRegistration) {
+        await registrationService.complete(
+          password,
+          confirmPassword,
+        )
+      } else {
+        await passwordRecovery.reset(
+          password,
+          confirmPassword,
+        )
+      }
 
       navigate('/signin', {
         replace: true,
-        state: { passwordResetCompleted: true },
+        state: isRegistration
+          ? { registrationCompleted: true }
+          : { passwordResetCompleted: true },
       })
     } catch (err) {
       setError(
@@ -42,7 +63,17 @@ export function CreatePasswordPage() {
     }
   }
 
-  if (!passwordRecovery.canReset()) {
+  if (isRegistration && !registrationService.canComplete()) {
+    return (
+      <Navigate
+        to="/email-sent"
+        replace
+        state={{ flow: 'registration' }}
+      />
+    )
+  }
+
+  if (!isRegistration && !passwordRecovery.canReset()) {
     return <Navigate to="/forgot-password" replace />
   }
 

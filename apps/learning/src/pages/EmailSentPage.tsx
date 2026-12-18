@@ -50,6 +50,22 @@ export function EmailSentPage() {
         })
       }
     } catch (err) {
+      if (
+        isRegistration &&
+        registrationService.canComplete()
+      ) {
+        navigate('/create-password', {
+          replace: true,
+          state: {
+            flow: 'registration',
+            passwordError: err instanceof Error
+              ? err.message
+              : 'Please choose your password again.',
+          },
+        })
+        return
+      }
+
       setError(
         err instanceof Error
           ? err.message

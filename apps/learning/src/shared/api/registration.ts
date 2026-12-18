@@ -89,6 +89,42 @@ export const registrationService = {
     )
   },
 
+  canComplete() {
+    return Boolean(
+      pendingRegistration?.verificationToken &&
+      pendingRegistration.verificationExpiresAt &&
+      pendingRegistration.verificationExpiresAt > Date.now()
+    )
+  },
+
+  async complete(password: string, confirmPassword: string) {
+    const pending = pendingRegistration
+
+    if (
+      !pending?.verificationToken ||
+      !pending.verificationExpiresAt ||
+      pending.verificationExpiresAt <= Date.now()
+    ) {
+      throw new Error(
+        'Verification expired. Please request a new code.',
+      )
+    }
+
+    if (!password || password !== confirmPassword) {
+      throw new Error('Passwords do not match.')
+    }
+
+    await authApi.createPassword(
+      pending.verificationToken,
+      password,
+      confirmPassword,
+    )
+
+    if (pendingRegistration === pending) {
+      clearRegistration()
+    }
+  },
+
   async verify(code: string) {
     const pending = pendingRegistration
 
@@ -140,20 +176,13 @@ export const registrationService = {
       pending.verificationExpiresAt = expiresAt
     }
 
-    await authApi.createPassword(
-      pending.verificationToken,
-      pending.password,
-      pending.confirmPassword,
-    )
+    const password = pending.password
+    const confirmPassword = pending.confirmPassword
 
-    if (pendingRegistration === pending) {
-      clearRegistration()
-    }
+    pending.password = ''
+    pending.confirmPassword = ''
 
-    return {
-      email: pending.email,
-      role: pending.role,
-    }
+    await this.complete(password, confirmPassword)
   },
 
   clear() {
