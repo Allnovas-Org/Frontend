@@ -28,6 +28,13 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { formatNaira, tutorCourses, tutorStudents, tutorSubmissions, type TutorCourse, type TutorStudent } from './data'
 import courseArtwork from '../assets/learningcourse.png'
+import {
+  learningContentApi,
+  publicationLabels,
+  canEditDraft,
+  type CourseRecord,
+  type PathRecord,
+} from '../shared/api/learningContent'
 
 function PageHeader({
   eyebrow,
@@ -280,9 +287,52 @@ export function TutorCoursesPage() {
   const [status, setStatus] = useState('All')
   const [notice, setNotice] = useState('')
   const navigate = useNavigate()
-  const filtered = tutorCourses.filter((course) =>
+  const [courses, setCourses] = useState<CourseRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    learningContentApi.allCourses(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return
+        setCourses(items)
+        setLoadError('')
+        setLoading(false)
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        setLoadError(error instanceof Error ? error.message : 'Unable to load courses.')
+        setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [revision])
+
+  const deleteDraft = async (course: CourseRecord) => {
+    if (deleting || course.status !== 'draft') return
+
+    if (!window.confirm(`Delete "${course.title || 'Untitled course'}"? This cannot be undone.`)) return
+
+    setDeleting(true)
+
+    try {
+      await learningContentApi.deleteCourse(course.id)
+      setCourses((items) => items.filter((item) => item.id !== course.id))
+      setNotice('Course draft deleted.')
+    } catch (error: unknown) {
+      setNotice(error instanceof Error ? error.message : 'Unable to delete course.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const filtered = courses.filter((course) =>
     course.title.toLowerCase().includes(query.toLowerCase()) &&
-    (status === 'All' || course.status === status),
+    (status === 'All' || publicationLabels[course.status] === status),
   )
   return (
     <>
@@ -291,34 +341,39 @@ export function TutorCoursesPage() {
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-slate-400">
           <Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search courses..." className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none" />
         </label>
-        <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option></select></label>
+        <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></select></label>
       </div>
-      {filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} onNotify={setNotice} />)}
-      </div> : <EmptyState title="No courses match your filters" description="Try a different search or status." action={<SecondaryButton onClick={() => { setQuery(''); setStatus('All') }}>Clear filters</SecondaryButton>} />}
+      {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your courses...</p> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
+      </div> : <EmptyState title={courses.length ? 'No courses match your filters' : 'No courses yet'} description={courses.length ? 'Try a different search or status.' : 'Create your first course to get started.'} action={<SecondaryButton onClick={() => { setQuery(''); setStatus('All') }}>Clear filters</SecondaryButton>} />}
       {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
     </>
   )
 }
 
-function TutorCourseCard({ course, onNotify }: { course: TutorCourse; onNotify: (message: string) => void }) {
+function TutorCourseCard({ course, onNotify, onDelete, deleting }: {
+  course: CourseRecord
+  onNotify: (message: string) => void
+  onDelete: () => void
+  deleting: boolean
+}) {
   return (
     <Card className="overflow-hidden">
       <div className="relative">
         <img src={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
-        <span className="absolute left-3 top-3"><StatusBadge>{course.status}</StatusBadge></span>
-        <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] text-white"><Star size={11} className="mr-1 inline fill-amber-400 text-amber-400" />{course.rating}</span>
+        <span className="absolute left-3 top-3"><StatusBadge>{publicationLabels[course.status]}</StatusBadge></span>
+        <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] text-white"><Star size={11} className="mr-1 inline fill-amber-400 text-amber-400" />—</span>
       </div>
       <div className="p-4">
         <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{course.category}</p>
-        <h2 className="mt-1 font-semibold">{course.title}</h2>
-        <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />{course.students}</span><span><BookOpen size={12} className="mr-1 inline" />{course.lessons} lessons</span><strong className="text-slate-800">{formatNaira(course.price)}</strong></div>
-        <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>{course.completion}%</span></div>
-        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${course.completion}%` }} /></div>
+        <h2 className="mt-1 font-semibold">{course.title || 'Untitled course'}</h2>
+        <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />—</span><span><BookOpen size={12} className="mr-1 inline" />{course.lesson_count} lessons</span><strong className="text-slate-800">{course.is_free ? 'Free' : formatNaira(Number(course.price))}</strong></div>
+        <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>—</span></div>
+        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `$—` }} /></div>
         <div className="mt-4 grid grid-cols-[1fr_1fr_40px] gap-2">
-          <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>Edit</SecondaryButton>
-          <SecondaryButton onClick={() => onNotify('Course editing is available in the local preview. Publishing requires the course API.')}>Preview</SecondaryButton>
-          <button type="button" aria-label={`More actions for ${course.title}`} onClick={() => onNotify('Course actions need a connected course service.')} className="flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"><MoreHorizontal size={17} /></button>
+          <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>{canEditDraft(course.status) ? 'Edit' : 'View status'}</SecondaryButton>
+          <SecondaryButton onClick={() => onNotify('Open the course editor and select its Preview step. Published student access will be connected separately.')}>Preview</SecondaryButton>
+          <button type="button" aria-label={`${course.status === "draft" ? "Delete draft" : "Review status"}: ${course.title}`} disabled={deleting} onClick={() => course.status === 'draft' ? onDelete() : onNotify(course.review_feedback || 'This course cannot be deleted in its current status.')} className="flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"><MoreHorizontal size={17} /></button>
         </div>
       </div>
     </Card>
@@ -329,30 +384,67 @@ export function TutorLearningPathsPage() {
   const [tab, setTab] = useState('All')
   const [notice, setNotice] = useState('')
   const navigate = useNavigate()
-  const paths = [
-    { title: 'UI/UX Design Path', category: 'Design', duration: '3–6 months', courses: 7, projects: 5, status: 'Published' },
-    { title: 'Product Design Career Path', category: 'Design', duration: '12 weeks', courses: 8, projects: 4, status: 'Under Review' },
-    { title: 'Frontend Development Path', category: 'Development', duration: '6 months', courses: 9, projects: 6, status: 'Draft' },
-    { title: 'User Research Foundations', category: 'Research', duration: '8 weeks', courses: 5, projects: 3, status: 'Published' },
-  ]
-  const visible = paths.filter((path) => tab === 'All' || path.status === tab)
+  const [paths, setPaths] = useState<PathRecord[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [deleting, setDeleting] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    learningContentApi.allPaths(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return
+        setPaths(items)
+        setLoadError('')
+        setLoading(false)
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        setLoadError(error instanceof Error ? error.message : 'Unable to load learning paths.')
+        setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [revision])
+
+  const deleteDraft = async (path: PathRecord) => {
+    if (deleting || path.status !== 'draft') return
+
+    if (!window.confirm(`Delete "${path.name || 'Untitled path'}"? This cannot be undone.`)) return
+
+    setDeleting(true)
+
+    try {
+      await learningContentApi.deletePath(path.id)
+      setPaths((items) => items.filter((item) => item.id !== path.id))
+      setNotice('Learning path draft deleted.')
+    } catch (error: unknown) {
+      setNotice(error instanceof Error ? error.message : 'Unable to delete learning path.')
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const visible = paths.filter((path) => tab === 'All' || publicationLabels[path.status] === tab)
   return (
     <>
       <PageHeader title="Learning paths" description="Build structured journeys that guide students toward a career outcome." action={<PrimaryButton onClick={() => navigate('/tutor/paths/new')}><Plus size={16} /> Create learning path</PrimaryButton>} />
-      <div className="mb-5 inline-flex rounded-lg border border-slate-200 bg-white p-1">{['All', 'Published', 'Under Review', 'Draft'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{value}</button>)}</div>
+      <div className="mb-5 inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-1">{['All', 'Published', 'Under Review', 'Draft', 'Corrections Required', 'Rejected', 'Archived'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{value}</button>)}</div>
       <div className="grid gap-4 xl:grid-cols-2">
-        {visible.map((path, index) => <Card key={path.title} className="overflow-hidden">
+        {visible.map((path) => <Card key={path.id} className="overflow-hidden">
           <img src={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
           <div className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3"><StatusBadge>{path.status}</StatusBadge><button aria-label={`Actions for ${path.title}`} type="button" onClick={() => setNotice('Path actions are preview-only; connect the learning-path service to change status or remove a path.')} className="text-slate-400 hover:text-primary"><MoreHorizontal size={18} /></button></div>
-            <h2 className="mt-3 font-semibold">{path.title}</h2><p className="mt-1 text-xs leading-5 text-slate-500">Master practical {path.category.toLowerCase()} skills through guided courses and real projects.</p>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] text-slate-500"><span><Clock3 size={12} className="mr-1 inline" />{path.duration}</span><span><BookOpen size={12} className="mr-1 inline" />{path.courses} courses</span><span><GraduationCap size={12} className="mr-1 inline" />{path.projects} projects</span></div>
-            <div className="mt-4 rounded-lg border border-slate-100 p-3 text-[11px]"><p className="font-semibold">Skills students will build</p><p className="mt-2 flex flex-wrap gap-1.5">{['Figma', 'UX Research', 'UI Design', 'Prototyping'].map((skill) => <span key={skill} className="rounded-full border border-slate-200 px-2 py-1 text-slate-600">{skill}</span>)}</p></div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-slate-500"><Star size={13} className="mr-1 inline fill-amber-400 text-amber-400" />4.9 rating · {index === 0 ? '8,500+' : '1,200+'} learners</p><SecondaryButton to={`/tutor/paths/new?path=${encodeURIComponent(path.title)}`}>Manage path</SecondaryButton></div>
+            <div className="flex items-center justify-between gap-3"><StatusBadge>{publicationLabels[path.status]}</StatusBadge><button aria-label={`Actions for ${path.name || 'Untitled path'}`} type="button" disabled={deleting} onClick={() => path.status === 'draft' ? void deleteDraft(path) : setNotice(path.review_feedback || 'This path cannot be deleted in its current status.')} className="text-slate-400 hover:text-primary"><MoreHorizontal size={18} /></button></div>
+            <h2 className="mt-3 font-semibold">{path.name || 'Untitled path'}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{path.description || 'No description added yet.'}</p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] text-slate-500"><span><Clock3 size={12} className="mr-1 inline" />{path.duration}</span><span><BookOpen size={12} className="mr-1 inline" />{path.course_count} courses</span><span><GraduationCap size={12} className="mr-1 inline" />{path.difficulty}</span></div>
+            <div className="mt-4 rounded-lg border border-slate-100 p-3 text-[11px]"><p className="font-semibold">Career outcome</p><p className="mt-2 flex flex-wrap gap-1.5">{[path.career_outcome].filter(Boolean).map((skill) => <span key={skill} className="rounded-full border border-slate-200 px-2 py-1 text-slate-600">{skill}</span>)}</p></div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-slate-500"><Star size={13} className="mr-1 inline fill-amber-400 text-amber-400" />{path.is_free ? 'Free' : formatNaira(Number(path.price))}</p><SecondaryButton to={`/tutor/paths/new?path=${encodeURIComponent(path.id)}`}>Manage path</SecondaryButton></div>
           </div>
         </Card>)}
       </div>
-      <DemoNotice>Learning path cards use illustrative content; changes and enrollment counts are not saved to a service.</DemoNotice>
+      {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your learning paths...</p> : loadError ? <EmptyState title="Unable to load learning paths" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : !visible.length && <EmptyState title={paths.length ? 'No matching learning paths' : 'No learning paths yet'} description="Create a learning path or choose another status." action={<SecondaryButton to="/tutor/paths/new">Create learning path</SecondaryButton>} />}
       {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
     </>
   )

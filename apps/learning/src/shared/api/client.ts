@@ -38,6 +38,16 @@ function errorMessage(data: unknown, status: number): string {
   if (data && typeof data === 'object') {
     const record = data as Record<string, unknown>
 
+    if (Array.isArray(record.requirements)) {
+      const requirements = record.requirements.filter(
+        (value): value is string => typeof value === 'string',
+      )
+
+      if (requirements.length) {
+        return requirements.join(' ')
+      }
+    }
+
     for (const key of ['message', 'detail', 'error']) {
       if (typeof record[key] === 'string') {
         return record[key]

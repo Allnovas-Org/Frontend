@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Bookmark,
@@ -7,88 +7,163 @@ import {
   ChevronUp,
   Clock3,
   LockKeyhole,
-  MessageCircle,
   Play,
-  Star,
-  Users,
   X,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import { learningCourses } from "../../../shared/data/learningCatalog";
+import courseArtwork from "../../../assets/learningcourse.png";
+import {
+  learningContentApi,
+  type CatalogueCourse,
+  type CatalogueCourseDetail,
+} from "../../../shared/api/learningContent";
 import { useSavedCourses } from "../../../shared/hooks/useSavedCourses";
 
 type CourseTab = "Curriculum" | "Instructor" | "Reviews";
 
-const modules = [
-  {
-    title: "React Basics",
-    lessons: [
-      "Introduction to React",
-      "Your first React component",
-      "Props and component composition",
-      "State and event handling",
-      "Build a small interactive app",
-    ],
-  },
-  {
-    title: "Hooks & Lifestyle",
-    lessons: [
-      "Thinking in hooks",
-      "useEffect and side effects",
-      "Custom hooks",
-      "Managing application state",
-    ],
-  },
-  {
-    title: "React Router & Navigation",
-    lessons: [
-      "Route layouts and nested routes",
-      "Navigation and URL state",
-      "Build a multi-page app",
-    ],
-  },
-  {
-    title: "Production-ready Projects",
-    lessons: [
-      "Forms and validation",
-      "Performance fundamentals",
-      "Ship your application",
-    ],
-  },
-];
+function formatPrice(course: CatalogueCourse) {
+  return course.is_free
+    ? "Free"
+    : Number(course.price).toLocaleString("en-NG", {
+        style: "currency",
+        currency: "NGN",
+        maximumFractionDigits: 2,
+      });
+}
 
 export function CoursePage() {
   const [searchParams] = useSearchParams();
-  const { savedCourseIds, toggleSavedCourse } = useSavedCourses();
+
+  const {
+    savedCourseIds,
+    toggleSavedCourse,
+    loading: bookmarksLoading,
+    busy: bookmarkBusy,
+    error: bookmarkError,
+    refreshSavedCourses,
+  } = useSavedCourses();
+
   const [activeTab, setActiveTab] = useState<CourseTab>("Curriculum");
   const [openModule, setOpenModule] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const query = searchParams.get("search")?.trim().toLowerCase() ?? "";
-  const course = learningCourses.find((item) => item.id === "react-mastery")!;
-  const isSaved = savedCourseIds.includes(course.id);
 
-  if (query) {
-    const matches = learningCourses.filter((item) =>
-      `${item.title} ${item.category} ${item.skills.join(" ")}`
-        .toLowerCase()
-        .includes(query),
+  const query = searchParams.get("search")?.trim() ?? "";
+  const courseId = searchParams.get("id") ?? "";
+  const category = searchParams.get("category") ?? "";
+  const difficulty = searchParams.get("difficulty") ?? "";
+  const language = searchParams.get("language") ?? "";
+
+  const rawPage = Number(searchParams.get("page") ?? "1");
+  const page = Number.isInteger(rawPage)
+    && rawPage >= 1 && rawPage <= 10000 ? rawPage : 1;
+
+  const requestKey = JSON.stringify([
+    courseId, query, category, difficulty, language, page,
+  ]);
+
+  const [loadedKey, setLoadedKey] = useState("");
+  const [matches, setMatches] = useState<CatalogueCourse[]>([]);
+  const [course, setCourse] = useState<CatalogueCourseDetail | null>(null);
+  const [count, setCount] = useState(0);
+  const [pageSize, setPageSize] = useState(25);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const load = async () => {
+      try {
+        if (courseId) {
+          const result = await learningContentApi.catalogueCourse(
+            courseId, controller.signal,
+          );
+
+          if (controller.signal.aborted) return;
+
+          setCourse(result);
+          setActiveTab("Curriculum");
+          setOpenModule(0);
+          setCheckoutOpen(false);
+        } else {
+          const result = await learningContentApi.catalogueCourses(
+            { search: query, category, difficulty, language, page },
+            controller.signal,
+          );
+
+          if (controller.signal.aborted) return;
+
+          setMatches(result.results);
+          setCount(result.count);
+          setPageSize(result.page_size);
+          setCourse(null);
+        }
+
+        setError("");
+        setLoadedKey(requestKey);
+      } catch (failure: unknown) {
+        if (controller.signal.aborted) return;
+
+        setCourse(null);
+        setMatches([]);
+        setError(failure instanceof Error
+          ? failure.message : "Unable to load courses.");
+        setLoadedKey(requestKey);
+      }
+    };
+
+    void load();
+
+    return () => controller.abort();
+  }, [
+    courseId, query, category, difficulty,
+    language, page, requestKey, revision,
+  ]);
+
+  const pageLink = (target: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.delete("id");
+    params.set("page", String(target));
+    return `/dashboard/course?${params}`;
+  };
+
+  if (loadedKey !== requestKey) {
+    return <p role="status" className="py-8 text-sm text-gray-500">Loading courses...</p>;
+  }
+
+  if (error) {
+    return (
+      <section className="rounded-xl border border-gray-200 bg-white p-5">
+        <p role="alert" className="text-sm text-gray-600">{error}</p>
+        <button type="button" onClick={() => {
+          setLoadedKey("");
+          setRevision((value) => value + 1);
+        }} className="mt-3 text-sm font-semibold text-[#7800B3]">
+          Try again
+        </button>
+        <Link to="/dashboard/course" className="ml-4 text-sm text-[#7800B3]">
+          Browse courses
+        </Link>
+      </section>
     );
+  }
 
+  if (!courseId) {
     return (
       <section className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-[#7800B3]">Course library</p>
-            <h1 className="mt-1 text-2xl font-bold text-gray-950">Search results</h1>
+            <h1 className="mt-1 text-2xl font-bold text-gray-950">{query ? "Search results" : "Explore courses"}</h1>
             <p className="mt-1 text-sm text-gray-500">
-              Showing courses matching “{searchParams.get("search")}”
+              {query ? `Showing courses matching “${query}”` : "Discover published Allnova courses."}
             </p>
           </div>
           <Link
             to="/dashboard/course"
             className="text-sm font-semibold text-[#7800B3] hover:underline"
           >
-            View featured course
+            View all courses
           </Link>
         </div>
         {matches.length ? (
@@ -98,17 +173,21 @@ export function CoursePage() {
                 key={item.id}
                 className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
               >
-                <img src={item.image} alt="" className="h-44 w-full object-cover" />
+                <img src={courseArtwork} alt="" className="h-44 w-full object-cover" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#7800B3]">
-                    {item.category} · {item.level}
+                    {item.category} · {item.difficulty}
                   </p>
-                  <h2 className="mt-2 text-lg font-bold text-gray-900">{item.title}</h2>
-                  <p className="mt-2 line-clamp-2 text-sm text-gray-500">{item.description}</p>
+                  <h2 className="mt-2 text-lg font-bold text-gray-900">
+                    <Link to={`/dashboard/course?id=${encodeURIComponent(item.id)}`}>
+                      {item.title}
+                    </Link>
+                  </h2>
+                  <p className="mt-2 line-clamp-2 text-sm text-gray-500">{item.short_description}</p>
                   <p className="mt-4 flex items-center justify-between text-sm font-semibold">
-                    <span>{item.price}</span>
+                    <span>{formatPrice(item)}</span>
                     <span className="flex items-center gap-1 text-amber-600">
-                      <Star size={14} fill="currentColor" /> {item.rating}
+                      {item.lesson_count} lessons
                     </span>
                   </p>
                 </div>
@@ -123,15 +202,29 @@ export function CoursePage() {
             </p>
           </div>
         )}
+        {count > pageSize && (
+          <div className="mt-6 flex items-center justify-between text-sm">
+            {page > 1 ? <Link to={pageLink(page - 1)} className="text-[#7800B3]">Previous</Link> : <span />}
+            <span className="text-gray-500">Page {page} of {Math.ceil(count / pageSize)}</span>
+            {page * pageSize < count ? <Link to={pageLink(page + 1)} className="text-[#7800B3]">Next</Link> : <span />}
+          </div>
+        )}
       </section>
     );
   }
+
+  if (!course) return null;
+
+  const isSaved = savedCourseIds.includes(course.id);
+  const modules = course.modules;
+  const initials = course.tutor_name.split(" ")
+    .filter(Boolean).slice(0, 2).map((name) => name[0]).join("").toUpperCase() || "T";
 
   return (
     <div className="mx-auto grid max-w-7xl gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
         <div className="mb-4 flex flex-wrap gap-2">
-          {["AllNova", course.category, "React Development"].map((label) => (
+          {["AllNova", course.category, course.difficulty].map((label) => (
             <span
               key={label}
               className="rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs text-gray-600"
@@ -152,24 +245,23 @@ export function CoursePage() {
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
           <span className="flex items-center gap-1 text-amber-600">
-            <Star size={14} fill="currentColor" /> {course.rating} ({course.reviews} reviews)
+            Published course
           </span>
-          <span>Updated Dec 2026</span>
-          <span>English</span>
+          <span>{course.language}</span>
         </div>
         <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-gray-800">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-800">
-            AA
+            {initials}
           </span>
-          Created by {course.instructor}
+          Created by {course.tutor_name || 'Allnova Tutor'}
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-4">
           {[
-            ["20+", "Video hours"],
-            ["47", "Lessons"],
-            ["12", "Projects"],
-            ["Lifetime", "Access"],
+            [String(course.duration_hours), "Hours"],
+            [String(course.lesson_count), "Lessons"],
+            [String(course.modules.length), "Modules"],
+            [course.difficulty, "Level"],
           ].map(([value, label]) => (
             <div key={label}>
               <p className="font-bold text-gray-900">{value}</p>
@@ -204,11 +296,11 @@ export function CoursePage() {
           <section className="pt-5">
             <h2 className="text-lg font-bold text-gray-900">Course Curriculum</h2>
             <p className="mb-4 mt-1 text-xs text-gray-500">
-              47 lessons · 20+ hours · 12 projects
+              {course.lesson_count} lessons · {course.duration_hours} hours
             </p>
             <div className="space-y-2">
               {modules.map((module, index) => (
-                <div key={module.title} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                <div key={module.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
                   <button
                     type="button"
                     aria-expanded={openModule === index}
@@ -222,7 +314,7 @@ export function CoursePage() {
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-gray-900">{module.title}</span>
                         <span className="text-xs text-gray-500">
-                          {module.lessons.length} lessons · 1 hour 45 minutes
+                          {module.lessons.length} lessons · {module.lessons.reduce((total, lesson) => total + lesson.minutes, 0)} min
                         </span>
                       </span>
                     </span>
@@ -230,20 +322,20 @@ export function CoursePage() {
                   </button>
                   {openModule === index && (
                     <ul className="divide-y divide-gray-100 border-t border-gray-100 px-4">
-                      {module.lessons.map((lesson, lessonIndex) => (
-                        <li key={lesson} className="flex items-center gap-3 py-3 text-sm">
-                          {lessonIndex < 2 ? (
+                      {module.lessons.map((lesson) => (
+                        <li key={lesson.id} className="flex items-center gap-3 py-3 text-sm">
+                          {lesson.free_preview ? (
                             <Play size={15} className="flex-shrink-0 text-[#7800B3]" />
                           ) : (
                             <LockKeyhole size={15} className="flex-shrink-0 text-gray-400" />
                           )}
-                          <span className="min-w-0 flex-1 text-gray-700">{lesson}</span>
-                          {lessonIndex === 0 && (
+                          <span className="min-w-0 flex-1 text-gray-700">{lesson.title}</span>
+                          {lesson.free_preview && (
                             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">
                               Preview
                             </span>
                           )}
-                          <span className="text-xs text-gray-400">12:30</span>
+                          <span className="text-xs text-gray-400">{lesson.minutes} min</span>
                         </li>
                       ))}
                     </ul>
@@ -257,38 +349,33 @@ export function CoursePage() {
         {activeTab === "Instructor" && (
           <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-800">AA</div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-800">{initials}</div>
               <div>
-                <h2 className="font-semibold text-gray-900">{course.instructor}</h2>
-                <p className="text-sm text-gray-500">Frontend Developer · Educator</p>
+                <h2 className="font-semibold text-gray-900">{course.tutor_name || 'Allnova Tutor'}</h2>
+                <p className="text-sm text-gray-500">Allnova Tutor</p>
               </div>
             </div>
             <p className="mt-4 text-sm leading-6 text-gray-600">
-              Learn with a practical instructor focused on building confidence through real projects,
-              thoughtful feedback, and accessible explanations.
+              This course is published by the Tutor named above.
             </p>
           </section>
         )}
 
         {activeTab === "Reviews" && (
           <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
-            <p className="text-2xl font-bold text-gray-900">{course.rating} / 5</p>
-            <p className="mt-1 text-sm text-gray-500">
-              Based on {course.reviews} learner reviews.
-            </p>
-            <p className="mt-4 border-t border-gray-100 pt-4 text-sm text-gray-700">
-              “Clear lessons and practical projects helped me apply what I learned right away.”
+            <p className="text-sm text-gray-500">
+              Learner reviews are not available yet.
             </p>
           </section>
         )}
 
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
-          <h2 className="font-bold text-gray-900">Earn your verified certificate</h2>
+          <h2 className="font-bold text-gray-900">Course completion</h2>
           <p className="mt-1 text-sm text-gray-500">
-            Share your achievement on LinkedIn, your resume, and your portfolio.
+            Certificates and completion tracking will be available when the learning service is connected.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {["Verified by Allnova", "Portfolio-ready projects", "Mentor support"].map((item) => (
+            {["Published course", course.difficulty, course.language].map((item) => (
               <span key={item} className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800">
                 <Check size={13} /> {item}
               </span>
@@ -299,7 +386,7 @@ export function CoursePage() {
 
       <aside className="h-fit rounded-2xl border border-gray-200 bg-white p-4 shadow-sm xl:sticky xl:top-5">
         <div className="relative overflow-hidden rounded-xl bg-violet-950">
-          <img src={course.image} alt="" className="h-44 w-full object-cover opacity-80" />
+          <img src={courseArtwork} alt="" className="h-44 w-full object-cover opacity-80" />
           <button
             type="button"
             onClick={() => setActiveTab("Curriculum")}
@@ -311,7 +398,7 @@ export function CoursePage() {
             </span>
           </button>
         </div>
-        <p className="mt-4 text-2xl font-bold text-gray-950">{course.price}</p>
+        <p className="mt-4 text-2xl font-bold text-gray-950">{formatPrice(course)}</p>
         <button
           type="button"
           onClick={() => setCheckoutOpen(true)}
@@ -322,21 +409,28 @@ export function CoursePage() {
         <button
           type="button"
           aria-pressed={isSaved}
+          disabled={bookmarksLoading || bookmarkBusy || Boolean(bookmarkError)}
           onClick={() => toggleSavedCourse(course.id)}
           className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
         >
           <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
           {isSaved ? "Saved to bookmarks" : "Save for later"}
         </button>
-        <p className="mt-3 text-center text-xs text-gray-500">Flexible payment options available</p>
+        {bookmarkError && (
+          <div role="alert" className="mt-3 text-xs text-gray-500">
+            {bookmarkError}
+            <button type="button" onClick={refreshSavedCourses} disabled={bookmarkBusy || bookmarksLoading} className="ml-2 font-semibold text-[#7800B3]">
+              Refresh
+            </button>
+          </div>
+        )}
+        <p className="mt-3 text-center text-xs text-gray-500">Enrollment is not available yet.</p>
         <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
           <h3 className="text-sm font-semibold text-gray-900">What’s included</h3>
           {[
-            [Play, "20+ hours of video lessons"],
-            [Users, "Hands-on real-world projects"],
-            [Clock3, "Lifetime access"],
-            [MessageCircle, "Community support"],
-            [Check, "Verified certificate"],
+            [Play, `${course.lesson_count} lessons`],
+            [Clock3, `${course.duration_hours} hours`],
+            [Check, course.difficulty],
           ].map(([Icon, text]) => {
             const ItemIcon = Icon;
             return (
@@ -363,12 +457,12 @@ export function CoursePage() {
               </button>
             </div>
             <div className="mt-4 rounded-xl bg-violet-50 p-4">
-              <p className="font-semibold text-violet-950">Course access · {course.price}</p>
+              <p className="font-semibold text-violet-950">Course access · {formatPrice(course)}</p>
               <p className="mt-1 text-sm text-violet-800">Payment and enrollment will be available when checkout is connected.</p>
             </div>
-            <Link to="/signin" onClick={() => setCheckoutOpen(false)} className="mt-5 block rounded-lg bg-[#7800B3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#610895]">
-              Sign in to continue
-            </Link>
+            <button type="button" onClick={() => setCheckoutOpen(false)} className="mt-5 block w-full rounded-lg bg-[#7800B3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#610895]">
+              Continue browsing
+            </button>
             <button type="button" onClick={() => setCheckoutOpen(false)} className="mt-3 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
               Not now
             </button>

@@ -1,13 +1,21 @@
 import { useState } from "react";
+import { useAuthSession } from "../shared/hooks/useAuthSession";
 import { Outlet } from "react-router-dom";
 import { Navbar } from "../components/dashboard/navbar/Navbar";
 import { Sidebar } from "../components/dashboard/sidebar/Sidebar";
 import { SavedCoursesProvider } from "../shared/context/SavedCoursesContext";
 
-// TODO: replace with real auth/user context once wired up
-const currentUser = { name: "Shemilore", avatarUrl: undefined };
-
 export function DashboardLayout() {
+  const { session } = useAuthSession();
+
+  const currentUser = {
+    name: [
+      session?.profile.first_name,
+      session?.profile.last_name,
+    ].filter(Boolean).join(" ") || "Student",
+    avatarUrl: undefined,
+  };
+
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
@@ -24,7 +32,7 @@ export function DashboardLayout() {
           onNavigate={() => setIsMobileNavOpen(false)}
         />
         <main className="min-w-0 flex-1 overflow-y-auto bg-[#fcfbfd] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-          <SavedCoursesProvider>
+          <SavedCoursesProvider key={session?.profile.id ?? "signed-out"}>
             <Outlet />
           </SavedCoursesProvider>
         </main>

@@ -186,3 +186,43 @@ Unverified Tutors remain unverified.
 Backend regression tests: 523 passed.
 Frontend build and lint: passed.
 Live browser verification remains required.
+
+
+## Phase 3 — Backend-connected content management
+
+Implementation date: 2026-12-19
+
+Implemented:
+- Shared typed Learning content API.
+- Course and Learning Path draft persistence.
+- Permanent database-backed draft URLs.
+- Tutor course and learning path management pages.
+- Curriculum, lesson content and assessment editors.
+- Thumbnail and private lesson media uploads.
+- Version-aware media updates and deletion.
+- Publication submission and backend validation feedback.
+- Student published course catalogue and curriculum details.
+- Persistent Student course bookmarks.
+- Account-specific bookmark state isolation.
+- Public Learning Path catalogue and stage details.
+- Authenticated Student name in the dashboard navigation.
+
+Validation:
+- TypeScript passed.
+- Production build passed.
+- ESLint passed.
+- Backend regression: 599 of 599 tests passed.
+
+Existing visual styling and artwork retained.
+No Learning beta access gate introduced.
+No marketplace frontend changes included.
+
+Outstanding:
+- Live browser acceptance testing.
+- Admin publication review interface.
+- Student enrollment, payments and secure lesson playback.
+- Learning progress and certificate issuance.
+- Remaining demonstration dashboard and community data.
+- Public delivery of uploaded course thumbnails.
+
+Deployment status: Not yet deployed at this checkpoint.
