@@ -226,3 +226,15 @@ Outstanding:
 - Public delivery of uploaded course thumbnails.
 
 Deployment status: Not yet deployed at this checkpoint.
+
+### Builder preview and milestone improvements
+
+- Course and Learning Path previews display actual thumbnails.
+- Course selection displays saved course thumbnails.
+- Course preview displays actual Tutor identity.
+- Custom stage milestone requirements support creation, editing, removal and persistence.
+- Publication readiness reflects verification and course publication status.
+- Corrected singular and plural count labels.
+- Existing visual design retained.
+- TypeScript and production build passed.
+- Production deployment and browser acceptance pending.

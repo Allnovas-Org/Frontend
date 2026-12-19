@@ -1,3 +1,5 @@
+import BuilderThumbnail from './components/BuilderThumbnail'
+import { useTutorIdentity } from './components/useTutorIdentity'
 import { useTutorVerification } from './components/useTutorVerification'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import type { ReactNode } from 'react'
@@ -70,6 +72,7 @@ const createModule = (number: number): Module => ({
 
 export function CourseBuilderPage() {
   const tutorVerified = useTutorVerification()
+  const { tutorName } = useTutorIdentity()
   const { courseId } = useParams()
   const navigate = useNavigate()
   const checkpoint = useRef<CourseDraftCheckpoint | null>(null)
@@ -818,7 +821,7 @@ export function CourseBuilderPage() {
       </section>}
 
       {step === 1 && <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-        <div className="mb-4 flex items-center justify-between gap-3"><p className="text-xs text-slate-500">Build your course structure. Reordering is not available in this preview.</p><span className="whitespace-nowrap rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-500">{modules.length} modules · {lessons.length} lessons</span></div>
+        <div className="mb-4 flex items-center justify-between gap-3"><p className="text-xs text-slate-500">Build your course structure. Reordering is not available in this preview.</p><span className="whitespace-nowrap rounded bg-slate-50 px-2 py-1 text-[10px] text-slate-500">{modules.length} {modules.length === 1 ? 'module' : 'modules'} · {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span></div>
         <div className="space-y-3">
           {modules.map((module, moduleIndex) => <div key={module.id} className="overflow-hidden rounded-xl border border-slate-200">
             <div className="flex items-center gap-3 bg-[#fbf9fc] px-3 py-2.5">
@@ -848,7 +851,7 @@ export function CourseBuilderPage() {
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold">Lesson content</p><p className="mt-1 text-[10px] text-slate-400">Select a lesson on the left, then choose its content type.</p></div><select value={contentType} onChange={(event) => selectContent(event.target.value as Lesson['kind'])} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{['Video', 'Text', 'PDF', 'Quiz', 'Task'].map((type) => <option key={type}>{type}</option>)}</select></div>
           {contentType === 'Video' ? <FileUploadPanel icon={<Video size={18} />} title="Drop your video file here" description="MP4 or WebM · Maximum 8 MB" accept="video/mp4,video/webm" fileName={mediaFilename('video')} onChange={(event) => selectedLesson ? handleLessonFile(event, selectedLesson) : setNotice('Choose a lesson before selecting its media.')} /> : contentType === 'PDF' ? <FileUploadPanel icon={<FileText size={18} />} title="Upload lesson PDF" description="PDF · Maximum 5 MB" accept=".pdf,application/pdf" fileName={mediaFilename('pdf')} onChange={(event) => selectedLesson ? handleLessonFile(event, selectedLesson, 'pdf') : setNotice('Choose a lesson first.')} /> : <label className="block text-xs font-medium">{contentType === 'Text' ? 'Lesson body' : `${contentType} instructions`}<textarea value={lessons.find((lesson) => lesson.id === selectedLesson)?.body ?? ''} onChange={(event) => selectedLesson && updateLesson(selectedLesson, { body: event.target.value })} rows={7} placeholder={contentType === 'Text' ? 'Write your lesson content...' : 'Add instructions for this lesson...'} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-primary" /></label>}
-          {(contentType === 'PDF' || contentType === 'Video') && <p className="text-[10px] text-amber-700">Files stay in this browser preview and are not uploaded to Allnova.</p>}
+          {(contentType === 'PDF' || contentType === 'Video') && <p className="text-[10px] text-amber-700">Selected files are uploaded securely when you save your draft. Video and PDF publication remains unavailable until secure student media delivery is enabled.</p>}
           <div><p className="mb-2 text-xs font-semibold">Lesson resources</p>{savedMedia.filter((item) =>
             item.kind !== 'thumbnail'
             && item.lesson_id === activeLesson?.serverId,
@@ -999,7 +1002,14 @@ export function CourseBuilderPage() {
       </section>}
 
       {step === 5 && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
-        <div className="overflow-hidden rounded-xl bg-[#100519]"><img src={courseArtwork} alt="" className="h-48 w-full object-cover opacity-80 sm:h-64" /><div className="p-5 text-white"><div className="flex gap-2"><span className="rounded-full bg-primary px-2.5 py-1 text-[10px]">{category}</span><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">{difficulty}</span></div><h2 className="mt-3 text-xl font-semibold">{title || 'Your course title'}</h2><p className="mt-2 max-w-2xl text-xs leading-5 text-white/70">{shortDescription || 'Your course description will appear here.'}</p><p className="mt-3 text-xs text-white/60">By Amara Osei-Mensah · {modules.length} modules · {lessons.length} lessons · {duration} hours</p></div></div>
+        <div className="overflow-hidden rounded-xl bg-[#100519]"><BuilderThumbnail
+      kind="courses"
+      id={checkpoint.current?.id ?? ''}
+      version={checkpoint.current?.version}
+      file={thumbnailFile}
+      fallback={courseArtwork}
+      className="h-48 w-full object-cover opacity-80 sm:h-64"
+    /><div className="p-5 text-white"><div className="flex gap-2"><span className="rounded-full bg-primary px-2.5 py-1 text-[10px]">{category}</span><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px]">{difficulty}</span></div><h2 className="mt-3 text-xl font-semibold">{title || 'Your course title'}</h2><p className="mt-2 max-w-2xl text-xs leading-5 text-white/70">{shortDescription || 'Your course description will appear here.'}</p><p className="mt-3 text-xs text-white/60">By {tutorName} · {modules.length} {modules.length === 1 ? 'module' : 'modules'} · {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'} · {duration} hours</p></div></div>
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px]"><div><h3 className="text-sm font-semibold">What you’ll learn</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{objectives.filter(Boolean).length ? objectives.filter(Boolean).map((objective) => <p key={objective} className="text-xs text-slate-600"><Check size={13} className="mr-2 inline text-primary" />{objective}</p>) : <p className="text-xs text-slate-400">Add objectives to show them here.</p>}</div><h3 className="mt-5 text-sm font-semibold">Course curriculum</h3><div className="mt-2 space-y-2">{modules.map((module, index) => <div key={module.id} className="rounded-lg border border-slate-200 p-3"><p className="text-xs font-medium">{index + 1}. {module.title}</p><p className="mt-1 text-[10px] text-slate-400">{module.lessons.length} lessons · {module.lessons.reduce((sum, item) => sum + item.minutes, 0)} min</p></div>)}</div></div><CardBox><p className="text-[10px] text-slate-400">Course price</p><p className="mt-1 text-xl font-semibold">{free ? 'Free' : formatNaira(price)}</p><p className="mt-3 text-[10px] text-slate-500">{language} · {difficulty}</p><p className="mt-2 text-[10px] text-slate-500">{0} students · {'—'} rating</p></CardBox></div>
       </section>}
 

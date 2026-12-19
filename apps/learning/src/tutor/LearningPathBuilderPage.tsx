@@ -1,3 +1,6 @@
+import BuilderThumbnail from './components/BuilderThumbnail'
+import ContentThumbnail from './components/ContentThumbnail'
+import { useTutorVerification } from './components/useTutorVerification'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Plus, X } from 'lucide-react'
@@ -24,6 +27,7 @@ interface PathStage {
   requireAll?: boolean
   allowOptional?: boolean
   skills?: string
+  milestoneRequirements?: string[]
   title: string
   goal: string
   courses: string[]
@@ -48,6 +52,7 @@ export function LearningPathBuilderPage() {
   const [difficulty, setDifficulty] = useState('Beginner → Advanced')
   const [duration, setDuration] = useState('3–6 months')
   const [language, setLanguage] = useState('English')
+  const tutorVerified = useTutorVerification()
   const [thumbnail, setThumbnail] = useState('')
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
   const [selectedCourses, setSelectedCourses] = useState<string[]>([])
@@ -122,6 +127,7 @@ export function LearningPathBuilderPage() {
             requireAll: stage.require_all_courses,
             allowOptional: stage.allow_optional_content,
             skills: stage.skills.join(', '),
+            milestoneRequirements: stage.milestone_requirements ?? [],
           })))
 
           setThumbnail(
@@ -145,6 +151,20 @@ export function LearningPathBuilderPage() {
 
   const handleSaveDraft = async (submit = false) => {
     if (savingLock.current || loading || loadFailed || !canEditDraft(status)) return
+
+    for (const stage of stages) {
+      const values = (stage.milestoneRequirements ?? []).map(value => value.trim())
+
+      if (values.some(value => !value)) {
+        setNotice('Complete or remove empty milestone requirements before saving.')
+        return
+      }
+
+      if (new Set(values.map(value => value.toLowerCase())).size !== values.length) {
+        setNotice('Remove duplicate milestone requirements before saving.')
+        return
+      }
+    }
 
     savingLock.current = true
     setSaving(true)
@@ -177,6 +197,7 @@ export function LearningPathBuilderPage() {
           require_all_courses: stage.requireAll ?? true,
           allow_optional_content: stage.allowOptional ?? false,
           skills: (stage.skills ?? '').split(',').map((skill) => skill.trim()).filter(Boolean),
+          milestone_requirements: (stage.milestoneRequirements ?? []).map(value => value.trim()).filter(Boolean),
         })),
         checkpoint.current,
         (value) => {
@@ -186,6 +207,7 @@ export function LearningPathBuilderPage() {
           setStages((current) => current.map((stage, index) => ({
             ...stage,
             serverId: journey.stages[index].id,
+            milestoneRequirements: journey.stages[index].milestone_requirements ?? [],
           })))
         },
       )
@@ -356,7 +378,13 @@ export function LearningPathBuilderPage() {
 
       {step === 1 && <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-violet-50 p-4"><div><p className="text-xs font-semibold">Select existing courses</p><p className="mt-1 text-[10px] text-slate-500">{selectedCourses.length} selected · Select from your saved courses</p></div><button type="button" onClick={() => setNotice('Save this path before returning to your courses to create another course.')} className="rounded-lg border border-white bg-white px-3 py-2 text-[10px] font-medium text-primary"><Plus size={12} className="mr-1 inline" /> Create new course</button></div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{courseOptions.map((record) => { const course = record.id; return <button key={course} type="button" aria-pressed={selectedCourses.includes(course)} onClick={() => toggleCourse(course)} className={`overflow-hidden rounded-xl border text-left transition ${selectedCourses.includes(course) ? 'border-primary ring-1 ring-primary' : 'border-slate-200 hover:border-violet-300'}`}><img src={courseArtwork} alt="" className="h-28 w-full object-cover" /><div className="p-3"><span className={`float-right flex h-5 w-5 items-center justify-center rounded-full border ${selectedCourses.includes(course) ? 'border-primary bg-primary text-white' : 'border-slate-300'}`}>{selectedCourses.includes(course) && <Check size={12} />}</span><p className="text-xs font-semibold">{courseName(course)}</p><p className="mt-1 text-[10px] text-slate-400">{record.lesson_count} lessons · {record.duration_hours}h</p><p className="mt-2 text-[10px] font-medium text-slate-500">{record.is_free ? 'Free' : `₦${Number(record.price).toLocaleString('en-NG')}`}</p></div></button> })}</div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{courseOptions.map((record) => { const course = record.id; return <button key={course} type="button" aria-pressed={selectedCourses.includes(course)} onClick={() => toggleCourse(course)} className={`overflow-hidden rounded-xl border text-left transition ${selectedCourses.includes(course) ? 'border-primary ring-1 ring-primary' : 'border-slate-200 hover:border-violet-300'}`}><ContentThumbnail
+      kind="courses"
+      id={record.id}
+      version={record.version}
+      fallback={courseArtwork}
+      className="h-28 w-full object-cover"
+    /><div className="p-3"><span className={`float-right flex h-5 w-5 items-center justify-center rounded-full border ${selectedCourses.includes(course) ? 'border-primary bg-primary text-white' : 'border-slate-300'}`}>{selectedCourses.includes(course) && <Check size={12} />}</span><p className="text-xs font-semibold">{courseName(course)}</p><p className="mt-1 text-[10px] text-slate-400">{record.lesson_count} {record.lesson_count === 1 ? 'lesson' : 'lessons'} · {record.duration_hours}h</p><p className="mt-2 text-[10px] font-medium text-slate-500">{record.is_free ? 'Free' : `₦${Number(record.price).toLocaleString('en-NG')}`}</p></div></button> })}</div>
       </section>}
 
       {step === 2 && <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
@@ -366,15 +394,81 @@ export function LearningPathBuilderPage() {
 
       {step === 3 && <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">{stages.map((stage, index) => <div key={stage.id} className="rounded-xl border border-slate-200 p-4"><h2 className="text-xs font-semibold">Stage {String(index + 1).padStart(2, '0')} · {stage.title}</h2><p className="mt-1 text-[10px] text-slate-500">{stage.goal || 'Add a goal to describe this stage.'}</p><label className="mt-4 flex items-center justify-between gap-3 text-xs"><span>Require all courses in this stage before moving forward</span><input type="checkbox" checked={stage.requireAll ?? true} onChange={(event) => setStages((items) => items.map((item) => item.id === stage.id ? { ...item, requireAll: event.target.checked } : item))} className="h-4 w-4 accent-primary" /></label><label className="mt-3 flex items-center justify-between gap-3 text-xs"><span>Allow students to skip optional content</span><input type="checkbox" checked={stage.allowOptional ?? false} onChange={(event) => setStages((items) => items.map((item) => item.id === stage.id ? { ...item, allowOptional: event.target.checked } : item))} className="h-4 w-4 accent-primary" /></label></div>)}<p className="rounded-lg bg-violet-50 p-3 text-[10px] leading-5 text-slate-600">Progression rules are saved with your draft. Student progression enforcement will be available with enrollment.</p></section>}
 
-      {step === 4 && <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><p className="text-xs text-slate-500">Milestones are achievement badges students earn as they progress through the path.</p>{stages.map((stage, index) => <div key={stage.id} className="rounded-xl border border-slate-200"><div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3"><span className="text-[10px] uppercase tracking-wide text-slate-400">Stage {String(index + 1).padStart(2, '0')}</span><strong className="text-xs">{stage.title}</strong><button type="button" onClick={() => { setStageTitle(stage.title); setStageGoal(stage.goal); setEditingStageId(stage.id); setDialog('stage') }} className="ml-auto text-[10px] text-primary">Edit</button></div><div className="p-4"><p className="text-[10px] text-slate-400">Requirements</p><div className="mt-2 flex flex-wrap gap-2">{stage.courses.map((course) => <span key={course} className="rounded-full border border-violet-100 bg-violet-50 px-3 py-1.5 text-[10px] text-primary">{courseName(course)}</span>)}</div><button type="button" onClick={() => setNotice('Milestone requirements are not saved to the path service.')} className="mt-3 text-[10px] text-primary"><Plus size={12} className="mr-1 inline" /> Add milestone requirement</button><label className="mt-3 block text-[10px] font-medium">Skills<input value={stage.skills ?? ''} onChange={(event) => setStages((items) => items.map((item) => item.id === stage.id ? { ...item, skills: event.target.value } : item))} placeholder="Add skills separated by commas" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" /></label></div></div>)}</section>}
+      {step === 4 && <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><p className="text-xs text-slate-500">Define milestone requirements for each stage. Requirements are saved with your path. Automatic achievement tracking will be enabled with student progression.</p>{stages.map((stage, index) => <div key={stage.id} className="rounded-xl border border-slate-200"><div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3"><span className="text-[10px] uppercase tracking-wide text-slate-400">Stage {String(index + 1).padStart(2, '0')}</span><strong className="text-xs">{stage.title}</strong><button type="button" onClick={() => { setStageTitle(stage.title); setStageGoal(stage.goal); setEditingStageId(stage.id); setDialog('stage') }} className="ml-auto text-[10px] text-primary">Edit</button></div><div className="p-4"><p className="text-[10px] text-slate-400">Requirements</p><div className="mt-2 flex flex-wrap gap-2">{stage.courses.map((course) => <span key={course} className="rounded-full border border-violet-100 bg-violet-50 px-3 py-1.5 text-[10px] text-primary">{courseName(course)}</span>)}</div>
+{(stage.milestoneRequirements ?? []).map((requirement, requirementIndex) => (
+  <div key={requirementIndex} className="mt-2 flex items-center gap-2">
+    <input
+      aria-label={`Milestone requirement ${requirementIndex + 1}`}
+      value={requirement}
+      maxLength={200}
+      placeholder="e.g. Complete a portfolio project"
+      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"
+      onChange={event => setStages(items => items.map(item =>
+        item.id === stage.id
+          ? {
+              ...item,
+              milestoneRequirements: (item.milestoneRequirements ?? []).map(
+                (value, index) => index === requirementIndex ? event.target.value : value
+              ),
+            }
+          : item
+      ))}
+    />
+    <button
+      type="button"
+      aria-label={`Remove milestone requirement ${requirementIndex + 1}`}
+      className="text-slate-400 hover:text-rose-600"
+      onClick={() => setStages(items => items.map(item =>
+        item.id === stage.id
+          ? {
+              ...item,
+              milestoneRequirements: (item.milestoneRequirements ?? []).filter(
+                (_, index) => index !== requirementIndex
+              ),
+            }
+          : item
+      ))}
+    >
+      <X size={14} />
+    </button>
+  </div>
+))}
+<button
+  type="button"
+  disabled={(stage.milestoneRequirements ?? []).length >= 20}
+  onClick={() => setStages(items => items.map(item =>
+    item.id === stage.id
+      ? {
+          ...item,
+          milestoneRequirements: [...(item.milestoneRequirements ?? []), ''],
+        }
+      : item
+  ))}
+  className="mt-3 text-[10px] text-primary disabled:opacity-50"
+>
+  <Plus size={12} className="mr-1 inline" />
+  Add milestone requirement
+</button>
+<label className="mt-3 block text-[10px] font-medium">Skills<input value={stage.skills ?? ''} onChange={(event) => setStages((items) => items.map((item) => item.id === stage.id ? { ...item, skills: event.target.value } : item))} placeholder="Add skills separated by commas" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" /></label></div></div>)}</section>}
 
       {step === 5 && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><h2 className="text-sm font-semibold">Completion requirements</h2>{[['Complete required courses', true], ['Pass required assessments', false], ['Complete final project', false], [`Meet minimum score of ${minimumScore}%`, false]].map(([label], index) => <label key={String(label)} className="flex items-center gap-3 rounded-lg border border-slate-100 px-3 py-3 text-xs"><input type="checkbox" checked={requirements[index]} onChange={(event) => setRequirements((items) => items.map((value, i) => i === index ? event.target.checked : value))} className="h-4 w-4 accent-primary" />{label}</label>)}<label className="block text-xs font-medium">Minimum passing score <span className="mt-2 flex items-center gap-2"><input type="number" value={minimumScore} min="0" max="100" onChange={(event) => setMinimumScore(Number(event.target.value))} className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-sm" /><span>%</span></span></label><div><p className="text-[10px] uppercase tracking-wider text-slate-400">Certificate preview</p><div className="mt-2 rounded-xl bg-[#202641] px-4 py-8 text-center text-white"><p className="text-[9px] uppercase tracking-[0.3em] text-white/50">Certificate of completion</p><p className="mt-3 text-lg font-medium">{certificateTitle || name || 'Your learning path'}</p><p className="mt-1 text-[10px] text-white/50">Issued by Allnova upon path completion</p></div><label className="mt-4 block text-xs font-medium">Certificate title<input value={certificateTitle} onChange={(event) => setCertificateTitle(event.target.value)} placeholder={name || 'Certificate title'} className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label></div></section>}
 
       {step === 6 && <section className="space-y-4"><div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4"><span><strong className="block text-xs">Make this learning path free</strong><span className="mt-1 block text-[10px] text-slate-500">Free paths can support discovery and learner engagement.</span></span><input type="checkbox" checked={isFree} onChange={(event) => setIsFree(event.target.checked)} className="h-5 w-5 accent-primary" /></div>{!isFree && <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold">Learning path price</p><div className="mt-3 flex items-center rounded-lg border border-slate-200 px-3"><span className="border-r border-slate-200 py-2 pr-3 text-xs">₦</span><input type="number" min="0" value={pathPrice} onChange={(event) => setPathPrice(Number(event.target.value))} className="w-40 px-3 py-2 text-sm font-semibold outline-none" /></div><div className="mt-4 flex flex-wrap gap-2">{[50000, 75000, 100000, 150000, 200000].map((amount) => <button key={amount} type="button" onClick={() => setPathPrice(amount)} className={`rounded border px-3 py-1.5 text-[10px] ${amount === pathPrice ? 'border-primary bg-primary text-white' : 'border-slate-200'}`}>₦{amount.toLocaleString('en-NG')}</button>)}</div><div className="mt-4 rounded-lg bg-[#100519] p-4 text-white"><p className="text-xs font-semibold">Revenue sharing</p><div className="mt-3 grid grid-cols-3 gap-2 text-[10px]">{[['Path price', `₦${pathPrice.toLocaleString('en-NG')}`], ['Tutor · 80%', `₦${(pathPrice * 0.8).toLocaleString('en-NG')}`], ['Platform · 20%', `₦${(pathPrice * 0.2).toLocaleString('en-NG')}`]].map(([label, amount]) => <div key={label} className="rounded bg-white/10 p-2"><span className="block text-white/60">{label}</span><strong className="mt-1 block">{amount}</strong></div>)}</div></div></div>}</section>}
 
-      {step === 7 && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><img src={courseArtwork} alt="" className="h-52 w-full rounded-xl object-cover" /><div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_220px]"><div><p className="text-[10px] font-semibold uppercase tracking-wide text-primary">{outcome || 'Career path'}</p><h2 className="mt-2 text-xl font-semibold">{name || 'Learning path name'}</h2><p className="mt-2 text-xs leading-5 text-slate-500">{description || 'Your path description will appear here.'}</p><div className="mt-4 flex flex-wrap gap-4 text-[10px] text-slate-500"><span>{duration}</span><span>{selectedCourses.length} courses</span><span>{stages.length} stages</span><span>{difficulty}</span></div><h3 className="mt-6 text-sm font-semibold">Course curriculum</h3><div className="mt-3 space-y-3">{stages.map((stage, index) => <div key={stage.id} className="flex gap-3 rounded-lg border border-slate-100 p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-xs font-semibold text-primary">{index + 1}</span><div><p className="text-xs font-semibold">{stage.title}</p><p className="mt-1 text-[10px] text-slate-500">{stage.goal}</p><p className="mt-2 text-[10px] text-slate-500">{stage.courses.map(courseName).join(' · ') || 'No courses assigned yet'}</p></div></div>)}</div></div><div className="rounded-xl border border-slate-100 p-4"><p className="text-[10px] text-slate-400">Path price</p><p className="mt-1 text-xl font-semibold">{isFree ? 'Free' : `₦${pathPrice.toLocaleString('en-NG')}`}</p><p className="mt-3 text-[10px] text-slate-500">{selectedCourses.length} courses · {duration}</p><p className="mt-2 text-[10px] text-slate-500">{language} · {difficulty}</p></div></div></section>}
+      {step === 7 && <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><BuilderThumbnail
+      kind="paths"
+      id={checkpoint.current?.id ?? ''}
+      version={checkpoint.current?.version}
+      file={thumbnailFile}
+      fallback={courseArtwork}
+      className="h-52 w-full rounded-xl object-cover"
+    /><div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_220px]"><div><p className="text-[10px] font-semibold uppercase tracking-wide text-primary">{outcome || 'Career path'}</p><h2 className="mt-2 text-xl font-semibold">{name || 'Learning path name'}</h2><p className="mt-2 text-xs leading-5 text-slate-500">{description || 'Your path description will appear here.'}</p><div className="mt-4 flex flex-wrap gap-4 text-[10px] text-slate-500"><span>{duration}</span><span>{selectedCourses.length} {selectedCourses.length === 1 ? 'course' : 'courses'}</span><span>{stages.length} {stages.length === 1 ? 'stage' : 'stages'}</span><span>{difficulty}</span></div><h3 className="mt-6 text-sm font-semibold">Course curriculum</h3><div className="mt-3 space-y-3">{stages.map((stage, index) => <div key={stage.id} className="flex gap-3 rounded-lg border border-slate-100 p-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-50 text-xs font-semibold text-primary">{index + 1}</span><div><p className="text-xs font-semibold">{stage.title}</p><p className="mt-1 text-[10px] text-slate-500">{stage.goal}</p><p className="mt-2 text-[10px] text-slate-500">{stage.courses.map(courseName).join(' · ') || 'No courses assigned yet'}</p></div></div>)}</div></div><div className="rounded-xl border border-slate-100 p-4"><p className="text-[10px] text-slate-400">Path price</p><p className="mt-1 text-xl font-semibold">{isFree ? 'Free' : `₦${pathPrice.toLocaleString('en-NG')}`}</p><p className="mt-3 text-[10px] text-slate-500">{selectedCourses.length} {selectedCourses.length === 1 ? 'course' : 'courses'} · {duration}</p><p className="mt-2 text-[10px] text-slate-500">{language} · {difficulty}</p></div></div></section>}
 
-      {step === 8 && <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><h2 className="text-sm font-semibold">Path readiness</h2><div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">{[['Path information complete', Boolean(name && outcome)], ['Courses selected', selectedCourses.length > 0], ['Journey organized', stages.length > 0], ['Progression rules configured', true], ['Milestones configured', stages.length > 0], ['Completion requirements configured', true], ['Certificate configured', Boolean(certificateTitle || name)], ['Pricing configured', isFree || pathPrice > 0]].map(([label, isReady]) => <div key={String(label)} className="flex items-center gap-3 px-3 py-3 text-xs"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${isReady ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>{isReady ? <Check size={12} /> : <X size={12} />}</span>{label}<span className={`ml-auto text-[10px] ${isReady ? 'text-emerald-600' : 'text-amber-700'}`}>{isReady ? 'Ready' : 'Incomplete'}</span></div>)}</div><p className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4 text-xs leading-5 text-primary">Path checks are for preview only. Review and publishing status must be provided by the backend.</p></section>}
+      {step === 8 && <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6"><h2 className="text-sm font-semibold">Path readiness</h2><div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">{[['Path information complete', Boolean(name && outcome)], ['Courses selected', selectedCourses.length > 0],
+    ['Selected courses published', selectedCourses.length > 0 && selectedCourses.every(id => courseOptions.some(record => record.id === id && record.status === 'published'))],
+    ['Tutor verification', tutorVerified], ['Journey organized', stages.length > 0 && stages.every(stage => stage.title.trim() && stage.courses.length > 0) && selectedCourses.every(id => stages.some(stage => stage.courses.includes(id)))], ['Progression rules configured', true], ['Stage requirements configured', stages.length > 0 && stages.every(stage => stage.courses.length > 0)], ['Completion requirements configured', Number.isFinite(minimumScore) && minimumScore >= 0 && minimumScore <= 100], ['Certificate configured', Boolean(certificateTitle || name)], ['Pricing configured', isFree || pathPrice > 0]].map(([label, isReady]) => <div key={String(label)} className="flex items-center gap-3 px-3 py-3 text-xs"><span className={`flex h-5 w-5 items-center justify-center rounded-full ${isReady ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400'}`}>{isReady ? <Check size={12} /> : <X size={12} />}</span>{label}<span className={`ml-auto text-[10px] ${isReady ? 'text-emerald-600' : 'text-amber-700'}`}>{isReady ? 'Ready' : 'Incomplete'}</span></div>)}</div><p className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-4 text-xs leading-5 text-primary">{tutorVerified
+      ? 'Your path will be validated by the server before submission. All selected courses must be published.'
+      : 'You can save your learning path as a draft. Complete Tutor verification and publish the selected courses before submitting for review.'}</p></section>}
 
       {notice && <p role="alert" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{notice}</p>}
       <div className="mt-5 flex flex-wrap justify-between gap-3"><button type="button" disabled={step === 0} onClick={() => { setNotice(''); setStep((current) => Math.max(current - 1, 0)) }} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-xs text-slate-600 disabled:opacity-40"><ArrowLeft size={14} /> Back</button><div className="ml-auto flex gap-2"><button type="button" disabled={saving || loading || loadFailed || !canEditDraft(status)} onClick={() => void handleSaveDraft()} className="min-h-10 rounded-lg border border-slate-200 px-4 text-xs">{saving ? 'Saving...' : 'Save draft'}</button>{step < 7 ? <button type="button" onClick={next} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white">Continue <ArrowRight size={14} /></button> : step === 7 ? <button type="button" onClick={() => setStep(8)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white">Submit for review <ArrowRight size={14} /></button> : <button type="button" onClick={() => setDialog('submit')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-medium text-white">Submit path <ArrowRight size={14} /></button>}</div></div>

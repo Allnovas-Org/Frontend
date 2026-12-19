@@ -131,6 +131,7 @@ export interface StageInput {
   require_all_courses: boolean
   allow_optional_content: boolean
   skills: string[]
+  milestone_requirements?: string[]
 }
 
 export interface SavedStage extends StageInput {
