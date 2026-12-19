@@ -1,3 +1,4 @@
+import ContentThumbnail from './components/ContentThumbnail'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   tutorOnboardingApi,
@@ -360,7 +361,7 @@ function TutorCourseCard({ course, onNotify, onDelete, deleting }: {
   return (
     <Card className="overflow-hidden">
       <div className="relative">
-        <img src={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
+        <ContentThumbnail kind="courses" id={course.id} version={course.version} fallback={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
         <span className="absolute left-3 top-3"><StatusBadge>{publicationLabels[course.status]}</StatusBadge></span>
         <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] text-white"><Star size={11} className="mr-1 inline fill-amber-400 text-amber-400" />—</span>
       </div>
@@ -369,7 +370,7 @@ function TutorCourseCard({ course, onNotify, onDelete, deleting }: {
         <h2 className="mt-1 font-semibold">{course.title || 'Untitled course'}</h2>
         <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />—</span><span><BookOpen size={12} className="mr-1 inline" />{course.lesson_count} lessons</span><strong className="text-slate-800">{course.is_free ? 'Free' : formatNaira(Number(course.price))}</strong></div>
         <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>—</span></div>
-        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `$—` }} /></div>
+        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: "0%" }} /></div>
         <div className="mt-4 grid grid-cols-[1fr_1fr_40px] gap-2">
           <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>{canEditDraft(course.status) ? 'Edit' : 'View status'}</SecondaryButton>
           <SecondaryButton onClick={() => onNotify('Open the course editor and select its Preview step. Published student access will be connected separately.')}>Preview</SecondaryButton>
@@ -434,7 +435,7 @@ export function TutorLearningPathsPage() {
       <div className="mb-5 inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-1">{['All', 'Published', 'Under Review', 'Draft', 'Corrections Required', 'Rejected', 'Archived'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{value}</button>)}</div>
       <div className="grid gap-4 xl:grid-cols-2">
         {visible.map((path) => <Card key={path.id} className="overflow-hidden">
-          <img src={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
+          <ContentThumbnail kind="paths" id={path.id} version={path.version} fallback={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
           <div className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3"><StatusBadge>{publicationLabels[path.status]}</StatusBadge><button aria-label={`Actions for ${path.name || 'Untitled path'}`} type="button" disabled={deleting} onClick={() => path.status === 'draft' ? void deleteDraft(path) : setNotice(path.review_feedback || 'This path cannot be deleted in its current status.')} className="text-slate-400 hover:text-primary"><MoreHorizontal size={18} /></button></div>
             <h2 className="mt-3 font-semibold">{path.name || 'Untitled path'}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{path.description || 'No description added yet.'}</p>

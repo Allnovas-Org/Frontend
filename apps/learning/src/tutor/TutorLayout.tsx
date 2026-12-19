@@ -1,3 +1,4 @@
+import { useAuthSession } from '../shared/hooks/useAuthSession'
 import { useState } from 'react'
 import { Bell, ChevronDown, Menu, Search, Settings, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -5,6 +6,19 @@ import logo from '../assets/allnova-logo.png'
 import { tutorAccountNavigation, tutorNavigation } from './data'
 
 export function TutorLayout() {
+  const { session } = useAuthSession()
+  const profile = session?.profile
+  const tutorName = [
+    profile?.first_name,
+    profile?.last_name,
+  ].filter(Boolean).join(' ').trim() || 'Tutor'
+
+  const initials = tutorName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0).toUpperCase())
+    .join('')
+
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -86,9 +100,9 @@ export function TutorLayout() {
             </div>
           )}
           <NavLink to="/tutor/profile" className="flex items-center gap-2 rounded-full p-1.5 hover:bg-slate-50">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0e2fb] text-xs font-semibold text-primary">AM</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0e2fb] text-xs font-semibold text-primary">{initials}</span>
             <span className="hidden text-left sm:block">
-              <span className="block text-xs font-semibold leading-4">Amara Osei-Mensah</span>
+              <span className="block text-xs font-semibold leading-4">{tutorName}</span>
               <span className="block text-[10px] text-slate-500">Tutor</span>
             </span>
             <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
