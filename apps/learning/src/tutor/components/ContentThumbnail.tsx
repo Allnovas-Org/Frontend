@@ -75,7 +75,7 @@ export default function ContentThumbnail({
           redirect: 'error',
           signal: controller.signal,
           headers: {
-            Accept: 'image/jpeg, image/png, image/webp',
+            Accept: '*/*',
           },
         })
 

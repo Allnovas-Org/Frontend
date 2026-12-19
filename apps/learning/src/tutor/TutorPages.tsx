@@ -1,3 +1,7 @@
+import { useTutorIdentity } from './components/useTutorIdentity'
+import { useTutorPhoto } from './components/useTutorPhoto'
+import { isEditableTutorApplication } from '../shared/api/tutorOnboarding'
+import type { TutorExperienceRange } from './onboardingTypes'
 import ContentThumbnail from './components/ContentThumbnail'
 import { useEffect, useState, type ReactNode } from 'react'
 import {
@@ -691,13 +695,302 @@ export function TutorMessagesPage() {
   )
 }
 
+const profileSubjects = [
+  ['ui-ux-design', 'UI/UX Design'],
+  ['graphic-design', 'Graphic Design'],
+  ['web-development', 'Web Development'],
+  ['mobile-development', 'Mobile Development'],
+  ['data-analysis', 'Data Analysis'],
+  ['content-strategy', 'Content Strategy'],
+  ['digital-marketing', 'Digital Marketing'],
+  ['project-management', 'Project Management'],
+] as const
+
+const profileExperience: TutorExperienceRange[] = [
+  'Less than 1 year',
+  '1–3 years',
+  '3–5 years',
+  '5–10 years',
+  '10+ years',
+]
+
 export function TutorProfilePage() {
+  const { application, tutorName, initials } = useTutorIdentity()
+  const photo = useTutorPhoto()
+
+  const [form, setForm] = useState<TutorApplicationRecord | null>(null)
   const [notice, setNotice] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [editingAreas, setEditingAreas] = useState(false)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+
+  useEffect(() => {
+    if (application) setForm(application)
+  }, [application])
+
+  const editable = Boolean(
+    form && isEditableTutorApplication(form.status)
+  )
+
+  function update<K extends keyof TutorApplicationRecord>(
+    key: K,
+    value: TutorApplicationRecord[K],
+  ) {
+    setForm(current => current
+      ? { ...current, [key]: value }
+      : current
+    )
+  }
+
+  async function save() {
+    if (!form || !editable || saving) return
+
+    if (
+      !form.first_name.trim() ||
+      !form.last_name.trim() ||
+      !form.professional_title.trim() ||
+      !form.location.trim() ||
+      !form.years_of_experience ||
+      !form.subject_ids.length
+    ) {
+      setNotice('Complete all required profile information and select at least one teaching area.')
+      return
+    }
+
+    setSaving(true)
+    setNotice('')
+
+    let detailsSaved = false
+
+    try {
+      const updated = await tutorOnboardingApi.save({
+        first_name: form.first_name.trim(),
+        last_name: form.last_name.trim(),
+        professional_title: form.professional_title.trim(),
+        biography: form.biography.trim(),
+        location: form.location.trim(),
+        years_of_experience: form.years_of_experience,
+        subject_ids: form.subject_ids,
+      })
+
+      detailsSaved = true
+      setForm(updated)
+
+      if (photoFile) {
+        await tutorOnboardingApi.upload(
+          'profile_photo',
+          photoFile,
+        )
+
+        setPhotoFile(null)
+      }
+
+      setNotice('Profile changes saved successfully.')
+      setEditingAreas(false)
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : 'Unable to save profile.'
+
+      setNotice(
+        detailsSaved
+          ? 'Profile details saved. Photo upload failed: ' + message
+          : message
+      )
+    } finally {
+      if (detailsSaved) {
+        window.dispatchEvent(
+          new Event('allnova:tutor-profile-updated')
+        )
+      }
+
+      setSaving(false)
+    }
+  }
+
+  const inputClass = 'mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm'
+
   return (
     <>
-      <PageHeader title="Tutor profile" description="Manage the public profile students see before they enroll." action={<PrimaryButton onClick={() => setNotice('Profile updates are not saved; connect the profile service to publish changes.')}>Save changes</PrimaryButton>} />
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]"><Card className="p-5 sm:p-6"><div className="mb-5 flex items-center gap-4"><span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-xl font-semibold text-primary">AM</span><div><h2 className="font-semibold">Amara Osei-Mensah</h2><p className="text-xs text-slate-500">Tutor &amp; Mentor · Lagos, Nigeria</p><button type="button" onClick={() => setNotice('Avatar upload is not connected.')} className="mt-1 text-[10px] text-primary">Change profile photo</button></div></div><div className="grid gap-4 sm:grid-cols-2"><label className="text-xs font-medium">Display name<input defaultValue="Amara Osei-Mensah" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label><label className="text-xs font-medium">Professional title<input defaultValue="Product Designer & Educator" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label><label className="text-xs font-medium sm:col-span-2">About you<textarea defaultValue="I help people build practical design skills through hands-on projects and thoughtful mentorship." rows={4} className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label><label className="text-xs font-medium">Location<input defaultValue="Lagos, Nigeria" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label><label className="text-xs font-medium">Years of experience<select defaultValue="5 years" className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"><option>1–2 years</option><option>3–5 years</option><option>5 years</option><option>10+ years</option></select></label></div></Card><div className="space-y-4"><Card className="p-5"><SectionTitle>Profile rating</SectionTitle><p className="text-3xl font-semibold">4.9 <span className="text-base text-amber-400">★★★★★</span></p><p className="mt-1 text-xs text-slate-500">From 248 student reviews</p></Card><Card className="p-5"><SectionTitle>Teaching areas</SectionTitle><div className="flex flex-wrap gap-2">{['UI/UX Design', 'Figma', 'Research', 'Prototyping'].map((skill) => <span key={skill} className="rounded-full border border-violet-100 bg-violet-50 px-3 py-1.5 text-[10px] text-primary">{skill}</span>)}</div><button type="button" onClick={() => setNotice('Teaching area changes are not persisted in this preview.')} className="mt-3 text-xs text-primary">Edit teaching areas</button></Card><DemoNotice>Profile details are mock content and are not publicly published.</DemoNotice></div></div>
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
+      <PageHeader
+        title="Tutor profile"
+        description="Manage the public profile students see before they enroll."
+        action={
+          <PrimaryButton
+            onClick={() => void save()}
+            disabled={!editable || saving}
+          >
+            {saving ? 'Saving...' : 'Save changes'}
+          </PrimaryButton>
+        }
+      />
+
+      {!form ? (
+        <p role="status" className="py-8 text-center text-sm text-slate-500">
+          Loading your Tutor profile...
+        </p>
+      ) : (
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]">
+          <Card className="p-5 sm:p-6">
+            <div className="mb-5 flex items-center gap-4">
+              <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-xl font-semibold text-primary">
+                {photo
+                  ? <img src={photo} alt="" className="h-full w-full object-cover" />
+                  : initials}
+              </span>
+
+              <div>
+                <h2 className="font-semibold">{tutorName}</h2>
+                <p className="text-xs text-slate-500">
+                  Tutor &amp; Mentor · {form.location}
+                </p>
+
+                <label className="mt-1 inline-block cursor-pointer text-[10px] text-primary">
+                  Change profile photo
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    className="sr-only"
+                    disabled={!editable || saving}
+                    onChange={event => {
+                      const file = event.target.files?.[0]
+                      if (!file) return
+
+                      if (
+                        !['image/jpeg', 'image/png'].includes(file.type) ||
+                        file.size > 5 * 1024 * 1024
+                      ) {
+                        setNotice('Choose a JPEG or PNG image no larger than 5 MB.')
+                        return
+                      }
+
+                      setPhotoFile(file)
+                      setNotice('Photo selected. Save changes to upload it.')
+                    }}
+                  />
+                </label>
+
+                {photoFile && (
+                  <p className="text-[10px] text-slate-500">
+                    {photoFile.name}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <fieldset disabled={!editable || saving} className="grid gap-4 sm:grid-cols-2">
+              <label className="text-xs font-medium">
+                First name
+                <input value={form.first_name}
+                  onChange={event => update('first_name', event.target.value)}
+                  className={inputClass} />
+              </label>
+
+              <label className="text-xs font-medium">
+                Last name
+                <input value={form.last_name}
+                  onChange={event => update('last_name', event.target.value)}
+                  className={inputClass} />
+              </label>
+
+              <label className="text-xs font-medium sm:col-span-2">
+                Professional title
+                <input value={form.professional_title}
+                  onChange={event => update('professional_title', event.target.value)}
+                  className={inputClass} />
+              </label>
+
+              <label className="text-xs font-medium sm:col-span-2">
+                About you
+                <textarea value={form.biography}
+                  onChange={event => update('biography', event.target.value)}
+                  rows={4} className={inputClass} />
+              </label>
+
+              <label className="text-xs font-medium">
+                Location
+                <input value={form.location}
+                  onChange={event => update('location', event.target.value)}
+                  className={inputClass} />
+              </label>
+
+              <label className="text-xs font-medium">
+                Years of experience
+                <select value={form.years_of_experience}
+                  onChange={event => update('years_of_experience', event.target.value as TutorExperienceRange)}
+                  className={`${inputClass} bg-white`}>
+                  <option value="">Select experience</option>
+                  {profileExperience.map(value =>
+                    <option key={value}>{value}</option>
+                  )}
+                </select>
+              </label>
+            </fieldset>
+          </Card>
+
+          <div className="space-y-4">
+            <Card className="p-5">
+              <SectionTitle>Profile rating</SectionTitle>
+              <p className="text-3xl font-semibold">—</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Ratings will appear when student reviews are available.
+              </p>
+            </Card>
+
+            <Card className="p-5">
+              <SectionTitle>Teaching areas</SectionTitle>
+
+              <div className="flex flex-wrap gap-2">
+                {profileSubjects.filter(([id]) =>
+                  form.subject_ids.includes(id)
+                ).map(([id, label]) => (
+                  <span key={id} className="rounded-full border border-violet-100 bg-violet-50 px-3 py-1.5 text-[10px] text-primary">
+                    {label}
+                  </span>
+                ))}
+              </div>
+
+              <button type="button"
+                disabled={!editable || saving}
+                onClick={() => setEditingAreas(value => !value)}
+                className="mt-3 text-xs text-primary disabled:opacity-50">
+                {editingAreas ? 'Done editing' : 'Edit teaching areas'}
+              </button>
+
+              {editingAreas && (
+                <fieldset disabled={!editable || saving} className="mt-3 space-y-2">
+                  {profileSubjects.map(([id, label]) => (
+                    <label key={id} className="flex items-center gap-2 text-xs">
+                      <input type="checkbox"
+                        checked={form.subject_ids.includes(id)}
+                        className="accent-primary"
+                        onChange={() => update(
+                          'subject_ids',
+                          form.subject_ids.includes(id)
+                            ? form.subject_ids.filter(value => value !== id)
+                            : [...form.subject_ids, id]
+                        )} />
+                      {label}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+            </Card>
+
+            {!editable && (
+              <DemoNotice>
+                Profile editing is restricted while your application is under review or locked.
+              </DemoNotice>
+            )}
+          </div>
+        </div>
+      )}
+
+      {notice && (
+        <DemoNotice onClose={() => setNotice('')}>
+          {notice}
+        </DemoNotice>
+      )}
     </>
   )
 }
