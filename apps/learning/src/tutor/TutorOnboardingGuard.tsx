@@ -88,7 +88,8 @@ export function TutorOnboardingGuard({
   }
 
   if (
-    application.status === 'draft' ||
+    (application.status === 'draft' &&
+      application.onboarding_completed !== true) ||
     application.status === 'corrections_required'
   ) {
     return <Navigate to="/tutor/onboarding" replace />

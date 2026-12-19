@@ -174,7 +174,9 @@ export function TutorDashboardPage() {
 
   const applicationStatus = application
     ? {
-        draft: 'Incomplete application',
+        draft: application.onboarding_completed
+          ? 'Unverified — verification pending'
+          : 'Incomplete application',
         submitted: 'Awaiting review and verification',
         corrections_required: 'Corrections required',
         approved: 'Approved',

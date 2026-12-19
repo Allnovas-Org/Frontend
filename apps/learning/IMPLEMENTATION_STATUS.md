@@ -175,3 +175,14 @@ Do not collect real identity documents until
 privacy safeguards are completed.
 
 No private beta access requirement.
+
+### Tutor verification deferral
+
+Added Verify later to the existing onboarding interface.
+Dashboard access now respects server-confirmed onboarding
+completion independently of verification approval.
+Unverified Tutors remain unverified.
+
+Backend regression tests: 523 passed.
+Frontend build and lint: passed.
+Live browser verification remains required.

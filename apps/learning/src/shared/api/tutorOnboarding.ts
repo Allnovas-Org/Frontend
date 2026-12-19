@@ -40,6 +40,7 @@ export interface TutorApplicationRecord
   extends TutorApplicationFields {
   id: number | null
   status: TutorApplicationStatus
+  onboarding_completed: boolean
   identity_verified: boolean
   professional_verified: boolean
   review_feedback: string
@@ -207,6 +208,20 @@ export const tutorOnboardingApi = {
         method: 'DELETE',
         includeCookies: true,
         csrfToken,
+      },
+    )
+  },
+
+  async completeOnboarding() {
+    const csrfToken = await authApi.csrfToken()
+
+    return apiRequest<TutorApplicationRecord>(
+      `${ENDPOINT}complete-onboarding/`,
+      {
+        method: 'POST',
+        includeCookies: true,
+        csrfToken,
+        body: {},
       },
     )
   },

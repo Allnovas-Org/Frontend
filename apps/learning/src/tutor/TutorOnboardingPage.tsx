@@ -356,6 +356,35 @@ export function TutorOnboardingPage() {
     return true
   }
 
+  async function deferVerification() {
+    if (savingRef.current || !application) return
+    if (application.status !== 'draft' || step !== 4) return
+
+    savingRef.current = true
+    setSaving(true)
+    setNotice('')
+
+    try {
+      const record = await tutorOnboardingApi.completeOnboarding()
+
+      if (record.onboarding_completed !== true) {
+        throw new Error('Unable to confirm onboarding completion.')
+      }
+
+      setApplication(record)
+      navigate('/tutor/dashboard', { replace: true })
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : 'Unable to complete onboarding. Please try again.',
+      )
+    } finally {
+      savingRef.current = false
+      setSaving(false)
+    }
+  }
+
   async function continueStep() {
     if (savingRef.current || !application) return
     if (!isEditableTutorApplication(application.status)) return
@@ -1001,6 +1030,25 @@ export function TutorOnboardingPage() {
                 )}
               </>
             )}
+
+          {step === 4 && application.status === 'draft' && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs leading-5 text-[#77717c]">
+                You can access your dashboard and complete verification later.
+                Verification is required before publishing courses.
+              </p>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={deferVerification}
+                className="min-h-9 w-full rounded-md border border-[#ded9e3] px-3 text-xs font-medium text-[#5f5269] hover:bg-[#faf8fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7410b6]"
+              >
+                {application.onboarding_completed
+                  ? 'Return to dashboard'
+                  : 'Verify later'}
+              </button>
+            </div>
+          )}
 
           {notice && step !== 4 && (
             <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
