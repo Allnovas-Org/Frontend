@@ -1,4 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import {
+  tutorOnboardingApi,
+  type TutorApplicationRecord,
+} from '../shared/api/tutorOnboarding'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -143,43 +147,43 @@ function SectionTitle({ children, action }: { children: ReactNode; action?: Reac
   )
 }
 
-export function TutorOnboardingPage() {
-  const navigate = useNavigate()
-  const [submitted, setSubmitted] = useState(false)
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setSubmitted(true)
-    navigate('/tutor/dashboard')
-  }
-
-  return (
-    <div className="mx-auto max-w-3xl py-10">
-      <PageHeader eyebrow="Tutor onboarding · Step 1 of 1" title="Let’s set up your tutor profile" description="Share a few details so students know who they’ll be learning from." />
-      <Card className="p-5 sm:p-7">
-        <form className="space-y-5" onSubmit={handleSubmit}>
-          <label className="block text-xs font-medium text-slate-700">Professional title
-            <input required placeholder="e.g. Product designer and educator" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-primary" />
-          </label>
-          <label className="block text-xs font-medium text-slate-700">Areas you teach
-            <select required defaultValue="" className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary">
-              <option value="" disabled>Select a subject area</option>
-              <option>Design</option><option>Development</option><option>Data</option><option>Business</option>
-            </select>
-          </label>
-          <label className="block text-xs font-medium text-slate-700">Short introduction
-            <textarea required rows={4} maxLength={300} placeholder="Tell students about your experience and teaching style..." className="mt-2 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-primary" />
-          </label>
-          <DemoNotice>Demo setup: profile details are not saved to an account service.</DemoNotice>
-          <PrimaryButton type="submit">Continue to dashboard <ArrowRight size={16} /></PrimaryButton>
-          {submitted && <p className="text-xs text-slate-500">Opening the local Tutor preview…</p>}
-        </form>
-      </Card>
-    </div>
-  )
-}
-
 export function TutorDashboardPage() {
+  const [application, setApplication] =
+    useState<TutorApplicationRecord | null>(null)
+
+  const [applicationError, setApplicationError] =
+    useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    tutorOnboardingApi.get(controller.signal)
+      .then((record) => {
+        if (!controller.signal.aborted) {
+          setApplication(record)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setApplicationError(true)
+        }
+      })
+
+    return () => controller.abort()
+  }, [])
+
+  const applicationStatus = application
+    ? {
+        draft: 'Incomplete application',
+        submitted: 'Awaiting review and verification',
+        corrections_required: 'Corrections required',
+        approved: 'Approved',
+        rejected: 'Not approved',
+      }[application.status]
+    : applicationError
+      ? 'Status unavailable'
+      : 'Loading status...'
+
   const [chartRange, setChartRange] = useState('30D')
   const navigate = useNavigate()
   const points = chartRange === '7D' ? '0,93 65,74 130,84 195,40 260,58 325,24 390,33' : chartRange === '3M' ? '0,110 65,91 130,104 195,58 260,74 325,40 390,49 455,25 520,36 585,10' : '0,110 65,86 130,99 195,60 260,70 325,42 390,52 455,27 520,39 585,14'
@@ -188,7 +192,7 @@ export function TutorDashboardPage() {
       <PageHeader
         title="Welcome back, Tutor!"
         description="Manage your courses, mentor students, and track your teaching impact."
-        action={<><SecondaryButton to="/tutor/profile">Complete profile</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/courses/new')}><Plus size={16} /> Add course</PrimaryButton></>}
+        action={<><SecondaryButton to="/tutor/onboarding">View application</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/courses/new')}><Plus size={16} /> Add course</PrimaryButton></>}
       />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Eligible students" value="1,284" note="Currently enrolled" icon={Users} />
@@ -225,7 +229,13 @@ export function TutorDashboardPage() {
           <div className="mt-3 space-y-3 text-xs text-slate-600">
             <p>Product designer focused on practical, project-based learning.</p>
             <p><span className="font-semibold text-slate-800">12 courses</span> · Design and development</p>
-            <div className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Profile review status: <strong>Under Allnova review</strong></div>
+            <div className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Profile review status: <strong>{applicationStatus}</strong>
+              <Link
+                to="/tutor/onboarding"
+                className="mt-1 block underline"
+              >
+                View application
+              </Link></div>
           </div>
         </Card>
       </div>

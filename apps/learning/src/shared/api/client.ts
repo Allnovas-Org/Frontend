@@ -76,7 +76,9 @@ export async function apiRequest<T>(
   })
 
   if (options.body !== undefined) {
-    headers.set('Content-Type', 'application/json')
+    if (!(options.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json')
+    }
   }
 
   if (options.token) {
@@ -95,7 +97,9 @@ export async function apiRequest<T>(
       headers,
       body: options.body === undefined
         ? undefined
-        : JSON.stringify(options.body),
+        : options.body instanceof FormData
+          ? options.body
+          : JSON.stringify(options.body),
       credentials: options.includeCookies
         ? 'include'
         : 'omit',

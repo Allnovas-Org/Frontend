@@ -3,6 +3,7 @@ import { DashboardLayout } from './layout/DashboardLayout.tsx'
 import { PublicLayout } from './layout/PublicLayout.tsx'
 import { TutorLayout } from './tutor/TutorLayout'
 import { TutorRouteGuard } from './tutor/TutorRouteGuard'
+import { TutorOnboardingGuard } from './tutor/TutorOnboardingGuard'
 import { communityRoute } from './communityRoutes'
 import { LearningRouteGuard } from './shared/components/LearningRouteGuard'
 import { StudentAssessmentGuard } from './shared/components/StudentAssessmentGuard'
@@ -184,16 +185,33 @@ export const appRouter = createBrowserRouter([
     ],
   },
   {
-    path: '/tutor',
-    element: <TutorRouteGuard><TutorLayout /></TutorRouteGuard>,
+    path: '/tutor/onboarding',
+    element: (
+      <TutorRouteGuard>
+        <Outlet />
+      </TutorRouteGuard>
+    ),
     children: [
-      { index: true, element: <Navigate to="dashboard" replace /> },
       {
-        path: 'onboarding',
+        index: true,
         lazy: async () => ({
-          Component: (await import('./tutor/TutorPages')).TutorOnboardingPage,
+          Component: (await import('./tutor/TutorOnboardingPage'))
+            .TutorOnboardingPage,
         }),
       },
+    ],
+  },
+  {
+    path: '/tutor',
+    element: (
+      <TutorRouteGuard>
+        <TutorOnboardingGuard>
+          <TutorLayout />
+        </TutorOnboardingGuard>
+      </TutorRouteGuard>
+    ),
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
       {
         path: 'dashboard',
         lazy: async () => ({

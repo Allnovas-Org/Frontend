@@ -14,6 +14,28 @@
 - Validation: `npm run build --workspace=apps/learning`, `npm run lint --workspace=apps/learning`, and `git diff --check` passed. A standalone recommendation smoke test verified all four outcomes, six question counts, deterministic results, and required-answer checking.
 - Browser interaction and responsive tests could not be completed. The temporary Vite server returned HTTP 200 to `curl`, but the integrated browser returned `ERR_CONNECTION_REFUSED`; the server was stopped. Existing unauthenticated/role-mismatch redirect behavior was reviewed in `LearningRouteGuard`, but no authenticated browser session was available to exercise it.
 
+## Tutor profile completion and verification
+
+- Reviewed the supplied 22 design images. `SIGN UP 15` through `SIGN UP 25` cover Tutor profile completion and verification; the other signup/authentication designs remain unchanged. The Tutor layouts map to the five onboarding stages: personal information, professional experience, teaching expertise, profile, and verification. Identity document-type and document-upload states and professional document-upload states are accessible as dialogs from verification. The success/submission-confirmation state is deliberately not rendered because no successful backend submission can occur.
+- `/tutor/onboarding` is a standalone route guarded by the existing `TutorRouteGuard` and authenticated profile role. It reuses the existing auth/session provider, redirects unauthenticated users to sign-in and Student accounts to the Student dashboard, and does not add a mandatory onboarding redirect. Exit confirmation returns to `/tutor/dashboard`; form values and selected files remain in component state only.
+- `src/tutor/TutorOnboardingPage.tsx` implements the five-step progress UI, validation, back/continue navigation, subject filtering and multi-selection/removal, profile-image preview/removal/replacement, verification dialogs, selected-file previews/removal, a pre-submit review panel, and exit confirmation. The review shows chosen document names but never exposes BVN/NIN values. `src/tutor/onboardingTypes.ts` defines the typed per-step form state and future `TutorOnboardingPayload`, including discriminated identity and professional verification payloads.
+- Personal fields: first name, last name, Nigerian phone number (`+234` prefix), and location. Required: first/last name, phone (10–11 local digits), and location.
+- Professional experience fields: professional title, years of experience, current company/organization, and optional LinkedIn or portfolio URL. Required: title, experience range, and organization. A supplied URL must be a valid HTTP(S) URL.
+- Teaching expertise options: UI/UX Design, Graphic Design, Web Development, Mobile Development, Data Analysis, Content Strategy, Digital Marketing, and Project Management. Search covers each option and its listed expertise; at least one subject must be selected. Selected subjects can be removed from their chips or toggled in the list.
+- Profile fields: optional profile image and biography. Images must be JPG/PNG, at least 400 × 400 pixels, and no larger than 5 MB. No biography length limit was specified or added.
+- Verification choices: identity verification or professional verification. Identity accepts National ID, International Passport, or Driver's License, plus a front-of-document JPG/PNG image and 11-digit BVN/NIN. Professional verification accepts one or more PDF/JPG/PNG qualification or proof-of-work documents plus an 11-digit BVN/NIN. Each verification file is limited to 10 MB. The verification form validates the supplied fields but does not check identity, review credentials, or upload documents.
+- The future payload includes `personalInformation`, `professionalExperience`, `expertise`, `profile`, and a discriminated `verification` value. Backend work must define secure authenticated endpoints, server-side role and field validation, secure document upload/retention, verification status, and a real submission response. Identity and professional documents must not be sent to a third party or browser storage. The UI explicitly reports that submission/upload/verification are not connected and never marks the Tutor verified.
+- Design ambiguities and implementation assumptions: `SIGN UP 15` has ambiguous repeated field labels; semantic first/last-name and phone labels follow the visible field layout. The experience design shows `3–5 years`, but not every dropdown value; the remaining ranges are provisional frontend choices. The screenshots do not define image/document size limits or minimum image dimensions; the validation limits above are provisional safeguards. Any required status not made clear in the designs was not used to invent additional profile fields.
+- Current files: created `src/tutor/TutorOnboardingPage.tsx` and `src/tutor/onboardingTypes.ts`; updated `src/routes.tsx` and `src/tutor/TutorPages.tsx` to expose the standalone guarded flow and remove the previous onboarding preview.
+
+### Tutor onboarding validation
+
+- `npm run build --workspace=apps/learning` — passed.
+- `npm run lint --workspace=apps/learning` — passed.
+- `git diff --check` — passed.
+- No automated test script or browser interaction test setup is defined for the Learning app. Source inspection confirms the `/tutor/onboarding` route uses `TutorRouteGuard`, which reuses `LearningRouteGuard`; direct authenticated role-mismatch interaction was not browser-tested.
+- A temporary Vite server responded with HTTP 200 to `curl`, but the integrated browser returned `ERR_CONNECTION_REFUSED` for the local route. Browser navigation, form interactions, responsive rendering, and screen-reader behavior therefore remain unverified. The temporary server was stopped; no background server remains.
+
 ## Shared Student and Tutor Community
 
 - Both dashboards now use the same Community route definition, layout, pages, mock data, components and in-memory state logic. The separate Tutor-only Community preview was removed; existing feed, composer, post, reaction, comment, search, filter, saved, opportunity, showcase, event and mentorship behavior is reused.
@@ -116,3 +138,40 @@ Changes are limited to `apps/learning`. No commit, push, merge, or deployment wa
 - Verified Python and TypeScript scoring parity across all 3,840 combinations.
 - Assessment completion remains separate from personal profile completion and course enrollment.
 - Production deployment and authenticated browser testing remain pending.
+
+## Tutor onboarding backend integration
+
+Implemented:
+- Authenticated Tutor onboarding.
+- Automatic onboarding redirect.
+- Persistent application drafts.
+- Saved application restoration.
+- Private document upload and removal.
+- Application submission.
+- Application review status.
+- Corrections-required onboarding.
+- Removal of raw BVN/NIN collection.
+- Loading, error and retry handling.
+
+Validation:
+- Frontend build and lint passed.
+- Backend regression suite: 499 tests passed.
+- Backend commit: bc18ed9.
+- Backend pull request: #35.
+- Production storage and ClamAV connectivity checked.
+- Scoped Nginx upload limit configured.
+
+Outstanding:
+- Live end-to-end integration tests.
+- Actual identity verification provider.
+- Administrator dashboard integration.
+- Persistent review audit history.
+- Document retention and deletion safeguards.
+- Lost-response upload retry handling.
+- Production malware scanning validation.
+
+Use synthetic documents during testing.
+Do not collect real identity documents until
+privacy safeguards are completed.
+
+No private beta access requirement.
