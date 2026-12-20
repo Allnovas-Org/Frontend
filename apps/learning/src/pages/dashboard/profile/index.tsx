@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -7,44 +7,203 @@ import {
   MapPin,
   Pencil,
   Share2,
+  UserRound,
+  Camera,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import coverImage from "../../../assets/about-hero.png";
-import avatarImage from "../../../assets/commu.png";
-import projectImage from "../../../assets/learningcourse.png";
+import { useStudentProfile } from "../../../shared/context/studentProfileContext";
+import {
+  studentProfileApi,
+  type StudentProfileFields,
+  type StudentProfileRecord,
+  type SkillLevel,
+  type OpportunityPreference,
+  type WorkPreference,
+} from "../../../shared/api/studentProfile";
 
-const initialSkills = [
-  ["HTML", "Expert"],
-  ["CSS", "Expert"],
-  ["JavaScript", "Advanced"],
-  ["React", "Intermediate"],
-  ["Tailwind CSS", "Advanced"],
-  ["Figma", "Advanced"],
-  ["UI Design", "Intermediate"],
-  ["Git", "Intermediate"],
-  ["GitHub", "Advanced"],
-  ["Responsive Design", "Expert"],
-  ["TypeScript", "Beginner"],
-  ["REST APIs", "Intermediate"],
-];
+
+const opportunityLabels: Record<OpportunityPreference, string> = {
+  internships: "Open to internships",
+  volunteering: "Open to volunteer",
+  freelance: "Open to freelance opportunities",
+  not_looking: "Not looking right now",
+};
+
+const workLabels: Record<WorkPreference, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  on_site: "On-site",
+};
+
+const inputClass =
+  "mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-[#7800B3]";
 
 export function ProfilePage() {
+  const { profile } = useStudentProfile();
+
+  if (!profile) {
+    return <p role="status">Loading your profile...</p>;
+  }
+
+  return <StudentProfileEditor profile={profile} />;
+}
+
+function StudentProfileEditor({
+  profile,
+}: {
+  profile: StudentProfileRecord;
+}) {
+  const { photo, acceptProfile, photoError } = useStudentProfile();
+
   const [isEditing, setIsEditing] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [about, setAbout] = useState(
-    "Aspiring frontend developer passionate about building accessible and user-friendly products. Currently learning React and modern frontend architecture with a focus on creating seamless user experiences.",
-  );
-  const [skills, setSkills] = useState(initialSkills);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<StudentProfileFields>(profile);
+  const [interestText, setInterestText] = useState(profile.interests.join(", "));
+  const lock = useRef(false);
 
-  function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const about = isEditing ? draft.biography : profile.biography;
+
+  const skills = (isEditing ? draft.skills : profile.skills)
+    .map(skill => [skill.name, skill.level]);
+
+  function update<K extends keyof StudentProfileFields>(
+    key: K,
+    value: StudentProfileFields[K],
+  ) {
+    setDraft(current => ({ ...current, [key]: value }));
+  }
+
+  function setAbout(value: string) {
+    update("biography", value);
+  }
+
+  function setSkills(
+    change: (current: string[][]) => string[][],
+  ) {
+    setDraft(current => ({
+      ...current,
+      skills: change(
+        current.skills.map(skill => [skill.name, skill.level])
+      ).map(([name, level]) => ({
+        name,
+        level: level as SkillLevel,
+      })),
+    }));
+  }
+
+  function startEditing() {
+    setDraft(profile);
+    setInterestText(profile.interests.join(", "));
+    setSavedNotice(false);
+    setError("");
+    setIsEditing(true);
+  }
+
+  function cancelEditing() {
+    setDraft(profile);
+    setInterestText(profile.interests.join(", "));
+    setError("");
     setIsEditing(false);
-    setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 3500);
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (lock.current) return;
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setSavedNotice(false);
+
+    try {
+      const record = await studentProfileApi.save({
+        first_name: draft.first_name.trim(),
+        last_name: draft.last_name.trim(),
+        location: draft.location.trim(),
+        professional_headline: draft.professional_headline.trim(),
+        biography: draft.biography.trim(),
+        career_goal: draft.career_goal.trim(),
+        linkedin_url: draft.linkedin_url.trim(),
+        github_url: draft.github_url.trim(),
+        skills: draft.skills.map(skill => ({
+          ...skill,
+          name: skill.name.trim(),
+        })).filter(skill => skill.name),
+        interests: interestText.split(",")
+          .map(value => value.trim()).filter(Boolean),
+        opportunity_preferences: draft.opportunity_preferences,
+        work_preferences: draft.work_preferences,
+      });
+
+      acceptProfile(record);
+      setDraft(record);
+      setIsEditing(false);
+      setSavedNotice(true);
+    } catch (cause) {
+      setError(cause instanceof Error
+        ? cause.message
+        : "Unable to save your profile.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function changePhoto(file?: File) {
+    if (!file || lock.current) return;
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+
+    try {
+      acceptProfile(
+        await studentProfileApi.uploadPhoto(file),
+        true,
+      );
+    } catch (cause) {
+      setError(cause instanceof Error
+        ? cause.message
+        : "Unable to upload your photo.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    if (lock.current) return;
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+
+    try {
+      acceptProfile(
+        await studentProfileApi.removePhoto(),
+        true,
+      );
+    } catch (cause) {
+      setError(cause instanceof Error
+        ? cause.message
+        : "Unable to remove your photo.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl" aria-busy={busy}>
+      {error && (
+        <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+          {error}
+        </p>
+      )}
       {savedNotice && (
         <p role="status" className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <Check size={17} /> Profile updated successfully.
@@ -56,13 +215,13 @@ export function ProfilePage() {
           <h1 className="mt-1 text-2xl font-bold text-gray-950">My profile</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => navigator.clipboard?.writeText(window.location.href)} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <button type="button" disabled title="Public profile sharing is not available yet" className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             <Share2 size={15} /> Share
           </button>
-          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          <button type="button" disabled title="CV generation is not available yet" className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             <Download size={15} /> Download CV
           </button>
-          <button type="button" onClick={() => setIsEditing((editing) => !editing)} className="inline-flex items-center gap-2 rounded-lg bg-gray-950 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800">
+          <button type="button" disabled={busy} onClick={() => isEditing ? cancelEditing() : startEditing()} className="inline-flex items-center gap-2 rounded-lg bg-gray-950 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800">
             <Pencil size={14} /> {isEditing ? "Cancel edit" : "Edit profile"}
           </button>
         </div>
@@ -75,25 +234,50 @@ export function ProfilePage() {
         </div>
         <div className="px-5 pb-5 sm:px-7">
           <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
-            <img src={avatarImage} alt="Adeyemo Aduke" className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-sm" />
+            <div className="relative">
+              {photo ? (
+                <img src={photo} alt="Your profile" className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-sm" />
+              ) : (
+                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-violet-50 text-[#7800B3] shadow-sm">
+                  <UserRound size={30} />
+                </div>
+              )}
+              {isEditing && (
+                <label className="absolute bottom-0 right-0 cursor-pointer rounded-full border border-gray-200 bg-white p-2 shadow-sm">
+                  <Camera size={15} />
+                  <input
+                    aria-label="Change profile photo"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    disabled={busy}
+                    className="sr-only"
+                    onChange={event => {
+                      const file = event.target.files?.[0];
+                      event.target.value = "";
+                      void changePhoto(file);
+                    }}
+                  />
+                </label>
+              )}
+            </div>
             <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> In training
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Student
             </span>
           </div>
           <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold text-gray-950">Eniola Adeyemo</h2>
-              <p className="mt-1 text-sm text-gray-600">Frontend Developer · UI/UX Designer</p>
-              <p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><MapPin size={13} /> Lagos, Nigeria</p>
-              <p className="mt-2 text-xs text-gray-500">6 followers · 2 posts</p>
+              <h2 className="text-xl font-bold text-gray-950">{[profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"}</h2>
+              <p className="mt-1 text-sm text-gray-600">{profile.professional_headline || "Student"}</p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><MapPin size={13} /> {profile.location || "Location not added"}</p>
+              <p className="mt-2 text-xs text-gray-500">Profile {profile.completion_percentage}% complete</p>
             </div>
             <div className="flex gap-2">
-              <a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="GitHub profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>
-              <a href="https://linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>
+              {profile.github_url && <a href={profile.github_url} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>}
+              {profile.linkedin_url && <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>}
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            {["Open to internships", "Open to volunteer", "Remote · Hybrid"].map((item) => (
+            {[...profile.opportunity_preferences.map(value => opportunityLabels[value]), ...profile.work_preferences.map(value => workLabels[value])].map((item) => (
               <span key={item} className="rounded-full border border-violet-200 px-3 py-1 text-xs text-violet-800">{item}</span>
             ))}
           </div>
@@ -101,21 +285,56 @@ export function ProfilePage() {
       </section>
 
       <form onSubmit={saveProfile} className="mt-4 space-y-4">
+        <fieldset disabled={busy} className="space-y-4">
+        {isEditing && (
+          <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+            <h2 className="font-bold text-gray-900">Personal information</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {([
+                ["first_name", "First name", 150],
+                ["last_name", "Last name", 150],
+                ["location", "Location", 255],
+                ["professional_headline", "Professional headline", 150],
+                ["github_url", "GitHub profile", 500],
+                ["linkedin_url", "LinkedIn profile", 500],
+              ] as const).map(([key, label, limit]) => (
+                <label key={key} className="text-sm font-medium text-gray-700">
+                  {label}
+                  <input
+                    required={key === "first_name" || key === "last_name"}
+                    type={key.endsWith("_url") ? "url" : "text"}
+                    maxLength={limit}
+                    value={draft[key]}
+                    onChange={event => update(key, event.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-gray-500">{profile.email}</p>
+            {profile.has_photo && (
+              <button type="button" onClick={() => void removePhoto()} className="mt-3 text-sm text-rose-600">
+                Remove profile photo
+              </button>
+            )}
+            {photoError && <p className="mt-2 text-xs text-gray-500">{photoError}</p>}
+          </section>
+        )}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-gray-900">About</h2>
             {isEditing && <span className="text-xs text-[#7800B3]">Editing</span>}
           </div>
           {isEditing ? (
-            <textarea value={about} onChange={(event) => setAbout(event.target.value)} rows={4} className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm leading-6 text-gray-700 outline-none focus:border-[#7800B3]" />
+            <textarea maxLength={3000} value={about} onChange={(event) => setAbout(event.target.value)} rows={4} className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm leading-6 text-gray-700 outline-none focus:border-[#7800B3]" />
           ) : (
             <>
-              <p className="mt-3 text-sm leading-6 text-gray-600">{about}</p>
+              <p className="mt-3 text-sm leading-6 text-gray-600">{about || "No biography added yet."}</p>
               <h3 className="mt-4 text-sm font-semibold text-gray-800">Career goal</h3>
-              <p className="mt-1 text-sm text-gray-600">Seeking frontend development internship opportunities to apply my skills and grow alongside experienced engineers.</p>
+              <p className="mt-1 text-sm text-gray-600">{profile.career_goal || "No career goal added yet."}</p>
               <h3 className="mt-4 text-sm font-semibold text-gray-800">Interests</h3>
               <div className="mt-2 flex flex-wrap gap-2">
-                {["Web Development", "UI/UX Design", "Open Source", "Accessibility"].map((item) => (
+                {profile.interests.map((item) => (
                   <span key={item} className="rounded-md bg-gray-100 px-2.5 py-1 text-xs text-gray-700">{item}</span>
                 ))}
               </div>
@@ -123,23 +342,93 @@ export function ProfilePage() {
           )}
         </section>
 
+        {isEditing && (
+          <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+            <h2 className="font-bold text-gray-900">Career preferences</h2>
+
+            <label className="mt-4 block text-sm font-medium text-gray-700">
+              Career goal
+              <textarea
+                rows={3}
+                maxLength={1000}
+                value={draft.career_goal}
+                onChange={event => update("career_goal", event.target.value)}
+                className={inputClass}
+              />
+            </label>
+
+            <label className="mt-4 block text-sm font-medium text-gray-700">
+              Interests
+              <textarea
+                rows={3}
+                value={interestText}
+                onChange={event => setInterestText(event.target.value)}
+                placeholder="Separate interests with commas"
+                className={inputClass}
+              />
+            </label>
+
+            <h3 className="mt-4 text-sm font-semibold text-gray-800">Opportunities</h3>
+
+            <div className="mt-2 flex flex-wrap gap-3">
+              {(Object.keys(opportunityLabels) as OpportunityPreference[]).map(value => (
+                <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={draft.opportunity_preferences.includes(value)}
+                    onChange={event => update(
+                      "opportunity_preferences",
+                      event.target.checked
+                        ? value === "not_looking"
+                          ? ["not_looking"]
+                          : [...draft.opportunity_preferences.filter(item => item !== "not_looking"), value]
+                        : draft.opportunity_preferences.filter(item => item !== value),
+                    )}
+                  />
+                  {opportunityLabels[value]}
+                </label>
+              ))}
+            </div>
+
+            <h3 className="mt-4 text-sm font-semibold text-gray-800">Work preferences</h3>
+
+            <div className="mt-2 flex flex-wrap gap-3">
+              {(Object.keys(workLabels) as WorkPreference[]).map(value => (
+                <label key={value} className="flex items-center gap-2 text-sm text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={draft.work_preferences.includes(value)}
+                    onChange={event => update(
+                      "work_preferences",
+                      event.target.checked
+                        ? [...draft.work_preferences, value]
+                        : draft.work_preferences.filter(item => item !== value),
+                    )}
+                  />
+                  {workLabels[value]}
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 className="font-bold text-gray-900">Skills & technologies</h2><p className="mt-1 text-xs text-gray-500">{skills.length} skills across frontend development and design</p></div>
-            {!isEditing && <button type="button" onClick={() => setIsEditing(true)} aria-label="Edit skills" className="rounded-md p-2 text-gray-400 hover:bg-gray-50 hover:text-gray-800"><Pencil size={15} /></button>}
+            <div><h2 className="font-bold text-gray-900">Skills & technologies</h2><p className="mt-1 text-xs text-gray-500">{skills.length} skills added</p></div>
+            {!isEditing && <button type="button" onClick={startEditing} aria-label="Edit skills" className="rounded-md p-2 text-gray-400 hover:bg-gray-50 hover:text-gray-800"><Pencil size={15} /></button>}
           </div>
           {isEditing ? (
             <div className="mt-4 space-y-2">
               {skills.map(([skill, level], index) => (
-                <div key={`${skill}-${index}`} className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
-                  <input aria-label={`Skill ${index + 1}`} value={skill} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [event.target.value, item[1]] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]" />
+                <div key={index} className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
+                  <input aria-label={`Skill ${index + 1}`} maxLength={100} value={skill} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [event.target.value, item[1]] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]" />
                   <select aria-label={`Skill level ${index + 1}`} value={level} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [item[0], event.target.value] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]">
                     {["Beginner", "Intermediate", "Advanced", "Expert"].map((option) => <option key={option}>{option}</option>)}
                   </select>
                   <button type="button" onClick={() => setSkills((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove ${skill}`} className="rounded-lg px-3 text-rose-600 hover:bg-rose-50">Remove</button>
                 </div>
               ))}
-              <button type="button" onClick={() => setSkills((current) => [...current, ["New skill", "Beginner"]])} className="w-full rounded-lg border border-dashed border-gray-300 py-2 text-sm font-medium text-gray-600 hover:border-violet-300 hover:text-[#7800B3]">+ Add skill</button>
+              <button type="button" disabled={skills.length >= 50} onClick={() => setSkills((current) => [...current, ["", "Beginner"]])} className="w-full rounded-lg border border-dashed border-gray-300 py-2 text-sm font-medium text-gray-600 hover:border-violet-300 hover:text-[#7800B3]">+ Add skill</button>
             </div>
           ) : (
             <div className="mt-4 flex flex-wrap gap-2">
@@ -152,37 +441,26 @@ export function ProfilePage() {
           )}
           {isEditing && (
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => { setSkills(initialSkills); setIsEditing(false); }} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
-              <button type="submit" className="rounded-lg bg-[#7800B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#610895]">Save profile</button>
+              <button type="button" onClick={cancelEditing} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
+              <button type="submit" className="rounded-lg bg-[#7800B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#610895]">{busy ? "Saving..." : "Save profile"}</button>
             </div>
           )}
         </section>
+        </fieldset>
       </form>
 
       <section className="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
         <div className="flex items-center justify-between"><div><h2 className="font-bold text-gray-900">Projects</h2><p className="mt-1 text-xs text-gray-500">A few things I’ve been building</p></div><Link to="/dashboard/community/showcase" className="text-sm font-semibold text-[#7800B3] hover:underline">View showcase</Link></div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {["Task Management App", "Learning Dashboard"].map((project, index) => (
-            <article key={project} className="overflow-hidden rounded-xl border border-gray-200">
-              <img src={projectImage} alt="" className="h-40 w-full object-cover" />
-              <div className="p-4">
-                <h3 className="font-semibold text-gray-900">{project}</h3>
-                <p className="mt-1 text-sm leading-5 text-gray-500">A responsive project built with modern frontend tools and an accessible design system.</p>
-                <div className="mt-3 flex items-center justify-between">
-                  <div className="flex gap-1.5">{["React", "Tailwind CSS"].map((tag) => <span key={tag} className="rounded bg-gray-100 px-2 py-1 text-[10px] text-gray-600">{tag}</span>)}</div>
-                  <a href={index === 0 ? "https://github.com/" : "https://github.com/"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-[#7800B3]">View <ExternalLink size={13} /></a>
-                </div>
-              </div>
-            </article>
-          ))}
+        <div className="mt-4 rounded-lg bg-gray-50 p-4 text-sm text-gray-500">
+          Your published projects will appear here when showcase integration is available.
         </div>
       </section>
 
       <section className="mt-4 rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
-        <div className="flex items-center justify-between"><div><h2 className="font-bold text-gray-900">Learning progress</h2><p className="mt-1 text-xs text-gray-500">Frontend Development Track · 45% completed</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">12 day streak</span></div>
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-[45%] rounded-full bg-[#7800B3]" /></div>
+        <div className="flex items-center justify-between"><div><h2 className="font-bold text-gray-900">Learning progress</h2><p className="mt-1 text-xs text-gray-500">Your enrolled courses and learning progress</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">Not connected yet</span></div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full w-0 rounded-full bg-[#7800B3]" /></div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-gray-50 p-4">
-          <div><p className="text-sm font-semibold text-gray-800">Current module · React Hooks & State Management</p><p className="mt-1 text-xs text-gray-500">Lesson 3 of 8 · 8 weeks remaining</p></div>
+          <div><p className="text-sm font-semibold text-gray-800">Your learning journey</p><p className="mt-1 text-xs text-gray-500">Progress tracking will be available after enrollment integration.</p></div>
           <Link to="/dashboard/career-map" className="rounded-lg bg-[#7800B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#610895]">Continue learning <ArrowUpRight size={14} className="ml-1 inline" /></Link>
         </div>
       </section>

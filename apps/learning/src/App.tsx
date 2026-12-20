@@ -1,3 +1,4 @@
+import { StudentProfileProvider } from './shared/context/StudentProfileProvider'
 import { TutorProfileProvider } from './tutor/components/TutorProfileProvider'
 import { RouterProvider } from 'react-router-dom'
 import { SessionRoleProvider } from './shared/context/SessionRoleProvider'
@@ -8,9 +9,11 @@ function App() {
   return (
     <AuthSessionProvider>
       <TutorProfileProvider>
+      <StudentProfileProvider>
       <SessionRoleProvider>
         <RouterProvider router={appRouter} />
       </SessionRoleProvider>
+      </StudentProfileProvider>
       </TutorProfileProvider>
     </AuthSessionProvider>
   )

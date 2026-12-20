@@ -1,3 +1,4 @@
+import { useStudentProfile } from "../shared/context/studentProfileContext";
 import { useState } from "react";
 import { useAuthSession } from "../shared/hooks/useAuthSession";
 import { Outlet } from "react-router-dom";
@@ -7,13 +8,14 @@ import { SavedCoursesProvider } from "../shared/context/SavedCoursesContext";
 
 export function DashboardLayout() {
   const { session } = useAuthSession();
+  const { profile, photo } = useStudentProfile();
 
   const currentUser = {
     name: [
-      session?.profile.first_name,
-      session?.profile.last_name,
+      profile?.first_name || session?.profile.first_name,
+      profile?.last_name || session?.profile.last_name,
     ].filter(Boolean).join(" ") || "Student",
-    avatarUrl: undefined,
+    avatarUrl: photo,
   };
 
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
