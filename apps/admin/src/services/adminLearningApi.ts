@@ -102,6 +102,103 @@ function segment(value: string | number) {
 }
 
 export const adminLearningApi = {
+  confirmPublicationMedia(
+    courseId: string,
+    lessonId: string,
+    signal?: AbortSignal,
+  ) {
+    return json(
+      `/publications/courses/${segment(courseId)}/media/${segment(lessonId)}/`,
+      "POST",
+      { confirmed: true },
+      signal,
+    );
+  },
+
+  publicationMedia(
+    courseId: string,
+    signal?: AbortSignal,
+  ) {
+    return json(
+      `/publications/courses/${segment(courseId)}/media/`,
+      "GET", undefined, signal
+    );
+  },
+
+  async publicationMediaFile(
+    courseId: string,
+    lessonId: string,
+    contentType: string,
+    expectedSize: number,
+    signal?: AbortSignal,
+  ): Promise<Blob> {
+    const allowed = [
+      "video/mp4",
+      "video/webm",
+      "application/pdf",
+    ];
+
+    const limit = (
+      contentType === "application/pdf" ? 5 : 8
+    ) * 1024 * 1024;
+
+    if (
+      !allowed.includes(contentType) ||
+      !Number.isSafeInteger(expectedSize) ||
+      expectedSize <= 0 ||
+      expectedSize > limit
+    ) {
+      throw new Error("Invalid lesson media.");
+    }
+
+    const response = await request(
+      `/publications/courses/${segment(courseId)}/media/${segment(lessonId)}/`,
+      "GET", undefined, signal
+    );
+
+    const mime = (
+      response.headers.get("Content-Type") || ""
+    ).split(";")[0].trim().toLowerCase();
+
+    if (mime !== contentType) {
+      throw new Error("Unexpected media format.");
+    }
+
+    const reader = response.body?.getReader();
+
+    if (!reader) {
+      throw new Error("Media response unavailable.");
+    }
+
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let size = 0;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) break;
+
+        size += value.byteLength;
+
+        if (size > limit || size > expectedSize) {
+          throw new Error("Media exceeds expected size.");
+        }
+
+        chunks.push(new Uint8Array(value));
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+
+    if (size !== expectedSize || signal?.aborted) {
+      throw new Error("Incomplete media response.");
+    }
+
+    return new Blob(chunks, { type: contentType });
+  },
+
   tutorApplications(
     status = "submitted",
     page = 1,

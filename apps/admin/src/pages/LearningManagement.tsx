@@ -1,3 +1,4 @@
+import LearningMediaReview from "./LearningMediaReview";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAdminSession } from "../auth/adminAuth";
@@ -55,6 +56,7 @@ export default function LearningManagement() {
   const [reason, setReason] = useState("");
   const [accessed, setAccessed] = useState<number[]>([]);
   const [checked, setChecked] = useState<number[]>([]);
+  const [mediaReady, setMediaReady] = useState(false);
   const lock = useRef(false);
 
   function fail(error: unknown) {
@@ -95,6 +97,7 @@ export default function LearningManagement() {
   }, [mode, status, page, revision]);
 
   useEffect(() => {
+    setMediaReady(false);
     setDetail(null);
     setAccessed([]);
     setChecked([]);
@@ -370,7 +373,11 @@ export default function LearningManagement() {
                       <button
                         className={button}
                         disabled={busy}
-                        onClick={() => setSelected(row)}
+                        onClick={() => {
+                          setDetail(null);
+                          setMediaReady(false);
+                          setSelected(row);
+                        }}
                       >
                         View
                       </button>
@@ -549,6 +556,16 @@ export default function LearningManagement() {
                   ))}
               </div>
 
+              {mode === "courses" &&
+                String(detail.item.id) === String(selected.id) && (
+                  <LearningMediaReview
+                    key={String(selected.id)}
+                    courseId={String(selected.id)}
+                    disabled={busy}
+                    onReady={setMediaReady}
+                  />
+              )}
+
               {[
                 ["Curriculum", detail.curriculum],
                 ["Assessments", detail.assessments],
@@ -582,7 +599,14 @@ export default function LearningManagement() {
               <div className="flex flex-wrap gap-3">
                 <button
                   className={primary}
-                  disabled={busy || (mode === "tutors" && !canApprove)}
+                  disabled={
+                    busy ||
+                    (mode === "tutors" && !canApprove) ||
+                    (mode === "courses" && (
+                      !mediaReady ||
+                      String(detail.item.id) !== String(selected.id)
+                    ))
+                  }
                   onClick={() => review(mode === "tutors" ? "approved" : "published")}
                 >
                   {mode === "tutors" ? "Approve Tutor" : "Publish"}
