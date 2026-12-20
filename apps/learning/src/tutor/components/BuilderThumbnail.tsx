@@ -33,6 +33,17 @@ export default function BuilderThumbnail({
     return () => URL.revokeObjectURL(url)
   }, [file])
 
+  if (file && preview?.file !== file) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Loading thumbnail"
+        className={className}
+        style={{ backgroundColor: '#e2e8f0' }}
+      />
+    )
+  }
+
   if (file && preview?.file === file) {
     return (
       <img

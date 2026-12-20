@@ -30,6 +30,8 @@ export default function ContentThumbnail({
   } | null>(null)
 
   const key = `${kind}:${id}:${version ?? ''}`
+  const [resolvedKey, setResolvedKey] = useState<string | null>(null)
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -109,6 +111,10 @@ export default function ContentThumbnail({
         if (!controller.signal.aborted) {
           setImage(null)
         }
+      } finally {
+        if (!controller.signal.aborted) {
+          setResolvedKey(key)
+        }
       }
     }
 
@@ -123,12 +129,29 @@ export default function ContentThumbnail({
     }
   }, [kind, id, key])
 
+  const uploadedUrl = image?.key === key ? image.url : null
+  const source = uploadedUrl ?? fallback
+
+  const loading = Boolean(id) && (
+    resolvedKey !== key ||
+    (uploadedUrl !== null && loadedUrl !== uploadedUrl)
+  )
+
   return (
     <img
-      src={image?.key === key ? image.url : fallback}
-      alt={alt}
+      src={id && resolvedKey !== key ? undefined : source}
+      alt={loading ? '' : alt}
+      aria-busy={loading}
       className={className}
-      onError={() => setImage(null)}
+      style={loading ? {
+        backgroundColor: '#e2e8f0',
+        color: 'transparent',
+        objectPosition: '99999px 99999px',
+      } : undefined}
+      onLoad={() => setLoadedUrl(source)}
+      onError={() => {
+        if (uploadedUrl) setImage(null)
+      }}
     />
   )
 }
