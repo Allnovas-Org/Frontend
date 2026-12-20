@@ -1,3 +1,13 @@
+
+import { useRef } from 'react'
+import {
+  tutorAssessmentApi,
+  type TutorAttemptSummary,
+  type TutorAttemptDetail,
+  type AssessmentPage,
+  type AttemptStatus,
+} from '../shared/api/courseAssessments'
+import type { SavedQuestion } from '../shared/api/learningContent'
 import { useTutorIdentity } from './components/useTutorIdentity'
 import { useTutorPhoto } from './components/useTutorPhoto'
 import { isEditableTutorApplication } from '../shared/api/tutorOnboarding'
@@ -17,7 +27,6 @@ import {
   CircleHelp,
   Clock3,
   Download,
-  ExternalLink,
   Filter,
   GraduationCap,
   MessageCircle,
@@ -31,7 +40,7 @@ import {
   X,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { formatNaira, tutorCourses, tutorStudents, tutorSubmissions, type TutorCourse, type TutorStudent } from './data'
+import { formatNaira, tutorCourses, tutorStudents, type TutorCourse, type TutorStudent } from './data'
 import courseArtwork from '../assets/learningcourse.png'
 import {
   learningContentApi,
@@ -104,6 +113,7 @@ function DemoNotice({ children, onClose }: { children: ReactNode; onClose?: () =
 function StatusBadge({ children }: { children: string }) {
   const styles: Record<string, string> = {
     Published: 'bg-emerald-50 text-emerald-700',
+    Graded: 'bg-emerald-50 text-emerald-700',
     'Under Review': 'bg-amber-50 text-amber-700',
     Draft: 'bg-slate-100 text-slate-600',
     Active: 'bg-violet-50 text-violet-700',
@@ -512,103 +522,568 @@ export function TutorStudentsPage() {
   )
 }
 
-export function TutorAssessmentsPage() {
-  const [tab, setTab] = useState<'Quiz' | 'Assignment'>('Quiz')
-  const [notice, setNotice] = useState('')
-  const [showForm, setShowForm] = useState(false)
-  const [questions, setQuestions] = useState([
-    { id: 1, type: 'Multiple Choice', question: 'Which principle helps make a design easy to understand?', answer: 'User Experience', options: ['User Experience', 'User Extension', 'Unified Experience', 'User Exchange'] },
-    { id: 2, type: 'True/False', question: 'Design systems improve consistency across products.', answer: 'True', options: ['True', 'False'] },
-    { id: 3, type: 'Short Answer', question: 'What is the first step of a user-centered design process?', answer: '', options: [] as string[] },
-  ])
-  const submissions = tutorSubmissions.filter((submission) => tab === 'Assignment' || submission.assignment.toLowerCase().includes('quiz'))
-  const addQuestion = (type: string) => {
-    const options = type === 'Multiple Choice' ? ['Option 1', 'Option 2'] : type === 'True / False' ? ['True', 'False'] : []
-    setQuestions((items) => [...items, {
-      id: Date.now(),
-      type: type.replace(' / ', '/'),
-      question: `New ${type.toLowerCase()} question`,
-      answer: options[0] ?? '',
-      options,
-    }])
-    setNotice(`${type} question added to the draft preview.`)
-  }
-  return (
-    <>
-      <PageHeader title="Assessments" description="Create quizzes and assignments to check student understanding." action={<PrimaryButton onClick={() => setShowForm(true)}><Plus size={16} /> Create {tab.toLowerCase()}</PrimaryButton>} />
-      <div className="mb-4 flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit">{(['Quiz', 'Assignment'] as const).map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-4 py-2 text-xs ${tab === value ? 'border border-violet-200 bg-violet-50 text-primary' : 'text-slate-500 hover:bg-slate-50'}`}>{value}s</button>)}</div>
-      {tab === 'Quiz' ? <div className="space-y-4">
-        <Card className="flex items-center justify-between gap-4 bg-gradient-to-r from-white to-violet-50 p-4"><div><p className="text-xs font-medium">Passing score</p><p className="mt-1 text-[10px] text-slate-500">Students need this score or higher to pass the quiz</p></div><strong className="text-2xl text-primary">70<span className="text-sm">%</span></strong></Card>
-        {questions.map((item, index) => <Card key={item.id} className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-100 bg-[#fbf9fc] px-4 py-3"><span className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-[10px]">{index + 1}</span><span className="text-xs font-semibold text-primary">{item.type}</span></span><button aria-label={`Remove question ${index + 1}`} type="button" onClick={() => setQuestions((items) => items.filter((question) => question.id !== item.id))} className="text-slate-400 hover:text-rose-600"><X size={15} /></button></div>
-          <div className="space-y-3 p-4"><input value={item.question} onChange={(event) => setQuestions((items) => items.map((question) => question.id === item.id ? { ...question, question: event.target.value } : question))} aria-label="Question" className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-primary" />{item.options.map((option) => <div key={option} className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs ${option === item.answer ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200'}`}><span><input type="radio" name={`question-${item.id}`} checked={option === item.answer} onChange={() => setQuestions((items) => items.map((question) => question.id === item.id ? { ...question, answer: option } : question))} className="mr-2 accent-primary" />{option}</span>{option === item.answer && <span className="text-[10px] text-emerald-700">Correct</span>}</div>)}</div>
-        </Card>)}
-        <div className="flex flex-wrap gap-2">{['Multiple Choice', 'True / False', 'Short Answer'].map((value) => <SecondaryButton key={value} onClick={() => addQuestion(value)}><Plus size={13} />{value}</SecondaryButton>)}</div>
-      </div> : <Card className="overflow-hidden">
-        <div className="border-b border-slate-100 p-4"><p className="text-sm font-semibold">Assignment submissions</p><p className="mt-1 text-xs text-slate-500">Review and grade student work across your courses.</p></div>
-        <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-xs"><thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500"><tr>{['Student', 'Assignment', 'Course', 'Submitted', 'Status', ''].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{submissions.map((submission) => <tr key={submission.id}><td className="px-4 py-3 font-medium">{submission.student}</td><td className="px-4 py-3">{submission.assignment}</td><td className="px-4 py-3">{submission.course}</td><td className="px-4 py-3 text-slate-500">{submission.submitted}</td><td className="px-4 py-3"><StatusBadge>{submission.status}</StatusBadge></td><td className="px-4 py-3"><Link to={`/tutor/submissions/${submission.id}`} className="font-medium text-primary">Review</Link></td></tr>)}</tbody></table></div>
-      </Card>}
-      {showForm && <Modal title={`Create ${tab.toLowerCase()}`} onClose={() => setShowForm(false)}><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); setShowForm(false); setNotice('Assessment draft is not saved. Connect the assessment API to create it.') }}><label className="block text-xs font-medium">Title<input required placeholder={`e.g. ${tab === 'Quiz' ? 'Design principles check-in' : 'UX research case study'}`} className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" /></label><label className="block text-xs font-medium">Course<select className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"><option>UI/UX Fundamentals</option><option>Figma Mastery</option></select></label><p className="text-xs text-slate-500">This form is a draft preview. Saving and publishing require a connected assessment service.</p><div className="flex justify-end gap-2"><SecondaryButton onClick={() => setShowForm(false)}>Cancel</SecondaryButton><PrimaryButton type="submit">Continue</PrimaryButton></div></form></Modal>}
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
-    </>
-  )
+function assessmentError(error: unknown) {
+  return error instanceof Error
+    ? error.message
+    : 'Unable to complete this request. Please try again.'
 }
 
-function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
-  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4" role="presentation" onClick={onClose}><section role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onClick={(event) => event.stopPropagation()}><div className="mb-5 flex items-center justify-between"><h2 className="font-semibold">{title}</h2><button type="button" aria-label="Close dialog" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={16} /></button></div>{children}</section></div>
+function assessmentDate(value: string) {
+  return new Date(value).toLocaleString()
 }
+
+function assessmentStatus(status: AttemptStatus) {
+  return status === 'pending_review'
+    ? 'Pending Review'
+    : 'Graded'
+}
+
+function AssessmentLoading({ children }: { children: ReactNode }) {
+  return <Card className="p-6"><p role="status" className="text-xs text-slate-500">{children}</p></Card>
+}
+
+function AssessmentError({ message, retry }: {
+  message: string
+  retry: () => void
+}) {
+  return <Card className="space-y-3 p-4">
+    <p role="alert" className="text-xs text-rose-700">{message}</p>
+    <SecondaryButton onClick={retry}>Try again</SecondaryButton>
+  </Card>
+}
+
+function AssessmentSubmissionTable({ items }: {
+  items: TutorAttemptSummary[]
+}) {
+  return <div className="overflow-x-auto">
+    <table className="w-full min-w-[760px] text-left text-xs">
+      <thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500">
+        <tr>{['Student', 'Assignment', 'Course', 'Submitted', 'Status', ''].map((heading) =>
+          <th key={heading} className="px-4 py-3 font-medium">{heading}</th>
+        )}</tr>
+      </thead>
+      <tbody className="divide-y divide-slate-100">
+        {items.map((item) => <tr key={item.id} className="hover:bg-violet-50/40">
+          <td className="px-4 py-3 font-medium">{item.student_name}</td>
+          <td className="px-4 py-3">Course assessment</td>
+          <td className="px-4 py-3">{item.course_title}</td>
+          <td className="px-4 py-3 text-slate-500">{assessmentDate(item.submitted_at)}</td>
+          <td className="px-4 py-3"><StatusBadge>{assessmentStatus(item.status)}</StatusBadge></td>
+          <td className="px-4 py-3">
+            <Link to={`/tutor/submissions/${item.id}`} className="font-medium text-primary hover:underline">
+              {item.status === 'graded' ? 'View result' : 'Review'}
+            </Link>
+          </td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+}
+
+function AssessmentPagination({ page, count, size, change }: {
+  page: number
+  count: number
+  size: number
+  change: (page: number) => void
+}) {
+  const pages = Math.max(1, Math.ceil(count / Math.max(1, size)))
+  return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 p-4">
+    <p className="text-xs text-slate-500">Page {page} of {pages} · {count} submissions</p>
+    <div className="flex gap-2">
+      {page > 1 && <SecondaryButton onClick={() => change(page - 1)}>Previous</SecondaryButton>}
+      {page < pages && <SecondaryButton onClick={() => change(page + 1)}>Next</SecondaryButton>}
+    </div>
+  </div>
+}
+
+export function TutorAssessmentsPage() {
+  const [tab, setTab] = useState<'Quiz' | 'Assignment'>('Quiz')
+  const [courses, setCourses] = useState<CourseRecord[]>([])
+  const [courseId, setCourseId] = useState('')
+  const [questions, setQuestions] = useState<SavedQuestion[]>([])
+  const [loading, setLoading] = useState(true)
+  const [questionLoading, setQuestionLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [questionError, setQuestionError] = useState('')
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    learningContentApi.allCourses(controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return
+        setCourses(items)
+        setCourseId((current) =>
+          items.some((item) => item.id === current)
+            ? current
+            : items[0]?.id ?? ''
+        )
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(assessmentError(error))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [retry])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setQuestions([])
+    setQuestionError('')
+    if (!courseId) {
+      setQuestionLoading(false)
+      return () => controller.abort()
+    }
+    setQuestionLoading(true)
+    learningContentApi.getAssessments(courseId, controller.signal)
+      .then((record) => {
+        if (!controller.signal.aborted) setQuestions(record.assessments)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setQuestionError(assessmentError(error))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setQuestionLoading(false)
+      })
+    return () => controller.abort()
+  }, [courseId, retry])
+
+  const course = courses.find((item) => item.id === courseId)
+  const editable = course ? canEditDraft(course.status) : false
+  const items = questions.filter((item) =>
+    tab === 'Assignment'
+      ? item.kind === 'assignment'
+      : item.kind !== 'assignment'
+  )
+
+  return <>
+    <PageHeader
+      title="Assessments"
+      description="Create quizzes and assignments to check student understanding."
+      action={course && editable
+        ? <SecondaryButton to={`/tutor/courses/${course.id}/edit`}><Plus size={16} /> Create {tab.toLowerCase()}</SecondaryButton>
+        : <SecondaryButton to="/tutor/courses">My courses</SecondaryButton>}
+    />
+
+    {loading ? <AssessmentLoading>Loading your courses...</AssessmentLoading>
+      : error ? <AssessmentError message={error} retry={() => setRetry((value) => value + 1)} />
+      : courses.length === 0 ? <EmptyState
+          title="No courses yet"
+          description="Create a course before adding assessments."
+          action={<SecondaryButton to="/tutor/courses/new">Create course</SecondaryButton>}
+        />
+      : <>
+        <Card className="mb-4 p-4">
+          <label className="block text-xs font-medium">
+            Course
+            <select
+              value={courseId}
+              onChange={(event) => {
+                setQuestions([])
+                setQuestionLoading(true)
+                setCourseId(event.target.value)
+              }}
+              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+            >
+              {courses.map((item) => <option key={item.id} value={item.id}>{item.title || 'Untitled course'}</option>)}
+            </select>
+          </label>
+          {course && <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <StatusBadge>{publicationLabels[course.status]}</StatusBadge>
+            <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>
+              {editable ? 'Edit assessments in Course Builder' : 'View course'}
+            </SecondaryButton>
+          </div>}
+        </Card>
+
+        <div className="mb-4 flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit">
+          {(['Quiz', 'Assignment'] as const).map((value) =>
+            <button key={value} type="button" onClick={() => setTab(value)}
+              className={`rounded-md px-4 py-2 text-xs ${tab === value ? 'border border-violet-200 bg-violet-50 text-primary' : 'text-slate-500 hover:bg-slate-50'}`}>
+              {value}s
+            </button>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          <Card className="flex items-center justify-between gap-4 bg-gradient-to-r from-white to-violet-50 p-4">
+            <div>
+              <p className="text-xs font-medium">Passing score</p>
+              <p className="mt-1 text-[10px] text-slate-500">Students need this score or higher to pass the assessment</p>
+            </div>
+            <strong className="text-2xl text-primary">{course?.passing_score ?? '—'}<span className="text-sm">%</span></strong>
+          </Card>
+
+          {questionLoading ? <AssessmentLoading>Loading assessment questions...</AssessmentLoading>
+            : questionError ? <AssessmentError message={questionError} retry={() => setRetry((value) => value + 1)} />
+            : items.length === 0 ? <EmptyState
+                title={`No ${tab.toLowerCase()} questions`}
+                description={editable ? 'Add questions using the Course Builder.' : 'No questions of this type have been published.'}
+              />
+            : items.map((item, index) => {
+                const options = item.kind === 'true_false' ? ['True', 'False'] : item.options
+                return <Card key={item.id} className="overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#fbf9fc] px-4 py-3">
+                    <span className="flex items-center gap-2">
+                      <span className="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-[10px]">{index + 1}</span>
+                      <span className="text-xs font-semibold text-primary">
+                        {item.kind === 'multiple_choice' ? 'Multiple Choice' : item.kind === 'true_false' ? 'True/False' : 'Assignment'}
+                      </span>
+                    </span>
+                    <span className="text-xs text-slate-500">{item.points} points</span>
+                  </div>
+                  <div className="space-y-3 p-4">
+                    <p className="whitespace-pre-wrap break-words rounded-lg border border-slate-200 px-3 py-2.5 text-xs">{item.prompt}</p>
+                    {options.map((option, optionIndex) => {
+                      const correct = item.kind === 'true_false'
+                        ? item.correct_answer === (optionIndex === 0)
+                        : item.correct_answer === optionIndex
+                      return <div key={optionIndex} className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs ${correct ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200'}`}>
+                        <span>{option}</span>
+                        {correct && <span className="text-[10px] text-emerald-700">Correct</span>}
+                      </div>
+                    })}
+                    {item.kind === 'assignment' && <p className="text-xs text-slate-500">Manually graded by the Tutor.</p>}
+                  </div>
+                </Card>
+              })
+          }
+        </div>
+        {tab === 'Assignment' && <Card className="mt-4 p-4">
+          <SectionTitle>Assignment submissions</SectionTitle>
+          <p className="mb-3 text-xs text-slate-500">Review and grade submitted Student assessments.</p>
+          <SecondaryButton to="/tutor/submissions">View submissions <ArrowRight size={14} /></SecondaryButton>
+        </Card>}
+      </>}
+  </>
+}
+
 
 export function TutorSubmissionsPage() {
   const [tab, setTab] = useState('All')
   const [query, setQuery] = useState('')
-  const items = tutorSubmissions.filter((submission) =>
-    (tab === 'All' || submission.status === tab) &&
-    `${submission.student} ${submission.assignment}`.toLowerCase().includes(query.toLowerCase()),
+  const [page, setPage] = useState(1)
+  const [retry, setRetry] = useState(0)
+  const [record, setRecord] = useState<AssessmentPage<TutorAttemptSummary> | null>(null)
+  const [counts, setCounts] = useState<{ total: number; pending: number; graded: number } | null>(null)
+  const [error, setError] = useState('')
+  const [statsError, setStatsError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setCounts(null)
+    setStatsError('')
+    Promise.all([
+      tutorAssessmentApi.list(1, undefined, controller.signal),
+      tutorAssessmentApi.list(1, 'pending_review', controller.signal),
+      tutorAssessmentApi.list(1, 'graded', controller.signal),
+    ]).then(([total, pending, graded]) => {
+      if (!controller.signal.aborted) {
+        setCounts({ total: total.count, pending: pending.count, graded: graded.count })
+      }
+    }).catch((error) => {
+      if (!controller.signal.aborted) setStatsError(assessmentError(error))
+    })
+    return () => controller.abort()
+  }, [retry])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setRecord(null)
+    setError('')
+    const status = tab === 'Pending Review' ? 'pending_review'
+      : tab === 'Graded' ? 'graded' : undefined
+    tutorAssessmentApi.list(page, status, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setRecord(data)
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(assessmentError(error))
+      })
+    return () => controller.abort()
+  }, [page, tab, retry])
+
+  const items = (record?.results ?? []).filter((item) =>
+    `${item.student_name} ${item.course_title}`.toLowerCase().includes(query.trim().toLowerCase())
   )
-  return (
-    <>
-      <PageHeader title="Submissions" description="Review and grade student assignment submissions." />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Total submissions" value="12" note="Across all courses" icon={BookOpen} /><StatCard label="Pending review" value="2" note="Needs your attention" icon={Clock3} tone="blue" /><StatCard label="Resubmitted" value="1" note="Updated student work" icon={ArrowUpRight} tone="amber" /><StatCard label="Approved" value="7" note="Results shared" icon={Check} tone="green" /></div>
-      <Card className="mt-5 overflow-hidden">
-        <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-1">{['All', 'Pending Review', 'Revision Requested', 'Approved'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{value}</button>)}</div>
-          <label className="flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search submissions" className="text-xs outline-none" /></label>
+
+  return <>
+    <PageHeader title="Submissions" description="Review and grade student assignment submissions." />
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <StatCard label="Total submissions" value={counts ? String(counts.total) : '—'} note="Across all courses" icon={BookOpen} />
+      <StatCard label="Pending review" value={counts ? String(counts.pending) : '—'} note="Needs your attention" icon={Clock3} tone="blue" />
+      <StatCard label="Resubmitted" value="—" note="Revision workflow unavailable" icon={ArrowUpRight} tone="amber" />
+      <StatCard label="Graded" value={counts ? String(counts.graded) : '—'} note="Results shared" icon={Check} tone="green" />
+    </div>
+    {statsError && <AssessmentError message={statsError} retry={() => setRetry((value) => value + 1)} />}
+
+    <Card className="mt-5 overflow-hidden">
+      <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap gap-1">
+          {['All', 'Pending Review', 'Graded'].map((value) =>
+            <button key={value} type="button"
+              onClick={() => {
+                if (tab !== value) {
+                  setRecord(null)
+                  setPage(1)
+                  setTab(value)
+                }
+              }}
+              className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>
+              {value}
+            </button>
+          )}
         </div>
-        <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs"><thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500"><tr>{['Student', 'Assignment', 'Course', 'Submitted', 'Status', ''].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{items.map((submission) => <tr key={submission.id} className="hover:bg-violet-50/40"><td className="px-4 py-3 font-medium">{submission.student}</td><td className="px-4 py-3">{submission.assignment}</td><td className="px-4 py-3">{submission.course}</td><td className="px-4 py-3 text-slate-500">{submission.submitted}</td><td className="px-4 py-3"><StatusBadge>{submission.status}</StatusBadge></td><td className="px-4 py-3"><Link to={`/tutor/submissions/${submission.id}`} className="font-medium text-primary hover:underline">Review</Link></td></tr>)}</tbody></table></div>
-        {items.length === 0 && <div className="p-8"><EmptyState title="No matching submissions" description="Choose another status or search term." /></div>}
-      </Card>
-      <DemoNotice>Submission rows and review status are mock content. Use the review page to preview grading controls; updates are not submitted.</DemoNotice>
-    </>
-  )
+        <label className="flex min-h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400">
+          <Search size={14} />
+          <input value={query} onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search current page" className="text-xs outline-none" />
+        </label>
+      </div>
+
+      {error ? <AssessmentError message={error} retry={() => setRetry((value) => value + 1)} />
+        : !record ? <AssessmentLoading>Loading submissions...</AssessmentLoading>
+        : <>
+          <AssessmentSubmissionTable items={items} />
+          {items.length === 0 && <div className="p-8">
+            <EmptyState title="No matching submissions" description="No submissions match this page and filter." />
+          </div>}
+          <AssessmentPagination page={page} count={record.count} size={record.page_size}
+            change={(value) => {
+              setRecord(null)
+              setPage(value)
+            }} />
+        </>}
+    </Card>
+  </>
 }
 
 export function TutorSubmissionDetailPage() {
   const { submissionId } = useParams()
-  const submission = tutorSubmissions.find((item) => item.id === submissionId) ?? tutorSubmissions[0]
+  return <TutorSubmissionReview key={submissionId} submissionId={submissionId ?? ''} />
+}
+
+function TutorSubmissionReview({ submissionId }: { submissionId: string }) {
+  const [submission, setSubmission] = useState<TutorAttemptDetail | null>(null)
+  const [grades, setGrades] = useState<Record<string, string>>({})
+  const [feedback, setFeedback] = useState('')
+  const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [feedback, setFeedback] = useState('Great work on this case study. Your research insights are clear and well supported.')
-  return (
-    <>
-      <div className="mb-5 flex items-center gap-2 text-xs text-slate-500"><Link to="/tutor/submissions" className="hover:text-primary">Assessments</Link><ChevronRight size={13} /><Link to="/tutor/submissions" className="hover:text-primary">Submissions</Link><ChevronRight size={13} /><span className="text-slate-800">{submission.student}</span></div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-lg font-semibold">{submission.assignment}</h1><StatusBadge>{submission.status}</StatusBadge></div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.75fr)]">
-        <div className="space-y-4">
-          <Card className="p-4"><SectionTitle>Submitted files</SectionTitle><div className="space-y-2">{['UX Research Case Study.pdf', 'User Persona.png'].map((filename) => <div key={filename} className="flex items-center justify-between rounded-lg border border-slate-100 p-3"><span className="flex items-center gap-2 text-xs"><BookOpen size={15} className="text-primary" />{filename}</span><div className="flex gap-2"><button type="button" onClick={() => setNotice('File preview is unavailable until student uploads are connected.')} className="text-[10px] text-primary">Preview</button><button type="button" onClick={() => setNotice('Download requires an uploaded file from the backend.')} className="text-[10px] text-slate-500">Download</button></div></div>)}</div></Card>
-          <Card className="p-4"><SectionTitle>Project link</SectionTitle><button type="button" onClick={() => setNotice('Project preview is not connected to an external project service.')} className="flex w-full items-center justify-between rounded-lg border border-slate-100 p-3 text-xs"><span><ExternalLink size={14} className="mr-2 inline text-primary" />Figma Prototype</span><span className="text-primary">Open project <ArrowRight size={12} className="inline" /></span></button></Card>
-          <Card className="p-4"><SectionTitle>Student response</SectionTitle><p className="text-xs leading-6 text-slate-600">For this assignment, I researched the experience of students trying to find affordable online courses. Through five user interviews, I discovered that the biggest pain point was the cost itself, but the difficulty of evaluating course quality before purchasing also caused hesitation.</p><p className="mt-3 text-xs leading-6 text-slate-600">The recommendations focus on surfacing trust signals earlier in the browsing experience.</p></Card>
-          <Card className="overflow-hidden"><div className="border-b border-slate-100 p-4"><SectionTitle>Assessment rubric</SectionTitle><div className="grid grid-cols-[1fr_70px] text-[10px] uppercase tracking-wide text-slate-400"><span>Criteria</span><span className="text-right">Score</span></div></div>{['Research process', 'Analysis & insights', 'Problem identification', 'Recommendations', 'Presentation'].map((criterion) => <label key={criterion} className="grid grid-cols-[1fr_70px] items-center border-b border-slate-100 px-4 py-3 text-xs last:border-0"><span>{criterion}</span><input type="number" min="0" max="25" defaultValue={submission.score ? Math.round(submission.score / 5) : 0} aria-label={`${criterion} score`} className="w-full rounded border border-slate-200 px-2 py-1 text-right text-xs" /></label>)}</Card>
-          <Card className="p-4"><SectionTitle>Feedback for student</SectionTitle><div className="mb-2 flex gap-2 text-xs text-slate-500"><button type="button" className="font-bold">B</button><button type="button" className="italic">I</button><button type="button">• list</button></div><textarea value={feedback} onChange={(event) => setFeedback(event.target.value)} rows={6} className="w-full rounded-lg border border-slate-200 p-3 text-xs leading-5 outline-none focus:border-primary" /><div className="mt-3 flex flex-wrap justify-end gap-2"><SecondaryButton onClick={() => setNotice('Revision request not sent; connect the assessment review endpoint to continue.')}>Request revision</SecondaryButton><PrimaryButton onClick={() => setNotice('Result is not approved or published. Connect the grading service to submit this review.')}>Approve &amp; publish result</PrimaryButton></div></Card>
-        </div>
-        <div className="space-y-4">
-          <Card className="p-4"><SectionTitle>Assignment brief</SectionTitle><p className="text-xs leading-5 text-slate-600">Research a real user problem, identify pain points, and create a user persona based on your findings. Document your research process and provide actionable recommendations.</p></Card>
-          <Card className="p-4"><SectionTitle>Requirements</SectionTitle><ul className="space-y-2 text-xs text-slate-600">{['Identify a user problem', 'Conduct at least 3 user interviews', 'Identify key pain points', 'Create a user persona', 'Submit findings with visuals'].map((item) => <li key={item}><Check size={13} className="mr-2 inline text-emerald-500" />{item}</li>)}</ul></Card>
-          <Card className="p-4"><SectionTitle>Student</SectionTitle><p className="text-sm font-semibold">{submission.student}</p><p className="mt-1 text-xs text-slate-500">{submission.course}</p><p className="mt-3 text-[10px] text-slate-400">Submitted {submission.submitted}</p></Card>
-          <Card className="p-4"><SectionTitle>Student message</SectionTitle><p className="rounded-lg bg-slate-50 p-3 text-xs italic leading-5 text-slate-600">“I’m having a bit of trouble understanding how to structure the recommendation section. I’d love any feedback.”</p><Link to="/tutor/messages" className="mt-3 inline-block text-xs font-medium text-primary">Open conversation <ArrowRight size={12} className="inline" /></Link></Card>
-        </div>
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const writeLock = useRef(false)
+  const request = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+    tutorAssessmentApi.detail(submissionId, controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return
+        setSubmission(data)
+        setFeedback(data.feedback)
+        setGrades(Object.fromEntries(
+          data.questions.filter((item) => item.kind === 'assignment').map((item) => [
+            item.id,
+            data.assignment_grades[item.id] === undefined
+              ? ''
+              : String(data.assignment_grades[item.id]),
+          ])
+        ))
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(assessmentError(error))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => {
+      controller.abort()
+      request.current?.abort()
+    }
+  }, [submissionId, retry])
+
+  const assignments = submission?.questions.filter((item) => item.kind === 'assignment') ?? []
+  const graded = submission?.status === 'graded'
+  const validGrades = assignments.every((item) => {
+    const value = grades[item.id]
+    return value !== undefined && /^\d+$/.test(value)
+      && Number.isSafeInteger(Number(value))
+      && Number(value) >= 0
+      && Number(value) <= item.points
+  })
+
+  async function publishResult() {
+    if (!submission || graded || !validGrades || writeLock.current) return
+    if (!window.confirm('Publish this final result? Published grades cannot be edited.')) return
+
+    writeLock.current = true
+    setSaving(true)
+    setNotice('')
+    setError('')
+    const controller = new AbortController()
+    request.current = controller
+
+    try {
+      const result = await tutorAssessmentApi.grade(
+        submission.id,
+        Object.fromEntries(assignments.map((item) => [item.id, Number(grades[item.id])])),
+        feedback,
+        controller.signal,
+      )
+      if (!controller.signal.aborted) {
+        setSubmission(result)
+        setFeedback(result.feedback)
+        setNotice('Result published successfully.')
+      }
+    } catch (error) {
+      if (!controller.signal.aborted) setError(assessmentError(error))
+    } finally {
+      writeLock.current = false
+      if (!controller.signal.aborted) setSaving(false)
+    }
+  }
+
+  if (loading) return <AssessmentLoading>Loading Student submission...</AssessmentLoading>
+  if (!submission) return <>
+    <SecondaryButton to="/tutor/submissions">Back to submissions</SecondaryButton>
+    <AssessmentError message={error || 'Submission unavailable.'} retry={() => setRetry((value) => value + 1)} />
+  </>
+
+  return <>
+    <div className="mb-5 flex items-center gap-2 text-xs text-slate-500">
+      <Link to="/tutor/assessments" className="hover:text-primary">Assessments</Link>
+      <ChevronRight size={13} />
+      <Link to="/tutor/submissions" className="hover:text-primary">Submissions</Link>
+      <ChevronRight size={13} />
+      <span className="text-slate-800">{submission.student_name}</span>
+    </div>
+
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-lg font-semibold">{submission.course_title} assessment</h1>
+      <StatusBadge>{assessmentStatus(submission.status)}</StatusBadge>
+    </div>
+
+    <div className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.75fr)]">
+      <div className="space-y-4">
+        <Card className="p-4">
+          <SectionTitle>Submitted files</SectionTitle>
+          <p className="text-xs text-slate-500">File submissions are not supported yet.</p>
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Project link</SectionTitle>
+          <p className="text-xs text-slate-500">No separate project link was submitted.</p>
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Student response</SectionTitle>
+          <div className="space-y-4">
+            {submission.questions.map((item, index) => {
+              const answer = submission.answers[item.id]
+              const display = item.kind === 'multiple_choice' && typeof answer === 'number'
+                ? item.options[answer] ?? 'Unavailable'
+                : typeof answer === 'boolean'
+                  ? answer ? 'True' : 'False'
+                  : String(answer ?? 'No response')
+              return <div key={item.id} className="rounded-lg border border-slate-100 p-3">
+                <p className="whitespace-pre-wrap break-words text-xs font-medium">{index + 1}. {item.prompt}</p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-6 text-slate-600">{display}</p>
+                <p className="mt-2 text-[10px] text-slate-400">{item.points} points available</p>
+              </div>
+            })}
+          </div>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <div className="border-b border-slate-100 p-4">
+            <SectionTitle>Assessment rubric</SectionTitle>
+            <div className="grid grid-cols-[1fr_70px] text-[10px] uppercase tracking-wide text-slate-400">
+              <span>Criteria</span><span className="text-right">Score</span>
+            </div>
+          </div>
+          <div className="flex justify-between border-b border-slate-100 px-4 py-3 text-xs">
+            <span>Automatically graded questions</span>
+            <strong>{submission.objective_points} / {submission.total_points - assignments.reduce((sum, item) => sum + item.points, 0)}</strong>
+          </div>
+          {assignments.map((item, index) => <label key={item.id}
+            className="grid grid-cols-[1fr_70px] items-center gap-3 border-b border-slate-100 px-4 py-3 text-xs last:border-0">
+            <span className="break-words">{item.prompt}<span className="mt-1 block text-slate-400">Maximum: {item.points}</span></span>
+            <input type="number" min="0" max={item.points} step="1"
+              value={grades[item.id] ?? ''}
+              disabled={graded || saving}
+              onChange={(event) => setGrades((current) => ({ ...current, [item.id]: event.target.value }))}
+              aria-label={`Assignment ${index + 1} score`}
+              className="w-full rounded border border-slate-200 px-2 py-1 text-right text-xs" />
+          </label>)}
+        </Card>
+
+        <Card className="p-4">
+          <SectionTitle>Feedback for student</SectionTitle>
+          <textarea value={feedback}
+            disabled={graded || saving}
+            maxLength={10000}
+            onChange={(event) => setFeedback(event.target.value)}
+            rows={6}
+            placeholder="Enter feedback for the Student"
+            className="w-full rounded-lg border border-slate-200 p-3 text-xs leading-5 outline-none focus:border-primary" />
+
+          {error && <p role="alert" className="mt-3 text-xs text-rose-700">{error}</p>}
+
+          {!graded && <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <button type="button" disabled title="Revision requests are not supported yet"
+              className="inline-flex min-h-10 items-center rounded-lg border border-slate-200 px-4 text-sm text-slate-400">
+              Request revision
+            </button>
+            <PrimaryButton disabled={saving || !validGrades || assignments.length === 0} onClick={publishResult}>
+              {saving ? 'Publishing...' : 'Approve & publish result'}
+            </PrimaryButton>
+          </div>}
+          {graded && <p className="mt-3 text-xs font-medium text-emerald-700">Final result published. Grades are read-only.</p>}
+        </Card>
       </div>
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
-    </>
-  )
+
+      <div className="space-y-4">
+        <Card className="p-4">
+          <SectionTitle>Assignment brief</SectionTitle>
+          {assignments.length ? assignments.map((item) =>
+            <p key={item.id} className="mb-3 whitespace-pre-wrap break-words text-xs leading-5 text-slate-600">{item.prompt}</p>
+          ) : <p className="text-xs text-slate-500">Automatically graded assessment.</p>}
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Requirements</SectionTitle>
+          <div className="space-y-2 text-xs text-slate-600">
+            <p>Passing score: {submission.passing_score}%</p>
+            <p>Total available points: {submission.total_points}</p>
+            <p>Manual grading: {assignments.length} questions</p>
+          </div>
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Student</SectionTitle>
+          <p className="text-sm font-semibold">{submission.student_name}</p>
+          <p className="mt-1 text-xs text-slate-500">{submission.course_title}</p>
+          <p className="mt-3 text-[10px] text-slate-400">Submitted {assessmentDate(submission.submitted_at)}</p>
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Result</SectionTitle>
+          {graded ? <div className="space-y-2">
+            <strong className="text-2xl text-primary">{submission.score_percentage}%</strong>
+            <p className="text-xs font-medium">{submission.passed ? 'Passed' : 'Not passed'}</p>
+            <p className="text-xs text-slate-500">{submission.objective_points + submission.manual_points} / {submission.total_points} points</p>
+          </div> : <p className="text-xs text-slate-500">Awaiting Tutor grading.</p>}
+        </Card>
+        <Card className="p-4">
+          <SectionTitle>Student message</SectionTitle>
+          <p className="text-xs text-slate-500">Submission-specific messaging is not connected yet.</p>
+        </Card>
+      </div>
+    </div>
+    {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
+  </>
 }
 
 export function TutorReviewsPage() {

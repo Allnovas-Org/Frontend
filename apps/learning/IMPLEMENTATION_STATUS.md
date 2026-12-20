@@ -355,3 +355,31 @@ Limitations:
 - Assessment scoring is a separate implementation phase.
 - Video and PDF delivery remain restricted.
 - Live enrolled Student acceptance testing remains outstanding.
+
+
+## Phase 4D — Course assessments and Tutor grading
+
+Implementation complete; production verification pending.
+
+- Student assessment questions connected to the backend.
+- Multiple-choice and true/false automatic scoring.
+- Written assignment submissions.
+- Assessment history and persistent results.
+- Tutor assessment management through the Course Builder.
+- Real Tutor submission statistics and pagination.
+- Manual assignment grading and persistent feedback.
+- Final grades are immutable.
+- Backend migration: 0014.
+- Backend commit: e37d886.
+- Dedicated backend tests: 37/37 passed.
+- Full backend regression: 780/780 passed.
+- Frontend TypeScript validation passed.
+- Production build passed.
+
+Outstanding:
+- Production backend and frontend deployment.
+- End-to-end browser acceptance testing.
+- Assignment file uploads.
+- Revision request workflow.
+- Submission-specific messaging.
+- Search across all submission pages.

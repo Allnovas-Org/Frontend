@@ -1,3 +1,4 @@
+import StudentCourseAssessment from "./StudentCourseAssessment";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -26,7 +27,7 @@ import { StudentLessonContent } from "./StudentLessonContent";
 import { useCourseProgress } from "../../../shared/hooks/useCourseProgress";
 import { ProgressBar } from "../../../components/dashboard/shared/ProgressBar";
 
-type CourseTab = "Curriculum" | "Instructor" | "Reviews";
+type CourseTab = "Curriculum" | "Instructor" | "Reviews" | "Assessment";
 
 function formatPrice(course: CatalogueCourse) {
   return course.is_free
@@ -350,7 +351,7 @@ export function CoursePage() {
 
         <div className="mt-6 border-b border-gray-200">
           <div className="flex gap-6" role="tablist" aria-label="Course information">
-            {(["Curriculum", "Instructor", "Reviews"] as const).map((tab) => (
+            {(["Curriculum", "Instructor", "Reviews", "Assessment"] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
@@ -465,6 +466,25 @@ export function CoursePage() {
             </div>
             )}
           </section>
+        )}
+
+
+        {activeTab === "Assessment" && (
+          enrollment.enrolled ? (
+            <StudentCourseAssessment
+              key={requestKey}
+              courseId={course.id}
+            />
+          ) : (
+            <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
+              <h2 className="font-semibold text-gray-900">
+                Course assessment
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">
+                Enroll in this course to access its assessments.
+              </p>
+            </section>
+          )
         )}
 
         {activeTab === "Instructor" && (
