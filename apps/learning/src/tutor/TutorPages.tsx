@@ -1,3 +1,5 @@
+import { useAuthSession } from '../shared/hooks/useAuthSession'
+import { dashboardApi, type TutorDashboard } from '../shared/api/dashboard'
 import { PathSubmissionsPanel } from './PathSubmissionsPanel'
 
 import { useRef } from 'react'
@@ -41,7 +43,7 @@ import {
   X,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { formatNaira, tutorCourses, tutorStudents, type TutorCourse, type TutorStudent } from './data'
+import { formatNaira, tutorStudents, type TutorStudent } from './data'
 import courseArtwork from '../assets/learningcourse.png'
 import {
   learningContentApi,
@@ -171,6 +173,40 @@ function SectionTitle({ children, action }: { children: ReactNode; action?: Reac
 }
 
 export function TutorDashboardPage() {
+  const { session } = useAuthSession()
+
+  return (
+    <TutorDashboardContent
+      key={JSON.stringify(session)}
+    />
+  )
+}
+
+function TutorDashboardContent() {
+  const [stats, setStats] = useState<TutorDashboard | null>(null)
+  const [statsError, setStatsError] = useState(false)
+  const [statsRevision, setStatsRevision] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    setStats(null)
+    setStatsError(false)
+
+    dashboardApi.tutor(controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) setStats(data)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatsError(true)
+      })
+
+    return () => controller.abort()
+  }, [statsRevision])
+
+  const metric = (value?: number) =>
+    value === undefined ? '—' : value.toLocaleString()
+
   const [application, setApplication] =
     useState<TutorApplicationRecord | null>(null)
 
@@ -209,9 +245,9 @@ export function TutorDashboardPage() {
       ? 'Status unavailable'
       : 'Loading status...'
 
-  const [chartRange, setChartRange] = useState('30D')
+  const chartRange = "30D"
   const navigate = useNavigate()
-  const points = chartRange === '7D' ? '0,93 65,74 130,84 195,40 260,58 325,24 390,33' : chartRange === '3M' ? '0,110 65,91 130,104 195,58 260,74 325,40 390,49 455,25 520,36 585,10' : '0,110 65,86 130,99 195,60 260,70 325,42 390,52 455,27 520,39 585,14'
+
   return (
     <>
       <PageHeader
@@ -219,41 +255,58 @@ export function TutorDashboardPage() {
         description="Manage your courses, mentor students, and track your teaching impact."
         action={<><SecondaryButton to="/tutor/onboarding">View application</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/courses/new')}><Plus size={16} /> Add course</PrimaryButton></>}
       />
+      {statsError && (
+        <div role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+          Unable to load dashboard statistics.
+          <button
+            type="button"
+            className="ml-2 font-semibold underline"
+            onClick={() => setStatsRevision(value => value + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Eligible students" value="1,284" note="Currently enrolled" icon={Users} />
-        <StatCard label="Certificates issued" value="326" note="All time" icon={GraduationCap} tone="blue" />
-        <StatCard label="Pending approval" value="12" note="Awaiting review" icon={Clock3} tone="amber" />
-        <StatCard label="Issued this month" value="48" note="+18% vs last month" icon={BookOpen} tone="green" />
+        <StatCard label="Eligible students" value={metric(stats?.total_students)} note="Currently enrolled" icon={Users} />
+        <StatCard label="Certificates issued" value="—" note="Not available yet" icon={GraduationCap} tone="blue" />
+        <StatCard label="Pending reviews" value={metric(stats ? stats.pending_assessments + stats.pending_path_submissions : undefined)} note="Awaiting review" icon={Clock3} tone="amber" />
+        <StatCard label="Issued this month" value="—" note="Not available yet" icon={BookOpen} tone="green" />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.9fr)]">
         <Card className="p-4 sm:p-5">
-          <SectionTitle action={<div className="flex rounded-lg bg-slate-50 p-1">{['7D', '30D', '3M', '1Y'].map((range) => <button key={range} type="button" onClick={() => setChartRange(range)} className={`rounded-md px-2.5 py-1 text-[10px] ${chartRange === range ? 'bg-primary text-white' : 'text-slate-500 hover:bg-white'}`}>{range}</button>)}</div>}>Course performance</SectionTitle>
+          <SectionTitle action={<div className="flex rounded-lg bg-slate-50 p-1">{['7D', '30D', '3M', '1Y'].map((range) => <button key={range} type="button" disabled className={`rounded-md px-2.5 py-1 text-[10px] ${chartRange === range ? 'bg-primary text-white' : 'text-slate-500 hover:bg-white'}`}>{range}</button>)}</div>}>Course performance</SectionTitle>
           <div className="mb-3 flex gap-4 text-xs text-slate-500">
             <span className="border-b-2 border-primary pb-2 font-medium text-slate-800">Students</span>
             <button type="button" onClick={() => navigate('/tutor/earnings')} className="pb-2 hover:text-primary">Revenue</button>
             <button type="button" onClick={() => navigate('/tutor/courses')} className="pb-2 hover:text-primary">Completion</button>
           </div>
           <div className="h-[210px] w-full overflow-hidden">
-            <svg viewBox="0 0 600 145" role="img" aria-label={`Student activity trend for ${chartRange}`} className="h-full w-full">
-              <defs><linearGradient id="tutor-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#7410b6" stopOpacity=".17" /><stop offset="100%" stopColor="#7410b6" stopOpacity="0" /></linearGradient></defs>
-              {[25, 55, 85, 115].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="#eeeaf2" strokeDasharray="3 5" />)}
-              <polygon points={`0,145 ${points} 600,145`} fill="url(#tutor-chart-fill)" />
-              <polyline points={points} fill="none" stroke="#7410b6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+              <p className="text-3xl font-semibold text-primary">
+                {stats ? `${stats.completion_rate}%` : '—'}
+              </p>
+              <p className="text-xs text-slate-500">
+                Overall course completion rate
+              </p>
+              <p className="text-[10px] text-slate-400">
+                Historical trends are not available yet.
+              </p>
+            </div>
           </div>
           <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
         </Card>
         <Card className="p-4 sm:p-5">
           <SectionTitle action={<Link to="/tutor/profile" className="text-xs font-medium text-primary">Edit</Link>}>Tutor profile card</SectionTitle>
           <div className="flex flex-col items-center border-b border-slate-100 pb-4 text-center">
-            <span className="flex h-[70px] w-[70px] items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-xl font-semibold text-primary">AM</span>
-            <h3 className="mt-3 font-semibold">Amara Osei-Mensah</h3>
-            <p className="text-xs text-primary">Tutor &amp; Mentor</p>
-            <p className="mt-2 flex items-center gap-1 text-xs text-slate-500"><Star size={13} className="fill-amber-400 text-amber-400" /> 4.9 rating · 3,200 students</p>
+            <span className="flex h-[70px] w-[70px] items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-xl font-semibold text-primary">{application ? `${application.first_name?.[0] || ""}${application.last_name?.[0] || ""}`.toUpperCase() || "T" : "T"}</span>
+            <h3 className="mt-3 font-semibold">{application ? `${application.first_name} ${application.last_name}`.trim() || "Tutor" : "Tutor"}</h3>
+            <p className="text-xs text-primary">{application?.professional_title || "Tutor & Mentor"}</p>
+            <p className="mt-2 flex items-center gap-1 text-xs text-slate-500"><Star size={13} className="fill-amber-400 text-amber-400" /> Rating unavailable · {metric(stats?.total_students)} students</p>
           </div>
           <div className="mt-3 space-y-3 text-xs text-slate-600">
-            <p>Product designer focused on practical, project-based learning.</p>
-            <p><span className="font-semibold text-slate-800">12 courses</span> · Design and development</p>
+            <p>{application?.biography || "No biography provided yet."}</p>
+            <p><span className="font-semibold text-slate-800">{metric(stats?.total_courses)} courses</span> · {metric(stats?.published_courses)} published</p>
             <div className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Profile review status: <strong>{applicationStatus}</strong>
               <Link
                 to="/tutor/onboarding"
@@ -268,33 +321,47 @@ export function TutorDashboardPage() {
         <Card className="p-4 sm:p-5">
           <SectionTitle action={<Link to="/tutor/courses" className="text-xs font-medium text-primary">View all courses <ArrowRight size={13} className="inline" /></Link>}>Course performance</SectionTitle>
           <div className="grid gap-3 md:grid-cols-2">
-            {tutorCourses.slice(0, 2).map((course) => <CourseMiniCard key={course.id} course={course} />)}
+            {stats?.recent_courses.map(course => (
+              <Link
+                key={course.id}
+                to={`/tutor/courses/${course.id}/edit`}
+                className="overflow-hidden rounded-xl border border-slate-100 transition hover:border-violet-200 hover:shadow-sm"
+              >
+                <img src={courseArtwork} alt="" className="h-28 w-full object-cover" />
+                <div className="p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold">{course.title}</span>
+                    <StatusBadge>{course.status.replaceAll('_', ' ')}</StatusBadge>
+                  </div>
+                  <div className="mt-2 flex justify-between text-[10px] text-slate-500">
+                    <span>{course.student_count} students</span>
+                    <span>{course.lesson_count} lessons</span>
+                    <span>{formatNaira(Number(course.price))}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+            {stats && stats.recent_courses.length === 0 && (
+              <p className="text-xs text-slate-500">No courses created yet.</p>
+            )}
+            {!stats && (
+              <p className="text-xs text-slate-500">
+                {statsError ? 'Courses unavailable.' : 'Loading courses...'}
+              </p>
+            )}
           </div>
         </Card>
         <Card className="p-4 sm:p-5">
           <SectionTitle action={<Link to="/tutor/community" className="text-xs font-medium text-primary">Open community</Link>}>Community</SectionTitle>
           <div className="rounded-xl border border-slate-100 p-3">
-            <p className="text-xs font-medium">“What tools are you using for your design workflow in 2025?”</p>
-            <p className="mt-1 text-[10px] text-slate-400">Trending discussion · 28 replies · Active now</p>
+            <p className="text-xs font-medium">Connect with the learning community.</p>
+            <p className="mt-1 text-[10px] text-slate-400">Live community statistics are not available yet.</p>
             <div className="mt-3 flex gap-2"><SecondaryButton to="/tutor/community">Join discussion</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/community')}>Create post <Plus size={13} /></PrimaryButton></div>
           </div>
         </Card>
       </div>
-      <DemoNotice>Dashboard metrics and profile information are illustrative preview data; no live tutor account is connected.</DemoNotice>
+      <DemoNotice>Certificates, ratings, revenue and historical performance charts are not connected yet.</DemoNotice>
     </>
-  )
-}
-
-function CourseMiniCard({ course }: { course: TutorCourse }) {
-  return (
-    <Link to={`/tutor/courses/${course.id}/edit`} className="overflow-hidden rounded-xl border border-slate-100 transition hover:border-violet-200 hover:shadow-sm">
-      <img src={courseArtwork} alt="" className="h-28 w-full object-cover" />
-      <div className="p-3">
-        <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-semibold">{course.title}</span><StatusBadge>{course.status}</StatusBadge></div>
-        <div className="mt-2 flex justify-between text-[10px] text-slate-500"><span>{course.students} students</span><span>{course.lessons} lessons</span><span>{formatNaira(course.price)}</span></div>
-        <div className="mt-3 h-1.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${course.completion}%` }} /></div>
-      </div>
-    </Link>
   )
 }
 

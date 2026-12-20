@@ -393,8 +393,38 @@ Outstanding:
 - Course completion and assessment scores tracked.
 - Stage progression and milestone requirements displayed.
 - Paid enrollment remains unavailable.
-- Milestone and final project submission/review remain pending.
+- Milestone and final project submission/review implemented and deployed through backend PR #50.
 - Backend PR #49 deployed successfully.
 - Backend regression: 853 tests passed.
 - Production migration 0018 applied.
 - Live browser acceptance testing remains pending.
+
+
+## Learning dashboard statistics
+
+Implemented:
+- Real Student dashboard enrollment statistics.
+- Real course and lesson progress.
+- Weekly completed-lesson activity.
+- Recent enrolled courses and continue-learning links.
+- Real Tutor dashboard statistics and profile information.
+- Pending assessment and project review counts.
+- Actual recent Tutor courses.
+- Account-scoped dashboard component state.
+- Removal of fabricated dashboard records.
+- Loading, error and retry handling.
+- Existing dashboard grid and styling retained.
+
+Validation:
+- Full backend regression: 890 tests passed.
+- TypeScript validation passed.
+- Production build passed in 5.87 seconds.
+- No database migrations required.
+
+Outstanding:
+- Production dashboard deployment.
+- Authenticated browser acceptance testing.
+- Historical Tutor performance charts.
+- Study duration and streak tracking.
+- Live recommendations, badges and achievements.
+- Certificates, ratings and payments.

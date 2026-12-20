@@ -7,7 +7,7 @@ interface ActivityChartProps {
 }
 
 export function ActivityChart({ data, totalHours }: ActivityChartProps) {
-  const maxHours = Math.max(...data.map((d) => d.hours));
+  const maxHours = Math.max(1, ...data.map((d) => d.hours));
   const peakIndex = data.findIndex((d) => d.hours === maxHours);
 
   return (
@@ -21,7 +21,7 @@ export function ActivityChart({ data, totalHours }: ActivityChartProps) {
 
       <p className="text-2xl font-bold text-gray-900">
         {totalHours}{" "}
-        <span className="text-xs font-normal text-gray-400">Hours spent</span>
+        <span className="text-xs font-normal text-gray-400">Lessons completed</span>
       </p>
 
       <div className="mt-6 flex h-32 items-end gap-2">
@@ -32,7 +32,7 @@ export function ActivityChart({ data, totalHours }: ActivityChartProps) {
           >
             {i === peakIndex && (
               <span className="rounded bg-gray-900 px-1.5 py-0.5 text-[10px] text-white">
-                {point.hours} hours
+                {point.hours} lessons
               </span>
             )}
             <div

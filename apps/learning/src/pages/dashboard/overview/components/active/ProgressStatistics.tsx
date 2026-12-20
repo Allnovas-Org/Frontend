@@ -13,6 +13,10 @@ export function ProgressStatistics({
   completed,
   upcoming,
 }: ProgressStatisticsProps) {
+  const total = inProgress + completed + upcoming;
+  const percentage = (value: number) =>
+    total ? value * 100 / total : 0;
+
   return (
     <div className="flex flex-1 flex-col rounded-xl bg-white p-6 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.08)]">
       <p className="mb-5 text-sm font-bold text-gray-900">
@@ -21,19 +25,19 @@ export function ProgressStatistics({
       <p className="text-2xl font-bold text-gray-900">
         {totalActivityPercent}%{" "}
         <span className="text-xs font-normal text-gray-400">
-          Total activity
+          Lesson progress
         </span>
       </p>
 
       <div className="mt-4 flex h-2 overflow-hidden rounded-full">
-        <div className="bg-[#8100FF]" style={{ width: "20%" }} />
-        <div className="bg-[#00CA83]" style={{ width: "40%" }} />
-        <div className="bg-[#FF7F00]" style={{ width: "40%" }} />
+        <div className="bg-[#8100FF]" style={{ width: `${percentage(inProgress)}%` }} />
+        <div className="bg-[#00CA83]" style={{ width: `${percentage(completed)}%` }} />
+        <div className="bg-[#FF7F00]" style={{ width: `${percentage(upcoming)}%` }} />
       </div>
       <div className="mt-1 flex justify-between text-[11px] text-gray-400">
-        <span>20%</span>
-        <span>40%</span>
-        <span>40%</span>
+        <span>{Math.round(percentage(inProgress))}%</span>
+        <span>{Math.round(percentage(completed))}%</span>
+        <span>{Math.round(percentage(upcoming))}%</span>
       </div>
 
       <div className="mt-6 grid grid-cols-3 gap-3 text-center">
@@ -71,7 +75,7 @@ export function ProgressStatistics({
             />
           </div>
           <p className="text-sm font-bold text-gray-900">{upcoming}</p>
-          <p className="text-[10px] text-gray-400">Upcoming</p>
+          <p className="text-[10px] text-gray-400">Not started</p>
         </div>
       </div>
     </div>

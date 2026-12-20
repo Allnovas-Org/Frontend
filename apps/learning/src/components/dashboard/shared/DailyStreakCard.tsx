@@ -2,7 +2,7 @@ import { Info } from "lucide-react";
 import { cn } from "../../../shared/utils/cn";
 
 interface DailyStreakCardProps {
-  streakCount: number;
+  streakCount: number | null;
   filledDays: number;
 }
 
@@ -24,7 +24,7 @@ export function DailyStreakCard({
 
         <div className="flex items-center gap-1">
           <span className="text-3xl font-semibold text-gray-900">
-            {streakCount}
+            {streakCount ?? "—"}
           </span>
 
           <span
