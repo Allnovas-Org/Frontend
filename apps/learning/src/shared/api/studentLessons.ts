@@ -14,14 +14,19 @@ export interface LessonResource {
   size: number
 }
 
+export interface LessonMedia extends LessonResource {
+  kind: 'video' | 'pdf'
+}
+
 export interface StudentLessonRecord {
+  media?: LessonMedia | null
   id: string
   course_id: string
   course_title: string
   module_id: string
   module_title: string
   title: string
-  kind: 'Text' | 'Quiz' | 'Task'
+  kind: 'Text' | 'Quiz' | 'Task' | 'Video' | 'PDF'
   minutes: number
   body: string
   external_links: {
@@ -45,6 +50,106 @@ function lessonUrl(
 }
 
 export const studentLessonsApi = {
+  async loadMedia(
+    courseId: string,
+    lessonId: string,
+    media: LessonMedia,
+    signal?: AbortSignal,
+  ) {
+    const base = new URL(origin)
+    const url = new URL(
+      lessonUrl(courseId, lessonId) + 'media/',
+      base,
+    )
+
+    if (
+      url.origin !== base.origin ||
+      !url.pathname.startsWith(BASE) ||
+      (
+        url.protocol !== 'https:' &&
+        !['localhost', '127.0.0.1'].includes(url.hostname)
+      )
+    ) {
+      throw new Error('Invalid media endpoint.')
+    }
+
+    const allowed = media.kind === 'video'
+      ? ['video/mp4', 'video/webm']
+      : media.kind === 'pdf'
+        ? ['application/pdf']
+        : []
+
+    const maxBytes = (
+      media.kind === 'video' ? 8 : 5
+    ) * 1024 * 1024
+
+    if (
+      !allowed.includes(media.content_type) ||
+      !Number.isSafeInteger(media.size) ||
+      media.size <= 0 ||
+      media.size > maxBytes
+    ) {
+      throw new Error('Invalid lesson media.')
+    }
+
+    const response = await fetch(url, {
+      credentials: 'include',
+      cache: 'no-store',
+      redirect: 'error',
+      signal,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 403
+          ? 'You do not have access to this lesson media.'
+          : 'Unable to load lesson media.',
+      )
+    }
+
+    const mime = (
+      response.headers.get('Content-Type') || ''
+    ).split(';')[0].trim().toLowerCase()
+
+    if (mime !== media.content_type) {
+      throw new Error('Unexpected media format.')
+    }
+
+    const reader = response.body?.getReader()
+
+    if (!reader) {
+      throw new Error('Media response is unavailable.')
+    }
+
+    const chunks: Uint8Array<ArrayBuffer>[] = []
+    let size = 0
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+
+        if (done) break
+
+        size += value.byteLength
+
+        if (size > maxBytes || size > media.size) {
+          throw new Error('Media exceeds its expected size.')
+        }
+
+        chunks.push(new Uint8Array(value))
+      }
+    } finally {
+      await reader.cancel().catch(() => {})
+      reader.releaseLock()
+    }
+
+    if (size !== media.size || signal?.aborted) {
+      throw new Error('Incomplete media response.')
+    }
+
+    return new Blob(chunks, { type: mime })
+  },
+
   get(
     courseId: string,
     lessonId: string,

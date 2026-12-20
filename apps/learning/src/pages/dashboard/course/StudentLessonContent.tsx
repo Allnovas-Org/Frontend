@@ -1,3 +1,4 @@
+import { StudentLessonMedia } from "./StudentLessonMedia";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -184,6 +185,15 @@ export function StudentLessonContent({
             {lesson.kind} · {lesson.minutes} min
             {!lesson.enrolled && " · Free preview"}
           </p>
+
+          {lesson.media && (
+            <StudentLessonMedia
+              key={`${lesson.id}:${lesson.media.id}`}
+              courseId={courseId}
+              lessonId={lesson.id}
+              media={lesson.media}
+            />
+          )}
 
           <div className="mt-5 whitespace-pre-wrap break-words text-sm leading-7 text-gray-700">
             {lesson.body || "No lesson instructions available."}

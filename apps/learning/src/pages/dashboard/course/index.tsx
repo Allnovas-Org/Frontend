@@ -261,7 +261,7 @@ export function CoursePage() {
     kind: string;
     free_preview: boolean;
   }) =>
-    ["Text", "Quiz", "Task"].includes(lesson.kind) &&
+    ["Text", "Quiz", "Task", "Video", "PDF"].includes(lesson.kind) &&
     (enrollment.enrolled || lesson.free_preview);
 
   const availableLessons = modules.flatMap(
