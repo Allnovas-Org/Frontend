@@ -1,3 +1,4 @@
+import { useStudentProfile } from "../../../shared/context/studentProfileContext";
 import { WelcomeCard } from "../../../components/dashboard/shared/WelcomeCard";
 import { DailyStreakCard } from "../../../components/dashboard/shared/DailyStreakCard";
 import { useUserStatus } from "./hooks/useUserStatus";
@@ -27,7 +28,9 @@ import {
 } from "./data/mockData";
 
 export function DashboardOverviewPage() {
-  const { status, userName } = useUserStatus();
+  const { status } = useUserStatus();
+  const { profile } = useStudentProfile();
+  const userName = profile?.first_name?.trim() || "Student";
 
   if (status === "inactive") {
     return (
