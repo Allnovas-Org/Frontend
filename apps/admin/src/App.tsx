@@ -1,3 +1,4 @@
+import LearningManagement from "./pages/LearningManagement";
 
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -69,6 +70,7 @@ function App() {
 <Route path="jobs" element={<AdminJobs />} />
 <Route path="projects/:id" element={<ProjectDetails />} />
 
+<Route path="courses" element={<LearningManagement />} />
 <Route path="applications" element={<Applications />} />
 <Route path="course-payments" element={<CourseInternshipPayments />} />
 <Route path="freelancer-payments" element={<FreelancerPayments />} />
