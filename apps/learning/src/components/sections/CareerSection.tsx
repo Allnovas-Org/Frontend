@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import { useAuthSession } from "../../shared/hooks/useAuthSession";
+import {
+  studentPathsApi,
+  type PathEnrollmentStatus,
+} from "../../shared/api/studentPaths";
 import {
   learningContentApi,
   type CataloguePath,
@@ -18,6 +24,31 @@ function formatPrice(path: CataloguePath) {
 }
 
 function CourseCard({ course }: { course: CataloguePath }) {
+  const { session } = useAuthSession();
+  const accountId = session?.profile.id;
+  const isStudent = session?.profile.role === "student";
+
+  const enrollmentKey = JSON.stringify([
+    accountId, course.id,
+  ]);
+
+  const [enrollment, setEnrollment] = useState<{
+    key: string;
+    status: PathEnrollmentStatus;
+  } | null>(null);
+
+  const [enrollmentError, setEnrollmentError] = useState("");
+  const [enrollmentBusy, setEnrollmentBusy] = useState(false);
+  const [enrollmentRevision, setEnrollmentRevision] = useState(0);
+
+  const writeLock = useRef(false);
+  const currentKey = useRef(enrollmentKey);
+  currentKey.current = enrollmentKey;
+
+  const enrollmentStatus =
+    enrollment?.key === enrollmentKey
+      ? enrollment.status : null;
+
   const [expanded, setExpanded] = useState(false);
   const [detail, setDetail] = useState<CataloguePathDetail | null>(null);
   const [detailError, setDetailError] = useState("");
@@ -41,6 +72,67 @@ function CourseCard({ course }: { course: CataloguePath }) {
 
     return () => controller.abort();
   }, [expanded, course.id]);
+
+  useEffect(() => {
+    if (!expanded || !isStudent || !accountId) return;
+
+    const controller = new AbortController();
+
+    setEnrollmentError("");
+
+    studentPathsApi.status(course.id, controller.signal)
+      .then(status => {
+        if (!controller.signal.aborted) {
+          setEnrollment({ key: enrollmentKey, status });
+        }
+      })
+      .catch((failure: unknown) => {
+        if (!controller.signal.aborted) {
+          setEnrollmentError(
+            failure instanceof Error
+              ? failure.message
+              : "Unable to check enrollment."
+          );
+        }
+      });
+
+    return () => controller.abort();
+  }, [
+    expanded, isStudent, accountId,
+    course.id, enrollmentKey, enrollmentRevision,
+  ]);
+
+  async function enrollPath() {
+    if (!isStudent || !accountId || !course.is_free
+        || writeLock.current) return;
+
+    if (!window.confirm(
+      `Enroll in ${course.name} and its included free courses?`
+    )) return;
+
+    writeLock.current = true;
+    setEnrollmentBusy(true);
+    setEnrollmentError("");
+
+    try {
+      const status = await studentPathsApi.enroll(course.id);
+
+      if (currentKey.current === enrollmentKey) {
+        setEnrollment({ key: enrollmentKey, status });
+      }
+    } catch (failure: unknown) {
+      if (currentKey.current === enrollmentKey) {
+        setEnrollmentError(
+          failure instanceof Error
+            ? failure.message
+            : "Unable to enroll in this learning path."
+        );
+      }
+    } finally {
+      writeLock.current = false;
+      setEnrollmentBusy(false);
+    }
+  }
 
   return (
     <article className="overflow-hidden border border-neutral-200">
@@ -132,6 +224,58 @@ function CourseCard({ course }: { course: CataloguePath }) {
         </div>
         {expanded && (
           <div className="mt-4 space-y-3 border-t border-neutral-200 pt-4">
+            {!session ? (
+              <Link
+                to="/signin"
+                className="text-xs font-semibold text-primary"
+              >
+                Sign in to enroll
+              </Link>
+            ) : !isStudent ? (
+              <p className="text-xs text-neutral-500">
+                Learning Path enrollment is available to Students.
+              </p>
+            ) : enrollmentStatus?.enrolled ? (
+              <Link
+                to={`/dashboard/career-map?id=${encodeURIComponent(course.id)}`}
+                className="text-xs font-semibold text-primary"
+              >
+                Continue learning path
+              </Link>
+            ) : enrollmentError ? (
+              <div role="alert">
+                <p className="text-xs text-neutral-500">
+                  {enrollmentError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEnrollmentError("");
+                    setEnrollmentRevision(value => value + 1);
+                  }}
+                  className="mt-2 text-xs font-semibold text-primary"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : !enrollmentStatus ? (
+              <p role="status" className="text-xs text-neutral-500">
+                Checking enrollment...
+              </p>
+            ) : (
+              <Button
+                disabled={!course.is_free || enrollmentBusy}
+                onClick={enrollPath}
+                className="w-full text-xs"
+              >
+                {enrollmentBusy
+                  ? "Enrolling..."
+                  : course.is_free
+                    ? "Enroll for free"
+                    : "Paid enrollment coming soon"}
+              </Button>
+            )}
+
             {detailError ? (
               <p role="alert" className="text-xs text-neutral-500">{detailError}</p>
             ) : !detail ? (

@@ -383,3 +383,18 @@ Outstanding:
 - Revision request workflow.
 - Submission-specific messaging.
 - Search across all submission pages.
+
+### Learning Path enrollment and progression
+
+- Secure Student Learning Path enrollment connected.
+- Included free courses enrolled automatically.
+- Existing course enrollments preserved.
+- Career Map uses actual enrolled paths and progression.
+- Course completion and assessment scores tracked.
+- Stage progression and milestone requirements displayed.
+- Paid enrollment remains unavailable.
+- Milestone and final project submission/review remain pending.
+- Backend PR #49 deployed successfully.
+- Backend regression: 853 tests passed.
+- Production migration 0018 applied.
+- Live browser acceptance testing remains pending.
