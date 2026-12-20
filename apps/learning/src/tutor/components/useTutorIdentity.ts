@@ -1,59 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useContext } from 'react'
 import { useAuthSession } from '../../shared/hooks/useAuthSession'
-import {
-  tutorOnboardingApi,
-  type TutorApplicationRecord,
-} from '../../shared/api/tutorOnboarding'
+import { TutorProfileContext } from './tutorProfileContext'
 
 export function useTutorIdentity() {
   const { session } = useAuthSession()
-  const accountId = session?.profile.id
-
-  const [result, setResult] = useState<{
-    accountId: typeof accountId
-    record: TutorApplicationRecord
-  } | null>(null)
-
-  useEffect(() => {
-    if (!accountId) return
-
-    const controller = new AbortController()
-
-    const load = () => {
-      tutorOnboardingApi.get(controller.signal)
-        .then((record) => {
-          if (!controller.signal.aborted) {
-            setResult({ accountId, record })
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) {
-            setResult(null)
-          }
-        })
-    }
-
-    load()
-
-    window.addEventListener(
-      'allnova:tutor-profile-updated',
-      load,
-    )
-
-    return () => {
-      controller.abort()
-
-      window.removeEventListener(
-        'allnova:tutor-profile-updated',
-        load,
-      )
-    }
-  }, [accountId])
-
-  const application =
-    result?.accountId === accountId
-      ? result?.record
-      : undefined
+  const { application } = useContext(TutorProfileContext)
 
   const tutorName = [
     application?.first_name || session?.profile.first_name,
@@ -63,12 +14,8 @@ export function useTutorIdentity() {
   const initials = tutorName
     .split(/\s+/)
     .slice(0, 2)
-    .map((name) => name.charAt(0).toUpperCase())
+    .map(name => name.charAt(0).toUpperCase())
     .join('')
 
-  return {
-    application,
-    tutorName,
-    initials,
-  }
+  return { application, tutorName, initials }
 }
