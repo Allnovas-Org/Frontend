@@ -303,3 +303,28 @@ Pending:
 - Secure lesson access.
 - Lesson completion and progress tracking.
 - Paid course entitlements.
+
+## Phase 4B — Secure Student Lesson Access
+
+Backend:
+- Pull request #42.
+- Dedicated security tests: 27/27 passed.
+- Full backend regression: 718/718 passed.
+- Secure lesson content and private resource endpoints.
+- No database migration required.
+
+Frontend:
+- Existing curriculum connected to real lesson content.
+- Enrolled Students can open supported lessons.
+- Authenticated free previews supported.
+- Start learning button connected.
+- Private resource downloads connected.
+- Existing course layout retained.
+- Lesson content rendered as plain text.
+
+Outstanding:
+- Live enrolled Student acceptance tests.
+- Live resource download validation.
+- Video and PDF publication and delivery.
+- Persistent lesson completion and progress.
+- Assessment scoring and lesson comments.

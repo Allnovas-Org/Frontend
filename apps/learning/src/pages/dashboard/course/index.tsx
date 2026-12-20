@@ -22,6 +22,8 @@ import { useCourseEnrollment } from "../../../shared/hooks/useCourseEnrollment";
 import { studentEnrollmentApi } from "../../../shared/api/studentEnrollment";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 
+import { StudentLessonContent } from "./StudentLessonContent";
+
 type CourseTab = "Curriculum" | "Instructor" | "Reviews";
 
 function formatPrice(course: CatalogueCourse) {
@@ -52,6 +54,10 @@ export function CoursePage() {
   const [activeTab, setActiveTab] = useState<CourseTab>("Curriculum");
   const [openModule, setOpenModule] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [selectedLesson, setSelectedLesson] = useState<{
+    requestKey: string;
+    lessonId: string;
+  } | null>(null);
 
   const query = searchParams.get("search")?.trim() ?? "";
   const courseId = searchParams.get("id") ?? "";
@@ -246,6 +252,30 @@ export function CoursePage() {
     }
   }
   const modules = course.modules;
+
+  const canOpenLesson = (lesson: {
+    kind: string;
+    free_preview: boolean;
+  }) =>
+    ["Text", "Quiz", "Task"].includes(lesson.kind) &&
+    (enrollment.enrolled || lesson.free_preview);
+
+  const availableLessons = modules.flatMap(
+    module => module.lessons
+  ).filter(canOpenLesson);
+
+  const firstAvailableLesson = availableLessons[0];
+
+  const activeLesson = selectedLesson?.requestKey === requestKey
+    ? availableLessons.find(
+        lesson => lesson.id === selectedLesson.lessonId
+      )
+    : undefined;
+
+  function openLesson(lessonId: string) {
+    setActiveTab("Curriculum");
+    setSelectedLesson({ requestKey, lessonId });
+  }
   const initials = course.tutor_name.split(" ")
     .filter(Boolean).slice(0, 2).map((name) => name[0]).join("").toUpperCase() || "T";
 
@@ -327,6 +357,14 @@ export function CoursePage() {
             <p className="mb-4 mt-1 text-xs text-gray-500">
               {course.lesson_count} lessons · {course.duration_hours} hours
             </p>
+            {activeLesson ? (
+              <StudentLessonContent
+                key={`${requestKey}:${activeLesson.id}`}
+                courseId={course.id}
+                lessonId={activeLesson.id}
+                onClose={() => setSelectedLesson(null)}
+              />
+            ) : (
             <div className="space-y-2">
               {modules.map((module, index) => (
                 <div key={module.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -353,12 +391,24 @@ export function CoursePage() {
                     <ul className="divide-y divide-gray-100 border-t border-gray-100 px-4">
                       {module.lessons.map((lesson) => (
                         <li key={lesson.id} className="flex items-center gap-3 py-3 text-sm">
-                          {lesson.free_preview ? (
+                          {canOpenLesson(lesson) ? (
                             <Play size={15} className="flex-shrink-0 text-[#7800B3]" />
                           ) : (
                             <LockKeyhole size={15} className="flex-shrink-0 text-gray-400" />
                           )}
-                          <span className="min-w-0 flex-1 text-gray-700">{lesson.title}</span>
+                          {canOpenLesson(lesson) ? (
+                            <button
+                              type="button"
+                              onClick={() => openLesson(lesson.id)}
+                              className="min-w-0 flex-1 text-left text-gray-700 hover:text-[#7800B3] focus-visible:underline"
+                            >
+                              {lesson.title}
+                            </button>
+                          ) : (
+                            <span className="min-w-0 flex-1 text-gray-700">
+                              {lesson.title}
+                            </span>
+                          )}
                           {lesson.free_preview && (
                             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">
                               Preview
@@ -372,6 +422,7 @@ export function CoursePage() {
                 </div>
               ))}
             </div>
+            )}
           </section>
         )}
 
@@ -430,8 +481,21 @@ export function CoursePage() {
         <p className="mt-4 text-2xl font-bold text-gray-950">{formatPrice(course)}</p>
         <button
           type="button"
-          disabled={enrollment.loading || enrollment.enrolling || enrollment.enrolled || !enrollment.record}
-          onClick={() => setCheckoutOpen(true)}
+          disabled={
+            enrollment.loading ||
+            enrollment.enrolling ||
+            !enrollment.record ||
+            (enrollment.enrolled && !firstAvailableLesson)
+          }
+          onClick={() => {
+            if (enrollment.enrolled) {
+              if (firstAvailableLesson) {
+                openLesson(firstAvailableLesson.id);
+              }
+            } else {
+              setCheckoutOpen(true);
+            }
+          }}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7800B3] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#610895]"
         >
           {enrollment.loading
@@ -439,10 +503,14 @@ export function CoursePage() {
             : enrollment.enrolling
               ? "Enrolling..."
               : enrollment.enrolled
-                ? "Already enrolled"
+                ? firstAvailableLesson
+                  ? "Start learning"
+                  : "Already enrolled"
                 : "Enroll in this course"}
           {enrollment.enrolled
-            ? <Check size={16} />
+            ? firstAvailableLesson
+              ? <Play size={16} />
+              : <Check size={16} />
             : <ArrowRight size={16} />}
         </button>
         <button
@@ -465,7 +533,7 @@ export function CoursePage() {
         )}
         <p role="status" className="mt-3 text-center text-xs text-gray-500">
           {enrollment.enrolled
-            ? "You are enrolled in this course. Lesson access is coming next."
+            ? "You are enrolled. Open an available lesson to start learning."
             : freeEnrollment
               ? "Enroll for free. No payment required."
               : "Payment checkout is not available yet."}
