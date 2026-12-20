@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   ArrowLeft,
+  Check,
+  ArrowRight,
   Download,
   ExternalLink,
 } from "lucide-react";
@@ -16,6 +18,15 @@ interface Props {
   courseId: string;
   lessonId: string;
   onClose: () => void;
+  completed?: boolean;
+  progressLoading?: boolean;
+  progressSaving?: boolean;
+  progressError?: string;
+  canComplete?: boolean;
+  nextLessonId?: string | null;
+  onComplete?: () => Promise<void>;
+  onNextLesson?: (lessonId: string) => void;
+  onRetryProgress?: () => void;
 }
 
 function safeLink(value: string) {
@@ -36,6 +47,15 @@ export function StudentLessonContent({
   courseId,
   lessonId,
   onClose,
+  completed = false,
+  progressLoading = false,
+  progressSaving = false,
+  progressError = "",
+  canComplete = false,
+  nextLessonId,
+  onComplete,
+  onNextLesson,
+  onRetryProgress,
 }: Props) {
   const [lesson, setLesson] =
     useState<StudentLessonRecord | null>(null);
@@ -228,6 +248,62 @@ export function StudentLessonContent({
                 <p role="alert" className="mt-3 text-sm text-gray-600">
                   {downloadError}
                 </p>
+              )}
+            </div>
+          )}
+
+          {lesson.enrolled && (
+            <div className="mt-6 border-t border-gray-100 pt-4">
+              {progressLoading ? (
+                <p role="status" className="text-sm text-gray-500">
+                  Loading your progress...
+                </p>
+              ) : completed ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                    <Check size={17} />
+                    Lesson completed
+                  </span>
+
+                  {nextLessonId && onNextLesson && (
+                    <button
+                      type="button"
+                      onClick={() => onNextLesson(nextLessonId)}
+                      className="flex items-center gap-2 rounded-lg bg-[#7800B3] px-4 py-2.5 text-sm font-semibold text-white"
+                    >
+                      Continue learning
+                      <ArrowRight size={16} />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!canComplete || progressSaving || !onComplete}
+                  onClick={() => void onComplete?.()}
+                  className="flex items-center gap-2 rounded-lg bg-[#7800B3] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  <Check size={16} />
+                  {progressSaving
+                    ? "Saving progress..."
+                    : "Mark as completed"}
+                </button>
+              )}
+
+              {progressError && (
+                <div role="alert" className="mt-3 text-sm text-gray-600">
+                  {progressError}
+                  {onRetryProgress && (
+                    <button
+                      type="button"
+                      disabled={progressSaving}
+                      onClick={onRetryProgress}
+                      className="ml-2 font-semibold text-[#7800B3]"
+                    >
+                      Refresh progress
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           )}

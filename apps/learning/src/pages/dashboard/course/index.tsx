@@ -23,6 +23,8 @@ import { studentEnrollmentApi } from "../../../shared/api/studentEnrollment";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 
 import { StudentLessonContent } from "./StudentLessonContent";
+import { useCourseProgress } from "../../../shared/hooks/useCourseProgress";
+import { ProgressBar } from "../../../components/dashboard/shared/ProgressBar";
 
 type CourseTab = "Curriculum" | "Instructor" | "Reviews";
 
@@ -62,6 +64,7 @@ export function CoursePage() {
   const query = searchParams.get("search")?.trim() ?? "";
   const courseId = searchParams.get("id") ?? "";
   const enrollment = useCourseEnrollment(courseId);
+  const progress = useCourseProgress(courseId, enrollment.enrolled);
   const category = searchParams.get("category") ?? "";
   const difficulty = searchParams.get("difficulty") ?? "";
   const language = searchParams.get("language") ?? "";
@@ -266,6 +269,22 @@ export function CoursePage() {
 
   const firstAvailableLesson = availableLessons[0];
 
+  const completedLessonIds = new Set(
+    progress.record?.completed_lesson_ids ?? []
+  );
+
+  const nextLesson = availableLessons.find(
+    lesson => lesson.id === progress.record?.next_lesson_id
+  );
+
+  const resumeLesson = progress.record
+    ? nextLesson ?? (
+        progress.record.all_lessons_completed
+          ? firstAvailableLesson
+          : undefined
+      )
+    : undefined;
+
   const activeLesson = selectedLesson?.requestKey === requestKey
     ? availableLessons.find(
         lesson => lesson.id === selectedLesson.lessonId
@@ -363,6 +382,17 @@ export function CoursePage() {
                 courseId={course.id}
                 lessonId={activeLesson.id}
                 onClose={() => setSelectedLesson(null)}
+                completed={completedLessonIds.has(activeLesson.id)}
+                progressLoading={progress.loading}
+                progressSaving={progress.saving}
+                progressError={progress.error}
+                canComplete={Boolean(progress.record) && enrollment.enrolled}
+                nextLessonId={nextLesson?.id}
+                onComplete={async () => {
+                  await progress.complete(activeLesson.id);
+                }}
+                onNextLesson={openLesson}
+                onRetryProgress={progress.retry}
               />
             ) : (
             <div className="space-y-2">
@@ -391,7 +421,13 @@ export function CoursePage() {
                     <ul className="divide-y divide-gray-100 border-t border-gray-100 px-4">
                       {module.lessons.map((lesson) => (
                         <li key={lesson.id} className="flex items-center gap-3 py-3 text-sm">
-                          {canOpenLesson(lesson) ? (
+                          {completedLessonIds.has(lesson.id) ? (
+                            <Check
+                              size={15}
+                              aria-label="Completed lesson"
+                              className="flex-shrink-0 text-emerald-700"
+                            />
+                          ) : canOpenLesson(lesson) ? (
                             <Play size={15} className="flex-shrink-0 text-[#7800B3]" />
                           ) : (
                             <LockKeyhole size={15} className="flex-shrink-0 text-gray-400" />
@@ -412,6 +448,11 @@ export function CoursePage() {
                           {lesson.free_preview && (
                             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">
                               Preview
+                            </span>
+                          )}
+                          {completedLessonIds.has(lesson.id) && (
+                            <span className="text-xs text-emerald-700">
+                              Completed
                             </span>
                           )}
                           <span className="text-xs text-gray-400">{lesson.minutes} min</span>
@@ -485,12 +526,16 @@ export function CoursePage() {
             enrollment.loading ||
             enrollment.enrolling ||
             !enrollment.record ||
-            (enrollment.enrolled && !firstAvailableLesson)
+            (enrollment.enrolled && (
+              progress.loading ||
+              progress.saving ||
+              !resumeLesson
+            ))
           }
           onClick={() => {
             if (enrollment.enrolled) {
-              if (firstAvailableLesson) {
-                openLesson(firstAvailableLesson.id);
+              if (resumeLesson) {
+                openLesson(resumeLesson.id);
               }
             } else {
               setCheckoutOpen(true);
@@ -503,12 +548,18 @@ export function CoursePage() {
             : enrollment.enrolling
               ? "Enrolling..."
               : enrollment.enrolled
-                ? firstAvailableLesson
-                  ? "Start learning"
-                  : "Already enrolled"
+                ? progress.loading
+                  ? "Loading progress..."
+                  : progress.record?.all_lessons_completed
+                    ? "Review course"
+                    : resumeLesson
+                      ? progress.record?.completed_lessons
+                        ? "Continue learning"
+                        : "Start learning"
+                      : "Already enrolled"
                 : "Enroll in this course"}
           {enrollment.enrolled
-            ? firstAvailableLesson
+            ? resumeLesson
               ? <Play size={16} />
               : <Check size={16} />
             : <ArrowRight size={16} />}
@@ -531,9 +582,55 @@ export function CoursePage() {
             </button>
           </div>
         )}
+        {enrollment.enrolled && progress.record && (
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-medium text-gray-700">
+                Course progress
+              </span>
+              <span className="font-semibold text-[#7800B3]">
+                {progress.record.progress_percentage}%
+              </span>
+            </div>
+
+            <ProgressBar
+              value={progress.record.progress_percentage}
+            />
+
+            <p className="text-xs text-gray-500">
+              {progress.record.completed_lessons} of{" "}
+              {progress.record.total_lessons} lessons completed
+            </p>
+
+            {progress.record.all_lessons_completed && (
+              <p role="status" className="text-sm font-medium text-emerald-700">
+                All lessons completed
+              </p>
+            )}
+          </div>
+        )}
+
+        {enrollment.enrolled && progress.error && (
+          <div role="alert" className="mt-3 text-xs text-gray-500">
+            {progress.error}
+            <button
+              type="button"
+              disabled={progress.loading || progress.saving}
+              onClick={progress.retry}
+              className="ml-2 font-semibold text-[#7800B3]"
+            >
+              Refresh progress
+            </button>
+          </div>
+        )}
+
         <p role="status" className="mt-3 text-center text-xs text-gray-500">
           {enrollment.enrolled
-            ? "You are enrolled. Open an available lesson to start learning."
+            ? progress.record?.all_lessons_completed
+              ? "You have completed all lessons in this course."
+              : progress.record && !nextLesson
+                ? "No additional lessons are available yet."
+                : "Your learning progress is saved automatically."
             : freeEnrollment
               ? "Enroll for free. No payment required."
               : "Payment checkout is not available yet."}

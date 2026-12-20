@@ -328,3 +328,30 @@ Outstanding:
 - Video and PDF publication and delivery.
 - Persistent lesson completion and progress.
 - Assessment scoring and lesson comments.
+
+## Phase 4C — Persistent Student Learning Progress
+
+Implemented:
+- Persistent lesson completion through the Learning backend.
+- Server-calculated course progress.
+- Existing ProgressBar connected to actual progress.
+- Completed lesson indicators.
+- Mark as completed functionality.
+- Continue learning opens the next incomplete supported lesson.
+- Review course available after all lessons are completed.
+- Duplicate completion prevention.
+- Account-scoped progress state.
+- Loading, saving, error and retry handling.
+- Free previews excluded from recorded progress.
+
+Backend validation:
+- Dedicated progress tests: 25/25.
+- Full backend regression: 743/743.
+- Migration 0013 validated.
+- Backend pull request #43.
+
+Limitations:
+- Completion is self-reported.
+- Assessment scoring is a separate implementation phase.
+- Video and PDF delivery remain restricted.
+- Live enrolled Student acceptance testing remains outstanding.
