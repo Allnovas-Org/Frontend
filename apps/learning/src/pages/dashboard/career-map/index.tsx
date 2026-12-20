@@ -1,3 +1,4 @@
+import { PathRequirementSubmission } from "./PathRequirementSubmission";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -210,7 +211,11 @@ function CareerMapContent() {
                   key={item.id}
                   type="button"
                   aria-expanded={openStage === index}
-                  onClick={() => setOpenStage(index)}
+                  onClick={() =>
+                    setOpenStage(current =>
+                      current === index ? -1 : index
+                    )
+                  }
                   className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left hover:bg-violet-50/50"
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -226,7 +231,14 @@ function CareerMapContent() {
                   ) : !item.unlocked ? (
                     <LockKeyhole size={15} className="text-gray-400" />
                   ) : (
-                    <ChevronDown size={15} />
+                    <ChevronDown
+                    size={15}
+                    className={
+                      openStage === index
+                        ? "rotate-180 transition"
+                        : "transition"
+                    }
+                  />
                   )}
                 </button>
               ))}
@@ -371,18 +383,19 @@ function CareerMapContent() {
               </h2>
 
               {stage.milestones.map((milestone, index) => (
-                <div
-                  key={index}
-                  className="mt-3 flex items-center justify-between gap-3 text-xs text-violet-800"
-                >
-                  <span>{milestone.title}</span>
-                  <span>{milestone.status}</span>
-                </div>
+                milestone.key ? (
+                  <PathRequirementSubmission
+                    key={milestone.key}
+                    pathId={progress.path_id}
+                    requirement={milestone}
+                    onSubmitted={() => setRevision(value => value + 1)}
+                  />
+                ) : (
+                  <p key={index} className="mt-2 text-xs text-gray-600">
+                    {milestone.title} — {milestone.status}
+                  </p>
+                )
               ))}
-
-              <p className="mt-3 text-xs text-gray-500">
-                Milestone submissions are not available yet.
-              </p>
             </section>
           )}
         </main>
@@ -418,9 +431,18 @@ function CareerMapContent() {
               <h2 className="text-sm font-semibold text-gray-800">
                 Final project
               </h2>
-              <p className="mt-2 text-xs text-gray-500">
-                Project submission and review are not available yet.
-              </p>
+              {progress.final_project ? (
+                <PathRequirementSubmission
+                  key={progress.final_project.key}
+                  pathId={progress.path_id}
+                  requirement={progress.final_project}
+                  onSubmitted={() => setRevision(value => value + 1)}
+                />
+              ) : (
+                <p className="mt-2 text-xs text-gray-500">
+                  Project submission is currently unavailable.
+                </p>
+              )}
             </section>
           )}
 

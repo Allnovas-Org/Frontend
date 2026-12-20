@@ -1,3 +1,4 @@
+import type { PathRequirement } from './pathSubmissions'
 import { apiRequest } from './client'
 import { authApi } from './auth'
 
@@ -45,10 +46,7 @@ export interface PathStageProgress {
   courses_satisfied: boolean
   unlocked: boolean
   completed: boolean
-  milestones: {
-    title: string
-    status: string
-  }[]
+  milestones: PathRequirement[]
 }
 
 export interface PathProgress {
@@ -64,6 +62,7 @@ export interface PathProgress {
   course_progress_percentage: number
   completed: boolean
   final_project_status: string
+  final_project?: PathRequirement
   requirements: {
     require_courses: boolean
     require_assessments: boolean

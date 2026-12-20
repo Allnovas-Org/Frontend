@@ -1,3 +1,4 @@
+import { PathSubmissionsPanel } from './PathSubmissionsPanel'
 
 import { useRef } from 'react'
 import {
@@ -859,6 +860,8 @@ export function TutorSubmissionsPage() {
             }} />
         </>}
     </Card>
+
+    <PathSubmissionsPanel />
   </>
 }
 
