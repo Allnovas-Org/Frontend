@@ -277,3 +277,29 @@ Deployment status: Not yet deployed at this checkpoint.
 - CV generation.
 - Community showcase integration.
 - Course enrollment and learning progress.
+
+## Phase 4A — Student Course Enrollment
+
+Backend:
+- PR #41 merged successfully.
+- Production commit: 2152705b16eac0da07a3e2313556bb6975e007df.
+- Deployment workflow 50603103580 successful.
+- Migration 0012 applied.
+- Enrollment security tests: 23/23 passed.
+- Full backend regression: 691/691 passed.
+- Anonymous enrollment access denied.
+
+Frontend:
+- Student enrollment API connected.
+- Existing enrollment button and dialog connected.
+- Free course enrollment enabled.
+- Enrollment status retrieved from backend.
+- My courses connected to persistent enrollment records.
+- Existing styling and sidebar preserved.
+- Paid checkout remains unavailable.
+
+Pending:
+- Live browser acceptance testing.
+- Secure lesson access.
+- Lesson completion and progress tracking.
+- Paid course entitlements.

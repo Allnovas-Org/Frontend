@@ -18,6 +18,9 @@ import {
   type CatalogueCourseDetail,
 } from "../../../shared/api/learningContent";
 import { useSavedCourses } from "../../../shared/hooks/useSavedCourses";
+import { useCourseEnrollment } from "../../../shared/hooks/useCourseEnrollment";
+import { studentEnrollmentApi } from "../../../shared/api/studentEnrollment";
+import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 
 type CourseTab = "Curriculum" | "Instructor" | "Reviews";
 
@@ -33,6 +36,9 @@ function formatPrice(course: CatalogueCourse) {
 
 export function CoursePage() {
   const [searchParams] = useSearchParams();
+  const { session } = useAuthSession();
+  const accountId = session?.profile.id;
+  const enrolledOnly = searchParams.get("view") === "enrolled";
 
   const {
     savedCourseIds,
@@ -49,6 +55,7 @@ export function CoursePage() {
 
   const query = searchParams.get("search")?.trim() ?? "";
   const courseId = searchParams.get("id") ?? "";
+  const enrollment = useCourseEnrollment(courseId);
   const category = searchParams.get("category") ?? "";
   const difficulty = searchParams.get("difficulty") ?? "";
   const language = searchParams.get("language") ?? "";
@@ -58,7 +65,7 @@ export function CoursePage() {
     && rawPage >= 1 && rawPage <= 10000 ? rawPage : 1;
 
   const requestKey = JSON.stringify([
-    courseId, query, category, difficulty, language, page,
+    accountId, enrolledOnly, courseId, query, category, difficulty, language, page,
   ]);
 
   const [loadedKey, setLoadedKey] = useState("");
@@ -86,10 +93,17 @@ export function CoursePage() {
           setOpenModule(0);
           setCheckoutOpen(false);
         } else {
-          const result = await learningContentApi.catalogueCourses(
-            { search: query, category, difficulty, language, page },
-            controller.signal,
-          );
+          const result = enrolledOnly
+            ? await studentEnrollmentApi.list(page, controller.signal).then(
+                response => ({
+                  ...response,
+                  results: response.results.map(record => record.course),
+                }),
+              )
+            : await learningContentApi.catalogueCourses(
+                { search: query, category, difficulty, language, page },
+                controller.signal,
+              );
 
           if (controller.signal.aborted) return;
 
@@ -117,7 +131,7 @@ export function CoursePage() {
     return () => controller.abort();
   }, [
     courseId, query, category, difficulty,
-    language, page, requestKey, revision,
+    language, page, requestKey, revision, enrolledOnly,
   ]);
 
   const pageLink = (target: number) => {
@@ -154,16 +168,20 @@ export function CoursePage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-[#7800B3]">Course library</p>
-            <h1 className="mt-1 text-2xl font-bold text-gray-950">{query ? "Search results" : "Explore courses"}</h1>
+            <h1 className="mt-1 text-2xl font-bold text-gray-950">{enrolledOnly ? "My courses" : query ? "Search results" : "Explore courses"}</h1>
             <p className="mt-1 text-sm text-gray-500">
-              {query ? `Showing courses matching “${query}”` : "Discover published Allnova courses."}
+              {enrolledOnly
+                ? "Courses you have enrolled in."
+                : query
+                  ? `Showing courses matching “${query}”`
+                  : "Discover published Allnova courses."}
             </p>
           </div>
           <Link
-            to="/dashboard/course"
+            to={enrolledOnly ? "/dashboard/course" : "/dashboard/course?view=enrolled"}
             className="text-sm font-semibold text-[#7800B3] hover:underline"
           >
-            View all courses
+            {enrolledOnly ? "View all courses" : "My courses"}
           </Link>
         </div>
         {matches.length ? (
@@ -185,7 +203,7 @@ export function CoursePage() {
                   </h2>
                   <p className="mt-2 line-clamp-2 text-sm text-gray-500">{item.short_description}</p>
                   <p className="mt-4 flex items-center justify-between text-sm font-semibold">
-                    <span>{formatPrice(item)}</span>
+                    <span>{enrolledOnly ? "Enrolled" : formatPrice(item)}</span>
                     <span className="flex items-center gap-1 text-amber-600">
                       {item.lesson_count} lessons
                     </span>
@@ -196,9 +214,11 @@ export function CoursePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-            <h2 className="font-semibold text-gray-900">No courses found</h2>
+            <h2 className="font-semibold text-gray-900">{enrolledOnly ? "No enrolled courses yet" : "No courses found"}</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Try a different topic, skill, or course name.
+              {enrolledOnly
+                ? "Explore courses and enroll to begin your learning journey."
+                : "Try a different topic, skill, or course name."}
             </p>
           </div>
         )}
@@ -216,6 +236,15 @@ export function CoursePage() {
   if (!course) return null;
 
   const isSaved = savedCourseIds.includes(course.id);
+  const freeEnrollment = course.is_free && Number(course.price) === 0;
+
+  async function confirmEnrollment() {
+    if (!freeEnrollment || enrollment.enrolling) return;
+    const result = await enrollment.enroll();
+    if (result?.enrolled) {
+      setCheckoutOpen(false);
+    }
+  }
   const modules = course.modules;
   const initials = course.tutor_name.split(" ")
     .filter(Boolean).slice(0, 2).map((name) => name[0]).join("").toUpperCase() || "T";
@@ -401,10 +430,20 @@ export function CoursePage() {
         <p className="mt-4 text-2xl font-bold text-gray-950">{formatPrice(course)}</p>
         <button
           type="button"
+          disabled={enrollment.loading || enrollment.enrolling || enrollment.enrolled || !enrollment.record}
           onClick={() => setCheckoutOpen(true)}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-[#7800B3] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#610895]"
         >
-          Enroll in this course <ArrowRight size={16} />
+          {enrollment.loading
+            ? "Checking enrollment..."
+            : enrollment.enrolling
+              ? "Enrolling..."
+              : enrollment.enrolled
+                ? "Already enrolled"
+                : "Enroll in this course"}
+          {enrollment.enrolled
+            ? <Check size={16} />
+            : <ArrowRight size={16} />}
         </button>
         <button
           type="button"
@@ -424,7 +463,26 @@ export function CoursePage() {
             </button>
           </div>
         )}
-        <p className="mt-3 text-center text-xs text-gray-500">Enrollment is not available yet.</p>
+        <p role="status" className="mt-3 text-center text-xs text-gray-500">
+          {enrollment.enrolled
+            ? "You are enrolled in this course. Lesson access is coming next."
+            : freeEnrollment
+              ? "Enroll for free. No payment required."
+              : "Payment checkout is not available yet."}
+        </p>
+        {enrollment.error && (
+          <div role="alert" className="mt-3 text-xs text-gray-500">
+            {enrollment.error}
+            <button
+              type="button"
+              disabled={enrollment.loading || enrollment.enrolling}
+              onClick={enrollment.retry}
+              className="ml-2 font-semibold text-[#7800B3]"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
           <h3 className="text-sm font-semibold text-gray-900">What’s included</h3>
           {[
@@ -444,7 +502,7 @@ export function CoursePage() {
 
       {checkoutOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-gray-950/45 p-4" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setCheckoutOpen(false);
+          if (event.target === event.currentTarget && !enrollment.enrolling) setCheckoutOpen(false);
         }}>
           <section role="dialog" aria-modal="true" aria-labelledby="enroll-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
@@ -452,18 +510,46 @@ export function CoursePage() {
                 <h2 id="enroll-title" className="text-lg font-bold text-gray-900">Ready to start learning?</h2>
                 <p className="mt-1 text-sm text-gray-500">Enroll in {course.title}</p>
               </div>
-              <button type="button" onClick={() => setCheckoutOpen(false)} aria-label="Close dialog" className="rounded-md p-1 text-gray-500 hover:bg-gray-100">
+              <button type="button" disabled={enrollment.enrolling} onClick={() => setCheckoutOpen(false)} aria-label="Close dialog" className="rounded-md p-1 text-gray-500 hover:bg-gray-100">
                 <X size={18} />
               </button>
             </div>
             <div className="mt-4 rounded-xl bg-violet-50 p-4">
               <p className="font-semibold text-violet-950">Course access · {formatPrice(course)}</p>
-              <p className="mt-1 text-sm text-violet-800">Payment and enrollment will be available when checkout is connected.</p>
+              <p className="mt-1 text-sm text-violet-800">
+                {enrollment.enrolled
+                  ? "Your enrollment has been confirmed."
+                  : freeEnrollment
+                    ? "Confirm your free enrollment. No payment is required."
+                    : "Payment checkout is not available yet."}
+              </p>
             </div>
-            <button type="button" onClick={() => setCheckoutOpen(false)} className="mt-5 block w-full rounded-lg bg-[#7800B3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#610895]">
-              Continue browsing
+            {enrollment.error && (
+              <p role="alert" className="mt-3 text-sm text-gray-600">
+                {enrollment.error}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={enrollment.enrolling || enrollment.loading || (freeEnrollment && !enrollment.record)}
+              onClick={() => {
+                if (freeEnrollment && !enrollment.enrolled) {
+                  void confirmEnrollment();
+                } else {
+                  setCheckoutOpen(false);
+                }
+              }}
+              className="mt-5 block w-full rounded-lg bg-[#7800B3] px-4 py-3 text-center text-sm font-semibold text-white hover:bg-[#610895]"
+            >
+              {enrollment.enrolling
+                ? "Enrolling..."
+                : enrollment.enrolled
+                  ? "Done"
+                  : freeEnrollment
+                    ? "Confirm free enrollment"
+                    : "Continue browsing"}
             </button>
-            <button type="button" onClick={() => setCheckoutOpen(false)} className="mt-3 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
+            <button type="button" disabled={enrollment.enrolling} onClick={() => setCheckoutOpen(false)} className="mt-3 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
               Not now
             </button>
           </section>
