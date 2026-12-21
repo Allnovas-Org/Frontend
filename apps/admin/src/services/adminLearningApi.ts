@@ -319,6 +319,44 @@ export const adminLearningApi = {
 
 
 export const adminCertificateApi = {
+  statistics(signal?: AbortSignal) {
+    return json(
+      "/certificates/statistics/",
+      "GET", undefined, signal
+    );
+  },
+
+  eligibility(
+    page: number,
+    kind: "course" | "path",
+    search: string,
+    signal?: AbortSignal,
+    status = "",
+  ) {
+    const query = new URLSearchParams({
+      page: String(page), kind, search, status,
+    });
+
+    return json(
+      `/certificates/eligibility/?${query}`,
+      "GET", undefined, signal
+    );
+  },
+
+  issue(
+    kind: "course" | "path",
+    enrollmentId: string,
+  ) {
+    return json(
+      "/certificates/issue/",
+      "POST",
+      {
+        kind,
+        enrollment_id: enrollmentId,
+      }
+    );
+  },
+
   list(
     page: number,
     search: string,
