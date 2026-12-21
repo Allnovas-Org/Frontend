@@ -1,3 +1,5 @@
+import { tutorFinancesApi, type WithdrawalQuote } from '../shared/api/tutorFinances'
+import { formatMinor } from '../shared/api/studentPayments'
 import { useAuthSession } from '../shared/hooks/useAuthSession'
 import { dashboardApi, type TutorDashboard } from '../shared/api/dashboard'
 import { PathSubmissionsPanel } from './PathSubmissionsPanel'
@@ -1182,34 +1184,427 @@ export function TutorReviewsPage() {
   )
 }
 
+function useFinancialData<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  page: number,
+) {
+  const [data, setData] = useState<T | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [revision, setRevision] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    setLoading(true)
+    setError('')
+    setData(null)
+
+    load(controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted) setData(result)
+      })
+      .catch(failure => {
+        if (!controller.signal.aborted) {
+          setError(failure instanceof Error
+            ? failure.message
+            : 'Unable to load financial records.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [page, revision])
+
+  return {
+    data,
+    loading,
+    error,
+    retry: () => setRevision(value => value + 1),
+  }
+}
+
+function FinancialPagination({
+  page,
+  previous,
+  next,
+  onChange,
+}: {
+  page: number
+  previous: boolean
+  next: boolean
+  onChange: (page: number) => void
+}) {
+  return (
+    <div className="flex items-center justify-between border-t border-slate-100 p-4 text-xs">
+      <button
+        type="button"
+        disabled={!previous}
+        onClick={() => onChange(page - 1)}
+        className="rounded-lg border px-3 py-2 disabled:opacity-40"
+      >
+        Previous
+      </button>
+      <span>Page {page}</span>
+      <button
+        type="button"
+        disabled={!next}
+        onClick={() => onChange(page + 1)}
+        className="rounded-lg border px-3 py-2 disabled:opacity-40"
+      >
+        Next
+      </button>
+    </div>
+  )
+}
+
 export function TutorEarningsPage() {
-  const [range, setRange] = useState('Monthly')
+  const { session } = useAuthSession()
+  return <ConnectedTutorEarnings key={session?.profile.id ?? 'anonymous'} />
+}
+
+function ConnectedTutorEarnings() {
+  const [page, setPage] = useState(1)
+
+  const summary = useFinancialData(
+    signal => tutorFinancesApi.earnings(signal), 1,
+  )
+
+  const transactions = useFinancialData(
+    signal => tutorFinancesApi.transactions(page, signal), page,
+  )
+
+  const earnings = summary.data
+  const money = (amount?: number) =>
+    amount === undefined ? '—' : formatMinor(amount)
+
   return (
     <>
-      <PageHeader title="Earnings" description="Track earnings from courses and learning paths." action={<SecondaryButton to="/tutor/withdrawals">View withdrawals <ArrowRight size={14} /></SecondaryButton>} />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Available balance" value="₦420,000" note="Available to withdraw" icon={Wallet} /><StatCard label="Pending earnings" value="₦85,000" note="Processing" icon={Clock3} tone="blue" /><StatCard label="Total earnings" value="₦1.85M" note="All time" icon={ArrowUpRight} tone="green" /><StatCard label="Course sales" value="128" note="Total purchases" icon={BookOpen} tone="amber" /></div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]">
-        <Card className="p-4 sm:p-5"><SectionTitle action={<div className="flex rounded-lg bg-slate-50 p-1">{['Monthly', 'Weekly', 'Yearly'].map((item) => <button key={item} type="button" onClick={() => setRange(item)} className={`rounded px-2.5 py-1 text-[10px] ${range === item ? 'bg-primary text-white' : 'text-slate-500'}`}>{item}</button>)}</div>}>Earnings overview</SectionTitle><div className="mt-4 h-[210px]"><svg viewBox="0 0 600 145" className="h-full w-full" role="img" aria-label={`${range} earnings overview`}><defs><linearGradient id="earning-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7b2ac1" stopOpacity=".2" /><stop offset="1" stopColor="#7b2ac1" stopOpacity="0" /></linearGradient></defs>{[25,55,85,115].map((y) => <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="#eeeaf2" strokeDasharray="3 5" />)}<polygon points="0,138 0,116 85,94 170,105 255,61 340,78 425,47 510,56 600,16 600,138" fill="url(#earning-area)" /><polyline points="0,116 85,94 170,105 255,61 340,78 425,47 510,56 600,16" fill="none" stroke="#7410b6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></div><div className="mt-3 flex items-center justify-between rounded-xl bg-[#fff9ee] p-4"><div><p className="text-[10px] uppercase tracking-wide text-slate-400">September earnings</p><p className="text-xl font-semibold">{formatNaira(420000)}</p></div><span className="rounded-lg bg-emerald-50 px-3 py-2 text-[10px] font-medium text-emerald-700"><ArrowUpRight size={12} className="mr-1 inline" />18.5% vs Aug</span></div></Card>
-        <Card className="p-4 sm:p-5"><SectionTitle>How earnings are calculated</SectionTitle><p className="text-xs leading-5 text-slate-500">Your tutor share is calculated after each completed course purchase.</p><div className="my-4 space-y-3 border-y border-slate-100 py-4 text-xs"><div className="flex justify-between"><span>Student payment</span><strong>₦100,000</strong></div><div className="flex justify-between text-rose-600"><span>Allnova platform share (20%)</span><strong>−₦20,000</strong></div><div className="flex justify-between rounded-lg border border-violet-100 bg-violet-50 p-3"><span>Your earnings (80%)</span><strong className="text-primary">₦80,000</strong></div></div><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-4/5 rounded-full bg-primary" /></div><p className="mt-2 text-[10px] text-slate-400">You · 80% <span className="float-right">Allnova · 20%</span></p><div className="mt-4 rounded-lg bg-slate-50 p-3 text-[10px] leading-4 text-slate-500">Payout timing, fees and revenue shares must be confirmed by the connected payments service.</div></Card>
+      <PageHeader
+        title="Earnings"
+        description="Track verified course earnings and transactions."
+        action={<SecondaryButton to="/tutor/withdrawals">View withdrawals <ArrowRight size={14} /></SecondaryButton>}
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Available balance"
+          value={money(earnings?.withdrawable_minor)}
+          note="Live withdrawals disabled"
+          icon={Wallet}
+        />
+        <StatCard
+          label="Test balance"
+          value={money(earnings?.test_balance_minor)}
+          note="Not withdrawable"
+          icon={Clock3}
+          tone="blue"
+        />
+        <StatCard
+          label="Total earnings"
+          value={money(earnings?.total_earnings_minor)}
+          note="Verified test payments"
+          icon={ArrowUpRight}
+          tone="green"
+        />
+        <StatCard
+          label="Course sales"
+          value={earnings ? String(earnings.purchase_count) : '—'}
+          note="Verified test purchases"
+          icon={BookOpen}
+          tone="amber"
+        />
       </div>
-      <Card className="mt-5 overflow-hidden"><div className="flex items-center justify-between p-4"><SectionTitle>Recent transactions</SectionTitle><button type="button" onClick={() => window.print()} className="text-xs font-medium text-primary"><Download size={13} className="mr-1 inline" />Export</button></div><div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500"><tr>{['Date', 'Course / path', 'Student payment', 'Your share', 'Status'].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{[['Sep 22', 'UI/UX Fundamentals', '₦50,000', '₦40,000', 'Available'], ['Sep 21', 'Figma Mastery', '₦75,000', '₦60,000', 'Available'], ['Sep 20', 'Product Design Path', '₦125,000', '₦100,000', 'Pending']].map((row) => <tr key={row[0]}>{row.map((cell, index) => <td key={cell} className={`px-4 py-3 ${index === 3 ? 'font-semibold text-slate-800' : 'text-slate-600'}`}>{index === 4 ? <StatusBadge>{cell}</StatusBadge> : cell}</td>)}</tr>)}</tbody></table></div></Card>
-      <DemoNotice>Earnings and transaction values are illustrative. No payments, payouts, or bank transfers are connected.</DemoNotice>
+
+      {summary.loading && <p role="status" className="mt-3 text-xs text-slate-500">Loading earnings...</p>}
+
+      {summary.error && (
+        <DemoNotice>
+          {summary.error}
+          <button type="button" onClick={summary.retry} className="ml-3 font-semibold">Retry</button>
+        </DemoNotice>
+      )}
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]">
+        <Card className="p-4 sm:p-5">
+          <SectionTitle>Earnings overview</SectionTitle>
+          <div className="flex min-h-[210px] items-center justify-center">
+            <div className="w-full space-y-4">
+              {[
+                ['Gross course sales', earnings?.gross_sales_minor],
+                ['Tutor earnings', earnings?.total_earnings_minor],
+                ['Allnova commission', earnings?.commission_minor],
+              ].map(([label, amount]) => (
+                <div key={String(label)} className="rounded-xl border border-slate-100 p-4">
+                  <p className="text-xs text-slate-500">{label}</p>
+                  <p className="mt-1 text-lg font-semibold">{money(typeof amount === 'number' ? amount : undefined)}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-3 rounded-xl bg-[#fff9ee] p-4">
+            <p className="text-[10px] uppercase tracking-wide text-slate-400">This month's earnings · UTC</p>
+            <p className="text-xl font-semibold">{money(earnings?.monthly_earnings_minor)}</p>
+          </div>
+        </Card>
+
+        <Card className="p-4 sm:p-5">
+          <SectionTitle>How earnings are calculated</SectionTitle>
+          <p className="text-xs leading-5 text-slate-500">Example allocation of a verified ₦100,000 course payment.</p>
+          <div className="my-4 space-y-3 border-y border-slate-100 py-4 text-xs">
+            <div className="flex justify-between"><span>Student payment</span><strong>₦100,000</strong></div>
+            <div className="flex justify-between text-rose-600"><span>Allnova platform share (15%)</span><strong>−₦15,000</strong></div>
+            <div className="flex justify-between rounded-lg border border-violet-100 bg-violet-50 p-3"><span>Your earnings (85%)</span><strong className="text-primary">₦85,000</strong></div>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-primary" style={{ width: '85%' }} />
+          </div>
+          <p className="mt-2 text-[10px] text-slate-400">You · 85% <span className="float-right">Allnova · 15%</span></p>
+          <p className="mt-4 rounded-lg bg-slate-50 p-3 text-[10px] leading-4 text-slate-500">
+            Allnova covers collection fees. Test earnings cannot be withdrawn.
+          </p>
+        </Card>
+      </div>
+
+      <Card className="mt-5 overflow-hidden">
+        <div className="flex items-center justify-between p-4">
+          <SectionTitle>Recent transactions</SectionTitle>
+          <button type="button" onClick={() => window.print()} className="text-xs font-medium text-primary">
+            <Download size={13} className="mr-1 inline" />Print
+          </button>
+        </div>
+
+        {transactions.loading && <p role="status" className="p-4 text-xs text-slate-500">Loading transactions...</p>}
+
+        {transactions.error && (
+          <DemoNotice>
+            {transactions.error}
+            <button type="button" onClick={transactions.retry} className="ml-3 font-semibold">Retry</button>
+          </DemoNotice>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left text-xs">
+            <thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500">
+              <tr>
+                {['Date', 'Course', 'Student payment', 'Your share', 'Status'].map(heading => (
+                  <th key={heading} className="px-4 py-3 font-medium">{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {transactions.data?.results.map(record => (
+                <tr key={record.id}>
+                  <td className="px-4 py-3">{new Date(record.verified_at).toLocaleDateString('en-NG')}</td>
+                  <td className="px-4 py-3">{record.course_title}<p className="mt-1 capitalize text-slate-400">{record.stage}</p></td>
+                  <td className="px-4 py-3">{money(record.gross_minor)}</td>
+                  <td className="px-4 py-3 font-semibold">{money(record.earnings_minor)}</td>
+                  <td className="px-4 py-3"><StatusBadge>Verified test</StatusBadge></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {transactions.data?.results.length === 0 && (
+          <p className="p-8 text-center text-xs text-slate-500">No verified test transactions yet.</p>
+        )}
+
+        {transactions.data && (
+          <FinancialPagination
+            page={page}
+            previous={Boolean(transactions.data.previous)}
+            next={Boolean(transactions.data.next)}
+            onChange={setPage}
+          />
+        )}
+      </Card>
+
+      <DemoNotice>Test-mode financial reporting. No real payouts or bank transfers.</DemoNotice>
     </>
   )
 }
 
 export function TutorWithdrawalsPage() {
+  const { session } = useAuthSession()
+  return <ConnectedTutorWithdrawals key={session?.profile.id ?? 'anonymous'} />
+}
+
+function ConnectedTutorWithdrawals() {
   const [amount, setAmount] = useState('')
   const [notice, setNotice] = useState('')
-  const [method, setMethod] = useState('Bank transfer')
+  const [busy, setBusy] = useState(false)
+  const [page, setPage] = useState(1)
+  const [quote, setQuote] = useState<WithdrawalQuote | null>(null)
+  const active = useRef<AbortController | null>(null)
+
+  const summary = useFinancialData(
+    signal => tutorFinancesApi.withdrawalSummary(signal), 1,
+  )
+
+  const history = useFinancialData(
+    signal => tutorFinancesApi.withdrawals(page, signal), page,
+  )
+
+  useEffect(() => () => active.current?.abort(), [])
+
+  async function calculateQuote() {
+    if (active.current || !summary.data) return
+
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(amount)) {
+      setNotice('Enter a valid amount with up to two decimal places.')
+      return
+    }
+
+    const [whole, fraction = ''] = amount.split('.')
+    const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+
+    if (!Number.isSafeInteger(minor) || minor < summary.data.minimum_withdrawal_minor) {
+      setNotice('Enter at least the minimum withdrawal amount.')
+      return
+    }
+
+    const controller = new AbortController()
+    active.current = controller
+    setBusy(true)
+    setNotice('')
+    setQuote(null)
+
+    try {
+      const result = await tutorFinancesApi.quote(minor, controller.signal)
+      if (!controller.signal.aborted) {
+        setQuote(result)
+        setNotice('Quote only. No withdrawal request or transfer has been created.')
+      }
+    } catch (failure) {
+      if (!controller.signal.aborted) {
+        setNotice(failure instanceof Error ? failure.message : 'Unable to calculate quote.')
+      }
+    } finally {
+      active.current = null
+      if (!controller.signal.aborted) setBusy(false)
+    }
+  }
+
+  const available = summary.data
+    ? formatMinor(summary.data.withdrawable_minor)
+    : '—'
+
   return (
     <>
-      <PageHeader title="Withdrawals" description="Review payout activity and set up a withdrawal request." />
+      <PageHeader
+        title="Withdrawals"
+        description="Review payout activity and withdrawal estimates."
+      />
+
+      {summary.error && (
+        <DemoNotice>
+          {summary.error}
+          <button type="button" onClick={summary.retry} className="ml-3 font-semibold">Retry</button>
+        </DemoNotice>
+      )}
+
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(300px,0.75fr)]">
-        <Card className="p-5 sm:p-6"><SectionTitle>Request a withdrawal</SectionTitle><p className="text-xs text-slate-500">Available balance</p><p className="mt-1 text-3xl font-semibold">{formatNaira(420000)}</p><form className="mt-5 space-y-4" onSubmit={(event) => { event.preventDefault(); setNotice('Withdrawal request has not been submitted. Connect the payout service before processing funds.') }}><label className="block text-xs font-medium">Amount to withdraw<input type="number" min="1000" max="420000" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="Enter amount" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-primary" /></label><label className="block text-xs font-medium">Payout method<select value={method} onChange={(event) => setMethod(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"><option>Bank transfer</option><option>Mobile money</option></select></label><div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Estimated payout after review: <strong>{amount ? formatNaira(Number(amount)) : '—'}</strong></div><PrimaryButton type="submit">Request withdrawal <ArrowRight size={15} /></PrimaryButton></form>{notice && <DemoNotice>{notice}</DemoNotice>}</Card>
-        <div className="space-y-4"><Card className="bg-[#100519] p-5 text-white"><p className="text-xs text-white/60">Ready to withdraw?</p><p className="mt-1 text-3xl font-semibold">{formatNaira(420000)}</p><p className="mt-1 text-[10px] text-white/50">Available balance · 2% withdrawal fee applies in this preview</p><button type="button" onClick={() => document.querySelector<HTMLInputElement>('input[type=number]')?.focus()} className="mt-4 w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-[#100519]">Enter withdrawal amount</button></Card><Card className="p-5"><SectionTitle>Recent withdrawal requests</SectionTitle><div className="space-y-3 text-xs"><div className="flex items-center justify-between border-b border-slate-100 pb-3"><span>₦150,000 · Sep 10</span><StatusBadge>Approved</StatusBadge></div><div className="flex items-center justify-between"><span>₦75,000 · Aug 28</span><StatusBadge>Pending</StatusBadge></div></div></Card></div>
+        <Card className="p-5 sm:p-6">
+          <SectionTitle>Request a withdrawal</SectionTitle>
+          <p className="text-xs text-slate-500">Available balance</p>
+          <p className="mt-1 text-3xl font-semibold">{available}</p>
+
+          <form className="mt-5 space-y-4" onSubmit={event => {
+            event.preventDefault()
+            void calculateQuote()
+          }}>
+            <label className="block text-xs font-medium">
+              Amount to withdraw
+              <input
+                type="text"
+                inputMode="decimal"
+                required
+                disabled={busy || !summary.data}
+                value={amount}
+                onChange={event => {
+                  setAmount(event.target.value)
+                  setQuote(null)
+                  setNotice('')
+                }}
+                placeholder="Enter amount"
+                className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-primary"
+              />
+            </label>
+
+            <label className="block text-xs font-medium">
+              Payout method
+              <select disabled className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+                <option>Bank transfer — unavailable</option>
+              </select>
+            </label>
+
+            <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+              <p>Minimum: {summary.data ? formatMinor(summary.data.minimum_withdrawal_minor) : '—'}</p>
+              <p className="mt-2">Withdrawal fee: {summary.data ? `${summary.data.withdrawal_fee_bps / 100}%` : '—'}</p>
+              <p className="mt-2">Estimated payout: <strong>{quote ? formatMinor(quote.net_minor) : '—'}</strong></p>
+            </div>
+
+            <PrimaryButton type="submit" disabled={busy || !summary.data}>
+              {busy ? 'Calculating...' : 'Calculate withdrawal quote'}
+            </PrimaryButton>
+
+            <PrimaryButton disabled>Request withdrawal <ArrowRight size={15} /></PrimaryButton>
+          </form>
+
+          {notice && <DemoNotice>{notice}</DemoNotice>}
+        </Card>
+
+        <div className="space-y-4">
+          <Card className="bg-[#100519] p-5 text-white">
+            <p className="text-xs text-white/60">Ready to withdraw?</p>
+            <p className="mt-1 text-3xl font-semibold">{available}</p>
+            <p className="mt-1 text-[10px] text-white/50">Live withdrawals are disabled.</p>
+            <button type="button" disabled className="mt-4 w-full rounded-lg bg-white py-2.5 text-xs font-semibold text-[#100519] opacity-50">
+              Withdrawals unavailable
+            </button>
+          </Card>
+
+          <Card className="p-5">
+            <SectionTitle>Recent withdrawal requests</SectionTitle>
+
+            {history.loading && <p role="status" className="text-xs text-slate-500">Loading history...</p>}
+
+            {history.error && (
+              <DemoNotice>
+                {history.error}
+                <button type="button" onClick={history.retry} className="ml-3 font-semibold">Retry</button>
+              </DemoNotice>
+            )}
+
+            {history.data?.results.length === 0 && (
+              <p className="py-4 text-xs text-slate-500">No withdrawal records yet.</p>
+            )}
+
+            <div className="space-y-3 text-xs">
+              {history.data?.results.map(record => (
+                <div key={record.id} className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <span>{formatMinor(record.amount_minor)} · {new Date(record.created_at).toLocaleDateString('en-NG')}</span>
+                  <StatusBadge>{record.status}</StatusBadge>
+                </div>
+              ))}
+            </div>
+
+            {history.data && (
+              <FinancialPagination
+                page={page}
+                previous={Boolean(history.data.previous)}
+                next={Boolean(history.data.next)}
+                onChange={setPage}
+              />
+            )}
+          </Card>
+        </div>
       </div>
-      <DemoNotice>Bank details and payout processing are not connected in this frontend preview. Do not enter real payment details.</DemoNotice>
+
+      <DemoNotice>Quotes are for testing only. No bank details are collected and no funds can be transferred.</DemoNotice>
     </>
   )
 }
