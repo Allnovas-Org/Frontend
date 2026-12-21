@@ -102,6 +102,85 @@ function segment(value: string | number) {
 }
 
 export const adminLearningApi = {
+  financialStatistics(signal?: AbortSignal) {
+    return json(
+      "/finances/statistics/", "GET", undefined, signal
+    );
+  },
+
+  financialHistory(signal?: AbortSignal) {
+    return json(
+      "/finances/history/", "GET", undefined, signal
+    );
+  },
+
+  financialTransactions(
+    page = 1,
+    search = "",
+    stage = "",
+    signal?: AbortSignal,
+  ) {
+    const params = new URLSearchParams({
+      page: String(page),
+    });
+
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
+
+    if (stage) {
+      params.set("stage", stage);
+    }
+
+    return json(
+      `/finances/transactions/?${params}`,
+      "GET", undefined, signal
+    );
+  },
+
+  financialTransaction(
+    id: string,
+    signal?: AbortSignal,
+  ) {
+    return json(
+      `/finances/transactions/${segment(id)}/`,
+      "GET", undefined, signal
+    );
+  },
+
+  withdrawalSummary(signal?: AbortSignal) {
+    return json(
+      "/withdrawals/summary/", "GET", undefined, signal
+    );
+  },
+
+  withdrawalRecords(
+    page = 1,
+    signal?: AbortSignal,
+  ) {
+    return json(
+      `/withdrawals/?page=${segment(page)}`,
+      "GET", undefined, signal
+    );
+  },
+
+  withdrawalRecord(
+    id: string,
+    signal?: AbortSignal,
+  ) {
+    return json(
+      `/withdrawals/${segment(id)}/`,
+      "GET", undefined, signal
+    );
+  },
+
+  internshipFinancialStatus(signal?: AbortSignal) {
+    return json(
+      "/internship-finances/status/",
+      "GET", undefined, signal
+    );
+  },
+
   confirmPublicationMedia(
     courseId: string,
     lessonId: string,
