@@ -188,6 +188,7 @@ export interface CatalogueCourse {
 }
 
 export interface CatalogueCourseDetail extends CatalogueCourse {
+  allow_installments?: boolean;
   description: string
   objectives: string[]
   prerequisites: string[]

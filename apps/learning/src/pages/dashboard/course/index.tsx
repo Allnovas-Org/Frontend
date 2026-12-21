@@ -1,3 +1,4 @@
+import { StudentPaidCheckout } from "./StudentPaidCheckout";
 import StudentCourseAssessment from "./StudentCourseAssessment";
 import { useEffect, useState } from "react";
 import {
@@ -653,7 +654,7 @@ export function CoursePage() {
                 : "Your learning progress is saved automatically."
             : freeEnrollment
               ? "Enroll for free. No payment required."
-              : "Payment checkout is not available yet."}
+              : "Test payment checkout is available for validation."}
         </p>
         {enrollment.error && (
           <div role="alert" className="mt-3 text-xs text-gray-500">
@@ -706,7 +707,7 @@ export function CoursePage() {
                   ? "Your enrollment has been confirmed."
                   : freeEnrollment
                     ? "Confirm your free enrollment. No payment is required."
-                    : "Payment checkout is not available yet."}
+                    : "Test payment checkout is available for validation."}
               </p>
             </div>
             {enrollment.error && (
@@ -714,6 +715,13 @@ export function CoursePage() {
                 {enrollment.error}
               </p>
             )}
+            {!freeEnrollment && !enrollment.enrolled ? (
+              <StudentPaidCheckout
+                key={`${accountId}:${course.id}`}
+                courseId={course.id}
+                allowInstallments={course.allow_installments === true}
+              />
+            ) : (
             <button
               type="button"
               disabled={enrollment.enrolling || enrollment.loading || (freeEnrollment && !enrollment.record)}
@@ -734,6 +742,7 @@ export function CoursePage() {
                     ? "Confirm free enrollment"
                     : "Continue browsing"}
             </button>
+            )}
             <button type="button" disabled={enrollment.enrolling} onClick={() => setCheckoutOpen(false)} className="mt-3 w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50">
               Not now
             </button>
