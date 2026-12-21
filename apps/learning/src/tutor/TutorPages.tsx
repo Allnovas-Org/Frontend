@@ -1,3 +1,8 @@
+import {
+  tutorOnboardingApi as verificationApi,
+  type TutorApplicationRecord as VerificationRecord,
+} from '../shared/api/tutorOnboarding'
+
 import { tutorFinancesApi, type WithdrawalQuote } from '../shared/api/tutorFinances'
 import { formatMinor } from '../shared/api/studentPayments'
 import { useAuthSession } from '../shared/hooks/useAuthSession'
@@ -1935,6 +1940,98 @@ export function TutorProfilePage() {
   )
 }
 
+
+function TutorVerificationSettings() {
+  const [record, setRecord] = useState<VerificationRecord | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    setLoading(true)
+    setError('')
+    setRecord(null)
+
+    verificationApi.get(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setRecord(data)
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : 'Unable to load verification.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [retry])
+
+  const approved = record?.status === 'approved'
+    && record.identity_verified
+    && record.onboarding_completed
+    && (
+      record.verification_method === 'identity'
+      || (
+        record.verification_method === 'professional'
+        && record.professional_verified
+      )
+    )
+
+  return (
+    <div className="mt-5 rounded-xl border border-slate-100 p-4">
+      <h3 className="text-sm font-semibold">Tutor verification</h3>
+      <p className="mt-2 text-xs text-slate-500">
+        Verification and approval are required before publishing courses.
+      </p>
+
+      {loading && <p className="mt-3 text-xs">Loading verification status...</p>}
+
+      {error && (
+        <div className="mt-3">
+          <p role="alert" className="text-xs text-red-600">{error}</p>
+          <button type="button" className="mt-2 text-xs text-primary"
+            onClick={() => setRetry((value) => value + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && record && (
+        <>
+          <p className="mt-3 text-sm font-medium">
+            {approved ? 'Verified tutor'
+              : record.status === 'submitted' ? 'Awaiting admin review'
+              : record.status === 'corrections_required' ? 'Corrections required'
+              : record.status === 'rejected' ? 'Application rejected'
+              : record.status === 'approved' ? 'Verification incomplete'
+              : 'Verification not completed'}
+          </p>
+
+          {record.review_feedback && (
+            <p className="mt-2 text-xs text-slate-600">
+              {record.review_feedback}
+            </p>
+          )}
+
+          {(record.status === 'draft' ||
+            record.status === 'corrections_required') && (
+            <Link
+              to="/tutor/onboarding"
+              className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-xs font-medium text-white"
+            >
+              Complete tutor verification
+            </Link>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 export function TutorSettingsPage() {
   const [active, setActive] = useState('Account')
   const [notice, setNotice] = useState('')
@@ -1942,7 +2039,7 @@ export function TutorSettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Manage your account, notifications and tutor preferences." />
-      <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)]"><nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:block lg:space-y-1">{sections.map((section) => <button key={section} type="button" onClick={() => setActive(section)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs lg:w-full ${section === active ? 'bg-violet-50 font-medium text-primary' : 'text-slate-600 hover:bg-slate-50'}`}>{section}</button>)}</nav><Card className="p-5 sm:p-6"><h2 className="font-semibold">{active}</h2><p className="mt-1 text-xs text-slate-500">Update preferences for your Allnova tutor workspace.</p><div className="mt-5 space-y-4">{(active === 'Notifications' ? [['Email notifications', 'Course updates and announcements'], ['Student messages', 'When a student sends you a message'], ['New reviews', 'When a student leaves course feedback']] : active === 'Security' ? [['Two-factor authentication', 'Add an extra layer of account security'], ['Login alerts', 'Get notified about new sign-ins']] : active === 'Payouts' ? [['Payout information', 'Manage your payment destination'], ['Payout schedule', 'Review payout timing and fees']] : active === 'Preferences' ? [['Language', 'English'], ['Time zone', 'Africa/Lagos']] : [['Email address', 'amara@example.com'], ['Account status', 'Tutor account setup in progress']]).map(([label, description]) => <div key={label} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><span><strong className="block text-xs">{label}</strong><span className="mt-1 block text-[10px] text-slate-500">{description}</span></span>{active === 'Notifications' || active === 'Security' ? <input type="checkbox" defaultChecked className="h-4 w-4 accent-primary" /> : active === 'Preferences' ? <select aria-label={label} defaultValue={description} className="rounded border border-slate-200 bg-white px-2 py-1 text-xs">{(label === 'Language' ? ['English', 'French', 'Spanish'] : ['Africa/Lagos', 'Europe/London', 'America/New_York']).map((option) => <option key={option}>{option}</option>)}</select> : active === 'Payouts' ? <Link to="/tutor/withdrawals" className="text-xs font-medium text-primary">Manage</Link> : <span className="text-[10px] text-slate-400">Demo</span>}</div>)}</div><div className="mt-5 flex justify-end"><PrimaryButton onClick={() => setNotice('Settings are preview-only and have not been saved.')}>Save preferences</PrimaryButton></div>{notice && <DemoNotice>{notice}</DemoNotice>}</Card></div>
+      <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)]"><nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:block lg:space-y-1">{sections.map((section) => <button key={section} type="button" onClick={() => setActive(section)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs lg:w-full ${section === active ? 'bg-violet-50 font-medium text-primary' : 'text-slate-600 hover:bg-slate-50'}`}>{section}</button>)}</nav><Card className="p-5 sm:p-6"><h2 className="font-semibold">{active}</h2><p className="mt-1 text-xs text-slate-500">Update preferences for your Allnova tutor workspace.</p><div className="mt-5 space-y-4">{(active === 'Notifications' ? [['Email notifications', 'Course updates and announcements'], ['Student messages', 'When a student sends you a message'], ['New reviews', 'When a student leaves course feedback']] : active === 'Security' ? [['Two-factor authentication', 'Add an extra layer of account security'], ['Login alerts', 'Get notified about new sign-ins']] : active === 'Payouts' ? [['Payout information', 'Manage your payment destination'], ['Payout schedule', 'Review payout timing and fees']] : active === 'Preferences' ? [['Language', 'English'], ['Time zone', 'Africa/Lagos']] : []).map(([label, description]) => <div key={label} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><span><strong className="block text-xs">{label}</strong><span className="mt-1 block text-[10px] text-slate-500">{description}</span></span>{active === 'Notifications' || active === 'Security' ? <input type="checkbox" defaultChecked className="h-4 w-4 accent-primary" /> : active === 'Preferences' ? <select aria-label={label} defaultValue={description} className="rounded border border-slate-200 bg-white px-2 py-1 text-xs">{(label === 'Language' ? ['English', 'French', 'Spanish'] : ['Africa/Lagos', 'Europe/London', 'America/New_York']).map((option) => <option key={option}>{option}</option>)}</select> : active === 'Payouts' ? <Link to="/tutor/withdrawals" className="text-xs font-medium text-primary">Manage</Link> : <span className="text-[10px] text-slate-400">Demo</span>}</div>)}</div>{active === 'Account' && <TutorVerificationSettings />}<div className="mt-5 flex justify-end"><PrimaryButton onClick={() => setNotice('Settings are preview-only and have not been saved.')}>Save preferences</PrimaryButton></div>{notice && <DemoNotice>{notice}</DemoNotice>}</Card></div>
     </>
   )
 }
