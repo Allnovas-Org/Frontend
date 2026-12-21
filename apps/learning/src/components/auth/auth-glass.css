@@ -1,0 +1,395 @@
+.allnova-auth-glass {
+  --auth-accent: #6a0dad;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 12% 15%,
+      #7025ae 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 85%,
+      #50228c 0%, transparent 42%),
+    linear-gradient(135deg,
+      #0c071b, #24103d 55%, #100b22);
+}
+
+.allnova-auth-glass::before,
+.allnova-auth-glass::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: 120vw;
+  height: 45vw;
+  min-height: 320px;
+  border-radius: 50%;
+  transform: rotate(-28deg);
+  border: 1px solid rgba(216,180,254,.22);
+  box-shadow:
+    0 0 0 30px rgba(216,180,254,.025),
+    0 0 0 65px rgba(216,180,254,.025),
+    0 0 0 100px rgba(216,180,254,.02),
+    inset 0 0 80px rgba(168,85,247,.1);
+}
+
+.allnova-auth-glass::before {
+  top: -18%;
+  left: -40%;
+}
+
+.allnova-auth-glass::after {
+  bottom: -20%;
+  right: -40%;
+}
+
+.allnova-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: 36px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 28px;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.14),
+    rgba(255,255,255,.045)
+  ), rgba(19,9,38,.78);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.15);
+  animation: allnova-auth-enter .45s ease-out;
+}
+
+.allnova-auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.allnova-auth-brand img {
+  width: 138px;
+  height: auto;
+  max-height: 56px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.allnova-auth-brand span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #e9d5ff;
+}
+
+.allnova-auth-card h1,
+.allnova-auth-card h2 {
+  color: #fff;
+  letter-spacing: -.025em;
+}
+
+.allnova-auth-card p,
+.allnova-auth-card label {
+  color: #e2d8ed;
+}
+
+.allnova-auth-card input:not([type="checkbox"]):not([type="radio"]) {
+  color: #fff;
+  background: rgba(255,255,255,.075);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 12px;
+  min-height: 48px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.allnova-auth-card input::placeholder {
+  color: #bdb0cd;
+}
+
+.allnova-auth-card input:focus {
+  outline: none;
+  border-color: #d8b4fe;
+  box-shadow: 0 0 0 3px rgba(168,85,247,.18);
+}
+
+.allnova-auth-card input[type="checkbox"] {
+  accent-color: #a855f7;
+}
+
+.allnova-auth-card a,
+.allnova-auth-card button[type="button"] {
+  color: #e9d5ff;
+}
+
+.allnova-auth-card a:hover {
+  color: #fff;
+}
+
+.allnova-auth-card button[type="submit"] {
+  min-height: 48px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(110deg,
+    #6a0dad, #8735c5);
+  box-shadow: 0 8px 24px rgba(106,13,173,.3);
+  transition: transform .2s, filter .2s;
+}
+
+.allnova-auth-card button[type="submit"]:not(:disabled):hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.allnova-auth-card [role="alert"] {
+  color: #fecdd3;
+  background: rgba(190,18,60,.18);
+  border: 1px solid rgba(251,113,133,.25);
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+
+.allnova-auth-card :focus-visible {
+  outline: 2px solid #e9d5ff;
+  outline-offset: 3px;
+}
+
+.allnova-auth-card input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  -webkit-box-shadow: 0 0 0 1000px #35234b inset;
+  caret-color: white;
+}
+
+.allnova-auth-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 11px;
+  color: #c4b5d8;
+}
+
+@keyframes allnova-auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .allnova-auth-glass {
+    padding: 20px 14px;
+  }
+
+  .allnova-auth-card {
+    padding: 28px 22px;
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allnova-auth-card,
+  .allnova-auth-card * {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Learning authentication theme */
+
+.allnova-auth-glass {
+  background:
+    radial-gradient(ellipse at 8% 12%,
+      #8435c5 0%, transparent 48%),
+    radial-gradient(ellipse at 95% 88%,
+      #6532b0 0%, transparent 45%),
+    linear-gradient(135deg,
+      #10081f, #301348 55%, #170b2e);
+}
+
+.allnova-auth-card {
+  max-width: 480px;
+}
+
+.allnova-auth-brand img {
+  width: 150px;
+  max-height: 52px;
+}
+
+.allnova-auth-card [class*="text-slate-"],
+.allnova-auth-card [class*="text-gray-"] {
+  color: #e2d8ed;
+}
+
+.allnova-auth-card [class*="text-primary"] {
+  color: #e9d5ff;
+}
+
+.allnova-auth-card [class*="text-rose-"],
+.allnova-auth-card [class*="text-red-"] {
+  color: #fecdd3;
+}
+
+.allnova-auth-card [class*="text-emerald-"],
+.allnova-auth-card [class*="text-green-"] {
+  color: #bbf7d0;
+}
+
+.allnova-auth-card [class*="text-amber-"] {
+  color: #fde68a;
+}
+
+.allnova-auth-card [role="status"] {
+  color: #bbf7d0;
+  background: rgba(22,163,74,.12);
+  border: 1px solid rgba(134,239,172,.2);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.allnova-auth-card input[name="password"],
+.allnova-auth-card input[name="confirmPassword"] {
+  padding-right: 48px;
+}
+
+.allnova-auth-card select {
+  color: #fff;
+  background: #35234b;
+  border-color: rgba(255,255,255,.25);
+  border-radius: 12px;
+}
+
+.allnova-auth-card select option {
+  color: #fff;
+  background: #35234b;
+}
+
+.allnova-auth-card [class*="bg-white"],
+.allnova-auth-card [class*="bg-slate-50"],
+.allnova-auth-card [class*="bg-gray-50"] {
+  background-color: rgba(255,255,255,.07);
+}
+
+.allnova-auth-card [class*="border-slate-"],
+.allnova-auth-card [class*="border-gray-"] {
+  border-color: rgba(255,255,255,.22);
+}
+
+.allnova-auth-card button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.allnova-auth-card button[aria-pressed="true"],
+.allnova-auth-card button[aria-selected="true"] {
+  border-color: #d8b4fe;
+  background-color: rgba(168,85,247,.22);
+}
+
+.allnova-auth-card .allnova-auth-heading {
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.allnova-auth-card .allnova-auth-description {
+  color: #d8cbe8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.allnova-auth-card a[class*="bg-"],
+.allnova-auth-card button[type="button"][class*="bg-primary"],
+.allnova-auth-card button[type="button"][class*="bg-[#6B11B0]"] {
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .allnova-auth-card .allnova-auth-heading {
+    font-size: 25px;
+  }
+}
+
+
+/* Final authentication refinements */
+
+.allnova-auth-card {
+    min-width: 0;
+}
+
+.allnova-auth-card h1,
+.allnova-auth-card h2,
+.allnova-auth-card h3 {
+    color: white;
+}
+
+.allnova-auth-card .bg-violet-50,
+.allnova-auth-card .bg-violet-100,
+.allnova-auth-card .bg-slate-100 {
+    background-color: rgba(168,85,247,.16);
+}
+
+.allnova-auth-card button[aria-pressed="false"] {
+    background-color: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.24);
+}
+
+.allnova-auth-card button[aria-pressed="true"] {
+    background-color: rgba(168,85,247,.22);
+    border-color: #d8b4fe;
+}
+
+.allnova-auth-card button[aria-pressed]:hover {
+    background-color: rgba(168,85,247,.25);
+}
+
+.allnova-auth-card .text-transparent {
+    color: transparent;
+}
+
+.allnova-auth-card input:has(+ button),
+.allnova-auth-card input[type="password"] {
+    padding-right: 48px;
+}
+
+.allnova-auth-card button[type="button"].border-slate-200 {
+    color: white;
+    background: rgba(255,255,255,.07);
+}
+
+.allnova-auth-card button[type="button"].border-slate-200:hover {
+    background: rgba(255,255,255,.14);
+}
+
+.allnova-auth-card a:not([class*="bg-"]) {
+    color: #e9d5ff;
+}
+
+.allnova-auth-card [role="status"].text-amber-700 {
+    color: #fde68a;
+    background: rgba(217,119,6,.12);
+    border-color: rgba(251,191,36,.25);
+}
+
+@media (max-width: 480px) {
+    .allnova-auth-card .py-10 {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+}

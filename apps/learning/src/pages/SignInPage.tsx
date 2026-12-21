@@ -93,41 +93,33 @@ export function SignInPage() {
   return (
 		<AuthLayout>
 			<div className="text-center">
-				<h2 className="text-2xl font-bold text-slate-900">
-					Sign In to Allnova
+				<h2 className="allnova-auth-heading">
+					Welcome back
 				</h2>
-				<p className="mt-2 text-sm text-slate-400">
+				<p className="allnova-auth-description mt-2">
 					Continue your learning journey
 				</p>
 			</div>
 
-			<div className="mt-8 space-y-3">
-				<button
+
+<div className="mt-6 space-y-3">
+<button
 					className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 py-3 font-medium transition hover:bg-slate-50"
 					type="button"
 				>
 					<img src="/google.png" alt="Google logo" className="h-5 w-5" />
 					Continue with Google
 				</button>
-				<button
+<button
 					className="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-200 py-3 font-medium transition hover:bg-slate-50"
 					type="button"
 				>
 					<img src="/linkedin.png" alt="LinkedIn logo" className="h-5 w-5" />
 					Continue with LinkedIn
 				</button>
-			</div>
-
-			<div className="relative my-8 text-center text-sm">
-				<div className="absolute inset-0 flex items-center">
-					<span className="w-full border-t border-slate-100" />
-				</div>
-				<span className="relative bg-white px-4 text-slate-400">
-					or sign in with email
-				</span>
-			</div>
-
-			<form className="space-y-5" onSubmit={handleSubmit}>
+</div>
+<p className="mt-5 text-center text-sm">or sign in with email</p>
+<form className="mt-8 space-y-5" onSubmit={handleSubmit}>
         {successMessage && (
           <p role="status" className="text-sm text-emerald-700">
             {successMessage}
@@ -141,24 +133,24 @@ export function SignInPage() {
           </p>
         )}
 				<div className="space-y-2">
-					<label className="block text-sm font-medium text-slate-700">
+					<label htmlFor="learning-signin-email" className="block text-sm font-medium text-slate-700">
 						Email
 					</label>
 					<input
-						type="email" name="email" autoComplete="email"
+						id="learning-signin-email" type="email" name="email" autoComplete="email"
 						required
-						placeholder="Adeyemoaduke@gmail.com"
+						placeholder="Enter your email"
 						className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
 					/>
 				</div>
 
 				<div className="space-y-2">
-					<label className="block text-sm font-medium text-slate-700">
+					<label htmlFor="learning-signin-password" className="block text-sm font-medium text-slate-700">
 						Password
 					</label>
 					<div className="relative">
 						<input
-							type={showPassword ? "text" : "password"} name="password" autoComplete="current-password"
+							id="learning-signin-password" type={showPassword ? "text" : "password"} name="password" autoComplete="current-password"
 							required
 							placeholder="Enter your password"
 							className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
@@ -203,12 +195,12 @@ export function SignInPage() {
         disabled={submitting}
 					className="w-full rounded-xl bg-primary py-4 text-sm font-bold text-white transition-all hover:bg-primary active:scale-[0.98]"
 				>
-{submitting ? 'Signing in...' : 'Continue'}
+{submitting ? 'Signing in...' : 'Sign in'}
 </button>
 			</form>
 
 			<p className="mt-8 text-center text-sm text-slate-600">
-				Do not have an account?{" "}
+				New to Allnova?{" "}
 				<Link to="/signup" className="font-bold text-primary hover:underline">
 					Sign up
 				</Link>
