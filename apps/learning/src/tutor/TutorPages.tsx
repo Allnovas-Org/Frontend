@@ -269,9 +269,9 @@ function TutorDashboardContent() {
       )}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Eligible students" value={metric(stats?.total_students)} note="Currently enrolled" icon={Users} />
-        <StatCard label="Certificates issued" value="—" note="Not available yet" icon={GraduationCap} tone="blue" />
+        <StatCard label="Certificates issued" value={metric(stats?.certificates_issued ?? undefined)} note="Valid certificates" icon={GraduationCap} tone="blue" />
         <StatCard label="Pending reviews" value={metric(stats ? stats.pending_assessments + stats.pending_path_submissions : undefined)} note="Awaiting review" icon={Clock3} tone="amber" />
-        <StatCard label="Issued this month" value="—" note="Not available yet" icon={BookOpen} tone="green" />
+        <StatCard label="Issued this month" value={metric(stats?.certificates_issued_this_month ?? undefined)} note="Valid certificates this month" icon={BookOpen} tone="green" />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.9fr)]">
         <Card className="p-4 sm:p-5">
@@ -360,7 +360,7 @@ function TutorDashboardContent() {
           </div>
         </Card>
       </div>
-      <DemoNotice>Certificates, ratings, revenue and historical performance charts are not connected yet.</DemoNotice>
+      <DemoNotice>Ratings, revenue and historical performance charts are not connected yet.</DemoNotice>
     </>
   )
 }

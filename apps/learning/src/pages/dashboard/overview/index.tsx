@@ -1,3 +1,8 @@
+
+import { Award as AchievementAward } from "lucide-react";
+import { certificatesApi } from "../../../shared/api/certificates";
+import type { Badge as EarnedBadge } from "../../../shared/types/dashboard";
+import { StudentCertificates } from "../../../components/dashboard/certificates/StudentCertificates";
 import { Link } from "react-router-dom";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 import { useEffect, useState } from "react";
@@ -33,6 +38,57 @@ export function DashboardOverviewPage() {
 }
 
 function DashboardOverviewContent() {
+  const [earnedBadges, setEarnedBadges] =
+    useState<EarnedBadge[] | null>(null);
+
+  const [badgeError, setBadgeError] = useState(false);
+  const [badgeRevision, setBadgeRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setBadgeError(false);
+    setEarnedBadges(null);
+
+    certificatesApi.achievements(controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) {
+          setEarnedBadges(data.results.map(item => ({
+            id: item.id,
+            label: item.label,
+            icon: AchievementAward,
+            colorClass: "bg-violet-50 text-primary",
+          })));
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setBadgeError(true);
+        }
+      });
+
+    return () => controller.abort();
+  }, [badgeRevision]);
+
+  const achievementsSection = badgeError ? (
+    <div className="rounded-xl bg-white p-4 text-sm">
+      <p role="alert">Unable to load achievements.</p>
+      <button
+        type="button"
+        className="mt-2 font-semibold text-primary"
+        onClick={() => setBadgeRevision(value => value + 1)}
+      >
+        Try again
+      </button>
+    </div>
+  ) : earnedBadges === null ? (
+    <p role="status" className="text-sm text-gray-500">
+      Loading achievements...
+    </p>
+  ) : (
+    <BadgeMilestoneRow badges={earnedBadges} />
+  );
+
   const [stats, setStats] = useState<StudentDashboard | null>(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -106,6 +162,8 @@ function DashboardOverviewContent() {
         </div>
 
         <SkillAssessmentPrompt />
+        {achievementsSection}
+        <StudentCertificates />
       </div>
     );
   }
@@ -125,7 +183,8 @@ function DashboardOverviewContent() {
 
       <SkillAssessmentPrompt />
 
-      <BadgeMilestoneRow badges={[]} />
+      {achievementsSection}
+      <StudentCertificates />
       <CurrentProjectsSection projects={[]} />
       <RecommendedCoursesSection courses={[]} />
 

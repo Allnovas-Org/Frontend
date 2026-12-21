@@ -15,6 +15,14 @@ export const appRouter = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       {
+        path: 'verify/:verificationId',
+        lazy: async () => ({
+          Component: (
+            await import('./pages/CertificateVerificationPage')
+          ).CertificateVerificationPage,
+        }),
+      },
+      {
         index: true,
         lazy: async () => ({
           Component: (await import('./pages/HomePage.tsx')).HomePage,

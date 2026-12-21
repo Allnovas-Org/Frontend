@@ -9,6 +9,7 @@ export interface StudentDashboard {
   completed_lessons: number;
   progress_percentage: number;
   enrolled_paths: number;
+  certificates_issued?: number | null;
   weekly_activity: {
     date: string;
     day: string;
@@ -34,6 +35,10 @@ export interface TutorDashboard {
   pending_path_submissions: number;
   pending_assessments: number;
   completion_rate: number;
+  certificates_issued?: number | null;
+  certificates_issued_this_month?: number | null;
+  course_certificates_issued?: number | null;
+  path_certificates_issued?: number | null;
   recent_courses: {
     id: string;
     title: string;
