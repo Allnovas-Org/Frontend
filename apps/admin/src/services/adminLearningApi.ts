@@ -316,3 +316,66 @@ export const adminLearningApi = {
     );
   },
 };
+
+
+export const adminCertificateApi = {
+  list(
+    page: number,
+    search: string,
+    status: string,
+    kind: string,
+    signal?: AbortSignal,
+  ) {
+    const query = new URLSearchParams({
+      page: String(page), search, status, kind,
+    });
+
+    return json(
+      `/certificates/?${query}`,
+      "GET", undefined, signal
+    );
+  },
+
+  detail(id: string, signal?: AbortSignal) {
+    return json(
+      `/certificates/${segment(id)}/`,
+      "GET", undefined, signal
+    );
+  },
+
+  audit(id: string, page = 1, signal?: AbortSignal) {
+    return json(
+      `/certificates/${segment(id)}/audit/?page=${page}`,
+      "GET", undefined, signal
+    );
+  },
+
+  revoke(id: string, reason: string) {
+    return json(
+      `/certificates/${segment(id)}/revoke/`,
+      "POST", { reason }
+    );
+  },
+
+  async download(id: string, signal?: AbortSignal) {
+    const response = await request(
+      `/certificates/${segment(id)}/download/`,
+      "GET", undefined, signal
+    );
+
+    if (
+      response.headers.get("Content-Type")
+        ?.split(";")[0].trim() !== "application/pdf"
+    ) {
+      throw new Error("Invalid certificate response.");
+    }
+
+    const blob = await response.blob();
+
+    if (blob.size > 10 * 1024 * 1024) {
+      throw new Error("Certificate exceeds the permitted size.");
+    }
+
+    return blob;
+  },
+};

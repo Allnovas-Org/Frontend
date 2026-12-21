@@ -1,3 +1,4 @@
+import LearningCertificates from "./LearningCertificates";
 import LearningMediaReview from "./LearningMediaReview";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -38,7 +39,7 @@ const primary =
 const label = (value: string) =>
   value.replace(/_/g, " ");
 
-export default function LearningManagement() {
+function ExistingLearningManagement() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("tutors");
   const [status, setStatus] = useState("submitted");
@@ -631,6 +632,41 @@ export default function LearningManagement() {
             </div>
           )}
         </section>
+      )}
+    </div>
+  );
+}
+
+
+export default function LearningManagement() {
+  const [certificates, setCertificates] = useState(false);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap gap-3">
+        <button
+          className={!certificates ? primary : button}
+          onClick={() => setCertificates(false)}
+        >
+          Learning reviews
+        </button>
+        <button
+          className={certificates ? primary : button}
+          onClick={() => setCertificates(true)}
+        >
+          Certificates
+        </button>
+      </div>
+
+      {certificates ? (
+        <>
+          <h1 className="text-2xl font-semibold">
+            Learning Certificate Management
+          </h1>
+          <LearningCertificates />
+        </>
+      ) : (
+        <ExistingLearningManagement />
       )}
     </div>
   );
