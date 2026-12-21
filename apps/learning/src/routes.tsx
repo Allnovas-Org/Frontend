@@ -11,6 +11,25 @@ import { StudentAssessmentGuard } from './shared/components/StudentAssessmentGua
 
 export const appRouter = createBrowserRouter([
   {
+    path: '/payment/callback',
+    element: (
+      <LearningRouteGuard role="student">
+        <Outlet />
+      </LearningRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (
+            await import('./pages/PaymentCallbackPage')
+          ).PaymentCallbackPage,
+        }),
+      },
+    ],
+  },
+
+  {
     path: '/',
     element: <PublicLayout />,
     children: [

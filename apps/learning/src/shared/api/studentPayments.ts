@@ -91,6 +91,13 @@ export interface PaymentHistory {
 }
 
 export const studentPaymentsApi = {
+  verifyCallback(reference: string, signal?: AbortSignal) {
+    return write<VerificationResult>(
+      "student/payments/callback/",
+      "POST", { reference }, signal,
+    );
+  },
+
   list(page = 1, signal?: AbortSignal) {
     return read<PaymentHistory>(
       `student/payments/?page=${page}`, signal,
