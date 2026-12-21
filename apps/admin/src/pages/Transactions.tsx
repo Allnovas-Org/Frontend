@@ -227,7 +227,6 @@ function Transactions() {
     (history.data?.results ?? []).map((record: any) => ({
       month: record.month,
       inflow: record.gross_minor / 100,
-      outflow: 0,
     })),
     [history.data]
   );
@@ -313,6 +312,9 @@ function Transactions() {
     setStatusFilter("All statuses");
     setPeriodFilter("Any time");
     setSearch("");
+    setSubmittedSearch("");
+    setStage("");
+    setPage(1);
     setShowAll(true);
     document.getElementById("recent-transactions")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -332,7 +334,7 @@ function Transactions() {
           onClick={() => downloadStatement()}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#7600C9] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#6400AA] focus:outline-none focus:ring-2 focus:ring-violet-300 focus:ring-offset-2"
         >
-          <ArrowDownToLine size={17} /> Download Statement
+          <ArrowDownToLine size={17} /> Download Test Records
         </button>
       </header>
 
@@ -360,7 +362,7 @@ function Transactions() {
             </div>
             <div className="flex gap-4 text-[10px] text-gray-500">
               <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-violet-600" /> Inflow</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-indigo-300" /> Outflow</span>
+
             </div>
           </div>
           <div className="mt-4 h-[210px] w-full">
@@ -390,7 +392,7 @@ function Transactions() {
                   contentStyle={{ borderRadius: 10, borderColor: "#e5e7eb", fontSize: 12 }}
                 />
                 <Area type="monotone" dataKey="inflow" stroke="#7c3aed" strokeWidth={2} fill="url(#transactionInflowGradient)" />
-                <Area type="monotone" dataKey="outflow" stroke="#a5b4fc" strokeWidth={2} fill="url(#transactionOutflowGradient)" />
+
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -591,7 +593,7 @@ function Transactions() {
                   className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-xs text-gray-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                 >
                   <option>All statuses</option>
-                  {(["Completed", "Pending", "Processing", "Refunded", "Disputed", "On Hold"] as const).map((status) => <option key={status}>{status}</option>)}
+                  {(["Completed"] as const).map((status) => <option key={status} value={status}>Verified test</option>)}
                 </select>
                 <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
               </label>
@@ -748,7 +750,7 @@ function Transactions() {
             </div>
             <TransactionDrawerFooter
               transaction={selectedTransaction}
-              onConfirm={(action) => setConfirmAction({ transactionId: selectedTransaction.id, action })}
+              onConfirm={() => {}}
               onDownload={() => downloadStatement([selectedTransaction])}
               onClose={closeDetails}
             />

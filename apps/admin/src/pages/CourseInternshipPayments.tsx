@@ -46,6 +46,13 @@ export default function CourseInternshipPayments() {
     selectedId ?? ""
   );
 
+  const [withdrawalPage, setWithdrawalPage] = useState(1);
+
+  const withdrawalRecords = useFinancialData<any>(
+    signal => adminLearningApi.withdrawalRecords(withdrawalPage, signal),
+    String(withdrawalPage)
+  );
+
   const selectedPayment = details.data;
   const totals = statistics.data;
 
@@ -317,6 +324,81 @@ export default function CourseInternshipPayments() {
           )}
         </div>
       ))}
+
+      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="font-semibold text-gray-900">Withdrawal Records</h2>
+
+        <p className="mt-2 text-xs text-gray-500">
+          Read-only test records. Bank transfers remain disabled.
+        </p>
+
+        {withdrawalRecords.loading && (
+          <p role="status" className="mt-4 text-sm text-gray-500">Loading withdrawal records...</p>
+        )}
+
+        {withdrawalRecords.error && (
+          <p role="alert" className="mt-4 text-sm text-red-600">
+            {withdrawalRecords.error}
+            <button type="button" onClick={withdrawalRecords.retry}
+              className="ml-3 text-purple-700">Retry</button>
+          </p>
+        )}
+
+        {withdrawalRecords.data && (
+          <>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[750px] text-left text-sm">
+                <thead className="bg-purple-50">
+                  <tr>
+                    {["Tutor ID", "Amount", "Fee", "Net amount", "Status", "Created"].map(label => (
+                      <th key={label} className="p-3 font-medium">{label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {withdrawalRecords.data.results.map((record: any) => (
+                    <tr key={record.id} className="border-t border-gray-200">
+                      <td className="p-3 break-all">{record.tutor_id}</td>
+                      <td className="p-3">{financialMoney(record.amount_minor)}</td>
+                      <td className="p-3">{financialMoney(record.fee_minor)}</td>
+                      <td className="p-3">{financialMoney(record.net_minor)}</td>
+                      <td className="p-3">
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-700">
+                          {record.status}
+                        </span>
+                      </td>
+                      <td className="p-3">{record.created_at}</td>
+                    </tr>
+                  ))}
+                  {withdrawalRecords.data.results.length === 0 && (
+                    <tr><td colSpan={6} className="p-8 text-center text-gray-500">
+                      No withdrawal records.
+                    </td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between text-sm">
+              <button type="button"
+                disabled={!withdrawalRecords.data.previous}
+                onClick={() => setWithdrawalPage(value => value - 1)}
+                className="rounded-lg border px-3 py-2 disabled:opacity-40">
+                Previous
+              </button>
+
+              <span>Page {withdrawalPage}</span>
+
+              <button type="button"
+                disabled={!withdrawalRecords.data.next}
+                onClick={() => setWithdrawalPage(value => value + 1)}
+                className="rounded-lg border px-3 py-2 disabled:opacity-40">
+                Next
+              </button>
+            </div>
+          </>
+        )}
+      </section>
 
       {selectedId && (
         <div className="fixed inset-0 z-50">
