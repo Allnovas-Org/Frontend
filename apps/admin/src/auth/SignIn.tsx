@@ -1,3 +1,5 @@
+import "./auth-glass.css";
+import allnovaLogo from "../assets/AllNova black 2 (1).png";
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -37,14 +39,18 @@ export default function SignIn() {
   }
 
   return (
-    <main className="min-h-screen bg-white flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[480px] rounded-xl border border-gray-300 bg-white px-5 py-8 sm:px-8">
+    <main className="allnova-auth-glass">
+      <div className="allnova-auth-card">
+        <div className="allnova-auth-brand">
+          <img src={allnovaLogo} alt="Allnova" />
+          <span>Admin Portal</span>
+        </div>
         <div className="text-center mb-7">
           <h1 className="text-2xl font-semibold text-gray-950">
             Welcome Back
           </h1>
           <p className="mt-2 text-gray-500">
-            Please let's sign you in
+            Sign in to your workspace
           </p>
         </div>
 
@@ -57,16 +63,8 @@ export default function SignIn() {
           <span className="font-bold text-lg">G</span>
           Continue with Google
         </button>
-
-        <div className="flex items-center gap-3 my-6">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-xs text-gray-400">
-            or sign in with email or username
-          </span>
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <form onSubmit={handleSubmit} noValidate>
+<p className="my-5 text-center text-xs">or sign in with email or username</p>
+<form onSubmit={handleSubmit} noValidate>
           <label htmlFor="admin-identifier" className="block text-sm text-gray-600 mb-2">
             Email or username
           </label>
@@ -140,6 +138,10 @@ export default function SignIn() {
             {isLoading ? "Signing in..." : "Log in"}
           </button>
         </form>
+
+        <div className="allnova-auth-footer">
+          Authorised administrators only
+        </div>
 
       </div>
     </main>
