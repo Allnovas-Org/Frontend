@@ -1,4 +1,4 @@
-import logo from "../../../../assets/allnova-logo-black.png";
+
 import { useSignupStore } from "../../../../store/useSignupStore";
 import {
     clearSignupSession,
@@ -20,10 +20,17 @@ interface SignInStepOneProps {
 }
 
 const SignInStepOne: React.FC<SignInStepOneProps> = ({ onNext, onBack }) => {
+
+
   const [socialAuthError, setSocialAuthError] = useState("");
+
+  const handleLinkedInSignIn = () => {
+    setSocialAuthError("LinkedIn sign-in is not available yet.");
+  };
 
   const handleEmailSignIn = () => {
     setSocialAuthError("");
+
     onNext();
   };
 
@@ -32,14 +39,12 @@ const SignInStepOne: React.FC<SignInStepOneProps> = ({ onNext, onBack }) => {
 
 
 
-  const handleLinkedInSignIn = () => {
-    setSocialAuthError("LinkedIn sign-in is not available yet.");
-  };
+
 
   return (
     <div className="nova-auth-method">
       <div className="nova-auth-method-top">
-        <img src={logo} alt="Allnova" />
+
         <button
           type="button"
           onClick={onBack}
@@ -51,15 +56,14 @@ const SignInStepOne: React.FC<SignInStepOneProps> = ({ onNext, onBack }) => {
         </button>
       </div>
 
-      <div className="nova-account-eyebrow">
-        <span />
-        GOOD TO SEE YOU AGAIN
-      </div>
+
 
       <h1>Welcome back</h1>
       <p className="nova-auth-method-description">
         Sign in to your Allnova account.
       </p>
+
+
 
       {socialAuthError && (
         <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -149,6 +153,8 @@ const SignInStepOne: React.FC<SignInStepOneProps> = ({ onNext, onBack }) => {
             </svg>
             <span>Continue with LinkedIn</span>
           </button>
+
+
         </div>
       </div>
 

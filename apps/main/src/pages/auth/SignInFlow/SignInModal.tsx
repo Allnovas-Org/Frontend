@@ -1,8 +1,10 @@
 import "../auth-modern.css";
+import "../auth-glass.css";
+import allnovaLogo from "../../../assets/allnova-logo-black.png";
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import LeftSide from "./LeftSide";
-import RightSide from "../SignupFlow/RightSide";
+
 
 interface SignInModalProps {
   isOpen: boolean;
@@ -61,8 +63,8 @@ const SignInModal: React.FC<SignInModalProps> = ({
   };
 
   return (
-    <div className="nova-auth-overlay">
-      <div className="nova-auth-modal">
+    <div className="nova-auth-overlay nova-glass-signin">
+      <div className="nova-auth-modal" role="dialog" aria-modal="true" aria-label="Allnova sign in">
         {/* Close Button */}
         <button
           onClick={handleClose}
@@ -74,6 +76,10 @@ const SignInModal: React.FC<SignInModalProps> = ({
         <div className="nova-auth-layout">
           {/* Left Side - Steps */}
           <div className="nova-auth-form-panel">
+            <div className="nova-glass-brand">
+              <img src={allnovaLogo} alt="Allnova" />
+              <span>Freelance</span>
+            </div>
             <LeftSide
               currentStep={currentStep}
               showForgotPassword={showForgotPassword}
@@ -86,8 +92,8 @@ const SignInModal: React.FC<SignInModalProps> = ({
             />
           </div>
 
-          {/* Right Side - Testimonials */}
-          <RightSide />
+
+
         </div>
       </div>
     </div>

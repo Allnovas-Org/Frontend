@@ -1,9 +1,11 @@
 import "../auth-modern.css";
+import "../auth-glass.css";
+import allnovaLogo from "../../../assets/allnova-logo-black.png";
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import LeftSide from "./LeftSide";
-import RightSide from "./RightSide";
+
 import SuccessPopup from "./SuccessPopup";
 import { useSignupStore } from "../../../store/useSignupStore";
 import { clearSignupSession, getGoogleProfile } from "../../../utils/signupSession";
@@ -80,8 +82,8 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 
 	return (
 		<>
-			<div className="nova-auth-overlay">
-				<div className="nova-auth-modal">
+			<div className="nova-auth-overlay nova-glass-signin nova-glass-signup">
+				<div className="nova-auth-modal" role="dialog" aria-modal="true" aria-label="Create an Allnova account">
 					<button
 						onClick={handleClose}
 						type="button" aria-label="Close authentication" className="nova-auth-close"
@@ -91,6 +93,10 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 
 					<div className="nova-auth-layout">
 						<div className="nova-auth-form-panel">
+        <div className="nova-glass-brand">
+            <img src={allnovaLogo} alt="Allnova" />
+            <span>Freelance</span>
+        </div>
 							<LeftSide
 								currentStep={currentStep}
 								userType={userType}
@@ -101,7 +107,7 @@ const SignupModal: React.FC<SignupModalProps> = ({ isOpen, onClose }) => {
 								onCodeSent={setResendAfterSeconds}
 							/>
 						</div>
-						<RightSide />
+
 					</div>
 				</div>
 			</div>

@@ -104,15 +104,16 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 			</button>
 
 			{/* Header */}
-			<div className="mb-8">
+			<div className="nova-glass-heading">
 				<h1 className="text-3xl font-bold text-gray-900 mb-2">
-					Welcome! How would you like to join?
+					Welcome back
 				</h1>
+                                <p>Sign in to your Allnova account.</p>
 			</div>
 
 			{/* Error Message */}
 			{error && (
-				<div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+				<div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
 					{error}
 				</div>
 			)}
@@ -122,11 +123,11 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 				<div className="flex-1 space-y-6">
 					{/* Email Field */}
 					<div>
-						<label className="block text-sm font-medium text-gray-700 mb-2">
+						<label htmlFor="freelance-signin-email" className="block text-sm font-medium text-gray-700 mb-2">
 							Email
 						</label>
 						<input
-							type="email"
+							id="freelance-signin-email" name="email" autoComplete="email" type="email"
 							value={formData.email}
 							onChange={(e) =>
 								setFormData({ ...formData, email: e.target.value })
@@ -140,12 +141,12 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 
 					{/* Password Field */}
 					<div>
-						<label className="block text-sm font-medium text-gray-700 mb-2">
+						<label htmlFor="freelance-signin-password" className="block text-sm font-medium text-gray-700 mb-2">
 							Password
 						</label>
 						<div className="relative">
 							<input
-								type={showPassword ? "text" : "password"}
+								id="freelance-signin-password" name="password" autoComplete="current-password" type={showPassword ? "text" : "password"}
 								value={formData.password}
 								onChange={(e) =>
 									setFormData({ ...formData, password: e.target.value })
@@ -158,6 +159,7 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 							<button
 								type="button"
 								onClick={togglePasswordVisibility}
+                                                                aria-label={showPassword ? "Hide password" : "Show password"}
 								className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
 							>
 								{showPassword ? (

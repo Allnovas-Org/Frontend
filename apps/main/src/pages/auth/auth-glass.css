@@ -1,0 +1,528 @@
+/* Scoped to the Freelance sign-in and recovery modal. */
+
+.nova-auth-overlay.nova-glass-signin {
+    isolation: isolate;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
+    padding: 28px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 10% 12%,
+            #8435c5 0%, transparent 46%),
+        radial-gradient(ellipse at 90% 85%,
+            #6330a5 0%, transparent 42%),
+        radial-gradient(ellipse at 85% 8%,
+            rgba(240,86,88,.22), transparent 35%),
+        linear-gradient(135deg,
+            #10081f, #301348 55%, #170b2e);
+}
+
+.nova-glass-signin::before,
+.nova-glass-signin::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: -1;
+    width: 120vw;
+    height: 45vw;
+    min-height: 320px;
+    border-radius: 50%;
+    transform: rotate(-28deg);
+    border: 1px solid rgba(216,180,254,.22);
+    box-shadow:
+        0 0 0 30px rgba(216,180,254,.025),
+        0 0 0 65px rgba(216,180,254,.025),
+        0 0 0 100px rgba(216,180,254,.02),
+        inset 0 0 80px rgba(168,85,247,.1);
+}
+
+.nova-glass-signin::before {
+    top: -18%;
+    left: -40%;
+}
+
+.nova-glass-signin::after {
+    bottom: -20%;
+    right: -40%;
+}
+
+.nova-glass-signin .nova-auth-modal {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: auto;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 28px;
+    background:
+        linear-gradient(145deg,
+            rgba(255,255,255,.14),
+            rgba(255,255,255,.045)),
+        rgba(19,9,38,.78);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    box-shadow:
+        0 30px 90px rgba(0,0,0,.38),
+        inset 0 1px 0 rgba(255,255,255,.15);
+    color: white;
+    overflow: visible;
+}
+
+.nova-glass-signin .nova-auth-layout {
+    display: block;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+}
+
+.nova-glass-signin .nova-auth-form-panel {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 38px 34px;
+    overflow: visible;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+.nova-glass-signin .nova-auth-close {
+    top: 14px;
+    right: 14px;
+    color: #e9d5ff;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 50%;
+    z-index: 5;
+}
+
+.nova-glass-signin .nova-auth-close:hover {
+    background: rgba(255,255,255,.18);
+    color: white;
+}
+
+.nova-glass-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 30px;
+}
+
+.nova-glass-brand img {
+    width: 150px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.nova-glass-brand span {
+    color: #e9d5ff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.nova-glass-signin .nova-auth-method {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.nova-glass-signin .nova-auth-method-top {
+    margin-bottom: 22px;
+}
+
+.nova-glass-signin .nova-auth-method h1,
+.nova-glass-signin h1,
+.nova-glass-signin h2,
+.nova-glass-signin h3 {
+    color: #fff;
+    letter-spacing: -.035em;
+}
+
+.nova-glass-signin .nova-auth-method h1 {
+    font-size: 30px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.nova-glass-signin .nova-auth-method-description {
+    color: #d8cbe8;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 28px;
+}
+
+.nova-glass-signin .nova-auth-method-options {
+    gap: 14px;
+}
+
+.nova-glass-signin .nova-auth-back,
+.nova-glass-signin p,
+.nova-glass-signin label,
+.nova-glass-signin [class*="text-gray-"],
+.nova-glass-signin [class*="text-slate-"] {
+    color: #e2d8ed;
+}
+
+.nova-glass-signin a,
+.nova-glass-signin button[class*="text-[#6A0DAD]"] {
+    color: #e9d5ff;
+}
+
+.nova-glass-signin .nova-auth-email-button,
+.nova-glass-signin button[type="submit"] {
+    min-height: 50px;
+    color: white;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.2);
+    background: linear-gradient(110deg,
+        #6a0dad, #8735c5);
+    box-shadow: 0 8px 24px rgba(106,13,173,.3);
+    font-weight: 600;
+}
+
+.nova-glass-signin .nova-auth-email-button:hover,
+.nova-glass-signin button[type="submit"]:not(:disabled):hover {
+    filter: brightness(1.15);
+}
+
+.nova-glass-signin .nova-auth-email-arrow {
+    display: block;
+    color: #e9d5ff;
+}
+
+.nova-glass-signin .nova-auth-divider span {
+    color: #d8cbe8;
+}
+
+.nova-glass-signin .nova-auth-divider .bg-gray-300 {
+    background: rgba(255,255,255,.18);
+}
+
+.nova-glass-signin input:not([type="checkbox"]):not([type="radio"]),
+.nova-glass-signin select {
+    min-height: 48px;
+    color: white;
+    background: rgba(255,255,255,.075);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.nova-glass-signin input::placeholder {
+    color: #bdb0cd;
+}
+
+.nova-glass-signin input:focus,
+.nova-glass-signin select:focus {
+    outline: none;
+    border-color: #d8b4fe;
+    box-shadow: 0 0 0 3px rgba(168,85,247,.18);
+}
+
+.nova-glass-signin input:-webkit-autofill {
+    -webkit-text-fill-color: white;
+    -webkit-box-shadow: 0 0 0 1000px #35234b inset;
+    caret-color: white;
+}
+
+.nova-glass-signin [role="alert"],
+.nova-glass-signin .bg-red-50 {
+    color: #fecdd3;
+    background: rgba(190,18,60,.18);
+    border-color: rgba(251,113,133,.35);
+    border-radius: 10px;
+}
+
+.nova-glass-signin button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.nova-glass-signin :focus-visible {
+    outline: 2px solid #e9d5ff;
+    outline-offset: 3px;
+}
+
+.nova-glass-signin .nova-auth-security {
+    display: flex;
+    justify-content: center;
+    color: #d8cbe8;
+    margin-top: 26px;
+}
+
+.nova-glass-signin .nova-glass-heading {
+    text-align: center;
+    margin-bottom: 26px;
+}
+
+.nova-glass-heading h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nova-glass-heading p {
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+    .nova-auth-overlay.nova-glass-signin {
+        padding: 18px 14px;
+    }
+
+    .nova-glass-signin .nova-auth-modal {
+        border-radius: 22px;
+    }
+
+    .nova-glass-signin .nova-auth-form-panel {
+        padding: 32px 22px;
+    }
+
+    .nova-glass-signin .nova-auth-method h1,
+    .nova-glass-heading h1 {
+        font-size: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-glass-signin,
+    .nova-glass-signin * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Registration glass theme */
+
+.nova-glass-signup .nova-auth-modal {
+    max-width: 540px;
+}
+
+.nova-glass-signup .nova-account-selection,
+.nova-glass-signup .nova-personal-info {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.nova-glass-signup .nova-account-logo,
+.nova-glass-signup .nova-auth-method-top img {
+    display: none;
+}
+
+.nova-glass-signup .nova-account-description,
+.nova-glass-signup .nova-account-option-text p,
+.nova-glass-signup .nova-account-bottom,
+.nova-glass-signup .nova-personal-info > p {
+    color: #d8cbe8;
+}
+
+.nova-glass-signup .nova-account-option {
+    color: white;
+    background: rgba(255,255,255,.065);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.nova-glass-signup .nova-account-option:hover {
+    background: rgba(255,255,255,.12);
+    border-color: #c084fc;
+}
+
+.nova-glass-signup .nova-account-option.is-selected {
+    background: rgba(168,85,247,.2);
+    border-color: #d8b4fe;
+    box-shadow: 0 0 0 2px rgba(168,85,247,.15);
+}
+
+.nova-glass-signup .nova-account-option-text h3 {
+    color: white;
+}
+
+.nova-glass-signup .nova-account-icon {
+    background: rgba(168,85,247,.18);
+    color: #e9d5ff;
+}
+
+.nova-glass-signup .nova-account-option.is-selected .nova-account-icon {
+    background: #6a0dad;
+    color: white;
+}
+
+.nova-glass-signup .nova-account-check {
+    border-color: rgba(255,255,255,.35);
+}
+
+.nova-glass-signup .is-selected .nova-account-check {
+    background: #8735c5;
+    color: white;
+    border-color: #d8b4fe;
+}
+
+.nova-glass-signup .nova-account-continue {
+    min-height: 50px;
+    color: white;
+    background: linear-gradient(110deg, #6a0dad, #8735c5);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+}
+
+.nova-glass-signup .nova-account-continue:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.nova-glass-signup .nova-personal-fields label {
+    color: #e2d8ed;
+}
+
+.nova-glass-signup .nova-personal-fields input,
+.nova-glass-signup .nova-personal-fields select {
+    color: white;
+    background: rgba(255,255,255,.075);
+    border-color: rgba(255,255,255,.25);
+}
+
+.nova-glass-signin select option {
+    color: white;
+    background: #35234b;
+}
+
+.nova-glass-signup .nova-birth-date select:invalid {
+    color: #c4b5d8;
+}
+
+.nova-glass-signup .nova-auth-form-panel:has(.nova-personal-info) {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+}
+
+.nova-glass-signin input[type="checkbox"],
+.nova-glass-signin input[type="radio"] {
+    accent-color: #a855f7;
+}
+
+.nova-glass-signin .nova-auth-social-button {
+    color: white;
+    background: rgba(255,255,255,.08);
+    border-color: rgba(255,255,255,.25);
+}
+
+.nova-glass-signin .nova-auth-social-button:hover {
+    color: white;
+    background: rgba(255,255,255,.14);
+}
+
+.nova-glass-signin [role="status"] {
+    color: #bbf7d0;
+}
+
+.nova-glass-signin .text-red-600,
+.nova-glass-signin .text-red-500,
+.nova-glass-signin .text-red-700 {
+    color: #fecdd3;
+}
+
+.nova-glass-signin .text-green-600,
+.nova-glass-signin .text-green-700 {
+    color: #bbf7d0;
+}
+
+@media (max-width: 480px) {
+    .nova-glass-signup .nova-auth-form-panel {
+        padding: 32px 20px;
+    }
+
+    .nova-glass-signup .nova-account-selection h1,
+    .nova-glass-signup .nova-personal-info > h1 {
+        font-size: 25px;
+        line-height: 1.25;
+    }
+}
+
+/* Final authentication refinements */
+
+.nova-glass-signin .nova-auth-form-panel,
+.nova-glass-signin form {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nova-glass-signin h1,
+.nova-glass-signin h2 {
+    color: white;
+}
+
+.nova-glass-signin button[class*="text-purple-"],
+.nova-glass-signin a[class*="text-purple-"] {
+    color: #e9d5ff;
+}
+
+.nova-glass-signin button.bg-white {
+    color: white;
+    background: rgba(255,255,255,.1);
+    border-color: rgba(255,255,255,.25);
+}
+
+.nova-glass-signin button.bg-white:hover {
+    background: rgba(255,255,255,.17);
+}
+
+.nova-glass-signin input.pr-12 {
+    padding-right: 48px;
+}
+
+.nova-glass-signin input[class*="text-center"] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nova-glass-signin [role="alert"] {
+    color: #fecdd3;
+    background: rgba(190,18,60,.18);
+}
+
+@media (max-width: 480px) {
+    .nova-glass-signin form div:has(> input[maxlength="1"]) {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .nova-glass-signin input[maxlength="1"] {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        height: 52px;
+        padding: 4px;
+        font-size: 20px;
+    }
+
+    .nova-glass-signin h1 {
+        font-size: 25px;
+        line-height: 1.3;
+    }
+}
