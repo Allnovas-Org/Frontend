@@ -1,3 +1,5 @@
+import { adminLearningApi } from "../services/adminLearningApi";
+import { useFinancialData, financialMoney } from "../services/useFinancialData";
 import { useState } from "react";
 import {
   ResponsiveContainer,
@@ -12,205 +14,71 @@ import {
   Pie,
   Cell,
 } from "recharts";
-const paymentCards = [
-  { title: "Total Internship Payments", amount: "₦12.4M" },
-  { title: "Pending Payouts", amount: "₦12.4M" },
-  { title: "Paid This Month", amount: "₦12.4M" },
-  { title: "Total Internship Payments", amount: "₦12.4M" },
- ]; 
-const revenueBreakdownData = [
-  { name: "Freelancing", value: 58, color: "#6855F5" },
-  { name: "Internship", value: 27, color: "#047857" },
-  { name: "Courses", value: 15, color: "#52525B" },
-];
-
-
-const monthlyPaymentData = [
-  { month: "JAN", revenue: 45, payouts: 20, transactions: 30 },
-  { month: "FEB", revenue: 68, payouts: 25, transactions: 22 },
-  { month: "MAR", revenue: 62, payouts: 38, transactions: 45 },
-  { month: "APR", revenue: 85, payouts: 75, transactions: 15 },
-  { month: "MAY", revenue: 50, payouts: 90, transactions: 40 },
-  { month: "JUN", revenue: 100, payouts: 42, transactions: 65 },
-];
-
-
-const recentTransactions = [
-  {
-    user: "Wade Warren",
-    role: "UI/UX Designer",
-    paymentId: "#ALN-9284",
-    company: "TechNova Ltd",
-    position: "Backend Dev",
-    amount: "₦450,000",
-    status: "Pending",
-    email: "wade@example.com",
-    learningPath: "Software Development",
-    hrContact: "Sarah Johnson",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦450,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "TEST-ALN-2026-001",
-    date: "October 15, 2026",
-    method: "Bank Transfer",
-  },
-  {
-    user: "Emma Thompson",
-    role: "Product Manager",
-    paymentId: "#RHT-1230",
-    company: "GlobalTech Solutions",
-    position: "Frontend Dev",
-    amount: "₦600,000",
-    status: "Failed",
-    email: "emma@example.com",
-    learningPath: "Product Management",
-    hrContact: "Daniel Brooks",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦600,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Bank Transfer",
-  },
-  {
-    user: "Liam Johnson",
-    role: "Graphic Designer",
-    paymentId: "#NRT-4567",
-    company: "Creative Minds",
-    position: "Design Lead",
-    amount: "₦350,000",
-    status: "Paid",
-    email: "liam@example.com",
-    learningPath: "Graphic Design",
-    hrContact: "Jessica Adams",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦350,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "TEST-ALN-2026-003",
-    date: "October 16, 2026",
-    method: "Bank Transfer",
-  },
-  {
-    user: "Olivia Brown",
-    role: "Content Strategist",
-    paymentId: "#PQT-7890",
-    company: "ContentWorks",
-    position: "Content Creation",
-    amount: "₦400,000",
-    status: "Processing",
-    email: "olivia@example.com",
-    learningPath: "Content Marketing",
-    hrContact: "Michael Roberts",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦400,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Bank Transfer",
-  },
-  {
-    user: "Ethan Martin",
-    role: "SEO Specialist",
-    paymentId: "#BRT-1122",
-    company: "WebGrow Inc.",
-    position: "SEO Optimization",
-    amount: "₦480,000",
-    status: "Pending",
-    email: "ethan@example.com",
-    learningPath: "Digital Marketing",
-    hrContact: "Amanda Wilson",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦480,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Not available",
-  },
-  {
-    user: "Sophia Lee",
-    role: "Data Analyst",
-    paymentId: "#DQT-3344",
-    company: "DataWise",
-    position: "Data Insights",
-    amount: "₦520,000",
-    status: "Failed",
-    email: "sophia@example.com",
-    learningPath: "Data Analytics",
-    hrContact: "Robert Miller",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦520,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Bank Transfer",
-  },
-  {
-    user: "Michael Chen",
-    role: "Software Engineer",
-    paymentId: "#DQT-3345",
-    company: "Tech Solutions",
-    position: "Application Developer",
-    amount: "₦750,000",
-    status: "Pending",
-    email: "michael@example.com",
-    learningPath: "Software Engineering",
-    hrContact: "Emily Davis",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦750,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Not available",
-  },
-  {
-    user: "Aisha Patel",
-    role: "Product Manager",
-    paymentId: "#DQT-3346",
-    company: "Innovate Corp",
-    position: "Product Launch",
-    amount: "₦620,000",
-    status: "Overdue",
-    email: "aisha@example.com",
-    learningPath: "Product Management",
-    hrContact: "James Carter",
-    schedule: "Monthly",
-    period: "October 2026",
-    baseStipend: "₦620,000",
-    bonus: "₦0",
-    tax: "₦0",
-    platformFee: "₦0",
-    bankReference: "Not available",
-    date: "Not available",
-    method: "Not available",
-  },
-];
-
-
 export default function CourseInternshipPayments() {
-    const [selectedPayment, setSelectedPayment] = useState<
-  (typeof recentTransactions)[number] | null
->(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  const statistics = useFinancialData<any>(
+    signal => adminLearningApi.financialStatistics(signal)
+  );
+
+  const history = useFinancialData<any>(
+    signal => adminLearningApi.financialHistory(signal)
+  );
+
+  const transactions = useFinancialData<any>(
+    signal => adminLearningApi.financialTransactions(page, "", "", signal),
+    String(page)
+  );
+
+  const internship = useFinancialData<any>(
+    signal => adminLearningApi.internshipFinancialStatus(signal)
+  );
+
+  const withdrawals = useFinancialData<any>(
+    signal => adminLearningApi.withdrawalSummary(signal)
+  );
+
+  const details = useFinancialData<any>(
+    signal => selectedId
+      ? adminLearningApi.financialTransaction(selectedId, signal)
+      : Promise.resolve(null),
+    selectedId ?? ""
+  );
+
+  const [withdrawalPage, setWithdrawalPage] = useState(1);
+
+  const withdrawalRecords = useFinancialData<any>(
+    signal => adminLearningApi.withdrawalRecords(withdrawalPage, signal),
+    String(withdrawalPage)
+  );
+
+  const selectedPayment = details.data;
+  const totals = statistics.data;
+
+  const paymentCards = [
+    { title: "Total Course Payments", amount: financialMoney(totals?.gross_minor) },
+    { title: "Tutor Earnings", amount: financialMoney(totals?.tutor_earnings_minor) },
+    { title: "Allnova Commission", amount: financialMoney(totals?.commission_minor) },
+    { title: "Net Platform Revenue", amount: financialMoney(totals?.platform_net_minor) },
+  ];
+
+  const gross = totals?.gross_minor ?? 0;
+
+  const revenueBreakdownData = gross > 0 ? [
+    { name: "Tutor earnings", value: totals.tutor_earnings_minor / gross * 100, color: "#6855F5" },
+    { name: "Allnova commission", value: totals.commission_minor / gross * 100, color: "#047857" },
+  ] : [];
+
+  const monthlyPaymentData = (history.data?.results ?? []).map((record: any) => ({
+    month: record.month,
+    revenue: record.gross_minor / 100,
+    earnings: record.tutor_earnings_minor / 100,
+    commission: record.commission_minor / 100,
+  }));
+
+  const recentTransactions = transactions.data?.results ?? [];
+
   return (
     <div className="p-6">
       <h1 className="text-2xl font-semibold text-gray-900">
@@ -218,7 +86,7 @@ export default function CourseInternshipPayments() {
       </h1>
 
       <p className="mt-2 text-sm text-gray-600">
-        Platform-wide financial summary for June 2026
+        Verified course test payments · NGN · Read-only reporting
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -234,7 +102,7 @@ export default function CourseInternshipPayments() {
             </h2>
 
             <span className="mt-4 inline-block rounded-full bg-purple-50 px-2 py-1 text-xs text-purple-700">
-              Jun 2026
+              Test mode
             </span>
           </div>
         ))}
@@ -243,7 +111,7 @@ export default function CourseInternshipPayments() {
 {/* Monthly Revenue vs Payouts Chart */}
 <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-5 lg:col-span-2">
   <h2 className="mb-6 text-sm font-semibold text-gray-900">
-    Monthly revenue vs payouts
+    Monthly course payments and earnings
   </h2>
 
   <div className="h-72 w-full">
@@ -256,7 +124,7 @@ export default function CourseInternshipPayments() {
           tick={{ fontSize: 11, fill: "#6B7280" }}
         />
         <YAxis hide />
-        <Tooltip />
+        <Tooltip formatter={(value: any) => financialMoney(Math.round(Number(value) * 100))} />
         <Bar
           dataKey="revenue"
           fill="#EDE9FE"
@@ -265,14 +133,14 @@ export default function CourseInternshipPayments() {
         />
         <Line
           type="monotone"
-          dataKey="payouts"
+          dataKey="earnings"
           stroke="#6855F5"
           strokeWidth={3}
           dot={false}
         />
         <Line
           type="monotone"
-          dataKey="transactions"
+          dataKey="commission"
           stroke="#047857"
           strokeWidth={2}
           strokeDasharray="4 4"
@@ -286,7 +154,7 @@ export default function CourseInternshipPayments() {
 {/* Revenue Breakdown Chart */}
 <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-5">
   <h2 className="mb-4 text-sm font-semibold text-gray-900">
-    Revenue breakdown
+    Course payment allocation
   </h2>
 
   <div className="relative h-48 w-full">
@@ -310,7 +178,7 @@ export default function CourseInternshipPayments() {
     </ResponsiveContainer>
 
     <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-      <span className="text-sm font-bold text-gray-900">100%</span>
+      <span className="text-sm font-bold text-gray-900">{gross > 0 ? "100%" : "—"}</span>
       <span className="text-xs text-gray-500">Total</span>
     </div>
   </div>
@@ -325,7 +193,7 @@ export default function CourseInternshipPayments() {
           />
           {item.name}
         </span>
-        <span className="font-semibold text-gray-900">{item.value}%</span>
+        <span className="font-semibold text-gray-900">{item.value.toFixed(1)}%</span>
       </div>
     ))}
   </div>
@@ -337,19 +205,19 @@ export default function CourseInternshipPayments() {
     <h2 className="text-sm font-semibold uppercase text-gray-900">
       Recent Transactions
     </h2>
-    <button type="button" className="text-sm font-medium text-purple-700">
-      View all
-    </button>
+    <span className="text-xs text-gray-500">
+      {transactions.data?.count ?? "—"} records
+    </span>
   </div>
   <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-white">
   <table className="w-full min-w-[850px] text-left text-sm">
     <thead className="bg-purple-50 text-gray-900">
       <tr>
         {[
-          "USER",
+          "Student ID",
           "Payment ID",
-          "Company",
-          "Position",
+          "Course",
+          "Payment stage",
           "Amount",
           "Status",
           "Action",
@@ -361,285 +229,254 @@ export default function CourseInternshipPayments() {
       </tr>
     </thead>
     <tbody>
-  {recentTransactions.map((transaction, index) => (
-    <tr key={index} className="border-t border-gray-200">
+  {recentTransactions.map((transaction: any) => (
+    <tr key={transaction.id} className="border-t border-gray-200">
       <td className="px-4 py-4">
-        <p className="font-medium text-gray-900">{transaction.user}</p>
-        <p className="text-xs text-gray-500">{transaction.role}</p>
+        <p className="font-medium text-gray-900 break-all">{transaction.student_id}</p>
+        <p className="text-xs text-gray-500">Student</p>
       </td>
-
-      <td className="px-4 py-4">{transaction.paymentId}</td>
-      <td className="px-4 py-4">{transaction.company}</td>
-      <td className="px-4 py-4">{transaction.position}</td>
-      <td className="px-4 py-4 font-medium">{transaction.amount}</td>
-
+      <td className="px-4 py-4 break-all">{transaction.id}</td>
+      <td className="px-4 py-4">{transaction.course_title}</td>
+      <td className="px-4 py-4 capitalize">{transaction.stage}</td>
+      <td className="px-4 py-4 font-medium">{financialMoney(transaction.gross_minor)}</td>
       <td className="px-4 py-4">
-        <span
-  className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-    transaction.status === "Paid"
-      ? "bg-green-100 text-green-700"
-      : transaction.status === "Pending"
-      ? "bg-yellow-100 text-yellow-700"
-      : transaction.status === "Failed"
-      ? "bg-red-100 text-red-700"
-      : transaction.status === "Processing"
-      ? "bg-purple-100 text-purple-700"
-      : transaction.status === "Overdue"
-      ? "bg-red-100 text-red-700"
-      : "bg-gray-100 text-gray-700"
-  }`}
->
-  ● {transaction.status}
-</span>
+        <span className="rounded-full bg-green-100 px-3 py-1 text-xs text-green-700">
+          Verified test
+        </span>
       </td>
-
       <td className="px-4 py-4">
-        <button
-  type="button"
-  onClick={() => setSelectedPayment(transaction)}
-  className="font-medium text-purple-700"
->
+        <button type="button" onClick={() => setSelectedId(transaction.id)} className="font-medium text-purple-700">
           View
         </button>
       </td>
     </tr>
   ))}
+
+  {transactions.loading && (
+    <tr><td colSpan={7} className="p-8 text-center text-gray-500">Loading transactions...</td></tr>
+  )}
+
+  {transactions.error && (
+    <tr><td colSpan={7} className="p-8 text-center text-red-600">{transactions.error}</td></tr>
+  )}
+
+  {!transactions.loading && !transactions.error && recentTransactions.length === 0 && (
+    <tr><td colSpan={7} className="p-8 text-center text-gray-500">No verified test payments yet.</td></tr>
+  )}
 </tbody>
   </table>
 </div>
 </div>
-   {selectedPayment && (
-  <div className="fixed inset-0 z-50">
-    {/* Dark background */}
-    <div
-      className="absolute inset-0 bg-black/40"
-      onClick={() => setSelectedPayment(null)}
-    />
-
-    {/* Payment details panel */}
-    <div className="absolute right-0 top-0 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl">
-      <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">
-  Payment Details
-</h2>
-          <p className="text-sm text-gray-500">
-            {selectedPayment.company}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setSelectedPayment(null)}
-          className="text-2xl text-gray-500 hover:text-gray-900"
-        >
-          ×
+      <div className="mt-4 flex items-center justify-between text-sm text-gray-500">
+        <button type="button" disabled={!transactions.data?.previous}
+          onClick={() => setPage(value => value - 1)}
+          className="rounded-lg border px-4 py-2 disabled:opacity-40">
+          Previous
+        </button>
+        <span>Page {page}</span>
+        <button type="button" disabled={!transactions.data?.next}
+          onClick={() => setPage(value => value + 1)}
+          className="rounded-lg border px-4 py-2 disabled:opacity-40">
+          Next
         </button>
       </div>
 
-      <div className="mt-6 flex items-start justify-between rounded-xl bg-gray-50 p-5">
-        <div>
-        <p className="text-xs uppercase text-gray-500">
-          Payment Amount
-        </p>
-        <h3 className="mt-2 text-3xl font-bold text-gray-900">
-          {selectedPayment.amount}
-        </h3>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="font-semibold text-gray-900">Internship payments</h2>
+          <p className="mt-3 text-sm text-gray-500">
+            {internship.loading ? "Loading availability..." :
+              internship.error ? internship.error :
+              "Internship payment processing is unavailable."}
+          </p>
+          <p className="mt-3 text-sm text-gray-500">Total payments: —</p>
+          <p className="mt-2 text-sm text-gray-500">Pending payouts: —</p>
         </div>
-        
-          <p
-  className={`mt-0 inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-    selectedPayment.status === "Paid"
-      ? "bg-green-100 text-green-700"
-      : selectedPayment.status === "Pending"
-      ? "bg-yellow-100 text-yellow-700"
-      : selectedPayment.status === "Failed" ||
-        selectedPayment.status === "Overdue"
-      ? "bg-red-100 text-red-700"
-      : "bg-purple-100 text-purple-700"
-  }`}
->
-  ● {selectedPayment.status}
-</p>
-       
+
+        <div className="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 className="font-semibold text-gray-900">Tutor withdrawals</h2>
+          {withdrawals.loading && <p className="mt-3 text-sm text-gray-500">Loading withdrawal status...</p>}
+          {withdrawals.error && <p role="alert" className="mt-3 text-sm text-red-600">{withdrawals.error}</p>}
+          <p className="mt-3 text-sm text-gray-500">
+            Blocked test records: {withdrawals.data?.blocked_count ?? "—"}
+          </p>
+          <p className="mt-2 text-sm text-gray-500">
+            Transferable: {financialMoney(withdrawals.data?.transferable_minor)}
+          </p>
+          <p className="mt-2 text-sm text-gray-500">Live withdrawals disabled.</p>
+        </div>
       </div>
-{/* Intern Information */}
-<div className="mt-6">
-  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-    Intern Information
-  </h3>
 
-  <div className="grid grid-cols-2 gap-2">
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Name</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        {selectedPayment.user}
-      </p>
-    </div>
+      {[
+        ["Statistics", statistics],
+        ["Monthly history", history],
+        ["Transactions", transactions],
+        ["Internship status", internship],
+        ["Withdrawal status", withdrawals],
+      ].map(([label, result]: any) => (
+        <div key={label}>
+          {result.loading && <p role="status" className="mt-2 text-xs text-gray-500">Loading {label.toLowerCase()}...</p>}
+          {result.error && (
+            <p role="alert" className="mt-2 text-sm text-red-600">
+              {label}: {result.error}
+              <button type="button" onClick={result.retry} className="ml-3 text-purple-700">Retry</button>
+            </p>
+          )}
+        </div>
+      ))}
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Email</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        {"email" in selectedPayment ? selectedPayment.email : "Not available"}
-      </p>
-    </div>
+      <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+        <h2 className="font-semibold text-gray-900">Withdrawal Records</h2>
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Learning Path</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-      {"learningPath" in selectedPayment ? selectedPayment.learningPath : "Not available"}
-      </p>
-    </div>
+        <p className="mt-2 text-xs text-gray-500">
+          Read-only test records. Bank transfers remain disabled.
+        </p>
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Role</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        {selectedPayment.role}
-      </p>
-    </div>
-  </div>
-</div>
-{/* Company Information */}
-<div className="mt-6">
-  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-    Company Information
-  </h3>
+        {withdrawalRecords.loading && (
+          <p role="status" className="mt-4 text-sm text-gray-500">Loading withdrawal records...</p>
+        )}
 
-  <div className="grid grid-cols-2 gap-2">
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Company</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        {selectedPayment.company}
-      </p>
-    </div>
+        {withdrawalRecords.error && (
+          <p role="alert" className="mt-4 text-sm text-red-600">
+            {withdrawalRecords.error}
+            <button type="button" onClick={withdrawalRecords.retry}
+              className="ml-3 text-purple-700">Retry</button>
+          </p>
+        )}
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">HR Contact</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-      {"hrContact" in selectedPayment ? String(selectedPayment.hrContact) : "Not available"}
-      </p>
-    </div>
+        {withdrawalRecords.data && (
+          <>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[750px] text-left text-sm">
+                <thead className="bg-purple-50">
+                  <tr>
+                    {["Tutor ID", "Amount", "Fee", "Net amount", "Status", "Created"].map(label => (
+                      <th key={label} className="p-3 font-medium">{label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {withdrawalRecords.data.results.map((record: any) => (
+                    <tr key={record.id} className="border-t border-gray-200">
+                      <td className="p-3 break-all">{record.tutor_id}</td>
+                      <td className="p-3">{financialMoney(record.amount_minor)}</td>
+                      <td className="p-3">{financialMoney(record.fee_minor)}</td>
+                      <td className="p-3">{financialMoney(record.net_minor)}</td>
+                      <td className="p-3">
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs text-amber-700">
+                          {record.status}
+                        </span>
+                      </td>
+                      <td className="p-3">{record.created_at}</td>
+                    </tr>
+                  ))}
+                  {withdrawalRecords.data.results.length === 0 && (
+                    <tr><td colSpan={6} className="p-8 text-center text-gray-500">
+                      No withdrawal records.
+                    </td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Schedule</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-      {"schedule" in selectedPayment ? String(selectedPayment.schedule) : "Not available"}
-      </p>
-    </div>
+            <div className="mt-4 flex items-center justify-between text-sm">
+              <button type="button"
+                disabled={!withdrawalRecords.data.previous}
+                onClick={() => setWithdrawalPage(value => value - 1)}
+                className="rounded-lg border px-3 py-2 disabled:opacity-40">
+                Previous
+              </button>
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-      <p className="text-xs text-gray-500">Period</p>
-      <p className="mt-1 text-sm font-medium text-gray-900">
-        {"period" in selectedPayment ? String(selectedPayment.period) : "Not available"}
-      </p>
-    </div>
-  </div>
-</div>
-{/* Payment Breakdown */}
-<div className="mt-6">
-  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-    Payment Breakdown
-  </h3>
+              <span>Page {withdrawalPage}</span>
 
-  <div className="overflow-hidden rounded-lg bg-gray-50">
-    <div className="flex justify-between border-b border-gray-200 p-3 text-sm">
-      <span className="text-gray-500">Base Stipend</span>
-      <span className="font-medium">{"baseStipend" in selectedPayment ? String(selectedPayment.baseStipend) : "Not available"}</span>
-    </div>
+              <button type="button"
+                disabled={!withdrawalRecords.data.next}
+                onClick={() => setWithdrawalPage(value => value + 1)}
+                className="rounded-lg border px-3 py-2 disabled:opacity-40">
+                Next
+              </button>
+            </div>
+          </>
+        )}
+      </section>
 
-    <div className="flex justify-between border-b border-gray-200 p-3 text-sm">
-      <span className="text-gray-500">Bonus</span>
-      <span className="font-medium">{"bonus" in selectedPayment ? String(selectedPayment.bonus) : "Not available"}</span>
-    </div>
+      {selectedId && (
+        <div className="fixed inset-0 z-50">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setSelectedId(null)} />
 
-    <div className="flex justify-between border-b border-gray-200 p-3 text-sm">
-      <span className="text-gray-500">Tax</span>
-      <span className="font-medium">
-  {"tax" in selectedPayment ? String(selectedPayment.tax) : "Not available"}
-</span>
-    </div>
+          <div role="dialog" aria-modal="true" aria-label="Payment details"
+            className="absolute right-0 top-0 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-xl">
 
-    <div className="flex justify-between border-b border-gray-200 p-3 text-sm">
-      <span className="text-gray-500">Platform Fee</span>
-      <span className="font-medium">{"platformFee" in selectedPayment ? String(selectedPayment.platformFee) : "Not available"}</span>
-    </div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Payment Details</h2>
+              <button type="button" onClick={() => setSelectedId(null)} aria-label="Close payment details" className="text-2xl">×</button>
+            </div>
 
-    <div className="flex justify-between p-3 text-sm font-semibold text-purple-700">
-      <span>Net Payment</span>
-      <span>{selectedPayment.amount}</span>
-    </div>
-  </div>
-</div>
-{/* Payment Proof */}
-<div className="mt-6">
-  <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-    Payment Proof
-  </h3>
+            {details.loading && <p className="mt-5 text-sm text-gray-500">Loading details...</p>}
 
-  <div className="grid grid-cols-3 gap-2">
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
-      <p className="text-xs text-gray-500">Bank Reference</p>
-      <p className="mt-1 text-xs font-semibold text-gray-900">
-        {"bankReference" in selectedPayment ? String(selectedPayment.bankReference) : "Not available"}
-      </p>
-    </div>
+            {details.error && (
+              <p role="alert" className="mt-5 text-sm text-red-600">
+                {details.error}
+                <button type="button" onClick={details.retry} className="ml-3 text-purple-700">Retry</button>
+              </p>
+            )}
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
-      <p className="text-xs text-gray-500">Date</p>
-      <p className="mt-1 text-xs font-semibold text-gray-900">
-      {"date" in selectedPayment ? String(selectedPayment.date) : "Not available"}
-      </p>
-    </div>
+            {selectedPayment && (
+              <>
+                <div className="mt-6 rounded-xl bg-gray-50 p-5">
+                  <p className="text-xs uppercase text-gray-500">Verified test payment</p>
+                  <h3 className="mt-2 text-3xl font-bold">{financialMoney(selectedPayment.gross_minor)}</h3>
+                  <p className="mt-2 text-sm text-gray-600">{selectedPayment.course_title}</p>
+                </div>
 
-    <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
-      <p className="text-xs text-gray-500">Method</p>
-      <p className="mt-1 text-xs font-semibold text-gray-900">
-      {"method" in selectedPayment ? String(selectedPayment.method) : "Not available"}
-      </p>
-    </div>
-  </div>
-</div>
-<div className="mt-8 flex gap-3">
-<button
-  type="button"
-  
-onClick={() => {
-  const status = selectedPayment.status;
+                <h3 className="mt-6 text-xs font-semibold uppercase text-gray-500">Payment Breakdown</h3>
 
-  if (status === "Pending") {
-    if (window.confirm("Are you sure you want to approve this payment?")) {
-      alert("Demo only: No payment has been approved. Backend integration is pending.");
-    }
-  } else if (status === "Processing") {
-    alert("Demo only: Invoice download will be available after backend integration.");
-  } else if (status === "Paid") {
-    alert("Demo only: The payment invoice is not available yet.");
-  } else if (status === "Failed") {
-    alert("This payment failed. No invoice is available for download.");
-  } else if (status === "Overdue") {
-    alert("This payment is overdue. No invoice is available for download.");
-  }
-}}
+                <div className="mt-3 overflow-hidden rounded-lg bg-gray-50">
+                  {[
+                    ["Gross payment", selectedPayment.gross_minor],
+                    ["Tutor earnings", selectedPayment.tutor_earnings_minor],
+                    ["Allnova commission", selectedPayment.commission_minor],
+                    ["Collection fee", selectedPayment.collection_fee_minor],
+                    ["Net platform revenue", selectedPayment.platform_net_minor],
+                  ].map(([label, amount]) => (
+                    <div key={String(label)} className="flex justify-between border-b border-gray-200 p-3 text-sm">
+                      <span className="text-gray-500">{label}</span>
+                      <strong>{financialMoney(amount)}</strong>
+                    </div>
+                  ))}
+                </div>
 
-  className="flex-1 rounded-lg bg-purple-700 py-3 font-medium text-white hover:bg-purple-800"
->
-  {selectedPayment.status === "Pending"
-    ? "Approve Payment"
-    : selectedPayment.status === "Processing"
-    ? "Download Invoice"
-    : "Invoice"}
-</button>
-      <button
-        type="button"
-        onClick={() => setSelectedPayment(null)}
-        className="flex-1 rounded-lg border border-gray-300 py-3 text-gray-700"
-      >
-        Close
-      </button>
-    </div>
-  </div>
-  </div>
-)}
+                <h3 className="mt-6 text-xs font-semibold uppercase text-gray-500">Transaction information</h3>
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {[
+                    ["Transaction ID", selectedPayment.id],
+                    ["Order ID", selectedPayment.order_id],
+                    ["Student ID", selectedPayment.student_id],
+                    ["Tutor ID", selectedPayment.tutor_id],
+                    ["Stage", selectedPayment.stage],
+                    ["Verified at", selectedPayment.verified_at],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+                      <p className="text-xs text-gray-500">{label}</p>
+                      <p className="mt-1 break-all text-xs font-medium">{value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-6 rounded-lg bg-purple-50 p-3 text-xs text-purple-700">
+                  Test record only. No real money, refunds or transfers.
+                </p>
+              </>
+            )}
+
+            <button type="button" onClick={() => setSelectedId(null)}
+              className="mt-6 w-full rounded-lg border border-gray-300 py-3 text-gray-700">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

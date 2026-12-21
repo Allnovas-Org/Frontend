@@ -1,3 +1,5 @@
+import { adminLearningApi } from "../services/adminLearningApi";
+import { useFinancialData, financialMoney } from "../services/useFinancialData";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -59,249 +61,6 @@ type ConfirmAction = {
   action: "Process Now" | "Release Hold & Approve" | "Resolve Dispute";
 } | null;
 
-const transactions: Transaction[] = [
-  {
-    id: "TXN-2026-0012",
-    party: "Michael Chen",
-    email: "michael.chen@example.org",
-    role: "Tutor",
-    type: "Tutor Payout",
-    category: "Other",
-    date: "2026-11-14T15:30:00",
-    direction: "Outflow",
-    amount: 2400000,
-    fee: 0,
-    status: "On Hold",
-    method: "Bank Transfer",
-    channel: "Zenith Bank",
-    reference: "—",
-    relatedRecord: "TP-2026-0103",
-    description: "Monthly payout — foundational mathematics course.",
-    initials: "MC",
-    avatar: "bg-sky-700",
-  },
-  {
-    id: "TXN-2026-0011",
-    party: "Jane Smith",
-    email: "jane.smith@example.org",
-    role: "Tutor",
-    type: "Tutor Payout",
-    category: "Other",
-    date: "2026-11-12T13:22:00",
-    direction: "Outflow",
-    amount: 1800000,
-    fee: 0,
-    status: "Pending",
-    method: "Bank Transfer",
-    channel: "First Bank",
-    reference: "—",
-    relatedRecord: "TP-2026-0102",
-    description: "Monthly payout — learning platform.",
-    initials: "JS",
-    avatar: "bg-amber-700",
-  },
-  {
-    id: "TXN-2026-0010",
-    party: "Eniola Adeyemo",
-    email: "eniola.a@example.org",
-    role: "Student",
-    type: "Course Payment",
-    category: "Course Payment",
-    date: "2026-11-11T09:14:00",
-    direction: "Inflow",
-    amount: 150000,
-    fee: 3000,
-    status: "Completed",
-    method: "Card",
-    channel: "GTBank",
-    reference: "GTB-20261111-001",
-    relatedRecord: "CRS-2026-1001",
-    description: "Full payment — UI/UX Design Fundamentals.",
-    initials: "EA",
-    avatar: "bg-violet-700",
-  },
-  {
-    id: "TXN-2026-0009",
-    party: "Amina Danladi",
-    email: "amina.danladi@example.org",
-    role: "Freelancer",
-    type: "Freelancer Payment",
-    category: "Other",
-    date: "2026-11-10T11:05:00",
-    direction: "Outflow",
-    amount: 850000,
-    fee: 0,
-    status: "Processing",
-    method: "Bank Transfer",
-    channel: "Access Bank",
-    reference: "—",
-    relatedRecord: "FP-2026-0102",
-    description: "Project milestone 2 payout — LoanPadi backend project.",
-    initials: "AD",
-    avatar: "bg-blue-700",
-  },
-  {
-    id: "TXN-2026-0008",
-    party: "Sarah Johnson",
-    email: "sarah.johnson@example.org",
-    role: "Student",
-    type: "Refund",
-    category: "Course Payment",
-    date: "2026-11-08T16:55:00",
-    direction: "Outflow",
-    amount: 90000,
-    fee: 0,
-    status: "Refunded",
-    method: "Card",
-    channel: "GTBank",
-    reference: "GTB-20261108-004",
-    relatedRecord: "CRS-2026-1003",
-    description: "Refund status recorded — Product Design Mastery.",
-    initials: "SJ",
-    avatar: "bg-rose-700",
-  },
-  {
-    id: "TXN-2026-0007",
-    party: "Ibrahim Musa",
-    email: "ibrahim.musa@example.org",
-    role: "Freelancer",
-    type: "Freelancer Payment",
-    category: "Other",
-    date: "2026-11-06T11:20:00",
-    direction: "Outflow",
-    amount: 400000,
-    fee: 0,
-    status: "Disputed",
-    method: "Bank Transfer",
-    channel: "GTBank",
-    reference: "—",
-    relatedRecord: "FP-2026-0202",
-    description: "Final payment — Bolt Nigeria brand video.",
-    initials: "IM",
-    avatar: "bg-rose-800",
-  },
-  {
-    id: "TXN-2026-0006",
-    party: "Kemi Bello",
-    email: "kemi.bello@example.org",
-    role: "Student",
-    type: "Internship Payment",
-    category: "Internship Payment",
-    date: "2026-11-04T10:36:00",
-    direction: "Inflow",
-    amount: 220000,
-    fee: 4400,
-    status: "Completed",
-    method: "Card",
-    channel: "Paystack",
-    reference: "PS-20261104-006",
-    relatedRecord: "INT-2026-0201",
-    description: "Internship programme tuition — product design.",
-    initials: "KB",
-    avatar: "bg-emerald-700",
-  },
-  {
-    id: "TXN-2026-0005",
-    party: "Uche Okoro",
-    email: "uche.okoro@example.org",
-    role: "Client",
-    type: "Client Payment",
-    category: "Other",
-    date: "2026-10-28T14:18:00",
-    direction: "Inflow",
-    amount: 350000,
-    fee: 3500,
-    status: "Completed",
-    method: "Bank Transfer",
-    channel: "GTBank",
-    reference: "GTB-20261028-005",
-    relatedRecord: "PRJ-2026-0320",
-    description: "Project funding — commerce platform redesign.",
-    initials: "UO",
-    avatar: "bg-cyan-700",
-  },
-  {
-    id: "TXN-2026-0004",
-    party: "Dara James",
-    email: "dara.james@example.org",
-    role: "Freelancer",
-    type: "Withdrawal",
-    category: "Other",
-    date: "2026-10-22T12:05:00",
-    direction: "Outflow",
-    amount: 125000,
-    fee: 1250,
-    status: "Completed",
-    method: "Bank Transfer",
-    channel: "UBA",
-    reference: "UBA-20261022-009",
-    relatedRecord: "FP-2026-0095",
-    description: "Available balance withdrawal.",
-    initials: "DJ",
-    avatar: "bg-orange-700",
-  },
-  {
-    id: "TXN-2026-0003",
-    party: "Yemi Alabi",
-    email: "yemi.alabi@example.org",
-    role: "Student",
-    type: "Course Payment",
-    category: "Course Payment",
-    date: "2026-09-17T10:20:00",
-    direction: "Inflow",
-    amount: 120000,
-    fee: 2400,
-    status: "Pending",
-    method: "Card",
-    channel: "Paystack",
-    reference: "—",
-    relatedRecord: "CRS-2026-0931",
-    description: "Course enrolment — Data Analytics Essentials.",
-    initials: "YA",
-    avatar: "bg-indigo-700",
-  },
-  {
-    id: "TXN-2026-0002",
-    party: "Tunde Fashola",
-    email: "tunde.fashola@example.org",
-    role: "Student",
-    type: "Internship Payment",
-    category: "Internship Payment",
-    date: "2026-08-08T09:30:00",
-    direction: "Outflow",
-    amount: 80000,
-    fee: 0,
-    status: "Completed",
-    method: "Bank Transfer",
-    channel: "Access Bank",
-    reference: "AB-20260808-002",
-    relatedRecord: "INT-2026-0140",
-    description: "Internship stipend record — digital marketing.",
-    initials: "TF",
-    avatar: "bg-fuchsia-700",
-  },
-  {
-    id: "TXN-2026-0001",
-    party: "Sarah Ade",
-    email: "sarah.ade@example.org",
-    role: "Student",
-    type: "Internship Payment",
-    category: "Internship Payment",
-    date: "2026-07-20T13:10:00",
-    direction: "Inflow",
-    amount: 200000,
-    fee: 4000,
-    status: "Completed",
-    method: "Card",
-    channel: "GTBank",
-    reference: "GTB-20260720-012",
-    relatedRecord: "INT-2026-0108",
-    description: "Internship programme tuition — frontend development.",
-    initials: "SA",
-    avatar: "bg-pink-700",
-  },
-];
-
 const statusStyles: Record<TransactionStatus, { badge: string; card: string; icon: string; dot: string }> = {
   Completed: { badge: "bg-emerald-50 text-emerald-700", card: "bg-emerald-950", icon: "bg-emerald-800", dot: "bg-emerald-500" },
   Pending: { badge: "bg-amber-50 text-amber-700", card: "bg-amber-900", icon: "bg-amber-800", dot: "bg-amber-500" },
@@ -334,7 +93,8 @@ const money = (amount: number) =>
   new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 
 const dateTime = (value: string) => {
@@ -345,7 +105,16 @@ const dateTime = (value: string) => {
   };
 };
 
-const csvCell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+const originalCsvCell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+
+const csvCell = (value: string | number) => {
+  const text = String(value);
+  const safe = typeof value === "string" &&
+    /^[\s]*[=+@-]|^[\t\r\n]/.test(text)
+      ? "'" + text
+      : text;
+  return originalCsvCell(safe);
+};
 
 function Transactions() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -356,6 +125,60 @@ function Transactions() {
   const [showAll, setShowAll] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [toast, setToast] = useState("");
+
+  const [page, setPage] = useState(1);
+  const [submittedSearch, setSubmittedSearch] = useState("");
+  const [stage, setStage] = useState("");
+
+  const statistics = useFinancialData<any>(
+    signal => adminLearningApi.financialStatistics(signal)
+  );
+
+  const history = useFinancialData<any>(
+    signal => adminLearningApi.financialHistory(signal)
+  );
+
+  const records = useFinancialData<any>(
+    signal => adminLearningApi.financialTransactions(
+      page, submittedSearch, stage, signal
+    ),
+    JSON.stringify([page, submittedSearch, stage])
+  );
+
+  const transactions: Transaction[] = useMemo(() =>
+    (records.data?.results ?? []).map((record: any) => ({
+      id: record.id,
+      party: record.course_title,
+      email: "Not provided",
+      role: "Student ID: " + record.student_id,
+      type: "Course Payment",
+      category: "Course Payment",
+      date: record.verified_at,
+      direction: "Inflow",
+      amount: record.gross_minor / 100,
+      fee: record.collection_fee_minor / 100,
+      status: "Completed",
+      method: "Paystack test",
+      channel: "Test environment",
+      reference: record.attempt_id,
+      relatedRecord: record.order_id,
+      description:
+        "Verified test payment · Stage: " + record.stage +
+        " · Tutor earnings: " + financialMoney(record.tutor_earnings_minor) +
+        " · Allnova commission: " + financialMoney(record.commission_minor) +
+        " · Net platform revenue: " + financialMoney(record.platform_net_minor),
+      initials: "CP",
+      avatar: "bg-violet-600",
+    })),
+    [records.data]
+  );
+
+  useEffect(() => {
+    setSelectedId(null);
+    setConfirmAction(null);
+  }, [page, submittedSearch, stage]);
+
+
 
   const selectedTransaction = transactions.find((transaction) => transaction.id === selectedId) ?? null;
 
@@ -379,7 +202,7 @@ function Transactions() {
 
   const filteredTransactions = useMemo(() => {
     const now = new Date();
-    const searchTerm = search.trim().toLowerCase();
+    const searchTerm = "";
     const cutoff = periodFilter === "This month"
       ? new Date(now.getFullYear(), now.getMonth(), 1)
       : periodFilter === "Last 30 days"
@@ -396,56 +219,57 @@ function Transactions() {
       const matchesSearch = !searchTerm || searchFields.some((field) => field.toLowerCase().includes(searchTerm));
       return matchesCategory && matchesStatus && matchesPeriod && matchesSearch;
     });
-  }, [category, periodFilter, search, statusFilter]);
+  }, [transactions, category, periodFilter, submittedSearch, statusFilter]);
 
   const visibleTransactions = showAll ? filteredTransactions : filteredTransactions.slice(0, 7);
 
-  const monthlyVolume = useMemo(() => {
-    const buckets = new Map<string, { monthDate: Date; inflow: number; outflow: number }>();
-    transactions.forEach((transaction) => {
-      const date = new Date(transaction.date);
-      const key = `${date.getFullYear()}-${date.getMonth()}`;
-      const current = buckets.get(key) ?? { monthDate: new Date(date.getFullYear(), date.getMonth(), 1), inflow: 0, outflow: 0 };
-      current[transaction.direction === "Inflow" ? "inflow" : "outflow"] += transaction.amount;
-      buckets.set(key, current);
-    });
-    return [...buckets.values()]
-      .sort((a, b) => a.monthDate.getTime() - b.monthDate.getTime())
-      .map((bucket) => ({
-        month: new Intl.DateTimeFormat("en", { month: "short" }).format(bucket.monthDate),
-        inflow: bucket.inflow,
-        outflow: bucket.outflow,
-      }));
-  }, []);
+  const monthlyVolume = useMemo(() =>
+    (history.data?.results ?? []).map((record: any) => ({
+      month: record.month,
+      inflow: record.gross_minor / 100,
+    })),
+    [history.data]
+  );
 
-  const typeDistribution = useMemo(() => {
-    const counts = new Map<string, number>();
-    transactions.forEach((transaction) => counts.set(transaction.type, (counts.get(transaction.type) ?? 0) + 1));
-    return [...counts.entries()]
-      .map(([name, value]) => ({ name, value, color: typeColors[name] ?? "#c4b5fd" }))
-      .sort((a, b) => b.value - a.value);
-  }, []);
+  const totals = statistics.data;
 
-  const totalVolume = transactions.reduce((sum, transaction) => sum + transaction.amount, 0);
-  const pendingPayouts = transactions
-    .filter((transaction) => transaction.direction === "Outflow" && ["Pending", "Processing", "On Hold"].includes(transaction.status))
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const paidThisMonth = transactions
-    .filter((transaction) => {
-      const date = new Date(transaction.date);
-      const now = new Date();
-      return transaction.status === "Completed" && date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-    })
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const totalRefunds = transactions
-    .filter((transaction) => transaction.status === "Refunded")
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
+  const typeDistribution = totals?.transaction_count > 0
+    ? [{
+        name: "Course Payment",
+        value: totals.transaction_count,
+        color: typeColors["Course Payment"] ?? "#6855F5",
+      }]
+    : [];
 
   const cards = [
-    { title: "Total Transactions", value: money(totalVolume), detail: `${transactions.length} transaction records`, icon: ArrowLeftRight, tone: "bg-violet-50 text-violet-700" },
-    { title: "Pending Payouts", value: money(pendingPayouts), detail: "Outflow records awaiting action", icon: Clock3, tone: "bg-amber-50 text-amber-700" },
-    { title: "Paid This Month", value: money(paidThisMonth), detail: "Records marked Completed this month", icon: Banknote, tone: "bg-emerald-50 text-emerald-700" },
-    { title: "Total Refunds", value: money(totalRefunds), detail: "Records marked Refunded", icon: ArrowDownLeft, tone: "bg-gray-100 text-gray-600" },
+    {
+      title: "Total Course Payments",
+      value: financialMoney(totals?.gross_minor),
+      detail: `${totals?.transaction_count ?? "—"} verified test records`,
+      icon: ArrowLeftRight,
+      tone: "bg-violet-50 text-violet-700",
+    },
+    {
+      title: "Tutor Earnings",
+      value: financialMoney(totals?.tutor_earnings_minor),
+      detail: "Test earnings · Not withdrawable",
+      icon: Clock3,
+      tone: "bg-amber-50 text-amber-700",
+    },
+    {
+      title: "Allnova Commission",
+      value: financialMoney(totals?.commission_minor),
+      detail: "Verified test commission",
+      icon: Banknote,
+      tone: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      title: "Net Platform Revenue",
+      value: financialMoney(totals?.platform_net_minor),
+      detail: "After collection fees · Test only",
+      icon: ArrowDownLeft,
+      tone: "bg-gray-100 text-gray-600",
+    },
   ];
 
   const downloadStatement = (records = visibleTransactions) => {
@@ -461,7 +285,7 @@ function Transactions() {
       transaction.date,
       transaction.direction,
       transaction.amount,
-      transaction.status,
+      "Verified test",
       transaction.method,
       transaction.channel,
       transaction.reference,
@@ -473,7 +297,7 @@ function Transactions() {
     link.href = url;
     link.download = records.length === 1
       ? `transaction-${records[0].id}-record.csv`
-      : "allnova-transactions-statement.csv";
+      : "allnova-learning-test-records.csv";
     document.body.appendChild(link);
     link.click();
     window.setTimeout(() => {
@@ -488,6 +312,9 @@ function Transactions() {
     setStatusFilter("All statuses");
     setPeriodFilter("Any time");
     setSearch("");
+    setSubmittedSearch("");
+    setStage("");
+    setPage(1);
     setShowAll(true);
     document.getElementById("recent-transactions")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -500,14 +327,14 @@ function Transactions() {
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-[28px]">Payment Overview</h1>
-          <p className="mt-1.5 text-sm text-gray-500">Platform-wide financial summary · {reportPeriod}</p>
+          <p className="mt-1.5 text-sm text-gray-500">Verified Learning test payments · NGN · Read-only</p>
         </div>
         <button
           type="button"
           onClick={() => downloadStatement()}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#7600C9] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#6400AA] focus:outline-none focus:ring-2 focus:ring-violet-300 focus:ring-offset-2"
         >
-          <ArrowDownToLine size={17} /> Download Statement
+          <ArrowDownToLine size={17} /> Download Test Records
         </button>
       </header>
 
@@ -535,7 +362,7 @@ function Transactions() {
             </div>
             <div className="flex gap-4 text-[10px] text-gray-500">
               <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-violet-600" /> Inflow</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-indigo-300" /> Outflow</span>
+
             </div>
           </div>
           <div className="mt-4 h-[210px] w-full">
@@ -565,7 +392,7 @@ function Transactions() {
                   contentStyle={{ borderRadius: 10, borderColor: "#e5e7eb", fontSize: 12 }}
                 />
                 <Area type="monotone" dataKey="inflow" stroke="#7c3aed" strokeWidth={2} fill="url(#transactionInflowGradient)" />
-                <Area type="monotone" dataKey="outflow" stroke="#a5b4fc" strokeWidth={2} fill="url(#transactionOutflowGradient)" />
+
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -588,7 +415,7 @@ function Transactions() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-semibold text-gray-900">{transactions.length}</span>
+                <span className="text-xl font-semibold text-gray-900">{totals?.transaction_count ?? "—"}</span>
                 <span className="text-[10px] text-gray-500">Records</span>
               </div>
             </div>
@@ -603,6 +430,110 @@ function Transactions() {
             </ul>
           </div>
         </article>
+      </section>
+
+      <section className="rounded-xl border border-violet-200 bg-violet-50 p-4">
+        <p className="text-sm font-semibold text-violet-800">
+          Learning financial reporting · Test mode
+        </p>
+        <p className="mt-1 text-xs text-gray-600">
+          Verified course payments only. Freelance payments,
+          internship payments, refunds and bank transfers are not included.
+          Downloads contain displayed test records, not settlement receipts.
+        </p>
+      </section>
+
+      {[
+        ["Statistics", statistics],
+        ["Monthly history", history],
+        ["Transaction records", records],
+      ].map(([label, result]: any) => (
+        <div key={label}>
+          {result.loading && (
+            <p role="status" className="text-sm text-gray-500">
+              Loading {label.toLowerCase()}...
+            </p>
+          )}
+          {result.error && (
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {label}: {result.error}
+              <button type="button" onClick={result.retry} className="ml-3 text-violet-700">
+                Retry
+              </button>
+            </p>
+          )}
+        </div>
+      ))}
+
+      <section className="rounded-xl border border-gray-200 bg-white p-4">
+        <form className="flex flex-wrap items-end gap-3"
+          onSubmit={event => {
+            event.preventDefault();
+            setPage(1);
+            setSubmittedSearch(search.trim());
+            setShowAll(true);
+          }}>
+          <label className="min-w-[180px] flex-1 text-xs font-medium text-gray-600">
+            Search all verified records
+            <input value={search} maxLength={100}
+              onChange={event => setSearch(event.target.value)}
+              placeholder="Course title or transaction ID"
+              className="mt-2 block w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm" />
+          </label>
+
+          <label className="text-xs font-medium text-gray-600">
+            Payment stage
+            <select value={stage}
+              onChange={event => {
+                setPage(1);
+                setStage(event.target.value);
+              }}
+              className="mt-2 block rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm">
+              <option value="">All stages</option>
+              <option value="full">Full payment</option>
+              <option value="initial">Initial installment</option>
+              <option value="balance">Balance installment</option>
+            </select>
+          </label>
+
+          <button type="submit" className="rounded-lg bg-[#7600C9] px-4 py-2.5 text-sm text-white">
+            Search
+          </button>
+
+          <button type="button" onClick={() => {
+            setSearch("");
+            setSubmittedSearch("");
+            setStage("");
+            setPage(1);
+            setCategory("All");
+            setStatusFilter("All statuses");
+            setPeriodFilter("Any time");
+          }} className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm">
+            Clear
+          </button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between gap-3 text-xs text-gray-600">
+          <button type="button"
+            disabled={!records.data?.previous || records.loading}
+            onClick={() => setPage(value => value - 1)}
+            className="rounded-lg border px-3 py-2 disabled:opacity-40">
+            Previous
+          </button>
+
+          <span>Page {page} · {records.data?.count ?? "—"} matching records</span>
+
+          <button type="button"
+            disabled={!records.data?.next || records.loading}
+            onClick={() => setPage(value => value + 1)}
+            className="rounded-lg border px-3 py-2 disabled:opacity-40">
+            Next
+          </button>
+        </div>
+
+        <p className="mt-3 text-xs text-gray-500">
+          The table filters below apply to the current page only.
+        </p>
       </section>
 
       <section id="recent-transactions" className="scroll-mt-24 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -642,8 +573,15 @@ function Transactions() {
                   type="search"
                   value={search}
                   onChange={(event) => { setSearch(event.target.value); setShowAll(false); }}
-                  placeholder="Search transactions..."
+                  placeholder="Search and press Enter..."
                   aria-label="Search transactions"
+                  onKeyDown={event => {
+                    if (event.key === "Enter") {
+                      setPage(1);
+                      setSubmittedSearch(search.trim().slice(0, 100));
+                      setShowAll(true);
+                    }
+                  }}
                   className="w-full rounded-lg border border-gray-200 py-2 pl-9 pr-3 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                 />
               </label>
@@ -655,7 +593,7 @@ function Transactions() {
                   className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-xs text-gray-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                 >
                   <option>All statuses</option>
-                  {(["Completed", "Pending", "Processing", "Refunded", "Disputed", "On Hold"] as const).map((status) => <option key={status}>{status}</option>)}
+                  {(["Completed"] as const).map((status) => <option key={status} value={status}>Verified test</option>)}
                 </select>
                 <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
               </label>
@@ -734,7 +672,7 @@ function Transactions() {
               })}
               {visibleTransactions.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-sm text-gray-500">No transactions match these filters.</td>
+                  <td colSpan={8} className="px-4 py-12 text-center text-sm text-gray-500">No verified test records match the current page filters.</td>
                 </tr>
               )}
             </tbody>
@@ -812,7 +750,7 @@ function Transactions() {
             </div>
             <TransactionDrawerFooter
               transaction={selectedTransaction}
-              onConfirm={(action) => setConfirmAction({ transactionId: selectedTransaction.id, action })}
+              onConfirm={() => {}}
               onDownload={() => downloadStatement([selectedTransaction])}
               onClose={closeDetails}
             />
@@ -870,7 +808,7 @@ function StatusBadge({ status }: { status: TransactionStatus }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${statusStyles[status].badge}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${statusStyles[status].dot}`} />
-      {status}
+      {status === "Completed" ? "Verified test" : status}
     </span>
   );
 }
@@ -900,14 +838,14 @@ function TransactionDrawerHeader({ transaction, onClose }: { transaction: Transa
 function TransactionSummary({ transaction }: { transaction: Transaction }) {
   const Icon = transaction.type.includes("Payout") ? Wallet : transaction.type === "Refund" ? ArrowLeftRight : transaction.direction === "Inflow" ? GraduationCap : CreditCard;
   const recordDetail: Record<TransactionStatus, string> = {
-    Completed: "Status marked Completed · transfer not independently verified",
+    Completed: "Verified test payment · No real funds or settlement",
     Pending: "Awaiting review · no payment action has been initiated",
     Processing: "Processing status on record · settlement unconfirmed",
     Refunded: "Refund status on record · refund completion unconfirmed",
     Disputed: "Dispute status on record · resolution pending",
     "On Hold": "On hold pending review · no payment action has been initiated",
   };
-  const amountCaption = transaction.direction === "Inflow" ? "Amount Received" : "Amount Disbursed";
+  const amountCaption = transaction.direction === "Inflow" ? "Verified Test Amount" : "Amount Disbursed";
   return (
     <section className={`rounded-xl p-4 text-white shadow-sm ${statusStyles[transaction.status].card}`}>
       <div className="flex items-start justify-between gap-3">
@@ -918,7 +856,7 @@ function TransactionSummary({ transaction }: { transaction: Transaction }) {
             <p className="mt-0.5 text-[10px] text-white/70">{transaction.id}</p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[9px] font-medium">{transaction.status}</span>
+        <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[9px] font-medium">{transaction.status === "Completed" ? "Verified test" : transaction.status}</span>
       </div>
       <p className="mt-4 text-[9px] font-medium uppercase tracking-[0.14em] text-white/65">{amountCaption}</p>
       <p className="mt-1 text-2xl font-semibold tracking-tight">{money(transaction.amount)}</p>
@@ -954,7 +892,7 @@ function TransactionTimeline({ transaction }: { transaction: Transaction }) {
   const events: Record<TransactionStatus, { title: string; detail: string; state: "complete" | "current" | "pending" }[]> = {
     Completed: [
       { title: "Transaction recorded", detail: dateTime(transaction.date).date, state: "complete" },
-      { title: "Status marked Completed", detail: "Record status only", state: "current" },
+      { title: "Test payment verified", detail: "Record status only", state: "current" },
       { title: "Transfer confirmation", detail: "Not available", state: "pending" },
     ],
     Pending: [
@@ -1029,7 +967,7 @@ function TransactionDrawerFooter({
         : null;
   return (
     <footer className="shrink-0 border-t border-gray-100 bg-white px-4 py-3 sm:px-5">
-      {action && (
+      {false && action && (
         <button
           type="button"
           onClick={() => onConfirm(action)}
