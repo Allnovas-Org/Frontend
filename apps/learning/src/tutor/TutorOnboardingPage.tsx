@@ -241,7 +241,9 @@ export function TutorOnboardingPage() {
           setCompletedVerificationMethod('identity')
         } else if (
           record.verification_method === 'professional' &&
-          qualifications.length
+          identity &&
+          qualifications.length > 0 &&
+          qualifications.length <= 5
         ) {
           setCompletedVerificationMethod('professional')
         }
