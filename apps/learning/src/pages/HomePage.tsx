@@ -1,3 +1,4 @@
+import '../components/landing-cinematic.css'
 import { LearningShowcase } from '../components/LearningShowcase'
 import { useEffect, useRef } from 'react'
 import './premium-landing.css'
@@ -15,7 +16,7 @@ import {
   // highlights,
 	jobReadyProblems,
 	learningSteps,
-  partners,
+
 	regularAppItems,
 } from '../constants/homeContent.tsx'
 import { CommunitySection } from '../components/CommunitySection.tsx'
@@ -24,7 +25,6 @@ import { HomeHeroSection } from '../components/HomeHeroSection.tsx'
 import { HowItWorksSection } from '../components/HowItWorksSection.tsx'
 import { JobReadySection } from '../components/JobReadySection.tsx'
 import { LearningSection } from '../components/LearningSection.tsx'
-import { PartnerLogosSection } from '../components/PartnerLogosSection.tsx'
 import { WhyAllnovaSection } from '../components/WhyAllnovaSection.tsx'
 import { StatsSection } from '../components/StatsSection.tsx'
 
@@ -111,7 +111,7 @@ export function HomePage() {
                                 showPreview={false}
 			/><LearningShowcase /></div>
 
-			<div className="premium-section premium-partners"><PartnerLogosSection partners={partners} /></div>
+
 
 			<div className="premium-section premium-features"><FeatureHighlightsSection
 					features={featureHighlights}
