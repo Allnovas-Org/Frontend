@@ -1,3 +1,4 @@
+import { LearningShowcase } from '../components/LearningShowcase'
 import { useEffect, useRef } from 'react'
 import './premium-landing.css'
 import { useNavigate } from 'react-router-dom'
@@ -107,7 +108,8 @@ export function HomePage() {
 				imageAlt="Allnova dashboard preview"
 				onExploreCourses={() => navigate("/courses")}
 				onOpenDashboard={() => navigate("/dashboard")}
-			/></div>
+                                showPreview={false}
+			/><LearningShowcase /></div>
 
 			<div className="premium-section premium-partners"><PartnerLogosSection partners={partners} /></div>
 
