@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './landing-premium-motion.css'
 import { Menu, X } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../assets/allnova-logo.png'
@@ -23,7 +24,7 @@ export function LandingNavbar() {
   }
 
   return (
-    <header className="relative z-30 mb-3 rounded-2xl border border-purple-100/70 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
+    <header className="an-premium-nav relative z-30 mb-3 rounded-2xl border border-purple-100/70 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between" aria-label="Primary navigation">
         <Link to="/" className="shrink-0" aria-label="Allnova Learning home" onClick={closeMobileNav}>
           <img src={logo} alt="Allnova Logo" className="h-9 w-auto md:h-10" />
