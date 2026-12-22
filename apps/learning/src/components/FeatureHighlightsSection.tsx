@@ -1,5 +1,5 @@
 import type { Feature } from '../types/landing.ts'
-import { cn } from '../shared/utils/cn.ts'
+import './landing-feature-redesign.css'
 
 type FeatureHighlightsSectionProps = {
   features: readonly Feature[]
@@ -11,15 +11,60 @@ type FeatureHighlightsSectionProps = {
   paddingClassName?: string
 }
 
-function FeatureHighlightCard({ title, description, icon }: Feature) {
+function FeatureVisual({ index }: { index: number }) {
   return (
-    <article className="mx-auto w-full max-w-sm border border-subtle px-6 py-12 text-neutral-50 transition-colors hover:border-strong">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-surface-soft text-primary">
-        {icon}
-      </div>
-      <h3 className="m-0 font-display text-xl font-semibold text-neutral-50">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-neutral-100">{description}</p>
-    </article>
+    <div className="af-visual" aria-hidden="true">
+      {index === 0 ? (
+        <svg viewBox="0 0 320 110" className="af-chart">
+          {[20, 45, 70, 95].map(y => (
+            <path key={y} d={`M0 ${y} H320`}
+              stroke="currentColor" opacity=".09"
+              strokeDasharray="5 6" />
+          ))}
+          <path d="M0 95 C40 95 45 68 80 72 S130 82 165 45 S210 60 245 27 S290 35 320 5 V110 H0Z"
+            fill="currentColor" opacity=".08" />
+          <path className="af-chart-line"
+            d="M0 95 C40 95 45 68 80 72 S130 82 165 45 S210 60 245 27 S290 35 320 5"
+            fill="none" stroke="currentColor"
+            strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      ) : index === 1 ? (
+        <div className="af-code">
+          <span>&lt;</span>
+          <span>/</span>
+          <span>&gt;</span>
+          <i>✓</i>
+        </div>
+      ) : index === 2 ? (
+        <div className="af-payment">
+          <span>50%</span>
+          <span>50%</span>
+        </div>
+      ) : index === 3 ? (
+        <div className="af-community">
+          {[0, 1, 2].map(n => (
+            <div key={n} className="af-person">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="13" r="6"
+                  fill="currentColor" />
+                <path d="M9 32v-3a11 11 0 0 1 22 0v3"
+                  fill="currentColor" />
+              </svg>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="af-portfolio">
+          {[0, 1, 2].map(n => (
+            <div key={n}>
+              <span />
+              <i />
+              <i />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -29,46 +74,35 @@ export function FeatureHighlightsSection({
   description = 'Every tool and feature designed to accelerate your journey from learner to professional',
   twoColumn = false,
   threeColumn = false,
-  fullBleed = false,
-  paddingClassName = 'p-16',
 }: FeatureHighlightsSectionProps) {
-  const gridClassName = threeColumn
-    ? 'grid grid-cols-1 justify-items-center gap-4 md:grid-cols-12 md:[&>*]:col-span-4'
-    : twoColumn
-      ? 'grid grid-cols-1 justify-items-center gap-4 md:grid-cols-2'
-      : 'grid grid-cols-1 justify-items-center gap-4 md:grid-cols-2 xl:grid-cols-12 xl:[&>*]:col-span-4'
-
-  const incompleteRowCenterClassName = threeColumn
-    ? 'md:[&>*:nth-last-child(2):nth-child(3n+1)]:col-start-3 md:[&>*:last-child:nth-child(3n+2)]:col-start-7'
-    : !twoColumn
-      ? 'xl:[&>*:nth-last-child(2):nth-child(3n+1)]:col-start-3 xl:[&>*:last-child:nth-child(3n+2)]:col-start-7'
-      : ''
+  const layout = twoColumn
+    ? 'af-two'
+    : threeColumn
+      ? 'af-three'
+      : features.length === 5
+        ? 'af-bento'
+        : 'af-three'
 
   return (
-		<section
-			className={cn(
-				"mt-8 bg-black shadow-soft px-8",
-				fullBleed ? "relative left-1/2 right-1/2 w-345 -translate-x-1/2" : "",
-			)}
-		>
-			<div className={cn(paddingClassName, fullBleed ? " " : "")}>
-				<div className="mb-8 text-center">
-					<h2 className="m-0 font-display text-[32px] font-bold text-neutral-50">
-						{title}
-					</h2>
-					{description ? (
-						<p className="mx-auto mt-2 max-w-2xl text-neutral-100">
-							{description}
-						</p>
-					) : null}
-				</div>
+    <section className="af-section">
+      <header className="af-heading">
+        <span className="af-heading-mark" aria-hidden="true" />
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </header>
 
-				<div className={cn(gridClassName, incompleteRowCenterClassName)}>
-					{features.map((feature) => (
-						<FeatureHighlightCard key={feature.id} {...feature} />
-					))}
-				</div>
-			</div>
-		</section>
-	);
+      <div className={`af-grid ${layout}`}>
+        {features.map((feature, index) => (
+          <article key={feature.id}
+            className={`af-card af-card-${index}`}
+            style={{ animationDelay: `${index * 100}ms` }}>
+            <div className="af-icon">{feature.icon}</div>
+            <h3>{feature.title}</h3>
+            <p>{feature.description}</p>
+            <FeatureVisual index={index} />
+          </article>
+        ))}
+      </div>
+    </section>
+  )
 }
