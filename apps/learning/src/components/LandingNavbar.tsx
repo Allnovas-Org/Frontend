@@ -23,7 +23,7 @@ export function LandingNavbar() {
   }
 
   return (
-    <header className="rounded-[18px] px-4 py-3 md:px-5 md:py-3.5">
+    <header className="relative z-30 mb-3 rounded-2xl border border-purple-100/70 bg-white px-4 py-3 shadow-sm md:px-6 md:py-4">
       <nav className="mx-auto flex w-full max-w-6xl items-center justify-between" aria-label="Primary navigation">
         <Link to="/" className="shrink-0" aria-label="Allnova Learning home" onClick={closeMobileNav}>
           <img src={logo} alt="Allnova Logo" className="h-9 w-auto md:h-10" />
@@ -49,7 +49,7 @@ export function LandingNavbar() {
         <div className="hidden items-center gap-2.5 md:flex">
           <NavLink
             to="/signin"
-            className="bg-primary p-4 text-lg font-semibold text-neutral-50 transition-colors hover:bg-primary"
+            className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
           >
             Start Learning
           </NavLink>
@@ -90,7 +90,7 @@ export function LandingNavbar() {
             <NavLink
               to="/signin"
               onClick={closeMobileNav}
-              className="rounded-[10px] bg-primary border border-primary px-3 py-2 text-center text-sm font-semibold text-neutral-900"
+              className="rounded-[10px] bg-primary border border-primary px-3 py-2 text-center text-sm font-semibold text-white"
             >
               Start Learning
             </NavLink>
