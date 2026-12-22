@@ -1,3 +1,4 @@
+import TutorFinancialOverview from './TutorFinancialOverview'
 import {
   tutorOnboardingApi as verificationApi,
   type TutorApplicationRecord as VerificationRecord,
@@ -317,7 +318,8 @@ function TutorDashboardContent() {
         <StatCard label="Pending reviews" value={metric(stats ? stats.pending_assessments + stats.pending_path_submissions : undefined)} note="Awaiting review" icon={Clock3} tone="amber" />
         <StatCard label="Issued this month" value={metric(stats?.certificates_issued_this_month ?? undefined)} note="Valid certificates this month" icon={BookOpen} tone="green" />
       </div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.9fr)]">
+      <TutorFinancialOverview />
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.9fr)]">
         <Card className="td-panel td-enter p-5 sm:p-6">
           <div className="td-section-heading">
             <div>
@@ -383,7 +385,7 @@ function TutorDashboardContent() {
           </div>
 
           <div className="td-performance-footer">
-            <span>Current totals · Historical trends unavailable</span>
+            <span>Current course statistics</span>
             <Link to="/tutor/courses">Courses <ArrowRight size={14} /></Link>
             <Link to="/tutor/earnings">Revenue <ArrowRight size={14} /></Link>
           </div>
@@ -425,12 +427,12 @@ function TutorDashboardContent() {
           </p>
 
           <div className="td-profile-footer">
-            <span>Rating unavailable</span>
+            <span>Student ratings not enabled</span>
             <Link to="/tutor/onboarding">View application <ArrowRight size={13} /></Link>
           </div>
         </Card>
       </div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
+      <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
         <Card className="td-panel td-enter p-5 sm:p-6">
           <SectionTitle action={<Link to="/tutor/courses" className="text-xs font-medium text-primary">View all courses <ArrowRight size={13} className="inline" /></Link>}>Your courses</SectionTitle>
           <div className="grid gap-3 md:grid-cols-2">
@@ -474,12 +476,12 @@ function TutorDashboardContent() {
           <SectionTitle action={<Link to="/tutor/community" className="text-xs font-medium text-primary">Open community</Link>}>Community</SectionTitle>
           <div className="rounded-xl border border-slate-100 p-3">
             <p className="text-xs font-medium">Connect with the learning community.</p>
-            <p className="mt-1 text-[10px] text-slate-400">Live community statistics are not available yet.</p>
+            <p className="mt-1 text-[10px] text-slate-400">Share ideas and connect with fellow educators.</p>
             <div className="mt-3 flex gap-2"><SecondaryButton to="/tutor/community">Join discussion</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/community')}>Create post <Plus size={13} /></PrimaryButton></div>
           </div>
         </Card>
       </div>
-      <DemoNotice>Ratings, revenue and historical performance charts are not connected yet.</DemoNotice>
+
     </div>
   )
 }
