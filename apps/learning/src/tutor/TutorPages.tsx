@@ -252,16 +252,53 @@ function TutorDashboardContent() {
       ? 'Status unavailable'
       : 'Loading status...'
 
-  const chartRange = "30D"
+  const { tutorName, initials } = useTutorIdentity()
+  const photo = useTutorPhoto()
+  const [photoFailed, setPhotoFailed] = useState(false)
+
+  useEffect(() => setPhotoFailed(false), [photo])
+
+  const firstName = application?.first_name?.trim()
+    || tutorName?.trim().split(/\\s+/)[0]
+    || 'Tutor'
+
+  const completion = Math.max(0, Math.min(100,
+    Number(stats?.completion_rate) || 0
+  ))
+
+  const ratio = (value: number, total: number) =>
+    total > 0 ? Math.max(0, Math.min(100, value / total * 100)) : 0
+
   const navigate = useNavigate()
 
   return (
-    <>
-      <PageHeader
-        title="Welcome back, Tutor!"
-        description="Manage your courses, mentor students, and track your teaching impact."
-        action={<><SecondaryButton to="/tutor/onboarding">View application</SecondaryButton><PrimaryButton onClick={() => navigate('/tutor/courses/new')}><Plus size={16} /> Add course</PrimaryButton></>}
-      />
+    <div className="td-dashboard">
+      <section className="td-hero td-enter">
+        <div className="td-hero-decoration" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="td-hero-content">
+          <div className="td-eyebrow">
+            <GraduationCap size={16} /> TUTOR WORKSPACE
+          </div>
+          <h1>Welcome back, {firstName}!</h1>
+          <p>Manage your courses, mentor students, and track your teaching impact.</p>
+          <div className="td-hero-actions">
+            <Link to="/tutor/courses/new" className="td-hero-primary">
+              <Plus size={18} /> Add course
+            </Link>
+            <Link to="/tutor/onboarding" className="td-hero-secondary">
+              View application <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </div>
+        <div className="td-hero-summary">
+          <BookOpen size={25} />
+          <strong>{metric(stats?.published_courses)}</strong>
+          <span>Published courses</span>
+          <Link to="/tutor/courses">Manage courses <ArrowRight size={14} /></Link>
+        </div>
+      </section>
       {statsError && (
         <div role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
           Unable to load dashboard statistics.
@@ -274,65 +311,134 @@ function TutorDashboardContent() {
           </button>
         </div>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="td-stat-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Eligible students" value={metric(stats?.total_students)} note="Currently enrolled" icon={Users} />
         <StatCard label="Certificates issued" value={metric(stats?.certificates_issued ?? undefined)} note="Valid certificates" icon={GraduationCap} tone="blue" />
         <StatCard label="Pending reviews" value={metric(stats ? stats.pending_assessments + stats.pending_path_submissions : undefined)} note="Awaiting review" icon={Clock3} tone="amber" />
         <StatCard label="Issued this month" value={metric(stats?.certificates_issued_this_month ?? undefined)} note="Valid certificates this month" icon={BookOpen} tone="green" />
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.9fr)]">
-        <Card className="p-4 sm:p-5">
-          <SectionTitle action={<div className="flex rounded-lg bg-slate-50 p-1">{['7D', '30D', '3M', '1Y'].map((range) => <button key={range} type="button" disabled className={`rounded-md px-2.5 py-1 text-[10px] ${chartRange === range ? 'bg-primary text-white' : 'text-slate-500 hover:bg-white'}`}>{range}</button>)}</div>}>Course performance</SectionTitle>
-          <div className="mb-3 flex gap-4 text-xs text-slate-500">
-            <span className="border-b-2 border-primary pb-2 font-medium text-slate-800">Students</span>
-            <button type="button" onClick={() => navigate('/tutor/earnings')} className="pb-2 hover:text-primary">Revenue</button>
-            <button type="button" onClick={() => navigate('/tutor/courses')} className="pb-2 hover:text-primary">Completion</button>
+        <Card className="td-panel td-enter p-5 sm:p-6">
+          <div className="td-section-heading">
+            <div>
+              <h2>Course performance</h2>
+              <p>Current learning outcomes</p>
+            </div>
+            <span className="td-live-label">Overview</span>
           </div>
-          <div className="h-[210px] w-full overflow-hidden">
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-              <p className="text-3xl font-semibold text-primary">
-                {stats ? `${stats.completion_rate}%` : '—'}
-              </p>
-              <p className="text-xs text-slate-500">
-                Overall course completion rate
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Historical trends are not available yet.
-              </p>
+
+          <div className="td-performance">
+            <div className="td-ring-wrap">
+              <svg viewBox="0 0 140 140" className="td-ring" aria-hidden="true">
+                <circle cx="70" cy="70" r="58" fill="none"
+                  stroke="#f0e8f6" strokeWidth="11" />
+                <circle cx="70" cy="70" r="58" fill="none"
+                  stroke="#7410b6" strokeWidth="11"
+                  strokeLinecap="round"
+                  pathLength="100"
+                  strokeDasharray="100"
+                  strokeDashoffset={100 - completion}
+                  transform="rotate(-90 70 70)"
+                  className="td-ring-value" />
+              </svg>
+              <div className="td-ring-text">
+                <strong>{stats ? `${stats.completion_rate}%` : '—'}</strong>
+                <span>Completion rate</span>
+              </div>
+            </div>
+
+            <div className="td-performance-details">
+              {[
+                {
+                  label: 'Total enrolments',
+                  value: stats?.total_enrollments,
+                  progress: stats?.total_enrollments ? 100 : 0,
+                  tone: 'purple',
+                },
+                {
+                  label: 'Completed enrolments',
+                  value: stats?.completed_enrollments,
+                  progress: ratio(stats?.completed_enrollments ?? 0, stats?.total_enrollments ?? 0),
+                  tone: 'green',
+                },
+                {
+                  label: 'Published courses',
+                  value: stats?.published_courses,
+                  progress: ratio(stats?.published_courses ?? 0, stats?.total_courses ?? 0),
+                  tone: 'blue',
+                },
+              ].map(item => (
+                <div key={item.label} className="td-progress-item">
+                  <div>
+                    <span>{item.label}</span>
+                    <strong>{metric(item.value)}</strong>
+                  </div>
+                  <div className="td-progress-track">
+                    <div className={`td-progress-fill td-${item.tone}`}
+                      style={{ width: `${item.progress}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-          <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
-        </Card>
-        <Card className="p-4 sm:p-5">
-          <SectionTitle action={<Link to="/tutor/profile" className="text-xs font-medium text-primary">Edit</Link>}>Tutor profile card</SectionTitle>
-          <div className="flex flex-col items-center border-b border-slate-100 pb-4 text-center">
-            <span className="flex h-[70px] w-[70px] items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-xl font-semibold text-primary">{application ? `${application.first_name?.[0] || ""}${application.last_name?.[0] || ""}`.toUpperCase() || "T" : "T"}</span>
-            <h3 className="mt-3 font-semibold">{application ? `${application.first_name} ${application.last_name}`.trim() || "Tutor" : "Tutor"}</h3>
-            <p className="text-xs text-primary">{application?.professional_title || "Tutor & Mentor"}</p>
-            <p className="mt-2 flex items-center gap-1 text-xs text-slate-500"><Star size={13} className="fill-amber-400 text-amber-400" /> Rating unavailable · {metric(stats?.total_students)} students</p>
+
+          <div className="td-performance-footer">
+            <span>Current totals · Historical trends unavailable</span>
+            <Link to="/tutor/courses">Courses <ArrowRight size={14} /></Link>
+            <Link to="/tutor/earnings">Revenue <ArrowRight size={14} /></Link>
           </div>
-          <div className="mt-3 space-y-3 text-xs text-slate-600">
-            <p>{application?.biography || "No biography provided yet."}</p>
-            <p><span className="font-semibold text-slate-800">{metric(stats?.total_courses)} courses</span> · {metric(stats?.published_courses)} published</p>
-            <div className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-800">Profile review status: <strong>{applicationStatus}</strong>
-              <Link
-                to="/tutor/onboarding"
-                className="mt-1 block underline"
-              >
-                View application
-              </Link></div>
+        </Card>
+        <Card className="td-panel td-enter p-5 sm:p-6">
+          <div className="td-section-heading">
+            <div>
+              <h2>Tutor profile</h2>
+              <p>Your professional identity</p>
+            </div>
+            <Link to="/tutor/profile" className="td-text-link">Edit profile</Link>
+          </div>
+
+          <div className="td-profile-cover" />
+
+          <div className="td-profile-identity">
+            <div className="td-profile-avatar">
+              {photo && !photoFailed
+                ? <img src={photo} alt={tutorName}
+                    onError={() => setPhotoFailed(true)} />
+                : initials || 'T'}
+            </div>
+            <h3>{tutorName || 'Tutor'}</h3>
+            <p>{application?.professional_title || 'Tutor & Mentor'}</p>
+            <span className={`td-verification ${application?.status === 'approved' ? 'td-approved' : ''}`}>
+              {application?.status === 'approved' && <Check size={14} />}
+              {applicationStatus}
+            </span>
+          </div>
+
+          <div className="td-profile-metrics">
+            <div><strong>{metric(stats?.total_students)}</strong><span>Students</span></div>
+            <div><strong>{metric(stats?.total_courses)}</strong><span>Courses</span></div>
+            <div><strong>{metric(stats?.published_courses)}</strong><span>Published</span></div>
+          </div>
+
+          <p className="td-biography">
+            {application?.biography || 'No biography provided yet.'}
+          </p>
+
+          <div className="td-profile-footer">
+            <span>Rating unavailable</span>
+            <Link to="/tutor/onboarding">View application <ArrowRight size={13} /></Link>
           </div>
         </Card>
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.8fr)]">
-        <Card className="p-4 sm:p-5">
-          <SectionTitle action={<Link to="/tutor/courses" className="text-xs font-medium text-primary">View all courses <ArrowRight size={13} className="inline" /></Link>}>Course performance</SectionTitle>
+        <Card className="td-panel td-enter p-5 sm:p-6">
+          <SectionTitle action={<Link to="/tutor/courses" className="text-xs font-medium text-primary">View all courses <ArrowRight size={13} className="inline" /></Link>}>Your courses</SectionTitle>
           <div className="grid gap-3 md:grid-cols-2">
             {stats?.recent_courses.map(course => (
               <Link
                 key={course.id}
                 to={`/tutor/courses/${course.id}/edit`}
-                className="overflow-hidden rounded-xl border border-slate-100 transition hover:border-violet-200 hover:shadow-sm"
+                className="td-course-card overflow-hidden rounded-xl border border-slate-100"
               >
                 <ContentThumbnail
                   kind="courses"
@@ -364,7 +470,7 @@ function TutorDashboardContent() {
             )}
           </div>
         </Card>
-        <Card className="p-4 sm:p-5">
+        <Card className="td-panel td-enter p-5 sm:p-6">
           <SectionTitle action={<Link to="/tutor/community" className="text-xs font-medium text-primary">Open community</Link>}>Community</SectionTitle>
           <div className="rounded-xl border border-slate-100 p-3">
             <p className="text-xs font-medium">Connect with the learning community.</p>
@@ -374,7 +480,7 @@ function TutorDashboardContent() {
         </Card>
       </div>
       <DemoNotice>Ratings, revenue and historical performance charts are not connected yet.</DemoNotice>
-    </>
+    </div>
   )
 }
 
