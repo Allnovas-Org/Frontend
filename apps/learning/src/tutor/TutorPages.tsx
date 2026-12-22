@@ -334,7 +334,13 @@ function TutorDashboardContent() {
                 to={`/tutor/courses/${course.id}/edit`}
                 className="overflow-hidden rounded-xl border border-slate-100 transition hover:border-violet-200 hover:shadow-sm"
               >
-                <img src={courseArtwork} alt="" className="h-28 w-full object-cover" />
+                <ContentThumbnail
+                  kind="courses"
+                  id={course.id}
+                  fallback={courseArtwork}
+                  alt={course.title}
+                  className="h-28 w-full object-cover"
+                />
                 <div className="p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-semibold">{course.title}</span>
@@ -373,7 +379,10 @@ function TutorDashboardContent() {
 }
 
 export function TutorCoursesPage() {
-  const [courseStats, setCourseStats] = useState<Record<string, number>>({})
+  const [courseStats, setCourseStats] = useState<Record<string, {
+    student_count: number
+    completion_percentage?: number
+  }>>({})
 
   useEffect(() => {
     const controller = new AbortController()
@@ -381,8 +390,8 @@ export function TutorCoursesPage() {
       .then(data => {
         if (!controller.signal.aborted) {
           setCourseStats(Object.fromEntries(
-            data.recent_courses.map(course =>
-              [course.id, course.student_count]
+            (data.course_statistics ?? data.recent_courses).map(course =>
+              [course.id, course]
             )
           ))
         }
@@ -452,16 +461,18 @@ export function TutorCoursesPage() {
         <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></select></label>
       </div>
       {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your courses...</p> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} studentCount={courseStats[course.id]} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
+        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} studentCount={courseStats[course.id]?.student_count}
+          completionPercentage={courseStats[course.id]?.completion_percentage} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
       </div> : <EmptyState title={courses.length ? 'No courses match your filters' : 'No courses yet'} description={courses.length ? 'Try a different search or status.' : 'Create your first course to get started.'} action={<SecondaryButton onClick={() => { setQuery(''); setStatus('All') }}>Clear filters</SecondaryButton>} />}
       {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
     </>
   )
 }
 
-function TutorCourseCard({ course, studentCount, onNotify, onDelete, deleting }: {
+function TutorCourseCard({ course, studentCount, completionPercentage, onNotify, onDelete, deleting }: {
   course: CourseRecord
   studentCount?: number
+  completionPercentage?: number
   onNotify: (message: string) => void
   onDelete: () => void
   deleting: boolean
@@ -477,8 +488,12 @@ function TutorCourseCard({ course, studentCount, onNotify, onDelete, deleting }:
         <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{course.category}</p>
         <h2 className="mt-1 font-semibold">{course.title || 'Untitled course'}</h2>
         <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />{studentCount ?? "—"}</span><span><BookOpen size={12} className="mr-1 inline" />{course.lesson_count} lessons</span><strong className="text-slate-800">{course.is_free ? 'Free' : formatNaira(Number(course.price))}</strong></div>
-        <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>—</span></div>
-        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: "0%" }} /></div>
+        <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>{
+      completionPercentage == null || !studentCount
+        ? '—'
+        : `${Math.round(completionPercentage)}%`
+    }</span></div>
+        <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, completionPercentage ?? 0))}%` }} /></div>
         <div className="mt-4 grid grid-cols-[1fr_1fr_40px] gap-2">
           <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>{canEditDraft(course.status) ? 'Edit' : 'Manage course'}</SecondaryButton>
           <SecondaryButton to={`/tutor/courses/${course.id}/edit?preview=1`}>Preview</SecondaryButton>

@@ -88,7 +88,7 @@ export function CourseManagementView({
                 { icon: BookOpen, label: 'Lessons',
                   value: data.course.lesson_count },
                 { icon: Clock3, label: 'Duration',
-                  value: `${data.course.duration_hours} hours` },
+                  value: `${data.course.duration_hours} ${Number(data.course.duration_hours) === 1 ? "hour" : "hours"}` },
                 { icon: GraduationCap, label: 'Difficulty',
                   value: data.course.difficulty },
               ].map(item => (

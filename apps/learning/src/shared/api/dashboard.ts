@@ -39,6 +39,12 @@ export interface TutorDashboard {
   certificates_issued_this_month?: number | null;
   course_certificates_issued?: number | null;
   path_certificates_issued?: number | null;
+  course_statistics?: {
+    id: string;
+    student_count: number;
+    completion_percentage: number;
+    completed_enrollments: number;
+  }[];
   recent_courses: {
     id: string;
     title: string;
