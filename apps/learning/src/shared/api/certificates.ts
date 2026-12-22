@@ -79,7 +79,7 @@ export const certificatesApi = {
         cache: "no-store",
         redirect: "error",
         signal,
-        headers: { Accept: "application/pdf" },
+        headers: { Accept: "*/*" },
       }
     );
 
