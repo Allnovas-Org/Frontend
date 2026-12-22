@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, ArrowUpRight, BookOpen,
+  ArrowRight, BookOpen,
   GraduationCap, Sparkles, Compass,
   Target, Award, Layers, CheckCircle2,
   Play, Users, Zap
@@ -141,7 +141,7 @@ export function HomePage() {
 
           <div className="al-actions al-enter al-delay-three">
             <Link to="/signin" className="al-button al-button-primary">
-              Start learning <ArrowUpRight size={19} />
+              Start learning <ModernArrow />
             </Link>
             <Link to="/courses" className="al-button al-button-glass">
               Explore learning paths <ArrowRight size={18} />
@@ -275,7 +275,7 @@ export function HomePage() {
               <h3>{feature.title}</h3>
               <p>{feature.description}</p>
               <span className="al-feature-arrow">
-                Explore <ArrowUpRight size={18} />
+                Explore <ModernArrow />
               </span>
             </Link>
           ))}
@@ -366,7 +366,7 @@ export function HomePage() {
             help the next generation of learners develop their skills.
           </p>
           <Link to="/signin" className="al-button al-button-primary">
-            Join Allnova <ArrowUpRight size={18} />
+            Join Allnova <ModernArrow />
           </Link>
         </div>
 
@@ -384,7 +384,7 @@ export function HomePage() {
 
         <div className="al-actions">
           <Link to="/signin" className="al-button al-button-primary">
-            Get started <ArrowUpRight size={20} />
+            Get started <ModernArrow />
           </Link>
           <Link to="/how-it-works" className="al-button al-button-glass">
             <Play size={17} /> How it works
@@ -392,5 +392,21 @@ export function HomePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+
+function ModernArrow() {
+  return (
+    <span className="al-circle-chevron" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+        <path d="M9 6L15 12L9 18"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
   )
 }
