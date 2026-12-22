@@ -373,6 +373,24 @@ function TutorDashboardContent() {
 }
 
 export function TutorCoursesPage() {
+  const [courseStats, setCourseStats] = useState<Record<string, number>>({})
+
+  useEffect(() => {
+    const controller = new AbortController()
+    dashboardApi.tutor(controller.signal)
+      .then(data => {
+        if (!controller.signal.aborted) {
+          setCourseStats(Object.fromEntries(
+            data.recent_courses.map(course =>
+              [course.id, course.student_count]
+            )
+          ))
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('All')
   const [notice, setNotice] = useState('')
@@ -434,15 +452,16 @@ export function TutorCoursesPage() {
         <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></select></label>
       </div>
       {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your courses...</p> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
+        {filtered.map((course) => <TutorCourseCard key={course.id} course={course} studentCount={courseStats[course.id]} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
       </div> : <EmptyState title={courses.length ? 'No courses match your filters' : 'No courses yet'} description={courses.length ? 'Try a different search or status.' : 'Create your first course to get started.'} action={<SecondaryButton onClick={() => { setQuery(''); setStatus('All') }}>Clear filters</SecondaryButton>} />}
       {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
     </>
   )
 }
 
-function TutorCourseCard({ course, onNotify, onDelete, deleting }: {
+function TutorCourseCard({ course, studentCount, onNotify, onDelete, deleting }: {
   course: CourseRecord
+  studentCount?: number
   onNotify: (message: string) => void
   onDelete: () => void
   deleting: boolean
@@ -457,12 +476,12 @@ function TutorCourseCard({ course, onNotify, onDelete, deleting }: {
       <div className="p-4">
         <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">{course.category}</p>
         <h2 className="mt-1 font-semibold">{course.title || 'Untitled course'}</h2>
-        <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />—</span><span><BookOpen size={12} className="mr-1 inline" />{course.lesson_count} lessons</span><strong className="text-slate-800">{course.is_free ? 'Free' : formatNaira(Number(course.price))}</strong></div>
+        <div className="mt-3 flex justify-between text-[11px] text-slate-500"><span><Users size={12} className="mr-1 inline" />{studentCount ?? "—"}</span><span><BookOpen size={12} className="mr-1 inline" />{course.lesson_count} lessons</span><strong className="text-slate-800">{course.is_free ? 'Free' : formatNaira(Number(course.price))}</strong></div>
         <div className="mt-3 flex items-center justify-between text-[9px] uppercase tracking-[0.13em] text-slate-400"><span>Average completion</span><span>—</span></div>
         <div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: "0%" }} /></div>
         <div className="mt-4 grid grid-cols-[1fr_1fr_40px] gap-2">
-          <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>{canEditDraft(course.status) ? 'Edit' : 'View status'}</SecondaryButton>
-          <SecondaryButton onClick={() => onNotify('Open the course editor and select its Preview step. Published student access will be connected separately.')}>Preview</SecondaryButton>
+          <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>{canEditDraft(course.status) ? 'Edit' : 'Manage course'}</SecondaryButton>
+          <SecondaryButton to={`/tutor/courses/${course.id}/edit?preview=1`}>Preview</SecondaryButton>
           <button type="button" aria-label={`${course.status === "draft" ? "Delete draft" : "Review status"}: ${course.title}`} disabled={deleting} onClick={() => course.status === 'draft' ? onDelete() : onNotify(course.review_feedback || 'This course cannot be deleted in its current status.')} className="flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"><MoreHorizontal size={17} /></button>
         </div>
       </div>

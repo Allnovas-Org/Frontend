@@ -1,3 +1,4 @@
+import { CourseManagementView } from './CourseManagementView'
 import BuilderThumbnail from './components/BuilderThumbnail'
 import { useTutorIdentity } from './components/useTutorIdentity'
 import { useTutorVerification } from './components/useTutorVerification'
@@ -751,12 +752,14 @@ export function CourseBuilderPage() {
     </div>
   }
 
-  if (!canEditDraft(status)) {
-    return <div className="p-5 text-xs">
-      <p>{title} · {publicationLabels[status]}</p>
-      <p className="mt-2">This course is not currently editable.</p>
-      <button type="button" onClick={() => navigate('/tutor/courses')} className="mt-3 text-primary">Back to courses</button>
-    </div>
+  const previewRequested =
+    new URLSearchParams(window.location.search).get('preview') === '1'
+
+  if ((!canEditDraft(status) || previewRequested) && courseId) {
+    return <CourseManagementView
+      id={courseId}
+      preview={previewRequested}
+    />
   }
 
   return (
