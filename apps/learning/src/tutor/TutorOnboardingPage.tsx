@@ -776,6 +776,13 @@ export function TutorOnboardingPage() {
 
       setIdentityDocument(uploaded)
 
+      if (values.verificationMethod === 'professional') {
+        setCompletedVerificationMethod(null)
+        setVerificationDialog('professional')
+        setNotice('Identity document saved. Add your qualifications.')
+        return
+      }
+
       const record = await tutorOnboardingApi.save({
         verification_method: 'identity',
       })
@@ -799,6 +806,22 @@ export function TutorOnboardingPage() {
 
   async function finishProfessionalVerification() {
     if (savingRef.current) return
+
+    const storedIdentity = savedDocuments.find(
+      (document) => document.kind === 'identity',
+    )
+
+    if (
+      !identityDocument?.documentId ||
+      storedIdentity?.id !== identityDocument.documentId ||
+      storedIdentity?.document_type !==
+        values.identityVerification.documentType
+    ) {
+      setCompletedVerificationMethod(null)
+      setVerificationDialog('identity-type')
+      setNotice('Identity evidence is required before professional verification.')
+      return
+    }
 
     if (!professionalDocuments.length ||
         professionalDocuments.length > 5) {
@@ -1169,7 +1192,16 @@ export function TutorOnboardingPage() {
     if (values.verificationMethod === 'identity') {
       setVerificationDialog('identity-type')
     } else if (values.verificationMethod === 'professional') {
-      setVerificationDialog('professional')
+      setVerificationDialog(
+        identityDocument?.documentId &&
+        savedDocuments.some((document) =>
+          document.kind === 'identity' &&
+          document.id === identityDocument.documentId &&
+          document.document_type === values.identityVerification.documentType
+        )
+          ? 'professional'
+          : 'identity-type'
+      )
     }
   }
 }
@@ -1638,7 +1670,7 @@ function VerificationStep({
             value="professional"
             selected={selectedMethod === 'professional'}
             title="Professional Verification"
-            description="Provide evidence of your experience or qualifications."
+            description="Provide a valid government-issued ID and evidence of your qualifications."
             onSelect={onSelect}
           />
         </div>
@@ -1650,7 +1682,7 @@ function VerificationStep({
       </p>
       {(hasIdentityDocument || hasProfessionalDocuments) && (
         <div className="mt-3 rounded-lg border border-[#e5e0ea] bg-[#fbf9fc] p-3 text-[10px] leading-4 text-[#645b6d]">
-          {hasIdentityDocument && selectedMethod === 'identity' && (
+          {hasIdentityDocument && Boolean(selectedMethod) && (
             <p>Identity document selected. Upload and verification are separate steps.</p>
           )}
           {hasProfessionalDocuments && selectedMethod === 'professional' && (
@@ -1684,7 +1716,10 @@ function ApplicationReview({
       ? identityDocument
         ? [identityDocument.file.name]
         : []
-      : professionalDocuments.map(({ file }) => file.name)
+      : [
+          ...(identityDocument ? [identityDocument.file.name] : []),
+          ...professionalDocuments.map(({ file }) => file.name),
+        ]
 
   return (
     <section
