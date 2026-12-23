@@ -51,7 +51,13 @@ import {
   X,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { formatNaira, tutorStudents, type TutorStudent } from './data'
+import { formatNaira } from './data'
+import {
+  tutorStudentsApi,
+  type TutorStudentRecord,
+  type TutorStudentDetail,
+  type TutorStudentPage,
+} from '../shared/api/tutorStudents'
 import courseArtwork from '../assets/learningcourse.png'
 import {
   learningContentApi,
@@ -690,49 +696,163 @@ export function TutorStudentsPage() {
   const [query, setQuery] = useState('')
   const [course, setCourse] = useState('All courses')
   const [status, setStatus] = useState('All statuses')
-  const [selected, setSelected] = useState<TutorStudent | null>(null)
+  const [selected, setSelected] = useState<TutorStudentRecord | null>(null)
   const [notice, setNotice] = useState('')
-  const students = tutorStudents.filter((student) =>
-    `${student.name} ${student.email}`.toLowerCase().includes(query.toLowerCase()) &&
-    (course === 'All courses' || student.course === course) &&
-    (status === 'All statuses' || student.status === status),
-  )
+  const [pageNumber, setPageNumber] = useState(1)
+  const [data, setData] = useState<TutorStudentPage | null>(null)
+  const [detail, setDetail] = useState<TutorStudentDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [detailRevision, setDetailRevision] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError('')
+
+    const timer = window.setTimeout(() => {
+      tutorStudentsApi.list({
+        search: query.trim(),
+        course: course === 'All courses' ? '' : course,
+        status: status === 'All statuses' ? '' : status,
+        page: pageNumber,
+      }, controller.signal)
+        .then((response) => {
+          if (!controller.signal.aborted) setData(response)
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setData(null)
+            setError('Unable to load students. Please try again.')
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setLoading(false)
+        })
+    }, 250)
+
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [query, course, status, pageNumber, revision])
+
+  const selectedId = selected?.id
+
+  useEffect(() => {
+    setDetail(null)
+    setDetailError('')
+    setNotice('')
+
+    if (!selectedId) {
+      setDetailLoading(false)
+      return
+    }
+
+    const controller = new AbortController()
+    setDetailLoading(true)
+
+    tutorStudentsApi.detail(selectedId, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setDetail(response)
+          setSelected(response)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setDetailError('Unable to load student details.')
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDetailLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [selectedId, detailRevision])
+
+  const students = loading ? [] : data?.results ?? []
+  const stats = data?.statistics
+  const courses = data?.courses ?? []
+
+  const formatCount = (value?: number) =>
+    value === undefined ? '—' : value.toLocaleString('en-NG')
+
+  const formatDate = (value: string) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? '—' :
+      date.toLocaleString('en-NG', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+  }
+
+  const pageSize = data?.page_size ?? 25
+  const count = data?.count ?? 0
+  const firstRow = students.length ? (pageNumber - 1) * pageSize + 1 : 0
+  const lastRow = firstRow ? firstRow + students.length - 1 : 0
+
   return (
     <>
       <PageHeader title="My students" description="View and manage students enrolled in your courses." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total students" value="1,284" note="Enrolled in your courses" icon={Users} />
-        <StatCard label="Active" value="1,120" note="Currently learning" icon={GraduationCap} tone="blue" />
-        <StatCard label="At risk" value="86" note="Needs attention" icon={Clock3} tone="amber" />
-        <StatCard label="Completed" value="78" note="Finished their course" icon={Check} tone="green" />
+        <StatCard label="Total students" value={formatCount(stats?.total_students)} note="Enrolled in your courses" icon={Users} />
+        <StatCard label="Active" value={formatCount(stats?.active)} note="Recently active enrollments" icon={GraduationCap} tone="blue" />
+        <StatCard label="At risk" value={formatCount(stats?.at_risk)} note="Inactive for 14 days" icon={Clock3} tone="amber" />
+        <StatCard label="Completed" value={formatCount(stats?.completed)} note="Completed enrollments" icon={Check} tone="green" />
       </div>
       <Card className="mt-5 overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row">
-          <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search students..." className="min-w-0 flex-1 text-sm outline-none" /></label>
-          <select value={course} onChange={(event) => setCourse(event.target.value)} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All courses</option>{[...new Set(tutorStudents.map((student) => student.course))].map((item) => <option key={item}>{item}</option>)}</select>
-          <select value={status} onChange={(event) => setStatus(event.target.value)} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All statuses</option><option>Active</option><option>At Risk</option><option>Completed</option></select>
+          <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={15} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPageNumber(1) }} placeholder="Search students..." className="min-w-0 flex-1 text-sm outline-none" /></label>
+          <select value={course} onChange={(event) => { setCourse(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All courses</option>{courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
+          <select value={status} onChange={(event) => { setStatus(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All statuses</option><option>Active</option><option>At Risk</option><option>Completed</option></select>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px] text-left text-xs">
-            <thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500"><tr>{['Student', 'Course', 'Progress', 'Last active', 'Status', ''].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead>
+            <thead className="bg-[#fbf9fc] text-[10px] uppercase tracking-wide text-slate-500"><tr>{['Student', 'Course', 'Progress', 'Last active', 'Status', ''].map((heading) => <th key={heading} title={heading === "Last active" ? "Last recorded lesson completion or enrollment date" : undefined} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">{students.map((student) => <tr key={student.id} className="hover:bg-violet-50/40">
               <td className="px-4 py-3"><div className="flex items-center gap-2.5"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-[10px] font-semibold text-primary">{student.name.split(' ').map((part) => part[0]).join('')}</span><span><strong className="block font-medium text-slate-800">{student.name}</strong><span className="text-[10px] text-slate-400">{student.email}</span></span></div></td>
               <td className="px-4 py-3 text-slate-600">{student.course}</td>
               <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-1.5 w-20 rounded-full bg-slate-200"><div className={`h-1.5 rounded-full ${student.status === 'At Risk' ? 'bg-amber-500' : student.status === 'Completed' ? 'bg-emerald-500' : 'bg-primary'}`} style={{ width: `${student.progress}%` }} /></div><span className="text-[10px]">{student.progress}%</span></div></td>
-              <td className="px-4 py-3 text-slate-500">{student.lastActive}</td><td className="px-4 py-3"><StatusBadge>{student.status}</StatusBadge></td>
-              <td className="px-4 py-3"><button type="button" onClick={() => setSelected(student)} className="font-medium text-primary hover:underline">View</button></td>
+              <td className="px-4 py-3 text-slate-500">{formatDate(student.last_active)}</td><td className="px-4 py-3"><StatusBadge>{student.status}</StatusBadge></td>
+              <td className="px-4 py-3"><button type="button" onClick={() => { setDetail(null); setDetailError(''); setDetailLoading(true); setNotice(''); setSelected(student) }} className="font-medium text-primary hover:underline">View</button></td>
             </tr>)}</tbody>
           </table>
-          {!students.length && <div className="p-8"><EmptyState title="No students found" description="Try changing your search or filters." /></div>}
+          {loading ? (
+            <div className="p-8"><EmptyState title="Loading students" description="Retrieving your student records." /></div>
+          ) : error ? (
+            <div className="p-8">
+              <EmptyState title="Unable to load students" description={error} />
+              <div className="mt-3 flex justify-center"><SecondaryButton onClick={() => setRevision((value) => value + 1)}>Try again</SecondaryButton></div>
+            </div>
+          ) : !students.length && (
+            <div className="p-8"><EmptyState title="No students found" description={stats?.total_students ? "Try changing your search or filters." : "Students will appear here when they enroll in your courses."} /></div>
+          )}
         </div>
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[10px] text-slate-500"><span>Showing {students.length} demo students</span><div className="flex gap-2"><button type="button" className="rounded border px-2 py-1" disabled>Previous</button><button type="button" className="rounded border px-2 py-1" disabled>Next</button></div></div>
+        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[10px] text-slate-500"><span>{loading ? 'Loading students...' : error ? 'Students unavailable' : `Showing ${firstRow}–${lastRow} of ${count} enrollments`}</span><div className="flex gap-2"><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber <= 1} onClick={() => setPageNumber((value) => Math.max(1, value - 1))}>Previous</button><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber * pageSize >= count} onClick={() => setPageNumber((value) => value + 1)}>Next</button></div></div>
       </Card>
       {selected && <div className="fixed inset-0 z-[60] flex justify-end bg-slate-950/30" role="presentation" onClick={() => setSelected(null)}><aside role="dialog" aria-modal="true" aria-label={`${selected.name} student details`} onClick={(event) => event.stopPropagation()} className="h-full w-full max-w-[410px] overflow-y-auto bg-white p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-primary">{selected.name.split(' ').map((part) => part[0]).join('')}</span><div><h2 className="font-semibold">{selected.name}</h2><p className="text-xs text-slate-400">{selected.email}</p></div></div><button type="button" aria-label="Close student details" onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={17} /></button></div>
         <div className="mt-5 rounded-xl border border-slate-100 p-4"><p className="text-[10px] uppercase tracking-wide text-slate-400">Enrolled course</p><p className="mt-1 font-medium">{selected.course}</p><div className="mt-3 flex justify-between text-xs"><span>Overall progress</span><strong>{selected.progress}%</strong></div><div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${selected.progress}%` }} /></div><p className="mt-3"><StatusBadge>{selected.status}</StatusBadge></p></div>
-        <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Learning activity</h3><div className="mt-3 space-y-3 text-xs"><p className="rounded-lg bg-slate-50 p-3">Completed Wireframing Module <span className="block text-[10px] text-slate-400">Today, 10:32 AM</span></p><p className="rounded-lg bg-slate-50 p-3">Submitted UX Research Assignment <span className="block text-[10px] text-slate-400">Yesterday</span></p></div>
-        <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Course breakdown</h3><div className="mt-3 grid grid-cols-2 gap-2">{[['Modules', '3/8'], ['Lessons', '14/32'], ['Assignments', '1/4'], ['Quizzes', '2/5']].map(([label, count]) => <div key={label} className="rounded-lg bg-slate-50 p-3"><p className="text-[9px] text-slate-400">{label}</p><p className="mt-1 font-semibold">{count}</p></div>)}</div>
-        <button type="button" onClick={() => setNotice('Student messaging is a frontend preview; sending requires the messaging service.')} className="mt-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-xs font-medium text-white"><MessageCircle size={15} /> Message student</button>
+        <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Learning activity</h3><div className="mt-3 space-y-3 text-xs">{detailLoading ? (
+          <p className="rounded-lg bg-slate-50 p-3">Loading learning activity...</p>
+        ) : detailError ? (
+          <div className="rounded-lg bg-slate-50 p-3">{detailError}<button type="button" className="ml-2 font-medium text-primary" onClick={() => setDetailRevision((value) => value + 1)}>Retry</button></div>
+        ) : detail?.activity.length ? (
+          detail.activity.map((item) => <p key={item.id} className="rounded-lg bg-slate-50 p-3">Completed {item.title}<span className="block text-[10px] text-slate-400">{formatDate(item.date)}</span></p>)
+        ) : (
+          <p className="rounded-lg bg-slate-50 p-3">No recorded lesson activity yet.</p>
+        )}</div>
+        <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Course breakdown</h3><div className="mt-3 grid grid-cols-2 gap-2">{[
+          ['Modules', detail ? `${detail.completed_modules}/${detail.total_modules}` : '—'],
+          ['Lessons', `${selected.completed_lessons}/${selected.total_lessons}`],
+          ['Assignments', '—'],
+          ['Quizzes', '—'],
+        ].map(([label, count]) => <div key={label} className="rounded-lg bg-slate-50 p-3"><p className="text-[9px] text-slate-400">{label}</p><p className="mt-1 font-semibold">{count}</p></div>)}</div>
+        <button type="button" onClick={() => setNotice('Student messaging is not connected yet.')} className="mt-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-xs font-medium text-white"><MessageCircle size={15} /> Message student</button>
         {notice && <DemoNotice>{notice}</DemoNotice>}
       </aside></div>}
     </>
