@@ -1,0 +1,138 @@
+import { apiRequest } from './client';
+
+const BASE = '/api/v1/learning/community/';
+
+export type CommunityCategory =
+  'discussion' | 'question' | 'showcase' | 'insight' | 'opportunity';
+
+export interface Member {
+  id: string;
+  name: string;
+  role: 'student' | 'tutor';
+  following?: boolean;
+  follower_count?: number;
+}
+
+export interface CommunityPost {
+  id: string;
+  author: Member;
+  title: string;
+  body: string;
+  category: CommunityCategory;
+  created_at: string;
+  updated_at: string;
+  like_count: number;
+  comment_count: number;
+  liked: boolean;
+  saved: boolean;
+  following: boolean;
+  is_owner: boolean;
+  has_image: boolean;
+}
+
+export interface CommunityComment {
+  id: string;
+  author: Member;
+  body: string;
+  parent: string | null;
+  created_at: string;
+  is_owner: boolean;
+}
+
+export interface Page<T> {
+  count: number;
+  page: number;
+  page_size: number;
+  results: T[];
+}
+
+export interface PostInput {
+  title: string;
+  body: string;
+  category: CommunityCategory;
+}
+
+async function read<T>(path: string, signal?: AbortSignal) {
+  return apiRequest<T>(BASE + path, {
+    includeCookies: true,
+    signal,
+  });
+}
+
+async function write<T>(
+  path: string,
+  method: 'POST' | 'PATCH' | 'DELETE',
+  body?: object | FormData,
+) {
+  const csrf = await apiRequest<{ csrfToken: string }>(
+    '/api/v1/learning/session/csrf/',
+    { includeCookies: true },
+  );
+
+  return apiRequest<T>(BASE + path, {
+    method,
+    body,
+    includeCookies: true,
+    csrfToken: csrf.csrfToken,
+  });
+}
+
+export const communityApi = {
+  me: (signal?: AbortSignal) =>
+    read<Member>('me/', signal),
+
+  posts: (params: URLSearchParams, signal?: AbortSignal) =>
+    read<Page<CommunityPost>>(`posts/?${params}`, signal),
+
+  post: (id: string, signal?: AbortSignal) =>
+    read<CommunityPost>(`posts/${id}/`, signal),
+
+  create: (body: PostInput) =>
+    write<CommunityPost>('posts/', 'POST', body),
+
+  edit: (id: string, body: Partial<PostInput>) =>
+    write<CommunityPost>(`posts/${id}/`, 'PATCH', body),
+
+  remove: (id: string) =>
+    write(`posts/${id}/`, 'DELETE'),
+
+  engage: (id: string, action: 'like' | 'save', active: boolean) =>
+    write<CommunityPost>(
+      `posts/${id}/engagement/${action}/`,
+      'POST',
+      { active },
+    ),
+
+  comments: (id: string, page = 1, signal?: AbortSignal) =>
+    read<Page<CommunityComment>>(
+      `posts/${id}/comments/?page=${page}`, signal,
+    ),
+
+  comment: (id: string, body: string, parent?: string) =>
+    write<CommunityComment>(
+      `posts/${id}/comments/`,
+      'POST',
+      { body, ...(parent ? { parent } : {}) },
+    ),
+
+  removeComment: (id: string, comment: string) =>
+    write(`posts/${id}/comments/${comment}/`, 'DELETE'),
+
+  members: (signal?: AbortSignal) =>
+    read<Page<Member>>('members/', signal),
+
+  follow: (id: string, active: boolean) =>
+    write(`members/${id}/follow/`, 'POST', { active }),
+
+  report: (id: string, reason: string) =>
+    write(`posts/${id}/report/`, 'POST', { reason }),
+
+  uploadImage: (id: string, image: File) => {
+    const body = new FormData();
+    body.append('image', image);
+    return write(`posts/${id}/image/`, 'POST', body);
+  },
+
+  removeImage: (id: string) =>
+    write(`posts/${id}/image/`, 'DELETE'),
+};
