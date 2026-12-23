@@ -1,3 +1,4 @@
+import { useAuthSession } from '../../../shared/hooks/useAuthSession';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import {
@@ -252,6 +253,21 @@ function PostCard({
 }
 
 export function PremiumCommunity({ role }: { role: Role }) {
+  const { session } = useAuthSession();
+
+  if (!session?.profile?.id) {
+    return <div className="lc-card lc-empty">
+      <p>Establishing your community session...</p>
+    </div>;
+  }
+
+  return <PremiumCommunityContent
+    key={`${role}-${session.profile.id}`}
+    role={role}
+  />;
+}
+
+function PremiumCommunityContent({ role }: { role: Role }) {
   const base = role === 'tutor' ? '/tutor/community' : '/dashboard/community';
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -265,7 +281,8 @@ export function PremiumCommunity({ role }: { role: Role }) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');
   const [feed, setFeed] = useState(
-    params.get('view') === 'mine' ? 'mine' : 'all'
+    params.get('view') === 'mine' ? 'mine' :
+      params.get('view') === 'following' ? 'following' : 'all'
   );
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(0);
@@ -312,7 +329,8 @@ export function PremiumCommunity({ role }: { role: Role }) {
   useEffect(() => {
     setPage(1);
     setFilter('');
-    setFeed(params.get('view') === 'mine' ? 'mine' : 'all');
+    setFeed(params.get('view') === 'mine' ? 'mine' :
+      params.get('view') === 'following' ? 'following' : 'all');
   }, [section, params]);
 
   useEffect(() => {
@@ -512,7 +530,7 @@ export function PremiumCommunity({ role }: { role: Role }) {
               {[['all', 'For you'], ['following', 'Following'], ['mine', 'My posts']].map(([value, label]) =>
                 <button key={value} className={feed === value ? 'active' : ''}
                   onClick={() => {
-                    setParams(value === 'mine' ? { view: 'mine' } : {});
+                    setParams(value === 'all' ? {} : { view: value });
                     setFeed(value);
                     setPage(1);
                   }}>{label}</button>)}
