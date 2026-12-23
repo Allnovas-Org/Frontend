@@ -49,6 +49,7 @@ export function MessagePage() {
   }
 
   function pickConversation(id: string) {
+    if (chat.sending) return;
     const conversation = chat.conversations.find(item => item.id === id);
     if (!conversation) return;
     chat.select(conversation);
@@ -90,7 +91,7 @@ export function MessagePage() {
       {chat.contacts.map(contact => (
         <button key={contact.enrollment_id} type="button"
           onClick={async () => {
-            if (await chat.start(contact.enrollment_id)) {
+            if (!chat.sending && await chat.start(contact.enrollment_id)) {
               setShowNewMessage(false);
               setActiveTab("All");
               setIsChatOnMobile(true);
@@ -172,7 +173,7 @@ export function MessagePage() {
               <form onSubmit={sendMessage} className="flex items-end gap-2 border-t border-gray-100 p-3 sm:p-4">
                 <label className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50" aria-label="Attachments unavailable" title="Attachments are not available yet"><Paperclip size={17} /><input type="file" className="sr-only" disabled /></label>
                 <textarea disabled={chat.sending} maxLength={5000} ref={inputRef} value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={1} placeholder="Type a message..." aria-label="Type a message" className="max-h-28 min-h-10 flex-1 resize-y rounded-xl bg-gray-50 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#7800B3]/20" />
-                <button type="button" onClick={() => setMessage((current) => `${current}🙂`)} aria-label="Add a smile" className="hidden rounded-lg p-2 text-gray-500 hover:bg-gray-50 sm:block"><Smile size={17} /></button>
+                <button type="button" disabled={chat.sending} onClick={() => setMessage((current) => `${current}🙂`)} aria-label="Add a smile" className="hidden rounded-lg p-2 text-gray-500 hover:bg-gray-50 sm:block"><Smile size={17} /></button>
                 <label className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-gray-500 hover:bg-gray-50 sm:flex" aria-label="Image attachments unavailable" title="Image attachments are not available yet"><Image size={17} /><input type="file" className="sr-only" disabled /></label>
                 <button type="submit" disabled={!message.trim() || chat.sending} aria-label="Send message" className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-[#7800B3] text-white hover:bg-[#610895] disabled:cursor-not-allowed disabled:opacity-40"><Send size={17} /></button>
               </form>

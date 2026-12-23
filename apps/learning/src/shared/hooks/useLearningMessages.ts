@@ -264,6 +264,7 @@ export function useLearningMessages(
 
   async function send(body: string) {
     const conversation = selectedRef.current;
+    if (conversation?.id !== selected?.id) return false;
     const text = body.trim();
 
     if (
