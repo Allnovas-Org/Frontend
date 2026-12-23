@@ -2,7 +2,16 @@ import { apiRequest } from "./client";
 
 const base = "/api/v1/learning/tutor/";
 
+export interface TutorMonthlyEarnings {
+  month: string;
+  earnings_minor: number;
+  gross_sales_minor: number;
+  commission_minor: number;
+  transaction_count: number;
+}
+
 export interface TutorEarnings {
+  monthly_history?: TutorMonthlyEarnings[];
   environment: string;
   currency: string;
   total_earnings_minor: number;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import TutorEarningsChart from './TutorEarningsChart'
 import { Link } from 'react-router-dom'
 import {
   Wallet, ArrowUpRight, ArrowRight,
@@ -61,13 +62,6 @@ export default function TutorFinancialOverview() {
 
   const testMode =
     earnings?.environment?.toLowerCase() === 'test'
-
-  const recent = (transactions ?? []).slice(0, 7).reverse()
-
-  const maximum = Math.max(
-    1,
-    ...recent.map(record => record.earnings_minor)
-  )
 
   const metrics = [
     {
@@ -152,58 +146,20 @@ export default function TutorFinancialOverview() {
       )}
 
       <div className="td-fin-bottom">
-        <div className="td-fin-chart">
-          <h3>Recent transaction earnings</h3>
-          <p>Your share of the latest seven transactions.</p>
-
-          {recent.length > 0 ? (
-            <div className="td-fin-bars">
-              {recent.map(record => (
-                <div key={record.id} className="td-fin-bar-column">
-                  <span>{money(record.earnings_minor)}</span>
-                  <div className="td-fin-bar-track">
-                    <div className="td-fin-bar"
-                      style={{
-                        height: Math.max(
-                          0,
-                          record.earnings_minor / maximum * 100
-                        ) + '%',
-                      }}
-                    />
-                  </div>
-                  <small>
-                    {new Date(record.verified_at)
-                      .toLocaleDateString('en-NG', {
-                        day: 'numeric',
-                        month: 'short',
-                        timeZone: 'UTC',
-                      })}
-                  </small>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="td-fin-empty">
-              <Wallet size={27} />
-              <strong>
-                {transactionError
-                  ? 'Transaction history unavailable'
-                  : transactions
-                    ? 'No transactions yet'
-                    : 'Loading transactions...'}
-              </strong>
-              {transactions && (
-                <p>Course earnings will appear here.</p>
-              )}
-            </div>
-          )}
-
-          <Link to="/tutor/earnings" className="td-fin-link">
-            {hasMore || (transactions?.length ?? 0) > 7
-              ? 'View complete transaction history'
-              : 'View transactions'}
-            <ArrowRight size={14} />
-          </Link>
+        <div className="td-fin-chart td-history-container">
+          <TutorEarningsChart
+            history={earnings?.monthly_history}
+            loading={!earnings && !summaryError}
+            error={summaryError}
+          />
+          <div className="td-history-footer">
+            <Link to="/tutor/earnings" className="td-fin-link">
+              {hasMore || (transactions?.length ?? 0) > 0
+                ? 'View complete transaction history'
+                : 'View transactions'}
+              <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
 
         <div className="td-fin-breakdown">
