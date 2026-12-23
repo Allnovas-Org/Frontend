@@ -1,3 +1,5 @@
+import { MemberLink } from './CommunityMember';
+import './community-member.css';
 import { CommunityNetwork } from './CommunityNetwork';
 import { useAuthSession } from '../../../shared/hooks/useAuthSession';
 import { useEffect, useState } from 'react';
@@ -44,12 +46,7 @@ const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 
 function Avatar({ member }: { member: Member }) {
-  const initials = member.name.trim().split(/\s+/)
-    .slice(0, 2).map(name => name[0]?.toUpperCase()).join('');
-
-  return <span className={`lc-avatar ${member.role}`}>
-    {initials || 'A'}
-  </span>;
+  return <MemberLink member={member} avatar />;
 }
 
 function relativeTime(value: string) {
@@ -129,7 +126,7 @@ function PostCard({
     <div className="lc-post-top">
       <Avatar member={post.author} />
       <div className="lc-author">
-        <strong>{post.author.name}</strong>
+        <strong><MemberLink member={post.author} /></strong>
         <span>{post.author.role === 'tutor' ? 'Tutor' : 'Student'} · {relativeTime(post.created_at)}</span>
       </div>
       {!post.is_owner && <button
@@ -206,7 +203,7 @@ function PostCard({
         >
           <Avatar member={comment.author} />
           <div>
-            <strong>{comment.author.name}</strong>
+            <strong><MemberLink member={comment.author} /></strong>
             <p>{comment.body}</p>
             <div className="lc-comment-actions">
               {!comment.parent && <button onClick={() => setReply(comment)}>Reply</button>}
@@ -588,7 +585,7 @@ function PremiumCommunityContent({ role }: { role: Role }) {
         <div className="lc-card lc-profile">
           {me && <>
             <Avatar member={me} />
-            <h3>{me.name}</h3>
+            <h3><MemberLink member={me} /></h3>
             <span className="lc-role-label">{me.role === 'tutor' ? 'Tutor community' : 'Student community'}</span>
           </>}
           <p>Your next breakthrough could begin with a conversation.</p>
@@ -601,7 +598,7 @@ function PremiumCommunityContent({ role }: { role: Role }) {
           {members.length === 0 ? <p>No suggestions available yet.</p> :
             members.slice(0, 5).map(member => <div className="lc-member" key={member.id}>
               <Avatar member={member} />
-              <div><strong>{member.name}</strong><span>{member.role}</span></div>
+              <div><strong><MemberLink member={member} /></strong><span>{member.role}</span></div>
               <button className="lc-follow" onClick={() => follow(member.id, !member.following)}>
                 {member.following ? 'Following' : 'Follow'}
               </button>
@@ -643,7 +640,7 @@ function PremiumCommunityContent({ role }: { role: Role }) {
         </div>
 
         {me && <div className="lc-post-top">
-          <Avatar member={me} /><div className="lc-author"><strong>{me.name}</strong><span>Learning community</span></div>
+          <Avatar member={me} /><div className="lc-author"><strong><MemberLink member={me} /></strong><span>Learning community</span></div>
         </div>}
 
         <form onSubmit={event => { event.preventDefault(); void publish(); }}>

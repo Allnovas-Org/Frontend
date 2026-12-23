@@ -1,3 +1,4 @@
+import { MemberLink } from './CommunityMember';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -419,7 +420,7 @@ function NetworkContent({
                   <p>{item.description}</p>
 
                   <div className="lcn-meta"><Clock3 size={16} /> {date(item.starts_at)}</div>
-                  <div className="lcn-meta"><Users size={16} /> Hosted by {item.host.name}</div>
+                  <div className="lcn-meta"><Users size={16} /> Hosted by <MemberLink member={item.host} /></div>
 
                   <div className="lcn-capacity">
                     <span>{item.registered_count} / {item.capacity} registered</span>
@@ -471,7 +472,7 @@ function NetworkContent({
                     .map(part => part[0]?.toUpperCase()).join('')}
                 </span>
                 <div>
-                  <h3>{item.tutor.name}</h3>
+                  <h3><MemberLink member={item.tutor} /></h3>
                   <span className="lcn-verified"><CheckCircle2 size={14} /> Verified tutor</span>
                 </div>
               </div>
@@ -505,7 +506,7 @@ function NetworkContent({
             <div className="lcn-request-heading">
               <div>
                 <span className="lc-overline">{item.headline}</span>
-                <h3>{item.is_student ? item.tutor.name : item.student.name}</h3>
+                <h3><MemberLink member={item.is_student ? item.tutor : item.student} /></h3>
               </div>
               <span className={`lcn-status ${item.status}`}>{item.status}</span>
             </div>
@@ -578,7 +579,7 @@ function NetworkContent({
                 <Clock3 size={16} /> Apply before {date(item.deadline)}
               </div>}
 
-              <div className="lcn-meta">Shared by {item.author.name}</div>
+              <div className="lcn-meta">Shared by <MemberLink member={item.author} /></div>
 
               <div className="lcn-actions">
                 {link && <a className="lc-primary" href={link}

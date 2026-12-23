@@ -1,0 +1,211 @@
+.lc-avatar {
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.lc-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lcp-avatar-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.lcp-member-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.lcp-member-link:hover {
+  color: #7800b3;
+  text-decoration: underline;
+}
+.lcp-verified { color: #7800b3; flex-shrink: 0; }
+.lcp-root { max-width: 1150px; margin: auto; }
+.lcp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #7800b3;
+  margin: 8px 0 24px;
+  text-decoration: none;
+}
+.lcp-header, .lcp-panel {
+  background: white;
+  border: 1px solid #e9e3ef;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.lcp-cover {
+  min-height: 190px;
+  padding: 36px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg,#35074f,#7800b3,#ad64db);
+}
+.lcp-cover span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.lcp-cover h2 {
+  font-size: clamp(24px,4vw,36px);
+  margin-top: 12px;
+  color: white;
+}
+.lcp-decoration {
+  position: absolute;
+  right: 6%;
+  top: 20%;
+  opacity: .15;
+  transform: rotate(-12deg);
+}
+.lcp-identity {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 0 30px 25px;
+}
+.lcp-large-avatar {
+  margin-top: -45px;
+  z-index: 1;
+}
+.lcp-large-avatar .lc-avatar {
+  width: 116px;
+  height: 116px;
+  font-size: 32px;
+  border: 5px solid white;
+  border-radius: 50%;
+  box-shadow: 0 5px 20px #35074f15;
+}
+.lcp-person { flex: 1; padding-top: 18px; }
+.lcp-person h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 27px;
+  margin: 0 0 5px;
+}
+.lcp-person p { color: #6e6578; margin: 4px 0 10px; }
+.lcp-role {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #7800b3;
+  font-size: 12px;
+}
+.lcp-primary {
+  background: #7800b3;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.lcp-stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  border-top: 1px solid #eee9f2;
+  padding: 22px;
+}
+.lcp-stats div { text-align: center; }
+.lcp-stats strong { display: block; font-size: 25px; }
+.lcp-stats span { font-size: 12px; color: #756b7c; }
+.lcp-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 24px 0;
+  border-bottom: 1px solid #e9e3ef;
+}
+.lcp-tabs button {
+  background: none;
+  border: none;
+  padding: 15px;
+  cursor: pointer;
+  color: #716778;
+}
+.lcp-tabs button.active {
+  color: #7800b3;
+  font-weight: 600;
+  border-bottom: 3px solid #7800b3;
+}
+.lcp-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.lcp-panel { padding: 25px; }
+.lcp-panel h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.lcp-panel p {
+  color: #746b7c;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lcp-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.lcp-tags span {
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #f5edfc;
+  color: #7800b3;
+  font-size: 12px;
+}
+.lcp-post-preview {
+  display: block;
+  padding: 20px 0;
+  border-bottom: 1px solid #eee9f2;
+  text-decoration: none;
+  color: inherit;
+}
+.lcp-post-preview span {
+  font-size: 11px;
+  color: #7800b3;
+  text-transform: uppercase;
+}
+.lcp-post-preview h4 { margin: 8px 0; }
+.lcp-post-preview small { color: #817588; }
+.lcp-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.lcp-pagination button {
+  padding: 9px 14px;
+  border: 1px solid #e9e3ef;
+  border-radius: 8px;
+  background: white;
+}
+.lcp-pagination button:disabled,
+.lcp-primary:disabled { opacity: .5; cursor: not-allowed; }
+.lcp-empty, .lcp-error {
+  padding: 24px;
+  border: 1px solid #e9e3ef;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.lcp-error { color: #b42318; }
+@media(max-width:650px) {
+  .lcp-details { grid-template-columns: 1fr; }
+  .lcp-cover { min-height: 150px; padding: 24px; }
+  .lcp-identity { padding: 0 20px 20px; }
+  .lcp-person { min-width: 180px; }
+  .lcp-stats { grid-template-columns: repeat(2,1fr); gap: 20px; }
+  .lcp-tabs button { padding: 12px 8px; }
+}

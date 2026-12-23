@@ -7,6 +7,16 @@ export function communityRoute(role: RegistrationRole): RouteObject {
     children: [
       { index: true, element: <Navigate to="feed" replace /> },
       {
+        path: 'member/:memberId',
+        lazy: async () => {
+          const { CommunityMemberProfile } = await import(
+            './pages/dashboard/community/CommunityMemberProfile'
+          );
+          return { Component: CommunityMemberProfile };
+        },
+      },
+
+      {
         path: ':section',
         lazy: async () => {
           const { PremiumCommunity } = await import(

@@ -11,6 +11,8 @@ export interface Member {
   role: 'student' | 'tutor';
   following?: boolean;
   follower_count?: number;
+  verified?: boolean;
+  avatar_path?: string;
 }
 
 export interface CommunityPost {
@@ -245,4 +247,35 @@ export const communityNetworkApi = {
 
   createOpportunity: (data: object) =>
     write<Opportunity>('opportunities/', 'POST', data),
+};
+
+
+export interface CommunityMemberProfile extends Member {
+  headline: string;
+  biography: string;
+  skills: { name: string; level: string }[];
+  interests: string[];
+  experience: string;
+  is_owner: boolean;
+  following_count: number;
+  contribution_count: number;
+  showcase_count: number;
+}
+
+export const communityProfileApi = {
+  profile: (id: string, signal?: AbortSignal) =>
+    read<CommunityMemberProfile>(
+      `members/${encodeURIComponent(id)}/`, signal
+    ),
+
+  posts: (
+    id: string,
+    showcase = false,
+    page = 1,
+    signal?: AbortSignal,
+  ) =>
+    read<Page<CommunityPost>>(
+      `members/${encodeURIComponent(id)}/posts/?page=${page}${showcase ? '&category=showcase' : ''}`,
+      signal,
+    ),
 };
