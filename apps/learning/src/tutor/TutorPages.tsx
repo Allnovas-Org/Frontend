@@ -1,3 +1,5 @@
+import "./learning-paths-premium.css"
+import { Layers3, Globe, FileText, Sparkles, LayoutGrid, List, Trash2 } from "lucide-react"
 import { LearningMessaging } from "../shared/components/LearningMessaging"
 import TutorFinancialOverview from './TutorFinancialOverview'
 import {
@@ -665,26 +667,390 @@ export function TutorLearningPathsPage() {
     }
   }
 
-  const visible = paths.filter((path) => tab === 'All' || publicationLabels[path.status] === tab)
+  const [search, setSearch] = useState('')
+  const [view, setView] = useState<'grid' | 'list'>('grid')
+  const [menu, setMenu] = useState<string | null>(null)
+
+  const statuses = [
+    'All', 'Published', 'Under Review', 'Draft',
+    'Corrections Required', 'Rejected', 'Archived',
+  ]
+
+  const countStatus = (status: string) =>
+    paths.filter(path => publicationLabels[path.status] === status).length
+
+  const visible = paths.filter(path => {
+    const matchesStatus =
+      tab === 'All' || publicationLabels[path.status] === tab
+
+    const query = search.trim().toLowerCase()
+
+    const matchesSearch = [
+      path.name, path.description, path.career_outcome,
+    ].some(value => String(value || '').toLowerCase().includes(query))
+
+    return matchesStatus && matchesSearch
+  })
+
+  const stats = [
+    { label: 'Total paths', count: paths.length, icon: Layers3, tone: 'bg-violet-50 text-violet-700' },
+    { label: 'Published', count: countStatus('Published'), icon: Globe, tone: 'bg-emerald-50 text-emerald-700' },
+    { label: 'Under review', count: countStatus('Under Review'), icon: Clock3, tone: 'bg-amber-50 text-amber-700' },
+    { label: 'Drafts', count: countStatus('Draft'), icon: FileText, tone: 'bg-blue-50 text-blue-700' },
+  ]
+
+  const createPath = () => navigate('/tutor/paths/new')
+
   return (
-    <>
-      <PageHeader title="Learning paths" description="Build structured journeys that guide students toward a career outcome." action={<PrimaryButton onClick={() => navigate('/tutor/paths/new')}><Plus size={16} /> Create learning path</PrimaryButton>} />
-      <div className="mb-5 inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-1">{['All', 'Published', 'Under Review', 'Draft', 'Corrections Required', 'Rejected', 'Archived'].map((value) => <button key={value} type="button" onClick={() => setTab(value)} className={`rounded-md px-3 py-2 text-xs ${tab === value ? 'bg-primary text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{value}</button>)}</div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        {visible.map((path) => <Card key={path.id} className="overflow-hidden">
-          <ContentThumbnail kind="paths" id={path.id} version={path.version} fallback={courseArtwork} alt="" className="h-[170px] w-full object-cover" />
-          <div className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3"><StatusBadge>{publicationLabels[path.status]}</StatusBadge><button aria-label={`Actions for ${path.name || 'Untitled path'}`} type="button" disabled={deleting} onClick={() => path.status === 'draft' ? void deleteDraft(path) : setNotice(path.review_feedback || 'This path cannot be deleted in its current status.')} className="text-slate-400 hover:text-primary"><MoreHorizontal size={18} /></button></div>
-            <h2 className="mt-3 font-semibold">{path.name || 'Untitled path'}</h2><p className="mt-1 text-xs leading-5 text-slate-500">{path.description || 'No description added yet.'}</p>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] text-slate-500"><span><Clock3 size={12} className="mr-1 inline" />{path.duration}</span><span><BookOpen size={12} className="mr-1 inline" />{path.course_count} {path.course_count === 1 ? 'course' : 'courses'}</span><span><GraduationCap size={12} className="mr-1 inline" />{path.difficulty}</span></div>
-            <div className="mt-4 rounded-lg border border-slate-100 p-3 text-[11px]"><p className="font-semibold">Career outcome</p><p className="mt-2 flex flex-wrap gap-1.5">{[path.career_outcome].filter(Boolean).map((skill) => <span key={skill} className="rounded-full border border-slate-200 px-2 py-1 text-slate-600">{skill}</span>)}</p></div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-slate-500"><Star size={13} className="mr-1 inline fill-amber-400 text-amber-400" />{path.is_free ? 'Free' : formatNaira(Number(path.price))}</p><SecondaryButton to={`/tutor/paths/new?path=${encodeURIComponent(path.id)}`}>Manage path</SecondaryButton></div>
+    <div className="lp-workspace mx-auto max-w-[1700px] space-y-6">
+
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.18em] text-primary">
+            Teaching workspace
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950">
+            Learning paths
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Design structured learning journeys that lead to real career outcomes.
+          </p>
+        </div>
+        <PrimaryButton onClick={createPath}>
+          <Plus size={17}/> Create learning path
+        </PrimaryButton>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {stats.map(item => (
+          <div key={item.label}
+            className="lp-stat rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.tone}`}>
+                <item.icon size={20}/>
+              </span>
+              <ArrowUpRight size={15} className="text-slate-300"/>
+            </div>
+            <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+              {loading || loadError ? '—' : item.count}
+            </p>
+            <p className="mt-1 text-sm text-slate-500">{item.label}</p>
           </div>
-        </Card>)}
+        ))}
       </div>
-      {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your learning paths...</p> : loadError ? <EmptyState title="Unable to load learning paths" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : !visible.length && <EmptyState title={paths.length ? 'No matching learning paths' : 'No learning paths yet'} description="Create a learning path or choose another status." action={<SecondaryButton to="/tutor/paths/new">Create learning path</SecondaryButton>} />}
+
+      <section className="lp-hero flex flex-col justify-between gap-5 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+        <div className="relative max-w-xl">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-100">
+            <Sparkles size={12}/> Teach with purpose
+          </span>
+          <h2 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
+            Turn your expertise into a career journey.
+          </h2>
+          <p className="mt-3 max-w-md text-sm leading-6 text-violet-200">
+            Connect your courses into meaningful learning experiences and help students build skills step by step.
+          </p>
+          <button type="button" onClick={createPath}
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-900 transition hover:bg-violet-100">
+            Build a learning path <ArrowRight size={16}/>
+          </button>
+        </div>
+
+        <div aria-hidden="true" className="hidden shrink-0 lg:block">
+          <svg width="250" height="165" viewBox="0 0 250 165" fill="none">
+            <path d="M35 130 H90 V85 H150 V35 H210"
+              stroke="#c084fc" strokeWidth="2" strokeDasharray="6 6"/>
+            <rect x="12" y="107" width="46" height="46" rx="14"
+              fill="#ffffff" fillOpacity=".12" stroke="#c084fc"/>
+            <rect x="67" y="62" width="46" height="46" rx="14"
+              fill="#ffffff" fillOpacity=".18" stroke="#c084fc"/>
+            <rect x="127" y="12" width="46" height="46" rx="14"
+              fill="#ffffff" fillOpacity=".25" stroke="#e9d5ff"/>
+            <circle cx="210" cy="35" r="22" fill="#e9d5ff"/>
+            <path d="M25 130 L32 137 L45 123"
+              stroke="white" strokeWidth="3" strokeLinecap="round"/>
+            <path d="M80 85 L87 92 L100 78"
+              stroke="white" strokeWidth="3" strokeLinecap="round"/>
+            <path d="M140 35 L147 42 L160 28"
+              stroke="white" strokeWidth="3" strokeLinecap="round"/>
+            <path d="M210 22 L214 30 L223 31 L216 38 L218 47 L210 43 L202 47 L204 38 L197 31 L206 30 Z"
+              fill="#7800b3"/>
+          </svg>
+          <p className="text-center text-xs tracking-widest text-violet-200">
+            LEARN · BUILD · GROW
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900">
+              My learning paths
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              {loading || loadError
+                ? 'Manage your learning content'
+                : `Showing ${visible.length} of ${paths.length} learning paths`}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
+              <Search size={16} className="text-slate-400"/>
+              <input value={search}
+                onChange={event => setSearch(event.target.value)}
+                aria-label="Search learning paths"
+                placeholder="Search learning paths..."
+                className="w-40 bg-transparent text-sm outline-none sm:w-48"/>
+              {search && <button type="button"
+                aria-label="Clear search" onClick={() => setSearch('')}>
+                <X size={15}/>
+              </button>}
+            </label>
+
+            <div className="flex rounded-xl border border-slate-200 bg-white p-1">
+              <button type="button"
+                aria-label="Grid view" aria-pressed={view === 'grid'}
+                onClick={() => setView('grid')}
+                className={`rounded-lg p-2 ${view === 'grid' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
+                <LayoutGrid size={18}/>
+              </button>
+              <button type="button"
+                aria-label="List view" aria-pressed={view === 'list'}
+                onClick={() => setView('list')}
+                className={`rounded-lg p-2 ${view === 'list' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
+                <List size={18}/>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2">
+          {statuses.map(value => (
+            <button key={value} type="button"
+              aria-pressed={tab === value}
+              onClick={() => { setTab(value); setMenu(null) }}
+              className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition ${tab === value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-violet-50'}`}>
+              {value}
+              {!loading && !loadError && (
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === value ? 'bg-white/20' : 'bg-slate-100'}`}>
+                  {value === 'All' ? paths.length : countStatus(value)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {[1, 2, 3].map(item => (
+              <div key={item} className="animate-pulse rounded-2xl border bg-white p-4">
+                <div className="h-36 rounded-xl bg-slate-100"/>
+                <div className="mt-4 h-4 w-2/3 rounded bg-slate-100"/>
+                <div className="mt-3 h-3 w-full rounded bg-slate-100"/>
+                <div className="mt-3 h-3 w-1/2 rounded bg-slate-100"/>
+              </div>
+            ))}
+            <span className="sr-only">Loading learning paths</span>
+          </div>
+        ) : loadError ? (
+          <EmptyState title="Unable to load learning paths"
+            description={loadError}
+            action={<SecondaryButton onClick={() => {
+              setLoading(true)
+              setRevision(value => value + 1)
+            }}>Retry</SecondaryButton>}/>
+        ) : (
+          <>
+            <div className={view === 'grid'
+              ? 'grid items-start gap-4 sm:grid-cols-2 2xl:grid-cols-3'
+              : 'grid gap-3'}>
+
+              {visible.map((path, index) => (
+                <article key={path.id}
+                  style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+                  className={`lp-card relative rounded-2xl border border-slate-200 bg-white ${view === 'list' ? 'sm:flex' : ''}`}>
+
+                  <div className={`lp-cover relative overflow-hidden ${view === 'list' ? 'rounded-t-2xl sm:w-52 sm:shrink-0 sm:rounded-l-2xl sm:rounded-tr-none' : 'rounded-t-2xl'}`}>
+                    <ContentThumbnail kind="paths"
+                      id={path.id} version={path.version}
+                      fallback={courseArtwork} alt=""
+                      className={view === 'list'
+                        ? 'h-40 w-full object-cover sm:h-full'
+                        : 'h-40 w-full object-cover'}/>
+
+                    <div className="absolute inset-x-0 top-0 flex justify-between p-3">
+                      <span className="rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-800 shadow-sm">
+                        {publicationLabels[path.status]}
+                      </span>
+                      <span className="rounded-lg bg-slate-950/70 px-3 py-1.5 text-[11px] font-semibold text-white">
+                        {path.is_free ? 'Free' : formatNaira(Number(path.price))}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 flex-1 p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="break-words text-lg font-bold text-slate-900">
+                        {path.name || 'Untitled path'}
+                      </h3>
+
+                      <div className="relative shrink-0">
+                        <button type="button"
+                          aria-label={`Actions for ${path.name || 'Untitled path'}`}
+                          aria-expanded={menu === path.id}
+                          onClick={() => setMenu(menu === path.id ? null : path.id)}
+                          className="rounded-lg p-2 text-slate-400 hover:bg-violet-50 hover:text-primary">
+                          <MoreHorizontal size={19}/>
+                        </button>
+
+                        {menu === path.id && (
+                          <div className="absolute right-0 top-full z-20 mt-1 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                            <button type="button"
+                              onClick={() => navigate(`/tutor/paths/new?path=${encodeURIComponent(path.id)}`)}
+                              className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs hover:bg-violet-50">
+                              <ArrowUpRight size={15}/> Manage path
+                            </button>
+
+                            {path.review_feedback && (
+                              <button type="button"
+                                onClick={() => {
+                                  setNotice(path.review_feedback)
+                                  setMenu(null)
+                                }}
+                                className="w-full rounded-lg px-3 py-2.5 text-left text-xs hover:bg-slate-50">
+                                Review feedback
+                              </button>
+                            )}
+
+                            {path.status === 'draft' && (
+                              <button type="button" disabled={deleting}
+                                onClick={() => {
+                                  setMenu(null)
+                                  void deleteDraft(path)
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-red-600 hover:bg-red-50 disabled:opacity-50">
+                                <Trash2 size={15}/> Delete draft
+                              </button>
+                            )}
+
+                            <button type="button"
+                              onClick={() => setMenu(null)}
+                              className="w-full rounded-lg px-3 py-2 text-left text-xs text-slate-400">
+                              Close
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="lp-description mt-2 text-sm leading-5 text-slate-500">
+                      {path.description || 'No description added yet.'}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+                      <span className="flex items-center gap-1.5">
+                        <Clock3 size={14} className="text-violet-500"/>
+                        {path.duration || 'Duration not set'}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <BookOpen size={14} className="text-violet-500"/>
+                        {path.course_count} {path.course_count === 1 ? 'course' : 'courses'}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <GraduationCap size={14} className="text-violet-500"/>
+                        {path.difficulty || 'Level not set'}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-3 rounded-xl bg-violet-50/70 p-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary">
+                        <GraduationCap size={18}/>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-medium uppercase tracking-wider text-violet-500">
+                          Career outcome
+                        </p>
+                        <p className="break-words text-sm font-semibold text-violet-950">
+                          {path.career_outcome || 'Not specified'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
+                      <span className="text-xs font-medium text-slate-500">
+                        {publicationLabels[path.status]}
+                      </span>
+                      <Link to={`/tutor/paths/new?path=${encodeURIComponent(path.id)}`}
+                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90">
+                        Manage path <ArrowUpRight size={15}/>
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              {tab === 'All' && !search.trim() && (
+                <button type="button" onClick={createPath}
+                  className={`lp-create-card flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/40 p-8 text-center ${view === 'grid' ? 'min-h-[300px]' : 'min-h-[140px]'}`}>
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-primary shadow-sm">
+                    <Plus size={28}/>
+                  </span>
+                  <strong className="text-base text-violet-950">
+                    Create a learning path
+                  </strong>
+                  <span className="max-w-[230px] text-sm leading-6 text-slate-500">
+                    Build your next structured learning experience.
+                  </span>
+                  <span className="flex items-center gap-2 text-xs font-semibold text-primary">
+                    Get started <ArrowRight size={14}/>
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {!visible.length && paths.length > 0 && (tab !== 'All' || search.trim()) && (
+              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+                <Search size={30} className="mx-auto text-violet-300"/>
+                <h3 className="mt-4 font-bold">No matching learning paths</h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  Try another search or publication status.
+                </p>
+                <button type="button"
+                  onClick={() => { setSearch(''); setTab('All') }}
+                  className="mt-4 rounded-xl bg-violet-50 px-4 py-3 text-sm font-semibold text-primary">
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            {!paths.length && (
+              <div className="rounded-2xl border border-violet-100 bg-white p-6">
+                <h3 className="font-bold text-slate-900">
+                  Your first learning path starts here
+                </h3>
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  {[
+                    ['01', 'Define the outcome', 'Choose the career or skill your students will work toward.'],
+                    ['02', 'Connect your courses', 'Organize relevant courses into a structured journey.'],
+                    ['03', 'Submit for review', 'Complete your path and submit it for publication review.'],
+                  ].map(([number, title, description]) => (
+                    <div key={number} className="rounded-xl bg-slate-50 p-4">
+                      <span className="text-xl font-bold text-violet-400">{number}</span>
+                      <p className="mt-2 text-sm font-semibold">{title}</p>
+                      <p className="mt-2 text-xs leading-5 text-slate-500">{description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
       {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
-    </>
+    </div>
   )
 }
 
