@@ -264,7 +264,9 @@ export function PremiumCommunity({ role }: { role: Role }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('');
-  const [feed, setFeed] = useState('all');
+  const [feed, setFeed] = useState(
+    params.get('view') === 'mine' ? 'mine' : 'all'
+  );
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -310,8 +312,8 @@ export function PremiumCommunity({ role }: { role: Role }) {
   useEffect(() => {
     setPage(1);
     setFilter('');
-    setFeed('all');
-  }, [section]);
+    setFeed(params.get('view') === 'mine' ? 'mine' : 'all');
+  }, [section, params]);
 
   useEffect(() => {
     if (futureSection) {
@@ -509,7 +511,11 @@ export function PremiumCommunity({ role }: { role: Role }) {
             <div className="lc-feed-tabs">
               {[['all', 'For you'], ['following', 'Following'], ['mine', 'My posts']].map(([value, label]) =>
                 <button key={value} className={feed === value ? 'active' : ''}
-                  onClick={() => { setFeed(value); setPage(1); }}>{label}</button>)}
+                  onClick={() => {
+                    setParams(value === 'mine' ? { view: 'mine' } : {});
+                    setFeed(value);
+                    setPage(1);
+                  }}>{label}</button>)}
             </div>
             <div className="lc-filters">
               <button className={!filter ? 'active' : ''} onClick={() => { setFilter(''); setPage(1); }}>All topics</button>
@@ -567,7 +573,7 @@ export function PremiumCommunity({ role }: { role: Role }) {
             <span className="lc-role-label">{me.role === 'tutor' ? 'Tutor community' : 'Student community'}</span>
           </>}
           <p>Your next breakthrough could begin with a conversation.</p>
-          <NavLink to={`${base}/feed`} onClick={() => setFeed('mine')}>View my contributions <ArrowRight size={15} /></NavLink>
+          <NavLink to={`${base}/feed?view=mine`}>View my contributions <ArrowRight size={15} /></NavLink>
         </div>
 
         <div className="lc-card lc-network">

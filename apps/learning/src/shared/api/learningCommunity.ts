@@ -64,16 +64,20 @@ async function write<T>(
   method: 'POST' | 'PATCH' | 'DELETE',
   body?: object | FormData,
 ) {
-  const csrf = await apiRequest<{ csrfToken: string }>(
+  const csrf = await apiRequest<{ csrf_token: string }>(
     '/api/v1/learning/session/csrf/',
     { includeCookies: true },
   );
+
+  if (!csrf.csrf_token) {
+    throw new Error('Unable to establish a secure session. Please try again.');
+  }
 
   return apiRequest<T>(BASE + path, {
     method,
     body,
     includeCookies: true,
-    csrfToken: csrf.csrfToken,
+    csrfToken: csrf.csrf_token,
   });
 }
 
