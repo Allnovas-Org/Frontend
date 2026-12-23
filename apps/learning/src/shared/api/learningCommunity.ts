@@ -140,3 +140,109 @@ export const communityApi = {
   removeImage: (id: string) =>
     write(`posts/${id}/image/`, 'DELETE'),
 };
+
+export interface CommunityEvent {
+  id: string;
+  host: Member;
+  title: string;
+  description: string;
+  category: string;
+  starts_at: string;
+  ends_at: string;
+  capacity: number;
+  registered_count: number;
+  available_seats: number;
+  registered: boolean;
+  is_owner: boolean;
+  cancelled: boolean;
+  meeting_url: string | null;
+}
+
+export interface Mentor {
+  id: string;
+  tutor: Member;
+  headline: string;
+  description: string;
+  expertise: string;
+  capacity: number;
+  active_mentees: number;
+  available: boolean;
+  available_slots: number;
+  is_owner: boolean;
+}
+
+export interface Mentorship {
+  id: string;
+  offering_id: string;
+  headline: string;
+  student: Member;
+  tutor: Member;
+  message: string;
+  status: string;
+  created_at: string;
+  is_student: boolean;
+}
+
+export interface Opportunity {
+  id: string;
+  title: string;
+  body: string;
+  author: Member;
+  organization: string;
+  opportunity_type: string;
+  work_mode: string;
+  location: string;
+  application_url: string;
+  deadline: string | null;
+  created_at: string;
+  is_owner: boolean;
+}
+
+export const communityNetworkApi = {
+  events: (view = 'upcoming', page = 1, signal?: AbortSignal) =>
+    read<Page<CommunityEvent>>(
+      `events/?view=${view}&page=${page}`, signal
+    ),
+
+  createEvent: (data: object) =>
+    write<CommunityEvent>('events/', 'POST', data),
+
+  register: (id: string, active: boolean) =>
+    write<CommunityEvent>(
+      `events/${id}/registration/`, 'POST', { active }
+    ),
+
+  cancelEvent: (id: string) =>
+    write<CommunityEvent>(`events/${id}/cancel/`, 'POST', {}),
+
+  mentors: (page = 1, signal?: AbortSignal) =>
+    read<Page<Mentor>>(`mentors/?page=${page}`, signal),
+
+  myOffering: (signal?: AbortSignal) =>
+    read<{ offering: Mentor | null }>('mentors/me/', signal),
+
+  saveOffering: (data: object) =>
+    write<Mentor>('mentors/me/', 'POST', data),
+
+  requestMentor: (id: string, message: string) =>
+    write<Mentorship>(
+      `mentors/${id}/request/`, 'POST', { message }
+    ),
+
+  mentorships: (page = 1, signal?: AbortSignal) =>
+    read<Page<Mentorship>>(`mentorships/?page=${page}`, signal),
+
+  mentorshipStatus: (id: string, status: string) =>
+    write<Mentorship>(
+      `mentorships/${id}/status/`, 'POST', { status }
+    ),
+
+  opportunities: (kind = '', page = 1, signal?: AbortSignal) =>
+    read<Page<Opportunity>>(
+      `opportunities/?type=${encodeURIComponent(kind)}&page=${page}`,
+      signal
+    ),
+
+  createOpportunity: (data: object) =>
+    write<Opportunity>('opportunities/', 'POST', data),
+};

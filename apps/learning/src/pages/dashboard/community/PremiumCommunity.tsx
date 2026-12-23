@@ -1,3 +1,4 @@
+import { CommunityNetwork } from './CommunityNetwork';
 import { useAuthSession } from '../../../shared/hooks/useAuthSession';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
@@ -300,7 +301,8 @@ function PremiumCommunityContent({ role }: { role: Role }) {
   const [preview, setPreview] = useState('');
   const [publishing, setPublishing] = useState(false);
 
-  const futureSection = section === 'events' || section === 'mentorship';
+  const futureSection = section === 'events' ||
+    section === 'mentorship' || section === 'opportunities';
 
   useEffect(() => {
     const controller = new AbortController();
@@ -488,12 +490,11 @@ function PremiumCommunityContent({ role }: { role: Role }) {
           </button>
         </div>
 
-        {futureSection ? <div className="lc-card lc-empty">
-          {section === 'events' ? <CalendarDays size={36} /> : <GraduationCap size={36} />}
-          <h3>{section === 'events' ? 'Community events' : 'Mentorship network'}</h3>
-          <p>This feature is being prepared. Explore the community feed to connect with other members in the meantime.</p>
-          <NavLink className="lc-primary" to={`${base}/feed`}>Explore community</NavLink>
-        </div> : <>
+        {futureSection ? <CommunityNetwork
+          key={section}
+          role={role}
+          section={section as 'events' | 'mentorship' | 'opportunities'}
+        /> : <>
           {section === 'feed' && <div className="lc-card lc-composer-trigger">
             <div className="lc-composer-line">
               {me && <Avatar member={me} />}
