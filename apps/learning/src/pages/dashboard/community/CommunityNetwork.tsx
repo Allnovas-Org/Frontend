@@ -1,3 +1,5 @@
+import { Link as WorkspaceLink } from 'react-router-dom';
+import { useCommunityBase } from './CommunityMember';
 import { MemberLink } from './CommunityMember';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -126,6 +128,8 @@ function NetworkContent({
   role: Role;
   section: Section;
 }) {
+  const workspaceBase = useCommunityBase();
+
   const [events, setEvents] = useState<CommunityEvent[]>([]);
   const [mentors, setMentors] = useState<Mentor[]>([]);
   const [requests, setRequests] = useState<Mentorship[]>([]);
@@ -527,6 +531,14 @@ function NetworkContent({
                   )}>Decline</button>
               </>}
 
+              {['accepted', 'completed'].includes(item.status) && (
+                <WorkspaceLink
+                  className="lcp-primary"
+                  to={`${workspaceBase}/mentorship/${item.id}`}
+                >
+                  {item.status === 'accepted' ? 'Open workspace' : 'View mentorship history'}
+                </WorkspaceLink>
+              )}
               {!item.is_student && item.status === 'accepted' &&
                 <button className="lc-primary" disabled={busy}
                   onClick={() => action(
@@ -538,7 +550,7 @@ function NetworkContent({
                 (item.is_student && item.status === 'pending')) &&
                 <button className="lcn-secondary" disabled={busy}
                   onClick={() => {
-                    if (window.confirm('Cancel this mentorship?')) {
+                    if (window.confirm(item.status === 'accepted' ? 'End this active mentorship? This cannot be undone.' : 'Cancel this mentorship request?')) {
                       void action(
                         () => api.mentorshipStatus(item.id, 'cancelled'),
                         'Mentorship cancelled.'

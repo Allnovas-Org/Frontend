@@ -7,6 +7,15 @@ export function communityRoute(role: RegistrationRole): RouteObject {
     children: [
       { index: true, element: <Navigate to="feed" replace /> },
       {
+        path: 'mentorship/:requestId',
+        lazy: async () => {
+          const { MentorshipWorkspace } = await import(
+            './pages/dashboard/community/MentorshipWorkspace'
+          );
+          return { Component: MentorshipWorkspace };
+        },
+      },
+      {
         path: 'member/:memberId',
         lazy: async () => {
           const { CommunityMemberProfile } = await import(

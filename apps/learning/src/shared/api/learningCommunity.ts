@@ -279,3 +279,58 @@ export const communityProfileApi = {
       signal,
     ),
 };
+
+
+export type MentorshipActivityKind =
+  'message' | 'goal' | 'session' | 'resource';
+
+export interface MentorshipActivity {
+  id: string;
+  kind: MentorshipActivityKind;
+  author: Member;
+  title: string;
+  body: string;
+  url: string;
+  scheduled_at: string | null;
+  completed: boolean;
+  created_at: string;
+  is_owner: boolean;
+}
+
+export interface MentorshipWorkspace extends Mentorship {
+  goal_count: number;
+  completed_goals: number;
+  session_count: number;
+  resource_count: number;
+  can_write: boolean;
+}
+
+export const mentorshipWorkspaceApi = {
+  get: (id: string, signal?: AbortSignal) =>
+    read<MentorshipWorkspace>(
+      `mentorships/${id}/workspace/`, signal
+    ),
+
+  activities: (
+    id: string,
+    kind: MentorshipActivityKind,
+    page = 1,
+    signal?: AbortSignal,
+  ) =>
+    read<Page<MentorshipActivity>>(
+      `mentorships/${id}/activities/?kind=${kind}&page=${page}`,
+      signal
+    ),
+
+  create: (id: string, data: object) =>
+    write<MentorshipActivity>(
+      `mentorships/${id}/activities/`, 'POST', data
+    ),
+
+  goal: (id: string, activity: string, completed: boolean) =>
+    write<MentorshipActivity>(
+      `mentorships/${id}/activities/${activity}/`,
+      'PATCH',
+      { completed }
+    ),
+};
