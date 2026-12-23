@@ -471,10 +471,7 @@ function NetworkContent({
           : <div className="lcn-grid">
             {mentors.map(item => <article className="lc-card lcn-mentor" key={item.id}>
               <div className="lcn-mentor-top">
-                <span className="lcn-avatar">
-                  {item.tutor.name.split(/\s+/).slice(0, 2)
-                    .map(part => part[0]?.toUpperCase()).join('')}
-                </span>
+                <MemberLink member={item.tutor} avatar />
                 <div>
                   <h3><MemberLink member={item.tutor} /></h3>
                   <span className="lcn-verified"><CheckCircle2 size={14} /> Verified tutor</span>
@@ -660,7 +657,7 @@ function NetworkContent({
           </>}
 
           {modal === 'request' && <>
-            <div className="lcn-meta"><GraduationCap size={20} /> {target?.tutor.name}</div>
+            <div className="lcn-meta"><GraduationCap size={20} /> {target && <MemberLink member={target.tutor} />}</div>
             <label>What would you like to learn?
               <textarea name="message" required maxLength={2000} rows={5}
                 placeholder="Introduce yourself and describe your learning goals." />
