@@ -1,3 +1,9 @@
+import {
+  useLearningMessages,
+  messageTime,
+  messageDate,
+} from '../shared/hooks/useLearningMessages'
+import type { MessageFolder } from '../shared/api/learningMessages'
 import TutorFinancialOverview from './TutorFinancialOverview'
 import {
   tutorOnboardingApi as verificationApi,
@@ -740,6 +746,30 @@ export function TutorStudentsPage() {
     }
   }, [query, course, status, pageNumber, revision])
 
+  useEffect(() => {
+    const enrollment = new URLSearchParams(
+      window.location.search
+    ).get('enrollment')
+
+    if (!enrollment) return
+
+    const controller = new AbortController()
+
+    tutorStudentsApi.detail(enrollment, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted) {
+          setSelected(response)
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setNotice('Unable to open this student profile.')
+        }
+      })
+
+    return () => controller.abort()
+  }, [])
+
   const selectedId = selected?.id
 
   useEffect(() => {
@@ -797,6 +827,7 @@ export function TutorStudentsPage() {
 
   return (
     <>
+      {notice && !selected && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
       <PageHeader title="My students" description="View and manage students enrolled in your courses." />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total students" value={formatCount(stats?.total_students)} note="Enrolled in your courses" icon={Users} />
@@ -852,7 +883,7 @@ export function TutorStudentsPage() {
           ['Assignments', '—'],
           ['Quizzes', '—'],
         ].map(([label, count]) => <div key={label} className="rounded-lg bg-slate-50 p-3"><p className="text-[9px] text-slate-400">{label}</p><p className="mt-1 font-semibold">{count}</p></div>)}</div>
-        <button type="button" onClick={() => setNotice('Student messaging is not connected yet.')} className="mt-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-xs font-medium text-white"><MessageCircle size={15} /> Message student</button>
+        <button type="button" onClick={() => { if (selected) window.location.assign(`/tutor/messages?enrollment=${selected.id}`) }} className="mt-5 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-xs font-medium text-white"><MessageCircle size={15} /> Message student</button>
         {notice && <DemoNotice>{notice}</DemoNotice>}
       </aside></div>}
     </>
@@ -1878,26 +1909,84 @@ function ConnectedTutorWithdrawals() {
 
 export function TutorMessagesPage() {
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState('Sarah Johnson')
   const [text, setText] = useState('')
-  const [notice, setNotice] = useState('')
-  const [tab, setTab] = useState('All')
-  const conversations = [
-    { name: 'Sarah Johnson', course: 'UI/UX Fundamentals', preview: 'I’m having trouble understanding user flows.', time: '10:32 AM', unread: true },
-    { name: 'James Bond', course: 'Influencer Manager', preview: 'Thank you for the feedback!', time: 'Yesterday', unread: false },
-    { name: 'Laura Thompson', course: 'Design Thinking Workshop', preview: 'Could we schedule a mentorship session?', time: 'Mon', unread: true },
-  ].filter((conversation) =>
-    conversation.name.toLowerCase().includes(query.toLowerCase()) &&
-    (tab !== 'Unread' || conversation.unread),
-  )
+  const [tab, setTab] = useState<MessageFolder>('All')
+  const [showContacts, setShowContacts] = useState(false)
+  const chat = useLearningMessages(tab, query)
+  const navigate = useNavigate()
+  const selected = chat.selected
+  const conversations = chat.conversations
+  const startConversation = chat.start
+
+  useEffect(() => {
+    const enrollment = new URLSearchParams(
+      window.location.search
+    ).get('enrollment')
+
+    if (enrollment) {
+      void startConversation(enrollment)
+    }
+  }, [startConversation])
+
   return (
     <>
       <PageHeader title="Messages" description="Communicate with students and keep learning conversations moving." />
       <Card className="grid min-h-[580px] overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="border-b border-slate-100 md:border-b-0 md:border-r"><div className="p-4"><label className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search messages" className="min-w-0 flex-1 text-xs outline-none" /></label><div className="mt-3 flex gap-1">{['All', 'Unread'].map((item) => <button key={item} type="button" onClick={() => setTab(item)} className={`rounded-md px-3 py-1.5 text-[10px] ${tab === item ? 'bg-primary text-white' : 'text-slate-500'}`}>{item}</button>)}</div></div><div className="max-h-[390px] overflow-y-auto md:max-h-[500px]">{conversations.map((conversation) => <button key={conversation.name} type="button" onClick={() => setSelected(conversation.name)} className={`w-full border-t border-slate-100 px-4 py-3 text-left hover:bg-violet-50/50 ${selected === conversation.name ? 'bg-violet-50' : ''}`}><span className="flex items-center justify-between"><strong className="text-xs">{conversation.name}</strong><span className="text-[9px] text-slate-400">{conversation.time}</span></span><span className="mt-1 block text-[10px] text-slate-400">{conversation.course}</span><span className="mt-1 block truncate text-[11px] text-slate-600">{conversation.preview}</span></button>)}</div></div>
-        <div className="flex min-h-[430px] flex-col"><div className="flex items-center gap-3 border-b border-slate-100 p-4"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-100 text-xs font-semibold text-cyan-700">{selected.split(' ').map((name) => name[0]).join('')}</span><div><p className="text-xs font-semibold">{selected}</p><p className="text-[10px] text-slate-400">UI/UX Fundamentals</p></div><button type="button" onClick={() => setNotice('Student profile details are available in the students area.')} className="ml-auto text-[10px] text-primary">View profile</button></div><div className="flex-1 space-y-3 overflow-y-auto bg-[#fcfbfd] p-4"><p className="mx-auto w-fit rounded-full bg-white px-3 py-1 text-[9px] text-slate-400">Today</p><div className="max-w-[80%] rounded-xl rounded-tl-sm bg-white p-3 text-xs leading-5 shadow-sm">Hi! I’m having trouble understanding how to structure the user flows. Could you help me?<span className="mt-1 block text-right text-[9px] text-slate-400">10:28 AM</span></div><div className="ml-auto max-w-[80%] rounded-xl rounded-tr-sm bg-violet-100 p-3 text-xs leading-5 text-violet-950">Of course! Start by mapping the main user goal, then show each decision along the way.<span className="mt-1 block text-right text-[9px] text-violet-500">10:30 AM</span></div></div><form className="flex gap-2 border-t border-slate-100 p-3" onSubmit={(event) => { event.preventDefault(); if (text.trim()) { setNotice('Message not sent. Connect the real-time messaging service to deliver it.'); setText('') } }}><input value={text} onChange={(event) => setText(event.target.value)} placeholder="Write a message..." className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-primary" /><PrimaryButton type="submit"><Send size={14} />Send</PrimaryButton></form></div>
+        <div className="border-b border-slate-100 md:border-b-0 md:border-r"><div className="p-4"><label className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={14} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search messages" className="min-w-0 flex-1 text-xs outline-none" /></label><div className="mt-3 flex gap-1">{['All', 'Unread'].map((item) => <button key={item} type="button" onClick={() => setTab(item as MessageFolder)} className={`rounded-md px-3 py-1.5 text-[10px] ${tab === item ? 'bg-primary text-white' : 'text-slate-500'}`}>{item}</button>)}</div></div><div className="px-4 pb-3">
+      <button type="button"
+        className="text-xs font-medium text-primary"
+        onClick={() => {
+          setShowContacts(!showContacts)
+          if (!showContacts) void chat.loadContacts()
+        }}>
+        + New conversation
+      </button>
+      {showContacts && <div className="mt-2 max-h-48 overflow-y-auto">
+        {chat.contacts.map(contact =>
+          <button key={contact.enrollment_id} type="button"
+            className="block w-full py-2 text-left text-xs"
+            onClick={async () => {
+              if (await chat.start(contact.enrollment_id)) {
+                setShowContacts(false)
+                setTab('All')
+              }
+            }}>
+            {contact.name} · {contact.course}
+          </button>
+        )}
+        {!chat.contacts.length && <p className="py-2 text-xs text-slate-500">No eligible students.</p>}
+      </div>}
+    </div>
+    <div className="max-h-[390px] overflow-y-auto md:max-h-[500px]">{conversations.map((conversation) => <button key={conversation.id} type="button" onClick={() => chat.select(conversation)} className={`w-full border-t border-slate-100 px-4 py-3 text-left hover:bg-violet-50/50 ${selected?.id === conversation.id ? 'bg-violet-50' : ''}`}><span className="flex items-center justify-between"><strong className="text-xs">{conversation.name}{conversation.unread > 0 ? ` (${conversation.unread})` : ''}</strong><span className="text-[9px] text-slate-400">{messageTime(conversation.updated_at)}</span></span><span className="mt-1 block text-[10px] text-slate-400">{conversation.course}</span><span className="mt-1 block truncate text-[11px] text-slate-600">{conversation.preview}</span></button>)}</div></div>
+        <div className="flex min-h-[430px] flex-col"><div className="flex items-center gap-3 border-b border-slate-100 p-4"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-100 text-xs font-semibold text-cyan-700">{selected?.name.split(' ').map((name) => name[0]).join('') || '—'}</span><div><p className="text-xs font-semibold">{selected?.name || 'Choose a conversation'}</p><p className="text-[10px] text-slate-400">{selected?.course || 'Your messages will appear here'}</p></div><button type="button" disabled={!selected} onClick={() => navigate(`/tutor/students?enrollment=${selected?.enrollment_id}`)} className="ml-auto text-[10px] text-primary">View profile</button></div><div className="flex-1 space-y-3 overflow-y-auto bg-[#fcfbfd] p-4">{chat.hasOlder && <button
+          type="button"
+          onClick={() => void chat.loadOlder()}
+          className="mx-auto block text-xs text-primary">
+          Load older messages
+        </button>}
+        {chat.messages.map((message, index) => (
+          <div key={message.id}>
+            {(index === 0 || messageDate(chat.messages[index - 1].created_at) !== messageDate(message.created_at)) &&
+              <p className="mx-auto mb-3 w-fit rounded-full bg-white px-3 py-1 text-[9px] text-slate-400">
+                {messageDate(message.created_at)}
+              </p>}
+            <div className={message.outgoing
+              ? 'ml-auto max-w-[80%] rounded-xl rounded-tr-sm bg-violet-100 p-3 text-xs leading-5 text-violet-950'
+              : 'max-w-[80%] rounded-xl rounded-tl-sm bg-white p-3 text-xs leading-5 shadow-sm'}>
+              <span className="whitespace-pre-wrap break-words">{message.body}</span>
+              <span className="mt-1 block text-right text-[9px] text-slate-400">
+                {messageTime(message.created_at)}
+                {message.outgoing && message.read_at ? ' · Read' : ''}
+              </span>
+            </div>
+          </div>
+        ))}
+        {!chat.messages.length && <p className="py-10 text-center text-xs text-slate-500">
+          {chat.loading ? 'Loading messages...' : selected ? 'Start your conversation.' : 'Select a student to begin.'}
+        </p>}
+        </div><form className="flex gap-2 border-t border-slate-100 p-3" onSubmit={async (event) => { event.preventDefault(); if (await chat.send(text)) setText('') }}><input disabled={!selected || chat.sending} maxLength={5000} value={text} onChange={(event) => setText(event.target.value)} placeholder="Write a message..." className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-primary" /><PrimaryButton type="submit" disabled={!selected || !text.trim() || chat.sending}><Send size={14} />Send</PrimaryButton></form></div>
       </Card>
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
+      {chat.error && <DemoNotice onClose={() => chat.setError('')}>{chat.error}</DemoNotice>}
     </>
   )
 }
