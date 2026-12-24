@@ -51,11 +51,11 @@ export function RecruitersTable({
                 <p className="mt-1 text-xs text-gray-500">{company.recruiterEmail}</p>
               </td>
               <td className="px-4 py-3">
-                <p className="font-medium">{company.roles} Roles</p>
-                <p className="mt-1 max-w-48 truncate text-xs text-gray-500">{company.skills.join(", ")}</p>
+                <p className="font-medium">{company.roles === null ? "—" : `${company.roles} Roles`}</p>
+                <p className="mt-1 max-w-48 truncate text-xs text-gray-500">{company.skills.join(", ") || "—"}</p>
               </td>
               <td className="px-4 py-3">
-                <div className="flex items-center gap-2">
+                {company.performance === null ? "—" : <div className="flex items-center gap-2">
                   <div
                     className="h-1.5 w-16 overflow-hidden rounded-full bg-gray-100"
                     role="progressbar"
@@ -72,7 +72,7 @@ export function RecruitersTable({
                   <span className={`text-xs font-medium ${company.performance >= 88 ? "text-green-700" : "text-amber-700"}`}>
                     {company.performance}%
                   </span>
-                </div>
+                </div>}
               </td>
               <td className="px-4 py-3"><StatusBadge value={company.status} /></td>
               <td className="px-4 py-3">

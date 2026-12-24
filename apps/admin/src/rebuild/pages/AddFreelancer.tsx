@@ -1,13 +1,16 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import { Plus, Upload, X } from "lucide-react";
-import { PreviewNotice, usePeoplePreview } from "../components/PeoplePreview";
+import { createAdminFreelancerWithResult } from "../../services/adminFreelancersApi";
 
 const fieldClass = "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 outline-none focus:border-purple-700 focus:ring-1 focus:ring-purple-700";
 
 export default function AddFreelancer() {
-  const navigate = useNavigate();
-  const { addFreelancer } = usePeoplePreview();
+  const busy = useRef(false);
+  const [saving,setSaving]=useState(false);
+  const [created,setCreated]=useState(false);
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [title, setTitle] = useState("");
@@ -38,18 +41,37 @@ export default function AddFreelancer() {
   function handleSkillKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") { event.preventDefault(); addSkill(); }
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (photoError) return;
-    addFreelancer({ id: `preview-${Date.now()}`, name: name.trim(), email: email.trim(), skill: title.trim(), category: "Other", projects: 0, earning: 0, status: "Active", phone, location, experience, hourlyRate: rate ? Number(rate) : undefined, availability, skills, bio });
-    navigate("/admin/freelancers");
+    if (photoError || busy.current || created) return;
+    if (!window.confirm("Create a real freelancer account and request an onboarding email?")) return;
+    busy.current=true;
+    setSaving(true); setError("");
+    try {
+      const result=await createAdminFreelancerWithResult({
+        fullName:name.trim(),email:email.trim(),phoneNumber:phone.trim(),
+        location:location.trim(),title:title.trim(),yearsOfExperience:experience,
+        skills:skill.trim() ? [...new Set([...skills,skill.trim()])] : skills,
+        bio:bio.trim(),profilePicture:photo
+      });
+      setCreated(true);
+      setMessage(result.invitationSent===true
+        ?"Account created. Onboarding invitation sent."
+        :result.invitationSent===false
+          ?"Account created, but invitation delivery failed. Use the signup flow to request a new code."
+          :"Account creation accepted; invitation delivery could not be confirmed.");
+    } catch (failure) {
+      setError((failure instanceof Error?failure.message:"Request failed.")+" Check the freelancer directory before retrying if the result is uncertain.");
+    } finally { busy.current=false; setSaving(false); }
   }
 
   return (
     <section className="mx-auto max-w-[830px] text-sm text-[#160b21]">
-      <PreviewNotice />
+      <p className="mb-4 text-xs text-gray-500">Live account creation. A verification email may be sent.</p>
       <h1 className="text-xl font-semibold">Add New Freelancer</h1>
-      <p className="mt-4 text-gray-500">Fill in the details to add a freelancer to the preview. The image is only previewed on this form.</p>
+      <p className="mt-4 text-gray-500">Fill in the details to create a freelancer account. Hourly rate and availability are not supported yet.</p>
+      {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
+      {message && <p role="status" className="mt-4 text-green-700">{message} <Link className="underline" to="/admin/freelancers">View freelancers</Link></p>}
       <form onSubmit={submit} className="mt-8 rounded-xl border border-gray-200 bg-white p-6 sm:p-8">
         <p className="font-medium">Profile Picture</p>
         <div className="mt-3 flex items-center gap-4">
@@ -68,13 +90,13 @@ export default function AddFreelancer() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label>Job Title *<input required pattern=".*\S.*" title="Enter a job title." value={title} onChange={(event) => setTitle(event.target.value)} className={fieldClass} placeholder="Job title" /></label>
           <label>Years of Experience<input type="number" min="0" value={experience} onChange={(event) => setExperience(event.target.value)} className={fieldClass} placeholder="Years of experience" /></label>
-          <label>Hourly Rate (USD)<input type="number" min="0" step="0.01" value={rate} onChange={(event) => setRate(event.target.value)} className={fieldClass} placeholder="Hourly rate" /></label>
-          <label>Availability<select className={fieldClass} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="" disabled>Select availability</option>{["Full Time", "Part Time", "Internship", "Contract", "Freelance"].map((option) => <option key={option}>{option}</option>)}</select></label>
+          <label>Hourly Rate (USD)<input disabled title="Not supported by current API" type="number" min="0" step="0.01" value={rate} onChange={(event) => setRate(event.target.value)} className={fieldClass} placeholder="Hourly rate" /></label>
+          <label>Availability<select disabled title="Not supported by current API" className={fieldClass} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="" disabled>Select availability</option>{["Full Time", "Part Time", "Internship", "Contract", "Freelance"].map((option) => <option key={option}>{option}</option>)}</select></label>
         </div>
         <label className="mt-4 block">Skills<span className="mt-2 flex gap-2"><input value={skill} onChange={(event) => setSkill(event.target.value)} onKeyDown={handleSkillKey} className={`${fieldClass} mt-0`} placeholder="Add a skill (press Enter)" /><button type="button" onClick={addSkill} className="rounded bg-gray-100 px-4">Add</button></span></label>
         <div className="mt-2 flex flex-wrap gap-2">{skills.map((item) => <button key={item} type="button" onClick={() => setSkills((current) => current.filter((value) => value !== item))} aria-label={`Remove ${item}`} className="flex items-center gap-1 rounded bg-purple-100 px-2 py-1 text-purple-700">{item}<X size={14} /></button>)}</div>
         <label className="mt-6 block">Bio<textarea rows={4} value={bio} onChange={(event) => setBio(event.target.value)} className={fieldClass} placeholder="Tell us about yourself..." /></label>
-        <div className="mt-7 flex justify-end gap-3"><Link to="/admin/freelancers" className="rounded-md border border-gray-300 px-4 py-2">Cancel</Link><button type="submit" className="rounded-md bg-purple-700 px-4 py-2 text-white">Add to preview</button></div>
+        <div className="mt-7 flex justify-end gap-3"><Link to="/admin/freelancers" className="rounded-md border border-gray-300 px-4 py-2">Cancel</Link><button type="submit" disabled={saving||created} className="rounded-md bg-purple-700 px-4 py-2 text-white disabled:opacity-50">{saving?"Creating…":created?"Account created":"Add freelancer"}</button></div>
       </form>
     </section>
   );

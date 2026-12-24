@@ -6,10 +6,11 @@ import {
 } from "lucide-react";
 import { PreviewDialog } from "../components/PreviewDialog";
 import PreviewPagination from "../components/PreviewPagination";
-import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { useLiveCompanies, useLiveJobs } from "../data/liveDirectories";
+import { LiveNotice } from "../components/LiveNotice";
+import { Avatar } from "../components/PeoplePreview";
 import { RecruitersTable } from "../components/RecruitersTable";
 import {
-  companies, vacancies,
   type Company, type Vacancy
 } from "../mocks/recruiters";
 
@@ -32,11 +33,11 @@ function Badge({ value }: {value: string}) {
   </span>;
 }
 
-function Summary() {
+function Summary({companies,vacancies,clientsLoaded,jobsLoaded}:{companies:Company[];vacancies:Vacancy[];clientsLoaded:boolean;jobsLoaded:boolean}) {
   const metrics = [
-    {label:"Recruiters",value:companies.length,Icon:Users,color:"bg-violet-50 text-violet-600"},
-    {label:"Active Company",value:companies.filter(c=>["Active","Verified"].includes(c.status)).length,Icon:BriefcaseBusiness,color:"bg-cyan-50 text-cyan-600"},
-    {label:"Open Opportunities",value:vacancies.filter(j=>j.status==="Hiring").length,Icon:Briefcase,color:"bg-green-50 text-green-700"},
+    {label:"Client accounts",value:clientsLoaded?companies.length:"—",Icon:Users,color:"bg-violet-50 text-violet-600"},
+    {label:"Active Company",value:clientsLoaded?companies.filter(c=>c.clientType==="Company_Client" && c.status==="Active").length:"—",Icon:BriefcaseBusiness,color:"bg-cyan-50 text-cyan-600"},
+    {label:"Open Opportunities",value:jobsLoaded?vacancies.filter(j=>j.status==="Hiring").length:"—",Icon:Briefcase,color:"bg-green-50 text-green-700"},
   ];
   return <div className="grid gap-4 md:grid-cols-3">
     {metrics.map(({label,value,Icon,color})=>
@@ -52,7 +53,7 @@ function Summary() {
         </div>
         <p className="mt-5 flex items-center gap-2 text-xs text-gray-500">
           <TrendingUp size={17} className="text-teal-500"/>
-          Preview statistics
+          Live directory statistics
         </p>
       </article>
     )}
@@ -72,13 +73,13 @@ function Partner() {
         <Star size={16} fill="#facc15" className="text-yellow-400"/>
         Top Hiring Partner
       </p>
-      <h2 className="mt-3 text-3xl font-semibold">Northstar</h2>
+      <h2 className="mt-3 text-3xl font-semibold">Not available</h2>
       <p className="mt-2 max-w-md text-gray-300">
-        Actively hiring frontend and backend talents through the Allnova ecosystem.
+        Hiring partner rankings are not provided by the current API.
       </p>
       <div className="mt-6 flex flex-wrap gap-5 text-sm text-gray-200">
-        <span className="flex items-center gap-2"><Users size={16}/>10 hires this month</span>
-        <span className="flex items-center gap-2"><Clock size={16}/>18 opportunities this month</span>
+        <span className="flex items-center gap-2"><Users size={16}/>— hires this month</span>
+        <span className="flex items-center gap-2"><Clock size={16}/>— opportunities this month</span>
       </div>
     </div>
   </div>;
@@ -101,7 +102,7 @@ function CompanyCards({
         {[[ "Hires", c.hires ],[ "Roles", c.roles ]].map(([label,value])=>
           <div key={label} className="rounded border border-gray-200 px-3 py-2">
             <p className="text-xs text-gray-500">{label}</p>
-            <p className="font-semibold">{value}</p>
+            <p className="font-semibold">{value ?? "—"}</p>
           </div>
         )}
       </div>
@@ -148,11 +149,16 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
   const [selectedCompany,setSelectedCompany]=useState<Company|null>(null);
   const [selectedJob,setSelectedJob]=useState<Vacancy|null>(null);
 
+  const clients = useLiveCompanies();
+  const jobs = useLiveJobs();
+  const companies = clients.data ?? [];
+  const vacancies = jobs.data ?? [];
   const q=query.toLowerCase().trim();
 
   const companyRows=companies.filter(c=>
+    (mode==="overview" || c.clientType==="Company_Client")&&
     (status==="All"||status===c.status)&&
-    `${c.name} ${c.recruiter} ${c.skills.join(" ")}`.toLowerCase().includes(q)
+    `${c.name} ${c.recruiter} ${c.email}`.toLowerCase().includes(q)
   );
 
   const jobRows=vacancies.filter(j=>
@@ -175,7 +181,8 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
   }[mode];
 
   return <section className="space-y-5 text-sm text-[#160b21]">
-    <PreviewNotice/>
+    <LiveNotice {...clients} note="Client accounts; verification, performance and hiring metrics are unavailable." />
+    <LiveNotice {...jobs} note="Job listings; employment type and location are unavailable." />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-xl font-semibold">{heading}</h1>
       <div className="flex flex-wrap gap-2">
@@ -184,7 +191,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
       </div>
     </div>
 
-    <Summary/>
+    <Summary companies={companies} vacancies={vacancies} clientsLoaded={clients.data!==null} jobsLoaded={jobs.data!==null}/>
     <Partner/>
 
     {mode==="overview" ? <>
@@ -193,7 +200,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
         <Link to="/admin/recruiters-companies" className={outline}>Company details</Link>
         <select aria-label="Filter companies by status" value={status}
           onChange={e=>setStatus(e.target.value)} className={`${input} ml-auto`}>
-          {["All","Verified","Pending","Active","Inactive"].map(s=><option key={s}>{s}</option>)}
+          {["All","Active","Inactive"].map(s=><option key={s}>{s}</option>)}
         </select>
       </div>
 
@@ -203,7 +210,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
             <p className="mt-1 text-xs text-gray-500">Manage platform hiring partners</p></div>
           <Link to="/admin/recruiters-companies" className="text-purple-700">View all</Link>
         </div>
-        <RecruitersTable rows={companyRows.slice(0,6)} onSelect={setSelectedCompany}/>
+        {clients.data && <RecruitersTable rows={companyRows.slice(0,6)} onSelect={setSelectedCompany}/>}
       </div>
 
       <div className="rounded-lg bg-white">
@@ -211,14 +218,14 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
           <h2 className="text-base font-semibold">Job &amp; Vacancy</h2>
           <Link to="/admin/job-vacancy" className="text-purple-700">View all</Link>
         </div>
-        <JobList rows={vacancies.slice(0,4)} onSelect={setSelectedJob}/>
+        {jobs.data && <JobList rows={vacancies.slice(0,4)} onSelect={setSelectedJob}/>}
       </div>
 
       <div className="flex items-center justify-between pt-3">
         <h2 className="text-base font-semibold">Available job</h2>
         <Link to="/admin/available-job" className="text-purple-700">View all</Link>
       </div>
-      <CompanyCards rows={companies.slice(0,6)} onSelect={setSelectedCompany}/>
+      {clients.data && <CompanyCards rows={companies.filter(c=>c.clientType==="Company_Client").slice(0,6)} onSelect={setSelectedCompany}/>}
     </> : <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link to="/admin/recruiters-clients" className="text-purple-700 hover:underline">← Recruiters / Clients</Link>
@@ -230,21 +237,21 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
               onChange={e=>{setQuery(e.target.value);setPage(1)}}
               className={`${input} pl-9`}/>
           </div>
-          {mode==="vacancies"&&<select aria-label="Filter job role" value={role}
+          {mode==="vacancies"&&<select disabled title="Employment type not supplied" aria-label="Filter job role" value={role}
             onChange={e=>{setRole(e.target.value);setPage(1)}} className={input}>
             {["All","Full-time","Part-time","Contract","Internship"].map(v=><option key={v}>{v}</option>)}
           </select>}
           <select aria-label="Filter status" value={status}
             onChange={e=>{setStatus(e.target.value);setPage(1)}} className={input}>
-            {(mode==="vacancies"?["All","Hiring","Closed"]:["All","Verified","Pending","Active","Inactive"]).map(v=><option key={v}>{v}</option>)}
+            {(mode==="vacancies"?["All",...new Set(vacancies.map(j=>j.status))]:["All","Active","Inactive"]).map(v=><option key={v}>{v}</option>)}
           </select>
         </div>
       </div>
 
       <div className={mode==="available"?"space-y-4":"overflow-hidden rounded-lg border border-gray-200 bg-white"}>
-        {mode==="companies"&&<RecruitersTable rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
-        {mode==="vacancies"&&<JobList rows={paginatedJobs} onSelect={setSelectedJob}/>}
-        {mode==="available"&&<CompanyCards rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
+        {mode==="companies"&&clients.data&&<RecruitersTable rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
+        {mode==="vacancies"&&jobs.data&&<JobList rows={paginatedJobs} onSelect={setSelectedJob}/>}
+        {mode==="available"&&clients.data&&<CompanyCards rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
         <PreviewPagination page={current} total={total} size={pageSize} onChange={setPage}/>
       </div>
     </>}
@@ -261,9 +268,9 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
           ["Recruiter email",selectedCompany.recruiterEmail],
           ["Hires",selectedCompany.hires],
           ["Open roles",selectedCompany.roles],
-          ["Performance",`${selectedCompany.performance}%`],
-          ["Skills",selectedCompany.skills.join(", ")]
-        ].map(([label,value])=><div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-1 break-words">{value}</dd></div>)}
+          ["Performance",selectedCompany.performance===null?"—":`${selectedCompany.performance}%`],
+          ["Skills",selectedCompany.skills.join(", ") || "—"]
+        ].map(([label,value])=><div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-1 break-words">{value ?? "—"}</dd></div>)}
       </dl>
       <button type="button" onClick={()=>setSelectedCompany(null)} className={`${button} mt-6 w-full`}>Close</button>
     </PreviewDialog>}
@@ -275,9 +282,9 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
         {[
           ["Location",selectedJob.location],
           ["Employment",selectedJob.type],
-          ["Salary",selectedJob.salary],
+          ["Budget",selectedJob.salary],
           ["Status",selectedJob.status]
-        ].map(([label,value])=><div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-1">{value}</dd></div>)}
+        ].map(([label,value])=><div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-1">{value ?? "—"}</dd></div>)}
       </dl>
       <button type="button" onClick={()=>setSelectedJob(null)} className={`${button} w-full`}>Close</button>
     </PreviewDialog>}

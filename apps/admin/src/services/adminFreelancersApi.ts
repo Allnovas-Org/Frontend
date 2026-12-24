@@ -164,9 +164,9 @@ async function getCreateErrorMessage(response: Response): Promise<string> {
   return message || `Could not create freelancer (HTTP ${response.status}).`;
 }
 
-export async function createAdminFreelancer(
+export async function createAdminFreelancerWithResult(
   freelancer: CreateAdminFreelancerInput
-): Promise<void> {
+): Promise<{invitationSent: boolean | null}> {
   const accessToken = getAdminSession()?.accessToken;
   if (!accessToken) {
     clearAdminSession();
@@ -211,6 +211,8 @@ export async function createAdminFreelancer(
   if (!response.ok) {
     throw new Error(await getCreateErrorMessage(response));
   }
+  const result: unknown = await response.json().catch(() => null);
+  return { invitationSent: isRecord(result) && typeof result.invitation_sent === "boolean" ? result.invitation_sent : null };
 }
 
 export async function fetchAdminFreelancers(
@@ -265,4 +267,8 @@ export async function fetchAdminFreelancers(
     previous: payload.previous,
     results: payload.results,
   };
+}
+
+export async function createAdminFreelancer(input: CreateAdminFreelancerInput): Promise<void> {
+  await createAdminFreelancerWithResult(input);
 }

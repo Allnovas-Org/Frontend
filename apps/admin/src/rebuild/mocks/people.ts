@@ -3,7 +3,7 @@ export type Student = {
   name: string;
   email: string;
   path: string;
-  progress: number;
+  progress: number | null;
   status: "Active" | "Inactive";
   joined: string;
 };
@@ -14,8 +14,8 @@ export type Freelancer = {
   email: string;
   skill: string;
   category: string;
-  projects: number;
-  earning: number;
+  projects: number | null;
+  earning: number | null;
   status: "Active" | "Inactive" | "Busy";
   phone?: string;
   location?: string;

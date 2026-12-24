@@ -6,11 +6,12 @@ export type Company = {
   recruiter: string;
   email: string;
   recruiterEmail: string;
-  hires: number;
-  roles: number;
-  performance: number;
+  hires: number | null;
+  roles: number | null;
+  performance: number | null;
   status: CompanyStatus;
   skills: string[];
+  clientType?: string | null;
 };
 
 export const companies: Company[] = [
@@ -31,7 +32,7 @@ export type Vacancy = {
   location: string;
   type: string;
   salary: string;
-  status: "Hiring" | "Closed";
+  status: string;
 };
 
 export const vacancies: Vacancy[] = [

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Area,
@@ -22,11 +22,16 @@ import {
   Users,
 } from "lucide-react";
 import { PreviewDialog } from "../components/PreviewDialog";
-import { Avatar, PreviewNotice, usePeoplePreview } from "../components/PeoplePreview";
+import { fetchAdminUsers } from "../../services/adminUsersApi";
+import { fetchAdminClients } from "../../services/adminClientsApi";
+import { adminLearningApi } from "../../services/adminLearningApi";
+import { useFinancialData } from "../../services/useFinancialData";
+import { studentRecord, companyRecord } from "../data/liveDirectories";
+import { LiveNotice } from "../components/LiveNotice";
+import { Avatar } from "../components/PeoplePreview";
 import { RecruitersTable } from "../components/RecruitersTable";
-import { dashboardFinance, dashboardInternshipApplications, type DashboardRevenuePeriod } from "../mocks/dashboard";
-import { initialCourses } from "../mocks/courses";
-import { companies, type Company } from "../mocks/recruiters";
+import type { DashboardRevenuePeriod, RevenuePoint } from "../mocks/dashboard";
+import type { Company } from "../mocks/recruiters";
 import type { Student } from "../mocks/people";
 
 const PURPLE = "#8700D4";
@@ -45,7 +50,7 @@ function StatCard({
   to,
 }: {
   label: string;
-  value: number;
+  value: number | null;
   caption: string;
   Icon: typeof Users;
   iconClass: string;
@@ -59,7 +64,7 @@ function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-gray-500">{label}</p>
-          <p className="mt-3 text-2xl font-semibold tracking-tight text-[#160b21]">{value.toLocaleString()}</p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight text-[#160b21]">{value === null ? "—" : value.toLocaleString()}</p>
         </div>
         <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}>
           <Icon size={20} />
@@ -74,34 +79,37 @@ function StatCard({
 }
 
 function currency(value: number) {
-  return `$${value.toLocaleString()}`;
+  return value.toLocaleString();
 }
 
 export default function Dashboard() {
-  const { students } = usePeoplePreview();
+  const learners = useFinancialData(signal=>fetchAdminUsers({search:"",role:"Student",page:1,signal}), "dashboard-learners");
+  const clients = useFinancialData(signal=>fetchAdminClients({search:"",page:1,signal}), "dashboard-clients");
+  const courses = useFinancialData(async signal=>{
+    const result: unknown = await adminLearningApi.publications("courses","published",1,signal);
+    if (typeof result !== "object" || result===null || !("count" in result) ||
+        typeof result.count!=="number" || !Number.isSafeInteger(result.count) || result.count<0 ||
+        !("results" in result) || !Array.isArray(result.results) ||
+        !result.results.every(row=>typeof row==="object" && row!==null && "status" in row && row.status==="published")) {
+      throw new Error("Published course count response could not be verified.");
+    }
+    return result.count;
+  }, "dashboard-published-courses");
+  const students = (learners.data?.results ?? []).map(studentRecord).slice(0,7);
+  const companies = (clients.data?.results ?? []).filter(u=>u.client_type==="Company_Client").map(companyRecord);
   const [period, setPeriod] = useState<DashboardRevenuePeriod>("Month");
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedLearner, setSelectedLearner] = useState<Student | null>(null);
-  const data = dashboardFinance[period];
-  const paths = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const student of students) {
-      counts.set(student.path, (counts.get(student.path) ?? 0) + 1);
-    }
-    const colors = ["#9333EA", "#F59E9A", "#C026A6", "#9BC8F2", "#F9734B", "#E99AD7", "#F8CD8D"];
-    return [...counts].map(([name, value], index) => ({
-      name,
-      value,
-      color: colors[index % colors.length],
-      percentage: students.length ? (value / students.length) * 100 : 0,
-    }));
-  }, [students]);
-  const activeCourses = initialCourses.filter((course) => course.status === "Published").length;
-  const internshipApplications = dashboardInternshipApplications.length;
+  const data: RevenuePoint[] = [];
+  const paths: {name:string;value:number;color:string;percentage:number}[] = [];
+  const activeCourses = courses.data;
+  const internshipApplications = null;
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
-      <PreviewNotice />
+      <LiveNotice {...learners} note="Learner account directory." />
+      {(clients.loading || clients.error) && <LiveNotice {...clients} note="Client accounts." />}
+      {(courses.loading || courses.error) && <LiveNotice {...courses} note="Published course count." />}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Welcome back, Admin</h1>
@@ -124,9 +132,9 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Total learners" value={students.length} caption="Fictional preview records" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
-        <StatCard label="Active courses" value={activeCourses} caption="Published preview courses" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
-        <StatCard label="Internship applications" value={internshipApplications} caption="Fictional internship records" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
+        <StatCard label="Total learners" value={learners.data?.count ?? null} caption="Student accounts" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
+        <StatCard label="Active courses" value={activeCourses} caption="Published courses" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
+        <StatCard label="Internship applications" value={internshipApplications} caption="Count endpoint not yet verified" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -134,7 +142,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-semibold">Total Revenue</h2>
-              <p className="mt-1 text-xs text-gray-500">Fictional preview revenue and expenses</p>
+              <p className="mt-1 text-xs text-gray-500">Revenue and expense data not yet connected</p>
             </div>
             <div className="flex items-center rounded-lg border border-gray-100 bg-gray-50 p-1" role="group" aria-label="Revenue chart period">
               {(["Day", "Week", "Month"] as const).map((value) => (
@@ -150,12 +158,13 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-          <div className="mt-5 h-56 min-w-0">
+          <div className="relative mt-5 h-56 min-w-0">
+            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Financial data not yet connected</p>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value >= 1000 ? `$${Math.round(value / 1000)}k` : `$${value}`} width={48} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value.toLocaleString()} width={48} />
                 <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
                 <Line type="monotone" dataKey="revenue" name="Revenue" stroke={PURPLE} strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
                 <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#76E6B1" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
@@ -171,9 +180,10 @@ export default function Dashboard() {
         <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <div>
             <h2 className="font-semibold">Total Profit</h2>
-            <p className="mt-1 text-xs text-gray-500">Revenue less expenses · {period.toLowerCase()} view</p>
+            <p className="mt-1 text-xs text-gray-500">Profit data not yet connected · {period.toLowerCase()} view</p>
           </div>
-          <div className="mt-5 h-56 min-w-0">
+          <div className="relative mt-5 h-56 min-w-0">
+            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Financial data not yet connected</p>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <defs>
@@ -184,7 +194,7 @@ export default function Dashboard() {
                 </defs>
                 <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value >= 1000 ? `$${Math.round(value / 1000)}k` : `$${value}`} width={48} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value.toLocaleString()} width={48} />
                 <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
                 <Area type="monotone" dataKey="profit" name="Profit" stroke={PURPLE} strokeWidth={2.5} fill="url(#dashboard-profit-fill)" activeDot={{ r: 4 }} />
               </AreaChart>
@@ -196,7 +206,7 @@ export default function Dashboard() {
       <article className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
         <div>
           <h2 className="font-semibold">Learning Path Distribution</h2>
-          <p className="mt-1 text-xs text-gray-500">Learner enrollment by path · fictional preview records</p>
+          <p className="mt-1 text-xs text-gray-500">Learner enrollment by path · source not yet connected</p>
         </div>
         {paths.length ? (
           <div className="grid items-center gap-3 md:grid-cols-[minmax(230px,1fr)_minmax(240px,0.85fr)]">
@@ -223,7 +233,7 @@ export default function Dashboard() {
             </ul>
           </div>
         ) : (
-          <p className="py-12 text-center text-sm text-gray-500">No learner enrollment data yet.</p>
+          <p className="py-12 text-center text-sm text-gray-500">Learning path statistics are not yet available.</p>
         )}
       </article>
 
@@ -231,7 +241,7 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <div>
             <h2 className="font-semibold">Recent Learners</h2>
-            <p className="mt-1 text-xs text-gray-500">Latest learner records in this preview</p>
+            <p className="mt-1 text-xs text-gray-500">Latest student accounts</p>
           </div>
           <Link to="/admin/students" className="text-sm font-medium text-purple-700 hover:underline">View All</Link>
         </div>
@@ -248,18 +258,18 @@ export default function Dashboard() {
                   </td>
                   <td className="px-4 py-3 text-gray-600">{student.path}</td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-label={`${student.name} learning progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={student.progress}>
-                        <div className={`h-full rounded-full ${student.progress < 30 ? "bg-rose-500" : "bg-amber-400"}`} style={{ width: `${student.progress}%` }} />
+                    {student.progress === null ? "—" : <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-label={`${student.name} learning progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={student.progress ?? undefined}>
+                        <div className={`h-full rounded-full ${(student.progress ?? 0) < 30 ? "bg-rose-500" : "bg-amber-400"}`} style={{ width: `${student.progress ?? 0}%` }} />
                       </div>
                       <span className="whitespace-nowrap text-xs text-gray-600">{student.progress}%</span>
-                    </div>
+                    </div>}
                   </td>
                   <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs ${student.status === "Active" ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}>• {student.status}</span></td>
                   <td className="px-4 py-3"><button type="button" onClick={() => setSelectedLearner(student)} className="text-xs font-medium text-purple-700 hover:underline">View</button></td>
                 </tr>
               ))}
-              {!students.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-500">No learners to display.</td></tr>}
+              {!learners.loading && !learners.error && !students.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-500">No learners to display.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -273,7 +283,7 @@ export default function Dashboard() {
           </div>
           <Link to="/admin/recruiters-companies" className="text-sm font-medium text-purple-700 hover:underline">View All</Link>
         </div>
-        <RecruitersTable rows={companies.slice(0, 7)} onSelect={setSelectedCompany} />
+        {clients.data && <RecruitersTable rows={companies.slice(0, 7)} onSelect={setSelectedCompany} />}
       </section>
 
       {selectedCompany && (
@@ -285,9 +295,9 @@ export default function Dashboard() {
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div><dt className="text-xs text-gray-500">Recruiter</dt><dd className="mt-1">{selectedCompany.recruiter}</dd></div>
             <div><dt className="text-xs text-gray-500">Recruiter email</dt><dd className="mt-1 break-all">{selectedCompany.recruiterEmail}</dd></div>
-            <div><dt className="text-xs text-gray-500">Opportunities</dt><dd className="mt-1">{selectedCompany.roles} roles</dd></div>
-            <div><dt className="text-xs text-gray-500">Performance</dt><dd className="mt-1">{selectedCompany.performance}%</dd></div>
-            <div className="col-span-2"><dt className="text-xs text-gray-500">Associated skills</dt><dd className="mt-1">{selectedCompany.skills.join(", ")}</dd></div>
+            <div><dt className="text-xs text-gray-500">Opportunities</dt><dd className="mt-1">{selectedCompany.roles === null ? "—" : `${selectedCompany.roles} roles`}</dd></div>
+            <div><dt className="text-xs text-gray-500">Performance</dt><dd className="mt-1">{selectedCompany.performance === null ? "—" : `${selectedCompany.performance}%`}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-gray-500">Associated skills</dt><dd className="mt-1">{selectedCompany.skills.join(", ") || "—"}</dd></div>
           </dl>
           <button type="button" onClick={() => setSelectedCompany(null)} className="mt-6 w-full rounded-md bg-[#710DB1] px-4 py-2 text-white">Close</button>
         </PreviewDialog>
@@ -301,7 +311,7 @@ export default function Dashboard() {
           <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
             <div><dt className="text-xs text-gray-500">Learning path</dt><dd className="mt-1">{selectedLearner.path}</dd></div>
             <div><dt className="text-xs text-gray-500">Status</dt><dd className="mt-1">{selectedLearner.status}</dd></div>
-            <div><dt className="text-xs text-gray-500">Progress</dt><dd className="mt-1">{selectedLearner.progress}%</dd></div>
+            <div><dt className="text-xs text-gray-500">Progress</dt><dd className="mt-1">{selectedLearner.progress === null ? "—" : `${selectedLearner.progress}%`}</dd></div>
             <div><dt className="text-xs text-gray-500">Joined</dt><dd className="mt-1">{selectedLearner.joined}</dd></div>
           </dl>
           <Link to="/admin/students" onClick={() => setSelectedLearner(null)} className="mt-6 block rounded-md bg-[#710DB1] px-4 py-2 text-center text-sm text-white">Open Learners</Link>
