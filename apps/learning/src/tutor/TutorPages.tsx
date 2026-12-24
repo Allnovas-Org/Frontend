@@ -1,7 +1,7 @@
 import "./assessment-premium.css"
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import "./learning-paths-premium.css"
-import { Layers3, Globe, FileText, Sparkles, LayoutGrid, List, Trash2 } from "lucide-react"
+import { Layers3, Globe, FileText, LayoutGrid, List, Trash2 } from "lucide-react"
 import { LearningMessaging } from "../shared/components/LearningMessaging"
 import TutorFinancialOverview from './TutorFinancialOverview'
 import {
@@ -704,90 +704,44 @@ export function TutorLearningPathsPage() {
   const createPath = () => navigate('/tutor/paths/new')
 
   return (
-    <div className="lp-workspace mx-auto max-w-[1700px] space-y-6">
+    <div className="lp-workspace mx-auto max-w-[1180px] space-y-4">
 
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-[.18em] text-primary">
-            Teaching workspace
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950">
             Learning paths
           </h1>
           <p className="mt-2 text-sm text-slate-500">
-            Design structured learning journeys that lead to real career outcomes.
+            Create and manage structured learning experiences.
           </p>
         </div>
         <PrimaryButton onClick={createPath}>
-          <Plus size={17}/> Create learning path
+          <Plus size={15}/> Create path
         </PrimaryButton>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="lp-stats">
         {stats.map(item => (
-          <div key={item.label}
-            className="lp-stat rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.tone}`}>
-                <item.icon size={20}/>
-              </span>
-              <ArrowUpRight size={15} className="text-slate-300"/>
+          <div key={item.label} className="lp-stat">
+            <span className={`lp-stat-icon ${item.tone}`}>
+              <item.icon size={17}/>
+            </span>
+            <div className="min-w-0">
+              <p className="lp-stat-label">{item.label}</p>
+              <p className="lp-stat-value">
+                {loading || loadError ? '—' : item.count}
+              </p>
             </div>
-            <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-              {loading || loadError ? '—' : item.count}
-            </p>
-            <p className="mt-1 text-sm text-slate-500">{item.label}</p>
           </div>
         ))}
       </div>
 
-      <section className="lp-hero flex flex-col justify-between gap-5 p-6 text-white sm:flex-row sm:items-center sm:p-8">
-        <div className="relative max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-100">
-            <Sparkles size={12}/> Teach with purpose
-          </span>
-          <h2 className="mt-4 text-2xl font-bold leading-tight sm:text-3xl">
-            Turn your expertise into a career journey.
-          </h2>
-          <p className="mt-3 max-w-md text-sm leading-6 text-violet-200">
-            Connect your courses into meaningful learning experiences and help students build skills step by step.
-          </p>
-          <button type="button" onClick={createPath}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-900 transition hover:bg-violet-100">
-            Build a learning path <ArrowRight size={16}/>
-          </button>
-        </div>
 
-        <div aria-hidden="true" className="hidden shrink-0 lg:block">
-          <svg width="250" height="165" viewBox="0 0 250 165" fill="none">
-            <path d="M35 130 H90 V85 H150 V35 H210"
-              stroke="#c084fc" strokeWidth="2" strokeDasharray="6 6"/>
-            <rect x="12" y="107" width="46" height="46" rx="14"
-              fill="#ffffff" fillOpacity=".12" stroke="#c084fc"/>
-            <rect x="67" y="62" width="46" height="46" rx="14"
-              fill="#ffffff" fillOpacity=".18" stroke="#c084fc"/>
-            <rect x="127" y="12" width="46" height="46" rx="14"
-              fill="#ffffff" fillOpacity=".25" stroke="#e9d5ff"/>
-            <circle cx="210" cy="35" r="22" fill="#e9d5ff"/>
-            <path d="M25 130 L32 137 L45 123"
-              stroke="white" strokeWidth="3" strokeLinecap="round"/>
-            <path d="M80 85 L87 92 L100 78"
-              stroke="white" strokeWidth="3" strokeLinecap="round"/>
-            <path d="M140 35 L147 42 L160 28"
-              stroke="white" strokeWidth="3" strokeLinecap="round"/>
-            <path d="M210 22 L214 30 L223 31 L216 38 L218 47 L210 43 L202 47 L204 38 L197 31 L206 30 Z"
-              fill="#7800b3"/>
-          </svg>
-          <p className="text-center text-xs tracking-widest text-violet-200">
-            LEARN · BUILD · GROW
-          </p>
-        </div>
-      </section>
 
-      <section className="space-y-4">
+      <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900">
               My learning paths
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -798,64 +752,81 @@ export function TutorLearningPathsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
+            <label className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3">
               <Search size={16} className="text-slate-400"/>
               <input value={search}
                 onChange={event => setSearch(event.target.value)}
                 aria-label="Search learning paths"
-                placeholder="Search learning paths..."
-                className="w-40 bg-transparent text-sm outline-none sm:w-48"/>
+                placeholder="Search paths..."
+                className="w-32 bg-transparent text-xs outline-none sm:w-40"/>
               {search && <button type="button"
                 aria-label="Clear search" onClick={() => setSearch('')}>
                 <X size={15}/>
               </button>}
             </label>
 
-            <div className="flex rounded-xl border border-slate-200 bg-white p-1">
+            <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
               <button type="button"
                 aria-label="Grid view" aria-pressed={view === 'grid'}
                 onClick={() => setView('grid')}
-                className={`rounded-lg p-2 ${view === 'grid' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
-                <LayoutGrid size={18}/>
+                className={`rounded-md p-1.5 ${view === 'grid' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
+                <LayoutGrid size={16}/>
               </button>
               <button type="button"
                 aria-label="List view" aria-pressed={view === 'list'}
                 onClick={() => setView('list')}
-                className={`rounded-lg p-2 ${view === 'list' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
-                <List size={18}/>
+                className={`rounded-md p-1.5 ${view === 'list' ? 'bg-violet-100 text-primary' : 'text-slate-400'}`}>
+                <List size={16}/>
               </button>
             </div>
           </div>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2">
-          {statuses.map(value => (
-            <button key={value} type="button"
-              aria-pressed={tab === value}
-              onClick={() => { setTab(value); setMenu(null) }}
-              className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition ${tab === value ? 'bg-primary text-white' : 'text-slate-600 hover:bg-violet-50'}`}>
-              {value}
-              {!loading && !loadError && (
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${tab === value ? 'bg-white/20' : 'bg-slate-100'}`}>
-                  {value === 'All' ? paths.length : countStatus(value)}
-                </span>
-              )}
-            </button>
-          ))}
+        <div className="lp-filters">
+          <div className="lp-tabs" role="group" aria-label="Learning path status">
+            {['All', 'Published', 'Draft'].map(value => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={tab === value}
+                onClick={() => {
+                  setTab(value)
+                  setMenu(null)
+                }}
+                className={`lp-tab ${tab === value ? 'lp-tab-active' : ''}`}
+              >
+                {value === 'All' ? 'All paths' : value === 'Draft' ? 'Drafts' : value}
+                {!loading && !loadError && (
+                  <span className="lp-tab-count">
+                    {value === 'All' ? paths.length : countStatus(value)}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          <select
+            aria-label="Filter by publication status"
+            className="lp-status-filter"
+            value={tab}
+            onChange={event => {
+              setTab(event.target.value)
+              setMenu(null)
+            }}
+          >
+            {statuses.map(value => (
+              <option key={value} value={value}>
+                {value === 'All' ? 'All statuses' : value}
+              </option>
+            ))}
+          </select>
         </div>
 
         {loading ? (
-          <div role="status" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3].map(item => (
-              <div key={item} className="animate-pulse rounded-2xl border bg-white p-4">
-                <div className="h-36 rounded-xl bg-slate-100"/>
-                <div className="mt-4 h-4 w-2/3 rounded bg-slate-100"/>
-                <div className="mt-3 h-3 w-full rounded bg-slate-100"/>
-                <div className="mt-3 h-3 w-1/2 rounded bg-slate-100"/>
-              </div>
-            ))}
-            <span className="sr-only">Loading learning paths</span>
-          </div>
+          <LoadingSkeleton
+            kind={view === 'grid' ? 'cards' : 'table'}
+            label="Loading learning paths"
+          />
         ) : loadError ? (
           <EmptyState title="Unable to load learning paths"
             description={loadError}
@@ -866,35 +837,35 @@ export function TutorLearningPathsPage() {
         ) : (
           <>
             <div className={view === 'grid'
-              ? 'grid items-start gap-4 sm:grid-cols-2 2xl:grid-cols-3'
+              ? 'grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3'
               : 'grid gap-3'}>
 
               {visible.map((path, index) => (
                 <article key={path.id}
                   style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
-                  className={`lp-card relative rounded-2xl border border-slate-200 bg-white ${view === 'list' ? 'sm:flex' : ''}`}>
+                  className={`lp-card relative rounded-xl border border-slate-200 bg-white ${view === 'list' ? 'sm:flex' : ''}`}>
 
-                  <div className={`lp-cover relative overflow-hidden ${view === 'list' ? 'rounded-t-2xl sm:w-52 sm:shrink-0 sm:rounded-l-2xl sm:rounded-tr-none' : 'rounded-t-2xl'}`}>
+                  <div className={`lp-cover relative overflow-hidden ${view === 'list' ? 'rounded-t-xl sm:w-40 sm:shrink-0 sm:rounded-l-xl sm:rounded-tr-none' : 'rounded-t-xl'}`}>
                     <ContentThumbnail kind="paths"
                       id={path.id} version={path.version}
                       fallback={courseArtwork} alt=""
                       className={view === 'list'
-                        ? 'h-40 w-full object-cover sm:h-full'
-                        : 'h-40 w-full object-cover'}/>
+                        ? 'h-32 w-full object-cover sm:h-full'
+                        : 'h-32 w-full object-cover'}/>
 
-                    <div className="absolute inset-x-0 top-0 flex justify-between p-3">
-                      <span className="rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-800 shadow-sm">
+                    <div className="absolute inset-x-0 top-0 flex justify-between gap-2 p-2">
+                      <span className="rounded-lg bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-800 shadow-sm">
                         {publicationLabels[path.status]}
                       </span>
-                      <span className="rounded-lg bg-slate-950/70 px-3 py-1.5 text-[11px] font-semibold text-white">
+                      <span className="rounded-lg bg-slate-950/70 px-2 py-1 text-[10px] font-semibold text-white">
                         {path.is_free ? 'Free' : formatNaira(Number(path.price))}
                       </span>
                     </div>
                   </div>
 
-                  <div className="min-w-0 flex-1 p-4 sm:p-5">
+                  <div className="min-w-0 flex-1 p-3 sm:p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="break-words text-lg font-bold text-slate-900">
+                      <h3 className="break-words text-sm font-semibold text-slate-900">
                         {path.name || 'Untitled path'}
                       </h3>
 
@@ -904,7 +875,7 @@ export function TutorLearningPathsPage() {
                           aria-expanded={menu === path.id}
                           onClick={() => setMenu(menu === path.id ? null : path.id)}
                           className="rounded-lg p-2 text-slate-400 hover:bg-violet-50 hover:text-primary">
-                          <MoreHorizontal size={19}/>
+                          <MoreHorizontal size={17}/>
                         </button>
 
                         {menu === path.id && (
@@ -947,11 +918,11 @@ export function TutorLearningPathsPage() {
                       </div>
                     </div>
 
-                    <p className="lp-description mt-2 text-sm leading-5 text-slate-500">
+                    <p className="lp-description mt-1.5 text-xs leading-5 text-slate-500">
                       {path.description || 'No description added yet.'}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-500">
+                    <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-slate-500">
                       <span className="flex items-center gap-1.5">
                         <Clock3 size={14} className="text-violet-500"/>
                         {path.duration || 'Duration not set'}
@@ -966,26 +937,21 @@ export function TutorLearningPathsPage() {
                       </span>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-3 rounded-xl bg-violet-50/70 p-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary">
-                        <GraduationCap size={18}/>
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-violet-500">
-                          Career outcome
-                        </p>
-                        <p className="break-words text-sm font-semibold text-violet-950">
-                          {path.career_outcome || 'Not specified'}
-                        </p>
+                    {path.career_outcome && (
+                      <div className="lp-outcome">
+                        <GraduationCap size={14} className="shrink-0 text-primary"/>
+                        <div className="min-w-0">
+                          <span className="text-[10px] text-slate-500">Career outcome</span>
+                          <p className="break-words text-xs font-medium text-violet-950">
+                            {path.career_outcome}
+                          </p>
+                        </div>
                       </div>
-                    </div>
+                    )}
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
-                      <span className="text-xs font-medium text-slate-500">
-                        {publicationLabels[path.status]}
-                      </span>
+                    <div className="mt-3 flex items-center justify-end border-t border-slate-100 pt-3">
                       <Link to={`/tutor/paths/new?path=${encodeURIComponent(path.id)}`}
-                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90">
+                        className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90">
                         Manage path <ArrowUpRight size={15}/>
                       </Link>
                     </div>
@@ -993,60 +959,47 @@ export function TutorLearningPathsPage() {
                 </article>
               ))}
 
-              {tab === 'All' && !search.trim() && (
-                <button type="button" onClick={createPath}
-                  className={`lp-create-card flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-violet-200 bg-violet-50/40 p-8 text-center ${view === 'grid' ? 'min-h-[300px]' : 'min-h-[140px]'}`}>
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-primary shadow-sm">
-                    <Plus size={28}/>
-                  </span>
-                  <strong className="text-base text-violet-950">
-                    Create a learning path
-                  </strong>
-                  <span className="max-w-[230px] text-sm leading-6 text-slate-500">
-                    Build your next structured learning experience.
-                  </span>
-                  <span className="flex items-center gap-2 text-xs font-semibold text-primary">
-                    Get started <ArrowRight size={14}/>
-                  </span>
-                </button>
-              )}
+
             </div>
 
             {!visible.length && paths.length > 0 && (tab !== 'All' || search.trim()) && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-                <Search size={30} className="mx-auto text-violet-300"/>
-                <h3 className="mt-4 font-bold">No matching learning paths</h3>
+              <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
+                <Search size={23} className="mx-auto text-violet-300"/>
+                <h3 className="mt-3 text-sm font-semibold">No matching learning paths</h3>
                 <p className="mt-2 text-sm text-slate-500">
                   Try another search or publication status.
                 </p>
                 <button type="button"
                   onClick={() => { setSearch(''); setTab('All') }}
-                  className="mt-4 rounded-xl bg-violet-50 px-4 py-3 text-sm font-semibold text-primary">
+                  className="mt-3 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-primary">
                   Clear filters
                 </button>
               </div>
             )}
 
             {!paths.length && (
-              <div className="rounded-2xl border border-violet-100 bg-white p-6">
-                <h3 className="font-bold text-slate-900">
-                  Your first learning path starts here
-                </h3>
-                <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                  {[
-                    ['01', 'Define the outcome', 'Choose the career or skill your students will work toward.'],
-                    ['02', 'Connect your courses', 'Organize relevant courses into a structured journey.'],
-                    ['03', 'Submit for review', 'Complete your path and submit it for publication review.'],
-                  ].map(([number, title, description]) => (
-                    <div key={number} className="rounded-xl bg-slate-50 p-4">
-                      <span className="text-xl font-bold text-violet-400">{number}</span>
-                      <p className="mt-2 text-sm font-semibold">{title}</p>
-                      <p className="mt-2 text-xs leading-5 text-slate-500">{description}</p>
-                    </div>
-                  ))}
-                </div>
+              <div className="lp-empty">
+                <span className="lp-empty-icon">
+                  <Layers3 size={24} strokeWidth={1.7}/>
+                </span>
+
+                <h3>No learning paths yet</h3>
+
+                <p>
+                  Combine your courses into a structured learning journey.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={createPath}
+                  className="lp-empty-action"
+                >
+                  <Plus size={15}/>
+                  Create your first path
+                </button>
               </div>
             )}
+
           </>
         )}
       </section>

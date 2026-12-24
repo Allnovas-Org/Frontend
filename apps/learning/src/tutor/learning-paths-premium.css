@@ -1,65 +1,135 @@
 .lp-workspace {
-  --lp-purple: #7800b3;
-  animation: lp-enter .4s ease-out both;
+  --lp-purple: #780db5;
+  --lp-border: #eae5ef;
+  width: 100%;
+  min-width: 0;
+  animation: lp-enter .25s ease-out both;
 }
 
-.lp-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(115deg, #210c35, #481070 65%, #7915ad);
-  border-radius: 22px;
-}
-
-.lp-hero::before,
-.lp-hero::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  border: 1px solid rgba(255,255,255,.13);
-  border-radius: 50%;
-  width: 340px;
-  height: 340px;
-  right: -70px;
-  top: -110px;
-  animation: lp-float 8s ease-in-out infinite;
-}
-
-.lp-hero::after {
-  width: 260px;
-  height: 260px;
-  right: 15px;
-  top: -60px;
-  animation-delay: -3s;
+.lp-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .lp-stat {
-  transition: transform .2s, box-shadow .2s;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--lp-border);
+  border-radius: 12px;
+  background: white;
 }
 
-.lp-stat:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(56,20,90,.07);
+.lp-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+}
+
+.lp-stat-label {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #756b80;
+}
+
+.lp-stat-value {
+  margin-top: 3px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: #2c2038;
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid #e5deec;
+  padding-bottom: 1px;
+}
+
+.lp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lp-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 3px;
+  border-bottom: 2px solid transparent;
+  color: #756b80;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .18s, border-color .18s;
+}
+
+.lp-tab:hover,
+.lp-tab-active {
+  color: var(--lp-purple);
+}
+
+.lp-tab-active {
+  border-bottom-color: var(--lp-purple);
+}
+
+.lp-tab-count {
+  min-width: 19px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #eeeaf2;
+  color: #756b80;
+  font-size: 10px;
+  text-align: center;
+}
+
+.lp-tab-active .lp-tab-count {
+  background: #eee1fa;
+  color: var(--lp-purple);
+}
+
+.lp-status-filter {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--lp-border);
+  border-radius: 8px;
+  background: white;
+  color: #51445d;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .lp-card {
-  animation: lp-enter .4s ease-out both;
-  transition: transform .22s, box-shadow .22s, border-color .22s;
+  min-width: 0;
+  animation: lp-enter .25s ease-out both;
+  transition: box-shadow .2s, border-color .2s;
 }
 
 .lp-card:hover {
-  transform: translateY(-3px);
-  border-color: #d8b4fe;
-  box-shadow: 0 14px 35px rgba(51,20,80,.09);
+  border-color: #d9c8e8;
+  box-shadow: 0 5px 18px #33145008;
 }
 
 .lp-cover img {
-  transition: transform .45s ease;
+  transition: transform .35s ease;
 }
 
 .lp-card:hover .lp-cover img {
-  transform: scale(1.035);
+  transform: scale(1.025);
 }
 
 .lp-description {
@@ -67,35 +137,142 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  min-height: 40px;
 }
 
-.lp-create-card {
-  transition: background .2s, border-color .2s;
+.lp-outcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 10px;
+  background: #f8f4fc;
+  border-radius: 7px;
 }
 
-.lp-create-card:hover {
-  background: #f5edff;
-  border-color: #a855f7;
+.lp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 26px 18px;
+  border: 1px solid var(--lp-border);
+  border-radius: 12px;
+  background: white;
+  text-align: center;
+}
+
+.lp-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: #f3eafa;
+  color: var(--lp-purple);
+}
+
+.lp-empty h3 {
+  color: #30233d;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lp-empty p {
+  max-width: 330px;
+  margin-top: 6px;
+  color: #7b7486;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.lp-empty-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #7008ac, #9229c8);
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  transition: opacity .18s;
+}
+
+.lp-empty-action:hover {
+  opacity: .9;
+}
+
+.lp-workspace :is(button, a, select, input):focus-visible {
+  outline: 2px solid #a855d5;
+  outline-offset: 3px;
 }
 
 @keyframes lp-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-@keyframes lp-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(15px); }
+@media (max-width: 1000px) {
+  .lp-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .lp-stats {
+    gap: 8px;
+  }
+
+  .lp-stat {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .lp-stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lp-stat-value {
+    font-size: 19px;
+  }
+
+  .lp-tabs {
+    gap: 10px;
+  }
+
+  .lp-filters {
+    gap: 6px;
+  }
+
+  .lp-status-filter {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .lp-empty {
+    min-height: 200px;
+    padding: 22px 14px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-workspace, .lp-card,
-  .lp-hero::before, .lp-hero::after {
+  .lp-workspace,
+  .lp-card {
     animation: none;
   }
 
-  .lp-card, .lp-stat, .lp-cover img {
-    transition: none;
+  .lp-workspace * {
+    transition: none !important;
   }
 }
