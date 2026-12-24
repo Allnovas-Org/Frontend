@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { CalendarDays, Eye, Plus, Tag } from "lucide-react";
 import { Avatar, PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
@@ -50,6 +50,16 @@ export default function Projects() {
   const [kind, setKind] = useState<"All" | "Student" | "Freelancer">("All");
   const [status, setStatus] = useState("All");
   const [creating, setCreating] = useState(false);
+  const [params, setParams] = useSearchParams();
+
+  useEffect(() => {
+    if (params.get("create") === "1") {
+      setCreating(true);
+      const next = new URLSearchParams(params);
+      next.delete("create");
+      setParams(next, { replace: true });
+    }
+  }, [params, setParams]);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("Default");
   const visible = projects.filter((project) => (kind === "All" || project.ownerType === kind) && (status === "All" || project.status === status) &&

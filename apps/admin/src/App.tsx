@@ -75,7 +75,7 @@ function App() {
           path="/admin/post-project"
           element={
             <RequireAdmin>
-              <DesignPlaceholder screen="PostProject" />
+              <Navigate to="/admin/projects?create=1" replace />
             </RequireAdmin>
           }
         />
