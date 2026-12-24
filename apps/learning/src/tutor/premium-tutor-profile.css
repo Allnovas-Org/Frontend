@@ -405,3 +405,87 @@ html[data-learning-theme="dark"] .ptp-error {
     padding: 18px;
   }
 }
+
+/* Tutor cover integration */
+
+.ptp-hero .student-profile-cover {
+  position: relative;
+  width: 100%;
+  height: clamp(200px, 22vw, 290px);
+  min-height: 200px;
+  margin: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(
+    125deg, #28103e, #7800b3, #ad65dc
+  );
+}
+
+.ptp-hero .student-profile-cover img {
+  object-fit: cover;
+}
+
+.ptp-hero .ptp-avatar {
+  position: relative;
+  z-index: 2;
+  margin-top: -45px;
+  width: 112px;
+  height: 112px;
+  box-shadow: 0 5px 18px #00000015;
+}
+
+.ptp-hero .ptp-identity {
+  position: relative;
+  padding-bottom: 28px;
+}
+
+.ptp-hero .ptp-identity-copy {
+  padding-top: 20px;
+}
+
+.ptp-hero dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border: 1px solid var(--ptp-border);
+  border-radius: 20px;
+  background: var(--ptp-card);
+  color: var(--ptp-text);
+  box-shadow: 0 24px 90px #00000040;
+}
+
+.ptp-hero dialog::backdrop {
+  background: #160b25a6;
+  backdrop-filter: blur(4px);
+}
+
+.ptp-hero dialog input[type="range"] {
+  accent-color: #7800b3;
+}
+
+html[data-learning-theme="dark"]
+.ptp-hero .student-profile-cover {
+  background: linear-gradient(
+    125deg, #211329, #43225c, #69348b
+  );
+}
+
+@media(max-width: 600px) {
+  .ptp-hero .student-profile-cover {
+    height: 190px;
+    min-height: 190px;
+  }
+
+  .ptp-hero .ptp-avatar {
+    width: 88px;
+    height: 88px;
+    margin-top: -30px;
+  }
+
+  .ptp-hero .ptp-identity-copy {
+    padding-top: 10px;
+  }
+}

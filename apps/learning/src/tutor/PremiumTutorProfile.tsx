@@ -1,3 +1,6 @@
+import "../pages/dashboard/profile/student-profile.css";
+import "../pages/dashboard/community/community-member.css";
+import "../learning-theme.css";
 import { useEffect, useState } from "react";
 import {
   BadgeCheck, MapPin, Pencil, BriefcaseBusiness,
