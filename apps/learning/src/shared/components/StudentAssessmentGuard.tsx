@@ -1,3 +1,4 @@
+import { AllnovaLoader } from './AllnovaLoader'
 import {
   useEffect,
   useState,
@@ -37,9 +38,7 @@ export function StudentAssessmentGuard({
 
   if (status === 'loading') {
     return (
-      <p role="status" className="p-6 text-center text-sm text-slate-500">
-        Loading your learning profile...
-      </p>
+      <AllnovaLoader />
     )
   }
 

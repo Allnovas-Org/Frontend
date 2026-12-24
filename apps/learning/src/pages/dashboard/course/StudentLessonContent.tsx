@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { StudentLessonMedia } from "./StudentLessonMedia";
 import { useEffect, useRef, useState } from "react";
 
@@ -152,9 +153,7 @@ export function StudentLessonContent({
       </button>
 
       {loading && (
-        <p role="status" className="text-sm text-gray-500">
-          Loading lesson...
-        </p>
+        <LoadingSkeleton kind="detail" label="Loading lesson..." />
       )}
 
       {error && (
@@ -265,9 +264,7 @@ export function StudentLessonContent({
           {lesson.enrolled && (
             <div className="mt-6 border-t border-gray-100 pt-4">
               {progressLoading ? (
-                <p role="status" className="text-sm text-gray-500">
-                  Loading your progress...
-                </p>
+                <LoadingSkeleton kind="compact" label="Loading your progress..." />
               ) : completed ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="flex items-center gap-2 text-sm font-semibold text-emerald-700">

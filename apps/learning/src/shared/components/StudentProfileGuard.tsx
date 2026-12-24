@@ -1,3 +1,4 @@
+import { AllnovaLoader } from './AllnovaLoader'
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import {
@@ -20,12 +21,7 @@ export function StudentProfileGuard({
 
   if (loading) {
     return (
-      <p
-        role="status"
-        className="p-6 text-center text-sm text-slate-500"
-      >
-        Loading your learning profile...
-      </p>
+      <AllnovaLoader />
     )
   }
 

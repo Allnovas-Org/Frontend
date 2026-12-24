@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import BuilderThumbnail from './components/BuilderThumbnail'
 import ContentThumbnail from './components/ContentThumbnail'
 import { useTutorVerification } from './components/useTutorVerification'
@@ -330,7 +331,7 @@ export function LearningPathBuilderPage() {
   }
 
   if (loading) {
-    return <p role="status" className="p-5 text-xs text-slate-500">Loading learning path...</p>
+    return <LoadingSkeleton kind="detail" label="Loading learning path..." />
   }
 
   if (loadFailed) {

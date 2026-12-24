@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -62,7 +63,7 @@ export function CourseManagementView({
           </button>
         </div>
       ) : !data ? (
-        <p role="status">Loading course...</p>
+        <LoadingSkeleton kind="detail" label="Loading course..." />
       ) : (
         <>
           <section className="rounded-2xl border border-slate-200 bg-white p-6">

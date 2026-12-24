@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import {
   studentAssessmentApi,
@@ -306,9 +307,7 @@ export default function StudentCourseAssessment({
 
   if (loading) {
     return (
-      <p role="status" className="py-5 text-sm text-gray-500">
-        Loading assessment...
-      </p>
+      <LoadingSkeleton kind="detail" label="Loading assessment..." />
     )
   }
 

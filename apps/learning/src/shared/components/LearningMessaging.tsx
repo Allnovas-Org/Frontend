@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from './LoadingSkeleton'
 import { useEffect, useRef, useState } from "react";
 import {
   Archive, ArchiveRestore, ArrowLeft, ArrowUpRight,
@@ -227,7 +228,7 @@ export function LearningMessaging({
               <div className="px-4 py-12 text-center">
                 <MessageCircle size={30} className="mx-auto mb-3 text-violet-300"/>
                 <p className="text-sm font-semibold text-slate-800">
-                  {chat.loading ? "Loading inbox..." : "No conversations here"}
+                  {chat.loading ? <LoadingSkeleton kind="messages" label="Loading inbox" count={3} /> : "No conversations here"}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-slate-500">
                   Your learning conversations will appear here.

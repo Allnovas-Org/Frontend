@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { MemberLink } from './CommunityMember';
 import './community-member.css';
 import { CommunityNetwork } from './CommunityNetwork';
@@ -195,7 +196,7 @@ function PostCard({
     </div>
 
     {expanded && <div className="lc-comments">
-      {commentLoading ? <p>Loading comments…</p> :
+      {commentLoading ? <LoadingSkeleton kind="feed" label="Loading comments…" /> :
         comments.length === 0 ? <p>Start the conversation.</p> :
         comments.map(comment => <div
           key={comment.id}

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import {
   ArrowRight, BookOpen, GraduationCap,
   Trophy, Target, Flame, Sparkles,
@@ -78,9 +79,7 @@ function DashboardOverviewContent() {
       </button>
     </div>
   ) : earnedBadges === null ? (
-    <p role="status" className="text-sm text-gray-500">
-      Loading achievements...
-    </p>
+    <LoadingSkeleton kind="compact" label="Loading achievements..." />
   ) : (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {earnedBadges.map((badge, index) => {

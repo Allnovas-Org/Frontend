@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useState, useRef, type FormEvent } from "react";
 import {
   ArrowUpRight,
@@ -43,7 +44,7 @@ export function ProfilePage() {
   const { profile } = useStudentProfile();
 
   if (!profile) {
-    return <p role="status">Loading your profile...</p>;
+    return <LoadingSkeleton kind="profile" label="Loading your profile..." />;
   }
 
   return <StudentProfileEditor profile={profile} />;

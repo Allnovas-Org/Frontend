@@ -1,4 +1,4 @@
-import { AllnovaLoader } from '../shared/components/AllnovaLoader'
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import "./learning-paths-premium.css"
 import { Layers3, Globe, FileText, Sparkles, LayoutGrid, List, Trash2 } from "lucide-react"
 import { LearningMessaging } from "../shared/components/LearningMessaging"
@@ -577,7 +577,7 @@ export function TutorCoursesPage() {
         </label>
         <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></select></label>
       </div>
-      {loading ? <p role="status" className="py-8 text-center text-sm text-slate-500">Loading your courses...</p> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {loading ? <LoadingSkeleton kind="cards" label="Loading your courses..." /> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((course) => <TutorCourseCard key={course.id} course={course} studentCount={courseStats[course.id]?.student_count}
           completionPercentage={courseStats[course.id]?.completion_percentage} onNotify={setNotice} onDelete={() => void deleteDraft(course)} deleting={deleting} />)}
       </div> : <EmptyState title={courses.length ? 'No courses match your filters' : 'No courses yet'} description={courses.length ? 'Try a different search or status.' : 'Create your first course to get started.'} action={<SecondaryButton onClick={() => { setQuery(''); setStatus('All') }}>Clear filters</SecondaryButton>} />}
@@ -1214,7 +1214,7 @@ export function TutorStudentsPage() {
             </tr>)}</tbody>
           </table>
           {loading ? (
-            <div className="p-8"><EmptyState title="Loading students" description="Retrieving your student records." /></div>
+            <LoadingSkeleton kind="table" label="Loading students" />
           ) : error ? (
             <div className="p-8">
               <EmptyState title="Unable to load students" description={error} />
@@ -1224,13 +1224,13 @@ export function TutorStudentsPage() {
             <div className="p-8"><EmptyState title="No students found" description={stats?.total_students ? "Try changing your search or filters." : "Students will appear here when they enroll in your courses."} /></div>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[10px] text-slate-500"><span>{loading ? 'Loading students...' : error ? 'Students unavailable' : `Showing ${firstRow}–${lastRow} of ${count} enrollments`}</span><div className="flex gap-2"><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber <= 1} onClick={() => setPageNumber((value) => Math.max(1, value - 1))}>Previous</button><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber * pageSize >= count} onClick={() => setPageNumber((value) => value + 1)}>Next</button></div></div>
+        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[10px] text-slate-500"><span>{loading ? '—' : error ? 'Students unavailable' : `Showing ${firstRow}–${lastRow} of ${count} enrollments`}</span><div className="flex gap-2"><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber <= 1} onClick={() => setPageNumber((value) => Math.max(1, value - 1))}>Previous</button><button type="button" className="rounded border px-2 py-1" disabled={loading || !!error || pageNumber * pageSize >= count} onClick={() => setPageNumber((value) => value + 1)}>Next</button></div></div>
       </Card>
       {selected && <div className="fixed inset-0 z-[60] flex justify-end bg-slate-950/30" role="presentation" onClick={() => setSelected(null)}><aside role="dialog" aria-modal="true" aria-label={`${selected.name} student details`} onClick={(event) => event.stopPropagation()} className="h-full w-full max-w-[410px] overflow-y-auto bg-white p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-primary">{selected.name.split(' ').map((part) => part[0]).join('')}</span><div><h2 className="font-semibold">{selected.name}</h2><p className="text-xs text-slate-400">{selected.email}</p></div></div><button type="button" aria-label="Close student details" onClick={() => setSelected(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={17} /></button></div>
         <div className="mt-5 rounded-xl border border-slate-100 p-4"><p className="text-[10px] uppercase tracking-wide text-slate-400">Enrolled course</p><p className="mt-1 font-medium">{selected.course}</p><div className="mt-3 flex justify-between text-xs"><span>Overall progress</span><strong>{selected.progress}%</strong></div><div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-full rounded-full bg-primary" style={{ width: `${selected.progress}%` }} /></div><p className="mt-3"><StatusBadge>{selected.status}</StatusBadge></p></div>
         <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Learning activity</h3><div className="mt-3 space-y-3 text-xs">{detailLoading ? (
-          <p className="rounded-lg bg-slate-50 p-3">Loading learning activity...</p>
+          <LoadingSkeleton kind="compact" label="Loading learning activity..." />
         ) : detailError ? (
           <div className="rounded-lg bg-slate-50 p-3">{detailError}<button type="button" className="ml-2 font-medium text-primary" onClick={() => setDetailRevision((value) => value + 1)}>Retry</button></div>
         ) : detail?.activity.length ? (
@@ -1267,9 +1267,6 @@ function assessmentStatus(status: AttemptStatus) {
     : 'Graded'
 }
 
-function AssessmentLoading({ children }: { children: ReactNode }) {
-  return <Card className="p-6"><p role="status" className="text-xs text-slate-500">{children}</p></Card>
-}
 
 function AssessmentError({ message, retry }: {
   message: string
@@ -1398,7 +1395,7 @@ export function TutorAssessmentsPage() {
         : <SecondaryButton to="/tutor/courses">My courses</SecondaryButton>}
     />
 
-    {loading ? <AssessmentLoading>Loading your courses...</AssessmentLoading>
+    {loading ? <LoadingSkeleton kind="cards" label="Loading your courses..." />
       : error ? <AssessmentError message={error} retry={() => setRetry((value) => value + 1)} />
       : courses.length === 0 ? <EmptyState
           title="No courses yet"
@@ -1447,7 +1444,7 @@ export function TutorAssessmentsPage() {
             <strong className="text-2xl text-primary">{course?.passing_score ?? '—'}<span className="text-sm">%</span></strong>
           </Card>
 
-          {questionLoading ? <AssessmentLoading>Loading assessment questions...</AssessmentLoading>
+          {questionLoading ? <LoadingSkeleton kind="detail" label="Loading assessment questions..." />
             : questionError ? <AssessmentError message={questionError} retry={() => setRetry((value) => value + 1)} />
             : items.length === 0 ? <EmptyState
                 title={`No ${tab.toLowerCase()} questions`}
@@ -1575,7 +1572,7 @@ export function TutorSubmissionsPage() {
       </div>
 
       {error ? <AssessmentError message={error} retry={() => setRetry((value) => value + 1)} />
-        : !record ? <AssessmentLoading>Loading submissions...</AssessmentLoading>
+        : !record ? <LoadingSkeleton kind="table" label="Loading submissions..." />
         : <>
           <AssessmentSubmissionTable items={items} />
           {items.length === 0 && <div className="p-8">
@@ -1681,7 +1678,7 @@ function TutorSubmissionReview({ submissionId }: { submissionId: string }) {
     }
   }
 
-  if (loading) return <AssessmentLoading>Loading Student submission...</AssessmentLoading>
+  if (loading) return <LoadingSkeleton kind="detail" label="Loading Student submission..." />
   if (!submission) return <>
     <SecondaryButton to="/tutor/submissions">Back to submissions</SecondaryButton>
     <AssessmentError message={error || 'Submission unavailable.'} retry={() => setRetry((value) => value + 1)} />
@@ -1977,7 +1974,7 @@ function ConnectedTutorEarnings() {
         />
       </div>
 
-      {summary.loading && <p role="status" className="mt-3 text-xs text-slate-500">Loading earnings...</p>}
+      {summary.loading && <LoadingSkeleton kind="stats" label="Loading earnings..." />}
 
       {summary.error && (
         <DemoNotice>
@@ -2035,7 +2032,7 @@ function ConnectedTutorEarnings() {
           </button>
         </div>
 
-        {transactions.loading && <p role="status" className="p-4 text-xs text-slate-500">Loading transactions...</p>}
+        {transactions.loading && <LoadingSkeleton kind="table" label="Loading transactions..." />}
 
         {transactions.error && (
           <DemoNotice>
@@ -2229,7 +2226,7 @@ function ConnectedTutorWithdrawals() {
           <Card className="p-5">
             <SectionTitle>Recent withdrawal requests</SectionTitle>
 
-            {history.loading && <p role="status" className="text-xs text-slate-500">Loading history...</p>}
+            {history.loading && <LoadingSkeleton kind="table" label="Loading history..." />}
 
             {history.error && (
               <DemoNotice>
@@ -2407,7 +2404,7 @@ export function TutorProfilePage() {
       />
 
       {!form ? (
-        <AllnovaLoader inline />
+        <LoadingSkeleton kind="profile" label="Loading tutor profile" />
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]">
           <Card className="p-5 sm:p-6">
@@ -2622,7 +2619,7 @@ function TutorVerificationSettings() {
         Verification and approval are required before publishing courses.
       </p>
 
-      {loading && <p className="mt-3 text-xs">Loading verification status...</p>}
+      {loading && <LoadingSkeleton kind="compact" label="Loading verification status..." />}
 
       {error && (
         <div className="mt-3">

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -212,7 +213,7 @@ function WorkspaceContent({ id }: { id: string }) {
       <section className="lmw-panel">
         <h2>{tabs.find(item => item.id === tab)?.label}</h2>
 
-        {loading ? <p>Loading workspace...</p>
+        {loading ? <LoadingSkeleton kind="feed" label="Loading workspace..." />
         : !items.length ? <div className="lmw-empty">
           <GraduationCap size={38}/>
           <h3>{tab === 'message' ? 'Start your conversation'

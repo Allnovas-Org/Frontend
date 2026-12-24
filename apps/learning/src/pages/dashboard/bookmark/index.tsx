@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { Bookmark, Clock3, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import courseArtwork from "../../../assets/learningcourse.png";
@@ -29,7 +30,7 @@ export function BookmarkPage() {
         </div>
       )}
       {loading ? (
-        <p role="status" className="py-8 text-sm text-gray-500">Loading saved courses...</p>
+        <LoadingSkeleton kind="cards" label="Loading saved courses..." />
       ) : error && savedCourses.length === 0 ? null : savedCourses.length === 0 ? (
         <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-violet-50 text-[#7800B3]">

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { CourseManagementView } from './CourseManagementView'
 import BuilderThumbnail from './components/BuilderThumbnail'
 import { useTutorIdentity } from './components/useTutorIdentity'
@@ -742,7 +743,7 @@ export function CourseBuilderPage() {
   }
 
   if (loading) {
-    return <p role="status" className="p-5 text-xs text-slate-500">Loading saved course...</p>
+    return <LoadingSkeleton kind="detail" label="Loading saved course..." />
   }
 
   if (loadFailed) {

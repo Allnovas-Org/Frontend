@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 
@@ -73,9 +74,7 @@ export function StudentLessonMedia({
   return (
     <div className="mt-5">
       {loading && (
-        <p role="status" className="text-sm text-gray-500">
-          Loading lesson media...
-        </p>
+        <LoadingSkeleton kind="detail" label="Loading lesson media..." />
       )}
 
       {error && (

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import TutorEarningsChart from './TutorEarningsChart'
 import { Link } from 'react-router-dom'
@@ -127,9 +128,7 @@ export default function TutorFinancialOverview() {
       </div>
 
       {!earnings && !summaryError && (
-        <p role="status" className="td-fin-note">
-          Loading financial summary...
-        </p>
+        <LoadingSkeleton kind="stats" label="Loading financial summary..." />
       )}
 
       {(summaryError || transactionError) && (

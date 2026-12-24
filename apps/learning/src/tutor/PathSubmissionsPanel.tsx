@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import {
   tutorPathSubmissionsApi,
@@ -141,9 +142,7 @@ export function PathSubmissionsPanel() {
           </button>
         </div>
       ) : loading ? (
-        <p className="p-8 text-center text-xs text-slate-500">
-          Loading Learning Path submissions...
-        </p>
+        <LoadingSkeleton kind="table" label="Loading Learning Path submissions..." />
       ) : items.length === 0 ? (
         <p className="p-8 text-center text-xs text-slate-500">
           No matching Learning Path submissions.
@@ -361,9 +360,7 @@ function PathSubmissionReview({
             Retry
           </button>
         ) : (
-          <p className="text-xs text-slate-500">
-            Loading submission...
-          </p>
+          <LoadingSkeleton kind="detail" label="Loading submission..." />
         )
       ) : (
         <>

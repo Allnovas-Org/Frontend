@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../shared/components/LoadingSkeleton'
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuthSession } from "../../shared/hooks/useAuthSession";
@@ -279,7 +280,7 @@ function CourseCard({ course }: { course: CataloguePath }) {
             {detailError ? (
               <p role="alert" className="text-xs text-neutral-500">{detailError}</p>
             ) : !detail ? (
-              <p role="status" className="text-xs text-neutral-500">Loading learning path...</p>
+              <LoadingSkeleton kind="detail" label="Loading learning path..." />
             ) : (
               detail.stages.map((stage, index) => (
                 <div key={stage.id} className="border-b border-neutral-100 pb-3">
@@ -354,9 +355,7 @@ export function CareerSection() {
       </p>
 
       {loading ? (
-        <p role="status" className="mt-8 text-center text-sm text-secondary">
-          Loading learning paths...
-        </p>
+        <LoadingSkeleton kind="cards" label="Loading learning paths..." />
       ) : error ? (
         <div role="alert" className="mt-8 text-center text-sm text-secondary">
           <p>{error}</p>

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { StudentPaidCheckout } from "./StudentPaidCheckout";
 import StudentCourseAssessment from "./StudentCourseAssessment";
 import { useEffect, useState } from "react";
@@ -153,7 +154,7 @@ export function CoursePage() {
   };
 
   if (loadedKey !== requestKey) {
-    return <p role="status" className="py-8 text-sm text-gray-500">Loading courses...</p>;
+    return <LoadingSkeleton kind="cards" label="Loading courses..." />;
   }
 
   if (error) {

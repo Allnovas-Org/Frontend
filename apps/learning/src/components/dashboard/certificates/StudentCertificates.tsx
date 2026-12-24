@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useRef, useState } from "react";
 import {
   Award,
@@ -111,9 +112,7 @@ export function StudentCertificates() {
           </button>
         </div>
       ) : !data ? (
-        <p role="status" className="text-sm text-gray-500">
-          Loading certificates...
-        </p>
+        <LoadingSkeleton kind="cards" label="Loading certificates..." />
       ) : data.count === 0 ? (
         <p className="text-sm text-gray-500">
           Complete eligible courses or learning paths

@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from "react";
 import {
   ArrowDownLeft,
@@ -178,9 +179,7 @@ function StudentFinancialDashboard() {
           </div>
 
           {loading && (
-            <p role="status" className="p-5 text-sm text-gray-500">
-              Loading payment history...
-            </p>
+            <LoadingSkeleton kind="table" label="Loading payment history..." />
           )}
 
           {error && (

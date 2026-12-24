@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import "./career-premium.css";
 import { ArrowRight, BookOpen, Clock3, Compass, GraduationCap, Map, Sparkles, Target } from "lucide-react";
 import { PathRequirementSubmission } from "./PathRequirementSubmission";
@@ -97,9 +98,7 @@ function CareerMapContent() {
 
   if (loadedId !== pathId) {
     return (
-      <p role="status" className="p-4 text-sm text-gray-500">
-        Loading your learning paths...
-      </p>
+      <LoadingSkeleton kind="cards" label="Loading your learning paths..." />
     );
   }
 

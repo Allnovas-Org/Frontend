@@ -1,3 +1,4 @@
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -106,7 +107,7 @@ function ProfileContent({ id }: { id: string }) {
 
     {error && <div role="alert" className="lcp-error">{error}</div>}
 
-    {loading ? <div className="lcp-empty">Loading member profile...</div>
+    {loading ? <LoadingSkeleton kind="profile" label="Loading member profile..." />
     : !profile ? <div className="lcp-empty">Profile unavailable.</div>
     : <>
       <section className="lcp-header">
@@ -209,7 +210,7 @@ function ProfileContent({ id }: { id: string }) {
         </h3>
 
         {postError && <p role="alert">{postError}</p>}
-        {postLoading ? <p>Loading contributions...</p>
+        {postLoading ? <LoadingSkeleton kind="feed" label="Loading contributions..." />
         : !posts.length ? <p>No contributions to display yet.</p>
         : posts.map(post => <Link
           className="lcp-post-preview"
