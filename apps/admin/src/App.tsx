@@ -1,3 +1,4 @@
+import RecruiterWorkspace from "./rebuild/pages/RecruiterWorkspace";
 import DesignPlaceholder from "./rebuild/DesignPlaceholder";
 import Students from "./rebuild/pages/Students";
 import Freelancers from "./rebuild/pages/Freelancers";
@@ -66,10 +67,10 @@ function App() {
           <Route path="freelancers" element={<Freelancers />} />
           <Route path="freelancers/add" element={<AddFreelancer />} />
           
-<Route path="recruiters-clients" element={<DesignPlaceholder screen="RecruitersClients" />} />
-<Route path="recruiters-companies" element={<DesignPlaceholder screen="RecruitersCompanies" />} />
-<Route path="job-vacancy" element={<DesignPlaceholder screen="JobVacancy" />} />
-<Route path="available-job" element={<DesignPlaceholder screen="AvailableJob" />} />
+<Route path="recruiters-clients" element={<RecruiterWorkspace key="overview" mode="overview" />} />
+<Route path="recruiters-companies" element={<RecruiterWorkspace key="companies" mode="companies" />} />
+<Route path="job-vacancy" element={<RecruiterWorkspace key="vacancies" mode="vacancies" />} />
+<Route path="available-job" element={<RecruiterWorkspace key="available" mode="available" />} />
 
 <Route path="projects" element={<Projects />} />
 <Route path="jobs" element={<DesignPlaceholder screen="AdminJobs" />} />
