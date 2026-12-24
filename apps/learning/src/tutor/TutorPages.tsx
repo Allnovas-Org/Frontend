@@ -1,3 +1,4 @@
+import "./assessment-premium.css"
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import "./learning-paths-premium.css"
 import { Layers3, Globe, FileText, Sparkles, LayoutGrid, List, Trash2 } from "lucide-react"
@@ -1386,106 +1387,282 @@ export function TutorAssessmentsPage() {
       : item.kind !== 'assignment'
   )
 
-  return <>
+  const quizCount = questions.filter(
+    (item) => item.kind !== 'assignment'
+  ).length
+
+  const assignmentCount = questions.filter(
+    (item) => item.kind === 'assignment'
+  ).length
+
+  const totalPoints = items.reduce(
+    (sum, item) => sum + item.points, 0
+  )
+
+  const questionsReady = !questionLoading && !questionError
+
+  return <div className="ta-workspace">
     <PageHeader
       title="Assessments"
-      description="Create quizzes and assignments to check student understanding."
-      action={course && editable
-        ? <SecondaryButton to={`/tutor/courses/${course.id}/edit`}><Plus size={16} /> Create {tab.toLowerCase()}</SecondaryButton>
-        : <SecondaryButton to="/tutor/courses">My courses</SecondaryButton>}
+      description="Manage course quizzes, assignments and student submissions."
+      action={
+        <SecondaryButton to="/tutor/submissions">
+          <FileText size={15} /> Submissions
+        </SecondaryButton>
+      }
     />
 
-    {loading ? <LoadingSkeleton kind="cards" label="Loading your courses..." />
-      : error ? <AssessmentError message={error} retry={() => setRetry((value) => value + 1)} />
-      : courses.length === 0 ? <EmptyState
-          title="No courses yet"
-          description="Create a course before adding assessments."
-          action={<SecondaryButton to="/tutor/courses/new">Create course</SecondaryButton>}
-        />
-      : <>
-        <Card className="mb-4 p-4">
-          <label className="block text-xs font-medium">
-            Course
-            <select
-              value={courseId}
-              onChange={(event) => {
-                setQuestions([])
-                setQuestionLoading(true)
-                setCourseId(event.target.value)
-              }}
-              className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+    {loading ? (
+      <LoadingSkeleton kind="cards" label="Loading courses" />
+    ) : error ? (
+      <AssessmentError
+        message={error}
+        retry={() => setRetry((value) => value + 1)}
+      />
+    ) : courses.length === 0 ? (
+      <EmptyState
+        title="No courses yet"
+        description="Create a course before adding assessments."
+        action={
+          <SecondaryButton to="/tutor/courses/new">
+            Create course
+          </SecondaryButton>
+        }
+      />
+    ) : <>
+      <section className="ta-course">
+        <div className="ta-course-icon">
+          <BookOpen size={21} strokeWidth={1.7} />
+        </div>
+
+        <label className="ta-course-select">
+          <span>Selected course</span>
+          <select
+            value={courseId}
+            onChange={(event) => {
+              setQuestions([])
+              setQuestionLoading(true)
+              setCourseId(event.target.value)
+            }}
+          >
+            {courses.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title || 'Untitled course'}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {course && <div className="ta-course-actions">
+          <StatusBadge>
+            {publicationLabels[course.status]}
+          </StatusBadge>
+
+          <Link
+            className="ta-link-button"
+            to={`/tutor/courses/${course.id}/edit`}
+          >
+            {editable ? 'Course builder' : 'View course'}
+            <ArrowUpRight size={14} />
+          </Link>
+        </div>}
+      </section>
+
+      <div className="ta-tabs">
+        <div className="ta-tab-group" role="group" aria-label="Assessment type">
+          {(['Quiz', 'Assignment'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={tab === value}
+              className={`ta-tab ${tab === value ? 'ta-active' : ''}`}
+              onClick={() => setTab(value)}
             >
-              {courses.map((item) => <option key={item.id} value={item.id}>{item.title || 'Untitled course'}</option>)}
-            </select>
-          </label>
-          {course && <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <StatusBadge>{publicationLabels[course.status]}</StatusBadge>
-            <SecondaryButton to={`/tutor/courses/${course.id}/edit`}>
-              {editable ? 'Edit assessments in Course Builder' : 'View course'}
-            </SecondaryButton>
-          </div>}
-        </Card>
-
-        <div className="mb-4 flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit">
-          {(['Quiz', 'Assignment'] as const).map((value) =>
-            <button key={value} type="button" onClick={() => setTab(value)}
-              className={`rounded-md px-4 py-2 text-xs ${tab === value ? 'border border-violet-200 bg-violet-50 text-primary' : 'text-slate-500 hover:bg-slate-50'}`}>
+              {value === 'Quiz'
+                ? <CircleHelp size={15} />
+                : <FileText size={15} />}
               {value}s
+              <span className="ta-count">
+                {questionsReady
+                  ? value === 'Quiz'
+                    ? quizCount
+                    : assignmentCount
+                  : '—'}
+              </span>
             </button>
-          )}
+          ))}
         </div>
 
-        <div className="space-y-4">
-          <Card className="flex items-center justify-between gap-4 bg-gradient-to-r from-white to-violet-50 p-4">
-            <div>
-              <p className="text-xs font-medium">Passing score</p>
-              <p className="mt-1 text-[10px] text-slate-500">Students need this score or higher to pass the assessment</p>
+        {course && editable && (
+          <Link
+            className="ta-primary-button"
+            to={`/tutor/courses/${course.id}/edit`}
+          >
+            <Plus size={15} />
+            Add {tab.toLowerCase()}
+          </Link>
+        )}
+      </div>
+
+      <div className="ta-summary">
+        <div className="ta-stat">
+          <span className="ta-stat-icon">
+            <CircleHelp size={17} />
+          </span>
+          <div>
+            <p>{tab === 'Quiz' ? 'Quiz questions' : 'Assignments'}</p>
+            <strong>{questionsReady ? items.length : '—'}</strong>
+          </div>
+        </div>
+
+        <div className="ta-stat">
+          <span className="ta-stat-icon">
+            <Star size={17} />
+          </span>
+          <div>
+            <p>Total available points</p>
+            <strong>{questionsReady ? totalPoints : '—'}</strong>
+          </div>
+        </div>
+
+        <div className="ta-stat">
+          <span className="ta-stat-icon">
+            <GraduationCap size={18} />
+          </span>
+          <div>
+            <p>Course passing score</p>
+            <strong>
+              {course?.passing_score == null
+                ? '—'
+                : `${course.passing_score}%`}
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="ta-section-heading">
+        <div>
+          <h2>{tab === 'Quiz' ? 'Quiz questions' : 'Assignment tasks'}</h2>
+          <p>
+            {tab === 'Quiz'
+              ? 'Review questions and correct answers.'
+              : 'Review tasks that require manual grading.'}
+          </p>
+        </div>
+        {questionsReady && (
+          <span>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+        )}
+      </div>
+
+      <div className="ta-question-list">
+        {questionLoading ? (
+          <LoadingSkeleton
+            kind="detail"
+            count={2}
+            label="Loading assessment questions"
+          />
+        ) : questionError ? (
+          <AssessmentError
+            message={questionError}
+            retry={() => setRetry((value) => value + 1)}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState
+            title={`No ${tab.toLowerCase()} questions`}
+            description={
+              editable
+                ? 'Add questions using the Course Builder.'
+                : 'No questions of this type have been published.'
+            }
+          />
+        ) : items.map((item, index) => {
+          const options = item.kind === 'true_false'
+            ? ['True', 'False']
+            : item.options
+
+          return <article key={item.id} className="ta-question">
+            <div className="ta-question-header">
+              <span className="ta-question-number">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+
+              <span className="ta-question-type">
+                {item.kind === 'multiple_choice'
+                  ? 'Multiple choice'
+                  : item.kind === 'true_false'
+                    ? 'True / False'
+                    : 'Assignment'}
+              </span>
+
+              <span className="ta-points">
+                {item.points} {item.points === 1 ? 'point' : 'points'}
+              </span>
             </div>
-            <strong className="text-2xl text-primary">{course?.passing_score ?? '—'}<span className="text-sm">%</span></strong>
-          </Card>
 
-          {questionLoading ? <LoadingSkeleton kind="detail" label="Loading assessment questions..." />
-            : questionError ? <AssessmentError message={questionError} retry={() => setRetry((value) => value + 1)} />
-            : items.length === 0 ? <EmptyState
-                title={`No ${tab.toLowerCase()} questions`}
-                description={editable ? 'Add questions using the Course Builder.' : 'No questions of this type have been published.'}
-              />
-            : items.map((item, index) => {
-                const options = item.kind === 'true_false' ? ['True', 'False'] : item.options
-                return <Card key={item.id} className="overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-[#fbf9fc] px-4 py-3">
-                    <span className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded bg-slate-100 text-[10px]">{index + 1}</span>
-                      <span className="text-xs font-semibold text-primary">
-                        {item.kind === 'multiple_choice' ? 'Multiple Choice' : item.kind === 'true_false' ? 'True/False' : 'Assignment'}
+            <div className="ta-question-body">
+              <h3>{item.prompt}</h3>
+
+              {item.kind !== 'assignment' && (
+                <div className="ta-options">
+                  {options.map((option, optionIndex) => {
+                    const correct = item.kind === 'true_false'
+                      ? item.correct_answer === (optionIndex === 0)
+                      : item.correct_answer === optionIndex
+
+                    return <div
+                      key={optionIndex}
+                      className={`ta-option ${correct ? 'ta-correct' : ''}`}
+                    >
+                      <span className="ta-option-letter">
+                        {String.fromCharCode(65 + optionIndex)}
                       </span>
-                    </span>
-                    <span className="text-xs text-slate-500">{item.points} points</span>
-                  </div>
-                  <div className="space-y-3 p-4">
-                    <p className="whitespace-pre-wrap break-words rounded-lg border border-slate-200 px-3 py-2.5 text-xs">{item.prompt}</p>
-                    {options.map((option, optionIndex) => {
-                      const correct = item.kind === 'true_false'
-                        ? item.correct_answer === (optionIndex === 0)
-                        : item.correct_answer === optionIndex
-                      return <div key={optionIndex} className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-xs ${correct ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200'}`}>
-                        <span>{option}</span>
-                        {correct && <span className="text-[10px] text-emerald-700">Correct</span>}
-                      </div>
-                    })}
-                    {item.kind === 'assignment' && <p className="text-xs text-slate-500">Manually graded by the Tutor.</p>}
-                  </div>
-                </Card>
-              })
-          }
-        </div>
-        {tab === 'Assignment' && <Card className="mt-4 p-4">
-          <SectionTitle>Assignment submissions</SectionTitle>
-          <p className="mb-3 text-xs text-slate-500">Review and grade submitted Student assessments.</p>
-          <SecondaryButton to="/tutor/submissions">View submissions <ArrowRight size={14} /></SecondaryButton>
-        </Card>}
-      </>}
-  </>
+
+                      <span className="ta-option-text">{option}</span>
+
+                      {correct && (
+                        <span className="ta-correct-label">
+                          <Check size={14} />
+                          Correct
+                        </span>
+                      )}
+                    </div>
+                  })}
+                </div>
+              )}
+
+              {item.kind === 'assignment' && (
+                <div className="ta-manual">
+                  <FileText size={15} />
+                  Requires manual grading
+                </div>
+              )}
+            </div>
+          </article>
+        })}
+      </div>
+
+      {tab === 'Assignment' && (
+        <section className="ta-submissions">
+          <span className="ta-course-icon">
+            <FileText size={21} />
+          </span>
+          <div>
+            <h3>Assignment submissions</h3>
+            <p>Review student responses and publish grades.</p>
+          </div>
+          <Link className="ta-link-button" to="/tutor/submissions">
+            View submissions <ArrowRight size={14} />
+          </Link>
+        </section>
+      )}
+
+      <div className="ta-footer">
+        <Link to="/tutor/courses">
+          <BookOpen size={14} /> Back to my courses
+        </Link>
+      </div>
+    </>}
+  </div>
 }
 
 
