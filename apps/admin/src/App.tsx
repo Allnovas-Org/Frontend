@@ -52,6 +52,10 @@ const AddFreelancer = lazy(() => import("./rebuild/pages/AddFreelancer"));
 const Projects = lazy(() => import("./rebuild/pages/Projects"));
 const ProjectDetails = lazy(() => import("./rebuild/pages/ProjectDetails"));
 
+const Profile = lazy(() => import("./rebuild/pages/Profile"));
+
+const Settings = lazy(() => import("./rebuild/pages/Settings"));
+
 function App() {
   return (
     <BrowserRouter>
@@ -102,11 +106,11 @@ function App() {
 <Route path="course-payments" element={<FinancialWorkspace key="learning" mode="learning" />} />
 <Route path="internships" element={<DesignPlaceholder screen="InternshipManagement" />} />
 <Route path="freelancer-payments" element={<FinancialWorkspace key="freelancers" mode="freelancers" />} />
-<Route path="profile" element={<DesignPlaceholder screen="Profile" />} />
+<Route path="profile" element={<Profile />} />
 <Route path="transactions" element={<FinancialWorkspace key="transactions" mode="transactions" />} />
 <Route path="messages" element={<Messages />} />
 <Route path="certificates" element={<Certificates />} />
-<Route path="settings" element={<DesignPlaceholder screen="Settings" />} />
+<Route path="settings" element={<Settings />} />
 
         </Route>
       </Routes>
