@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import AdminNavbar from "../components/AdminNavbar";
 import allnovaLogo from "../assets/AllNova black 2 (1).png";
 import { Search, Bell, Settings, Menu, X } from "lucide-react";
@@ -9,9 +9,36 @@ import { ProjectsPreview } from "../rebuild/components/ProjectsPreview";
 const AdminLayout = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [unread, setUnread] = useState(true);
+  const destinations = [
+    ["Dashboard", "/admin"],
+    ["User Management", "/admin/students"],
+    ["Freelancers", "/admin/freelancers"],
+    ["Recruiters / Clients", "/admin/recruiters-clients"],
+    ["Projects", "/admin/projects"],
+    ["Freelance Jobs", "/admin/jobs"],
+    ["Courses", "/admin/courses"],
+    ["Applications", "/admin/applications"],
+    ["Internships", "/admin/internships"],
+    ["Course / Internship Payments", "/admin/course-payments"],
+    ["Freelancer Payments", "/admin/freelancer-payments"],
+    ["Transactions", "/admin/transactions"],
+    ["Messages", "/admin/messages"],
+    ["Certificates", "/admin/certificates"],
+    ["Profile", "/admin/profile"],
+    ["Settings", "/admin/settings"],
+  ];
+  const matches = search.trim()
+    ? destinations.filter(([label]) => label.toLowerCase().includes(search.trim().toLowerCase()))
+    : [];
 
   useEffect(() => {
     setMenuOpen(false);
+    setSearch("");
+    setNotificationsOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -61,8 +88,29 @@ const AdminLayout = () => {
   <input
     type="text"
     placeholder="Search Allnova..."
+    aria-label="Search admin navigation"
+    value={search}
+    onChange={event => setSearch(event.target.value)}
+    onKeyDown={event => {
+      if (event.key === "Escape") setSearch("");
+      if (event.key === "Enter" && matches.length) {
+        navigate(matches[0][1]);
+        setSearch("");
+      }
+    }}
     className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-4 text-sm outline-none focus:border-purple-600"
   />
+  {search.trim() && (
+    <div className="absolute left-0 right-0 top-full mt-2 max-h-80 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 shadow-lg">
+      {matches.length ? matches.map(([label, path]) => (
+        <button key={path} type="button"
+          onClick={() => { navigate(path); setSearch(""); }}
+          className="block w-full rounded px-3 py-2 text-left text-sm text-gray-700 hover:bg-purple-50">
+          {label}
+        </button>
+      )) : <p className="p-3 text-sm text-gray-500">No matching sections</p>}
+    </div>
+  )}
 </div>
 
           {/* Right Side Icons */}
@@ -72,24 +120,49 @@ const AdminLayout = () => {
 <button
   type="button"
   aria-label="Notifications"
+  aria-expanded={notificationsOpen}
+  onClick={() => { setNotificationsOpen(value => !value); setSearch(""); }}
   className="flex items-center justify-center text-gray-900"
 >
-  <Bell size={24} strokeWidth={1.8} />
+  <span className="relative">
+    <Bell size={24} strokeWidth={1.8} />
+    {unread && <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-purple-600" />}
+  </span>
 </button>
+  {notificationsOpen && (
+    <div className="absolute right-3 top-[76px] w-[min(340px,90vw)] rounded-xl border border-gray-200 bg-white p-5 shadow-lg">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Notifications</h2>
+        <button type="button" onClick={() => setUnread(false)}
+          className="text-xs text-purple-700">Mark all as read</button>
+      </div>
+      <p className="mt-3 text-xs text-gray-500">Fictional preview notifications</p>
+      {["New student registration", "Project awaiting review", "New application received"].map(item => (
+        <div key={item} className="border-b border-gray-100 py-3 text-sm text-gray-700">
+          {item}
+        </div>
+      ))}
+      <button type="button" onClick={() => setNotificationsOpen(false)}
+        className="mt-3 text-sm text-purple-700">Close</button>
+    </div>
+  )}
 
             {/* Admin Profile */}
-<div className="h-10 w-10 overflow-hidden rounded-full border-2 border-purple-100">
+<button type="button" aria-label="Open administrator profile"
+      onClick={() => navigate("/admin/profile")}
+      className="h-10 w-10 overflow-hidden rounded-full border-2 border-purple-100">
   <img
     src={adminProfile}
     alt="Admin Profile"
     className="h-full w-full object-cover object-top"
   />
-</div>
+</button>
 
             {/* Settings */}
             <button
   type="button"
   aria-label="Settings"
+  onClick={() => navigate("/admin/settings")}
   className="flex items-center justify-center text-gray-500 hover:text-purple-700 transition-colors"
 >
   <Settings size={24} strokeWidth={1.8} />

@@ -50,7 +50,17 @@ export default function Projects() {
   const [kind, setKind] = useState<"All" | "Student" | "Freelancer">("All");
   const [status, setStatus] = useState("All");
   const [creating, setCreating] = useState(false);
-  const visible = projects.filter((project) => (kind === "All" || project.ownerType === kind) && (status === "All" || project.status === status));
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("Default");
+  const visible = projects.filter((project) => (kind === "All" || project.ownerType === kind) && (status === "All" || project.status === status) &&
+    `${project.title} ${project.owner} ${project.category}`.toLowerCase().includes(query.trim().toLowerCase())
+  ).sort((a, b) => {
+    if (sort === "Name") return a.title.localeCompare(b.title);
+    if (sort === "Budget") return b.budget - a.budget;
+    if (sort === "Deadline") return a.deadline.localeCompare(b.deadline);
+    if (sort === "Progress") return b.progress - a.progress;
+    return 0;
+  });
   return <section className="text-sm text-[#160b21]">
     <PreviewNotice />
     <div className="flex flex-wrap justify-between gap-4"><div><h1 className="text-xl font-semibold">Projects Management</h1><p className="mt-2 text-gray-500">Manage and monitor all student and freelancer projects</p></div><button type="button" onClick={() => setCreating(true)} className="flex items-center gap-2 rounded bg-purple-700 px-4 py-2 text-white"><Plus size={18} /> New Project</button></div>
@@ -59,6 +69,19 @@ export default function Projects() {
         {(["All", "Student", "Freelancer"] as const).map((value) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)} className={`rounded px-3 py-2 ${kind === value ? "border border-purple-300 bg-white" : "text-gray-500"}`}>{value === "All" ? "All Projects" : `${value}s`} ({projects.filter((project) => value === "All" || project.ownerType === value).length})</button>)}
       </div>
       <label className="sr-only" htmlFor="project-status">Filter projects by status</label><select id="project-status" value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-md border border-gray-200 bg-white px-3 py-2">{["All", "Active", "Completed", "Rejected"].map((item) => <option key={item}>{item}</option>)}</select>
+    </div>
+    <div className="mb-5 flex flex-wrap gap-3">
+      <input aria-label="Search projects" value={query}
+        onChange={event => setQuery(event.target.value)}
+        placeholder="Search projects..."
+        className="rounded-md border border-gray-200 bg-white px-3 py-2" />
+      <select aria-label="Sort projects" value={sort}
+        onChange={event => setSort(event.target.value)}
+        className="rounded-md border border-gray-200 bg-white px-3 py-2">
+        {["Default", "Name", "Budget", "Deadline", "Progress"].map(value =>
+          <option key={value}>{value}</option>
+        )}
+      </select>
     </div>
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{visible.map((project) => <article key={project.id} className="rounded-lg border border-gray-300 bg-white p-4">
       <div className="flex items-center gap-2"><span className="rounded-md bg-purple-700 px-2 py-1 text-xs text-white">{project.status}</span><span className="rounded-md border border-gray-200 px-2 py-1 text-xs">{project.ownerType.toLowerCase()}</span></div>

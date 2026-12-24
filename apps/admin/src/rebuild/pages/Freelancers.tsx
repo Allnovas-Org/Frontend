@@ -1,3 +1,4 @@
+import PreviewPagination from "../components/PreviewPagination";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BriefcaseBusiness, GraduationCap, Plus, TrendingUp, Users } from "lucide-react";
@@ -10,9 +11,15 @@ export default function Freelancers() {
   const { freelancers } = usePeoplePreview();
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = freelancers.find((person) => person.id === selectedId);
-  const visible = freelancers.filter((person) => (category === "All" || person.category === category) && `${person.name} ${person.skill}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = freelancers.filter((person) => (category === "All" || person.category === category) && (statusFilter === "All" || person.status === statusFilter) && `${person.name} ${person.email} ${person.skill}`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  const pageSize = 5;
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / pageSize)));
+  const rows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <section className="text-sm text-[#160b21]">
@@ -37,14 +44,19 @@ export default function Freelancers() {
       <div className="mt-8 flex flex-wrap items-end justify-between gap-3">
         <div><h2 className="text-base font-medium">Active Talent Pool</h2><p className="mt-2 text-gray-500">Monitor and manage all freelancers currently on the platform</p></div>
         <div className="flex flex-wrap gap-2">
-          <label className="sr-only" htmlFor="freelancer-search">Search freelancers</label><input id="freelancer-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search talent" className="rounded-md border border-gray-200 bg-white px-3 py-2" />
-          <label className="sr-only" htmlFor="freelancer-category">Filter by skill category</label><select id="freelancer-category" value={category} onChange={(event) => setCategory(event.target.value)} className="rounded-md border border-gray-200 bg-white px-3 py-2">{categories.map((item) => <option key={item}>{item}</option>)}</select>
+          <label className="sr-only" htmlFor="freelancer-search">Search freelancers</label><input id="freelancer-search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search talent" className="rounded-md border border-gray-200 bg-white px-3 py-2" />
+          <select aria-label="Filter freelancer status" value={statusFilter}
+      onChange={event => { setStatusFilter(event.target.value); setPage(1); }}
+      className="rounded-md border border-gray-200 bg-white px-3 py-2">
+      {["All", "Active", "Inactive", "Busy"].map(status => <option key={status}>{status}</option>)}
+    </select>
+    <label className="sr-only" htmlFor="freelancer-category">Filter by skill category</label><select id="freelancer-category" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }} className="rounded-md border border-gray-200 bg-white px-3 py-2">{categories.map((item) => <option key={item}>{item}</option>)}</select>
         </div>
       </div>
       <div className="mt-5 overflow-x-auto border border-gray-200 bg-white">
         <table className="w-full min-w-[760px] text-left">
           <thead className="bg-[#faf6fc]"><tr>{["Freelancer", "Skill", "Projects", "Earning", "Status", "Action"].map((heading) => <th key={heading} scope="col" className="px-4 py-4 font-medium">{heading}</th>)}</tr></thead>
-          <tbody>{visible.map((person) => <tr key={person.id} className="border-t border-gray-200">
+          <tbody>{rows.map((person) => <tr key={person.id} className="border-t border-gray-200">
             <td className="px-4 py-3"><span className="flex items-center gap-2"><Avatar name={person.name} /><span>{person.name}<span className="block text-xs text-gray-500">{person.email}</span></span></span></td>
             <td className="px-4 py-3 text-gray-600">{person.skill}</td><td className="px-4 py-3 text-gray-600">{person.projects} Completed</td><td className="px-4 py-3 text-gray-600">${person.earning}</td><td className="px-4 py-3"><Status value={person.status} /></td>
             <td className="px-4 py-3"><button type="button" onClick={() => setSelectedId(person.id)} aria-label={`View ${person.name}`} className="text-purple-700 hover:underline">View</button></td>
@@ -52,6 +64,7 @@ export default function Freelancers() {
         </table>
         {visible.length === 0 && <p className="p-6 text-center text-gray-500">No freelancers match these filters.</p>}
       </div>
+      <PreviewPagination page={currentPage} total={visible.length} size={pageSize} onChange={setPage} />
       {selected && <PreviewDialog title={`Freelancer: ${selected.name}`} onClose={() => setSelectedId(null)}>
         <dl className="grid grid-cols-2 gap-4"><div><dt className="text-gray-500">Email</dt><dd className="break-all">{selected.email}</dd></div><div><dt className="text-gray-500">Status</dt><dd><Status value={selected.status} /></dd></div><div><dt className="text-gray-500">Skill</dt><dd>{selected.skill}</dd></div><div><dt className="text-gray-500">Projects</dt><dd>{selected.projects} completed</dd></div>{selected.location && <div><dt className="text-gray-500">Location</dt><dd>{selected.location}</dd></div>}{selected.availability && <div><dt className="text-gray-500">Availability</dt><dd>{selected.availability}</dd></div>}{selected.hourlyRate !== undefined && <div><dt className="text-gray-500">Hourly rate</dt><dd>${selected.hourlyRate}</dd></div>}{selected.skills?.length ? <div><dt className="text-gray-500">Skills</dt><dd>{selected.skills.join(", ")}</dd></div> : null}{selected.bio && <div className="col-span-2"><dt className="text-gray-500">Bio</dt><dd>{selected.bio}</dd></div>}</dl>
       </PreviewDialog>}
