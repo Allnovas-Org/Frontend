@@ -1,4 +1,4 @@
-import LearningManagement from "./pages/LearningManagement";
+import DesignPlaceholder from "./rebuild/DesignPlaceholder";
 
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -9,28 +9,27 @@ import SignUp from "./auth/SignUp";
 import ForgotPassword from "./auth/ForgotPassword";
 import EmailSent from "./auth/EmailSent";
 import ResetPassword from "./auth/ResetPassword";
-import Dashboard from "./pages/Dashboard";
-import Students from "./pages/Students";
-import Freelancers from "./pages/Freelancers";
-import AddFreelancer from "./pages/AddFreelancer";
-import PostProject from "./pages/PostProject";
-import RecruitersClients from "./pages/RecruitersClients";
-import RecruitersCompanies from "./pages/RecruitersCompanies";
-import JobVacancy from "./pages/JobVacancy";
-import AvailableJob from "./pages/AvailableJob";
 
-import Projects from "./pages/Projects";
-import AdminJobs from "./pages/AdminJobs";
-import ProjectDetails from "./pages/ProjectDetails";
-import Applications from "./pages/Applications";
-import CourseInternshipPayments from "./pages/CourseInternshipPayments";
-import InternshipManagement from "./pages/InternshipManagement";
-import FreelancerPayments from "./pages/FreelancerPayments";
-import Profile from "./pages/Profile";
-import Transactions from "./pages/Transactions";
-import Messages from "./pages/Messages";
-import CertificateManagement from "./pages/certificate";
-import Settings from "./pages/settings";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function App() {
   return (
     <BrowserRouter>
@@ -45,7 +44,7 @@ function App() {
           path="/admin/post-project"
           element={
             <RequireAdmin>
-              <PostProject />
+              <DesignPlaceholder screen="PostProject" />
             </RequireAdmin>
           }
         />
@@ -57,30 +56,30 @@ function App() {
             </RequireAdmin>
           }
         >
-          <Route index element={<Dashboard />} />
-          <Route path="students" element={<Students />} />
-          <Route path="freelancers" element={<Freelancers />} />
-          <Route path="freelancers/add" element={<AddFreelancer />} />
+          <Route index element={<DesignPlaceholder screen="Dashboard" />} />
+          <Route path="students" element={<DesignPlaceholder screen="Students" />} />
+          <Route path="freelancers" element={<DesignPlaceholder screen="Freelancers" />} />
+          <Route path="freelancers/add" element={<DesignPlaceholder screen="AddFreelancer" />} />
           
-<Route path="recruiters-clients" element={<RecruitersClients />} />
-<Route path="recruiters-companies" element={<RecruitersCompanies />} />
-<Route path="job-vacancy" element={<JobVacancy />} />
-<Route path="available-job" element={<AvailableJob />} />
+<Route path="recruiters-clients" element={<DesignPlaceholder screen="RecruitersClients" />} />
+<Route path="recruiters-companies" element={<DesignPlaceholder screen="RecruitersCompanies" />} />
+<Route path="job-vacancy" element={<DesignPlaceholder screen="JobVacancy" />} />
+<Route path="available-job" element={<DesignPlaceholder screen="AvailableJob" />} />
 
-<Route path="projects" element={<Projects />} />
-<Route path="jobs" element={<AdminJobs />} />
-<Route path="projects/:id" element={<ProjectDetails />} />
+<Route path="projects" element={<DesignPlaceholder screen="Projects" />} />
+<Route path="jobs" element={<DesignPlaceholder screen="AdminJobs" />} />
+<Route path="projects/:id" element={<DesignPlaceholder screen="ProjectDetails" />} />
 
-<Route path="courses" element={<LearningManagement />} />
-<Route path="applications" element={<Applications />} />
-<Route path="course-payments" element={<CourseInternshipPayments />} />
-<Route path="internships" element={<InternshipManagement />} />
-<Route path="freelancer-payments" element={<FreelancerPayments />} />
-<Route path="profile" element={<Profile />} />
-<Route path="transactions" element={<Transactions />} />
-<Route path="messages" element={<Messages />} />
-<Route path="certificates" element={<CertificateManagement />} />
-<Route path="settings" element={<Settings />} />
+<Route path="courses" element={<DesignPlaceholder screen="LearningManagement" />} />
+<Route path="applications" element={<DesignPlaceholder screen="Applications" />} />
+<Route path="course-payments" element={<DesignPlaceholder screen="CourseInternshipPayments" />} />
+<Route path="internships" element={<DesignPlaceholder screen="InternshipManagement" />} />
+<Route path="freelancer-payments" element={<DesignPlaceholder screen="FreelancerPayments" />} />
+<Route path="profile" element={<DesignPlaceholder screen="Profile" />} />
+<Route path="transactions" element={<DesignPlaceholder screen="Transactions" />} />
+<Route path="messages" element={<DesignPlaceholder screen="Messages" />} />
+<Route path="certificates" element={<DesignPlaceholder screen="CertificateManagement" />} />
+<Route path="settings" element={<DesignPlaceholder screen="Settings" />} />
 
         </Route>
       </Routes>
