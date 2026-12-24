@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
-import courseArtwork from "../../../assets/learningcourse.png";
+import { CatalogueThumbnail } from "../../../shared/components/CatalogueThumbnail";
 import {
   learningContentApi,
   type CatalogueCourse,
@@ -203,7 +203,7 @@ export function CoursePage() {
                 key={item.id}
                 className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
               >
-                <img src={courseArtwork} alt="" className="h-44 w-full object-cover" />
+                <CatalogueThumbnail id={item.id} className="h-44 w-full" />
                 <div className="p-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#7800B3]">
                     {item.category} · {item.difficulty}
@@ -529,7 +529,7 @@ export function CoursePage() {
 
       <aside className="h-fit rounded-2xl border border-gray-200 bg-white p-4 shadow-sm xl:sticky xl:top-5">
         <div className="relative overflow-hidden rounded-xl bg-violet-950">
-          <img src={courseArtwork} alt="" className="h-44 w-full object-cover opacity-80" />
+          <CatalogueThumbnail id={course.id} className="h-44 w-full" priority />
           <button
             type="button"
             onClick={() => setActiveTab("Curriculum")}

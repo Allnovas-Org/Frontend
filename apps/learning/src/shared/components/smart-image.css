@@ -1,0 +1,90 @@
+.allnova-smart-image {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f1eaf7;
+}
+
+.allnova-image-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity .18s ease;
+}
+
+.allnova-smart-image-content {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+
+.allnova-smart-image[data-ready="true"]
+.allnova-smart-image-content {
+  opacity: 1;
+}
+
+.allnova-smart-image[data-ready="true"]
+.allnova-image-placeholder {
+  opacity: 0;
+}
+
+.allnova-course-placeholder {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background:
+    radial-gradient(
+      ellipse at 85% 10%,
+      #e9d6fa,
+      transparent 65%
+    ),
+    linear-gradient(135deg, #f7f1fc, #eae1f4);
+  color: #780db5;
+}
+
+.allnova-course-placeholder img {
+  width: 96px;
+  max-width: 45%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allnova-smart-image-content,
+  .allnova-image-placeholder {
+    transition: none;
+  }
+}
+
+
+/* Preserve existing avatar dimensions and proportions. */
+.lc-avatar .allnova-member-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.lc-avatar .allnova-image-placeholder {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.lc-avatar .allnova-smart-image-content {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}

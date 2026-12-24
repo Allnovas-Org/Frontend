@@ -1,7 +1,7 @@
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { Bookmark, Clock3, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import courseArtwork from "../../../assets/learningcourse.png";
+import { CatalogueThumbnail } from "../../../shared/components/CatalogueThumbnail";
 import { useSavedCourses } from "../../../shared/hooks/useSavedCourses";
 
 export function BookmarkPage() {
@@ -48,7 +48,7 @@ export function BookmarkPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {savedCourses.map((course) => (
             <article key={course.id} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-              <img src={courseArtwork} alt="" className="h-44 w-full object-cover" />
+              <CatalogueThumbnail id={course.id} className="h-44 w-full" />
               <div className="p-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#7800B3]">{course.category} · {course.difficulty}</p>
                 <h2 className="mt-2 text-lg font-bold leading-snug text-gray-900"><Link to={`/dashboard/course?id=${encodeURIComponent(course.id)}`}>{course.title}</Link></h2>

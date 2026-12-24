@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { SmartImage } from '../../../shared/components/SmartImage';
 import { Link, useLocation } from 'react-router-dom';
 import { BadgeCheck } from 'lucide-react';
 import type { Member } from '../../../shared/api/learningCommunity';
@@ -11,32 +11,41 @@ export function useCommunityBase() {
 }
 
 export function MemberAvatar({ member }: { member: Member }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => setFailed(false), [member.id, member.avatar_path]);
-
   const initials = member.name.trim().split(/\s+/)
     .slice(0, 2).map(name => name[0]?.toUpperCase()).join('');
 
-  const origin = new URL(
-    import.meta.env.VITE_API_URL || 'https://backend.allnovas.com'
-  );
-
-  const validOrigin = origin.protocol === 'https:' ||
-    ['localhost', '127.0.0.1'].includes(origin.hostname);
-
   const path = `/api/v1/learning/community/members/${encodeURIComponent(member.id)}/avatar/`;
 
-  return <span className={`lc-avatar ${member.role}`}>
-    {!failed && validOrigin && member.avatar_path === path
-      ? <img
-          src={new URL(path, origin.origin).href}
-          alt={member.name}
-          loading="lazy"
-          onError={() => setFailed(true)}
-        />
-      : initials || 'A'}
-  </span>;
+  let src: string | undefined;
+
+  try {
+    const origin = new URL(
+      import.meta.env.VITE_API_URL || 'https://backend.allnovas.com'
+    );
+
+    const validOrigin = origin.protocol === 'https:' ||
+      (
+        origin.protocol === 'http:' &&
+        ['localhost', '127.0.0.1'].includes(origin.hostname)
+      );
+
+    if (validOrigin && member.avatar_path === path) {
+      src = new URL(path, origin.origin).href;
+    }
+  } catch {
+    src = undefined;
+  }
+
+  return (
+    <span className={`lc-avatar ${member.role}`}>
+      <SmartImage
+        src={src}
+        alt={member.name}
+        className="allnova-member-avatar"
+        placeholder={initials || 'A'}
+      />
+    </span>
+  );
 }
 
 export function MemberLink({
