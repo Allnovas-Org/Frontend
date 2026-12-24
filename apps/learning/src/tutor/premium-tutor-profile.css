@@ -489,3 +489,52 @@ html[data-learning-theme="dark"]
     padding-top: 10px;
   }
 }
+
+
+/* Compact tutor cover action */
+
+.ptp-hero .student-profile-cover .lcp-cover-edit {
+  position: absolute !important;
+  inset: auto 18px 18px auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content !important;
+  height: 38px !important;
+  min-height: 0 !important;
+  max-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 9px;
+  background: #ffffffed;
+  color: #48116b;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 18px #00000018;
+  z-index: 3;
+}
+
+.ptp-hero .student-profile-cover {
+  background: var(--ptp-soft);
+  border-bottom: 0;
+}
+
+.ptp-hero .student-profile-cover:has(img) {
+  background: transparent;
+}
+
+.ptp-hero .student-profile-cover img {
+  display: block;
+}
+
+.ptp-hero .ptp-status {
+  white-space: nowrap;
+}
+
+@media(max-width: 600px) {
+  .ptp-hero .student-profile-cover .lcp-cover-edit {
+    right: 12px !important;
+    bottom: 12px !important;
+    height: 34px !important;
+  }
+}
