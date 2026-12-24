@@ -30,7 +30,8 @@ import { studentRecord, companyRecord } from "../data/liveDirectories";
 import { LiveNotice } from "../components/LiveNotice";
 import { Avatar } from "../components/PeoplePreview";
 import { RecruitersTable } from "../components/RecruitersTable";
-import type { DashboardRevenuePeriod, RevenuePoint } from "../mocks/dashboard";
+import { loadHistory } from "../data/liveFinance";
+import type { DashboardRevenuePeriod } from "../mocks/dashboard";
 import type { Company } from "../mocks/recruiters";
 import type { Student } from "../mocks/people";
 
@@ -90,7 +91,8 @@ export default function Dashboard() {
   const [period, setPeriod] = useState<DashboardRevenuePeriod>("Month");
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedLearner, setSelectedLearner] = useState<Student | null>(null);
-  const data: RevenuePoint[] = [];
+  const history = useFinancialData(loadHistory, "dashboard-test-history");
+  const data = (history.data ?? []).map(row=>({label:row.month,revenue:row.net/100}));
   const paths: {name:string;value:number;color:string;percentage:number}[] = [];
   const activeCourses = null;
   const internshipApplications = null;
@@ -98,6 +100,7 @@ export default function Dashboard() {
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
       <LiveNotice {...learners} note="Learner account directory." />
+      {(history.loading || history.error) && <LiveNotice {...history} note="Test revenue history." />}
       {(clients.loading || clients.error) && <LiveNotice {...clients} note="Client accounts." />}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -131,8 +134,8 @@ export default function Dashboard() {
         <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold">Total Revenue</h2>
-              <p className="mt-1 text-xs text-gray-500">Revenue and expense data not yet connected</p>
+              <h2 className="font-semibold">Net Platform Revenue (Test)</h2>
+              <p className="mt-1 text-xs text-gray-500">Verified course test revenue after collection fees · NGN</p>
             </div>
             <div className="flex items-center rounded-lg border border-gray-100 bg-gray-50 p-1" role="group" aria-label="Revenue chart period">
               {(["Day", "Week", "Month"] as const).map((value) => (
@@ -140,6 +143,7 @@ export default function Dashboard() {
                   type="button"
                   key={value}
                   aria-pressed={period === value}
+                  disabled={value !== "Month"}
                   onClick={() => setPeriod(value)}
                   className={`rounded-md px-2.5 py-1.5 text-xs transition sm:px-3 ${period === value ? "bg-white font-medium text-purple-800 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
                 >
@@ -149,33 +153,33 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="relative mt-5 h-56 min-w-0">
-            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Financial data not yet connected</p>
+            {(history.loading || history.error || !data.length) && <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">{history.loading?"Loading test revenue…":history.error?"Test revenue unavailable":"No test history"}</p>}
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value.toLocaleString()} width={48} />
                 <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
-                <Line type="monotone" dataKey="revenue" name="Revenue" stroke={PURPLE} strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#76E6B1" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="revenue" name="Net test revenue" stroke={PURPLE} strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+
               </LineChart>
             </ResponsiveContainer>
           </div>
           <div className="mt-1 flex justify-center gap-5 text-xs text-gray-500">
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-purple-600" />Revenue</span>
-            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-300" />Expenses</span>
+            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-purple-600" />Net test revenue</span>
+            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-300" />Expenses unavailable</span>
           </div>
         </article>
 
         <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <div>
             <h2 className="font-semibold">Total Profit</h2>
-            <p className="mt-1 text-xs text-gray-500">Profit data not yet connected · {period.toLowerCase()} view</p>
+            <p className="mt-1 text-xs text-gray-500">Actual company profit unavailable · {period.toLowerCase()} view</p>
           </div>
           <div className="relative mt-5 h-56 min-w-0">
-            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Financial data not yet connected</p>
+            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Operating expenses and actual profit unavailable</p>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+              <AreaChart data={[]} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <defs>
                   <linearGradient id="dashboard-profit-fill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={PURPLE} stopOpacity={0.18} />

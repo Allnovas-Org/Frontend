@@ -11,15 +11,20 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
-import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { Avatar } from "../components/PeoplePreview";
 import PreviewPagination from "../components/PreviewPagination";
 
 import {
-  financialRecords, financialStatuses,
+  financialStatuses,
   statusColors, money,
   type FinancialRecord,
   type FinancialStatus,
 } from "../mocks/finance";
+
+import { LiveNotice } from "../components/LiveNotice";
+import { useFinancialData, financialMoney } from "../../services/useFinancialData";
+import { adminLearningApi } from "../../services/adminLearningApi";
+import { loadPayments, loadStatistics, loadHistory, mapPayment } from "../data/liveFinance";
 
 type Mode = "learning" | "freelancers" | "transactions";
 
@@ -40,7 +45,7 @@ const statusStyles:Record<FinancialStatus,string>={
 function StatusBadge({status}:{status:FinancialStatus}){
   return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs ${statusStyles[status]}`}>
     <span className="h-1.5 w-1.5 rounded-full bg-current"/>
-    {status}
+    {status==="Completed"?"Verified test":status}
   </span>;
 }
 
@@ -51,14 +56,17 @@ function dateLabel(date:string){
 }
 
 function exportRecords(rows:FinancialRecord[]){
-  const escape=(value:unknown)=>
-    `"${String(value).replaceAll('"','""')}"`;
+  const escape=(value:unknown)=> {
+    const raw=String(value);
+    const safe=typeof value==="string" && (/^\s*[=+@-]|^[\t\r\n]/.test(raw)) ? "'"+raw : raw;
+    return `"${safe.replaceAll('"','""')}"`;
+  };
 
   const csv=[
-    ["Reference","Name","Category","Description","Amount (NGN)","Date","Status","Method","Direction"],
+    ["Reference","Name","Category","Description","Amount (NGN)","Date","Status","Method","Direction","Environment"],
     ...rows.map(row=>[
       row.id,row.name,row.category,row.description,
-      row.amount,row.date,row.status,row.method,row.direction
+      row.amount,row.date,"Verified test",row.method,row.direction,"TEST ONLY"
     ])
   ].map(row=>row.map(escape).join(",")).join("\r\n");
 
@@ -68,54 +76,20 @@ function exportRecords(rows:FinancialRecord[]){
 
   const link=document.createElement("a");
   link.href=url;
-  link.download="allnova-financial-preview.csv";
+  link.download="allnova-verified-test-records.csv";
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-function Summary({rows,mode}:{rows:FinancialRecord[];mode:Mode}){
-  const total=(items:FinancialRecord[])=>
-    items.reduce((sum,item)=>sum+item.amount,0);
-
-  const completed=rows.filter(row=>row.status==="Completed");
-
-  const pending=rows.filter(row=>
-    row.status==="Pending"||row.status==="Processing"
-  );
-
+function Summary({totals,mode}:{totals:Awaited<ReturnType<typeof loadStatistics>>|null;mode:Mode}){
   const cards=[
-    {
-      label:mode==="freelancers"?"Total freelancer payments":"Total transaction value",
-      value:total(rows),
-      hint:`${rows.length} preview records`,
-      Icon:Wallet,
-      color:"bg-purple-50 text-purple-700",
-    },
-    {
-      label:mode==="freelancers"?"Completed payouts":"Successful payments",
-      value:total(completed),
-      hint:`${completed.length} completed`,
-      Icon:CheckCircle2,
-      color:"bg-green-50 text-green-700",
-    },
-    {
-      label:"Pending payments",
-      value:total(pending),
-      hint:`${pending.length} awaiting completion`,
-      Icon:Clock,
-      color:"bg-amber-50 text-amber-600",
-    },
-    {
-      label:mode==="freelancers"?"Failed payouts":"Failed / refunded",
-      value:total(rows.filter(row=>["Failed","Refunded"].includes(row.status))),
-      hint:"Unsuccessful or refunded records",
-      Icon:CreditCard,
-      color:"bg-red-50 text-red-600",
-    },
+    {label:mode==="freelancers"?"Total freelancer payments":"Total course payments",value:totals?.gross,hint:totals?`${totals.count} verified test records`:"Unavailable",Icon:Wallet,color:"bg-purple-50 text-purple-700"},
+    {label:mode==="freelancers"?"Completed payouts":"Tutor earnings",value:totals?.tutor,hint:"Test only · not withdrawable",Icon:CheckCircle2,color:"bg-green-50 text-green-700"},
+    {label:mode==="freelancers"?"Pending payments":"Allnova commission",value:totals?.commission,hint:"Test only",Icon:Clock,color:"bg-amber-50 text-amber-600"},
+    {label:mode==="freelancers"?"Failed payouts":"Net platform revenue",value:totals?.net,hint:"Test only · after collection fees",Icon:CreditCard,color:"bg-red-50 text-red-600"},
   ];
-
   return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     {cards.map(({label,value,hint,Icon,color})=>
       <article key={label}
@@ -127,7 +101,7 @@ function Summary({rows,mode}:{rows:FinancialRecord[];mode:Mode}){
           </span>
         </div>
         <p className="mt-3 text-xl font-semibold tracking-tight">
-          {money(value)}
+          {financialMoney(value)}
         </p>
         <p className="mt-3 text-[11px] text-gray-500">{hint}</p>
       </article>
@@ -136,33 +110,14 @@ function Summary({rows,mode}:{rows:FinancialRecord[];mode:Mode}){
 }
 
 function FinancialCharts({
-  rows,mode
-}:{rows:FinancialRecord[];mode:Mode}){
+  rows,mode,history,available
+}:{rows:FinancialRecord[];mode:Mode;history:Awaited<ReturnType<typeof loadHistory>>|null;available:boolean}){
   const [period,setPeriod]=useState("6");
 
-  const months=["Jul","Aug","Sep","Oct","Nov","Dec"];
-
-  const trend=months.map((month,index)=>{
-    const matching=rows.filter(row=>
-      Number(row.date.slice(5,7))===index+7
-    );
-
-    const sum=(items:FinancialRecord[])=>
-      items.reduce((value,row)=>value+row.amount,0);
-
-    return {
-      month,
-      total:sum(matching.filter(row=>row.status==="Completed")),
-      course:sum(matching.filter(row=>row.category==="Course"&&row.status==="Completed")),
-      internship:sum(matching.filter(row=>row.category==="Internship"&&row.status==="Completed")),
-      completed:sum(matching.filter(row=>row.status==="Completed")),
-      pending:sum(matching.filter(row=>["Pending","Processing"].includes(row.status))),
-      failed:sum(matching.filter(row=>row.status==="Failed")),
-    };
-  }).slice(-Number(period));
+  const trend=(history ?? []).slice(-Number(period)).map(row=>({month:row.month,total:row.gross/100,course:row.gross/100}));
 
   const breakdown=financialStatuses.map(status=>({
-    name:status,
+    name:status==="Completed"?"Verified test":status,
     value:rows.filter(row=>row.status===status).length,
     color:statusColors[status],
   })).filter(item=>item.value>0);
@@ -185,10 +140,10 @@ function FinancialCharts({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-semibold">
-            {mode==="freelancers"?"Payment Overview":"Revenue Overview"}
+            {mode==="freelancers"?"Payment Overview":"Verified test payment overview"}
           </h2>
           <p className="mt-1 text-xs text-gray-500">
-            Financial activity over time
+            Monthly reporting · UTC · test only
           </p>
         </div>
 
@@ -203,7 +158,7 @@ function FinancialCharts({
 
       <div className="mb-3 flex flex-wrap justify-end gap-4 text-xs text-gray-500">
         {(mode==="learning"
-          ?[["#8b5bd1","Courses"],["#b4a1f3","Internships"]]
+          ?[["#8b5bd1","Courses"],["#b4a1f3","Internships unavailable"]]
           :mode==="freelancers"
           ?[["#53bdb0","Completed"],["#e9b658","Pending"],["#ed8989","Failed"]]
           :[["#8b5bd1","Completed"]]
@@ -313,7 +268,7 @@ function FinancialCharts({
           </ResponsiveContainer>
 
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <p className="text-xl font-semibold">{rows.length}</p>
+            <p className="text-xl font-semibold">{available?rows.length:"—"}</p>
             <p className="text-[10px] text-gray-500">Transactions</p>
           </div>
 
@@ -332,7 +287,7 @@ function FinancialCharts({
           )}
 
           {!breakdown.length&&
-            <p className="text-center text-xs text-gray-500">No transactions available.</p>
+            <p className="text-center text-xs text-gray-500">No verified records to chart.</p>
           }
 
         </div>
@@ -341,6 +296,21 @@ function FinancialCharts({
     }
 
   </div>;
+}
+
+function TutorWithdrawals(){
+  const [page,setPage]=useState(1);
+  const summary=useFinancialData(signal=>adminLearningApi.withdrawalSummary(signal),"withdrawal-summary");
+  const records=useFinancialData(signal=>adminLearningApi.withdrawalRecords(page,signal),`withdrawals-${page}`);
+  return <section className="rounded-xl border border-gray-200 bg-white p-5">
+    <h2 className="font-semibold">Tutor withdrawals</h2>
+    <p className="mt-2 text-xs text-gray-500">Read-only blocked test records. Bank transfers disabled.</p>
+    <LiveNotice {...summary} note="Test withdrawal summary." />
+    <p className="text-xs text-gray-500">Blocked records: {summary.data?.blocked_count ?? "—"} · Transferable: {financialMoney(summary.data?.transferable_minor)}</p>
+    <LiveNotice {...records} note="Tutor withdrawal records, not freelancer payouts." />
+    <div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-xs"><thead className="bg-[#faf6fc]"><tr>{["Tutor ID","Amount","Fee","Net amount","Status","Created"].map(label=><th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{(records.data?.results??[]).map((r:any)=><tr key={r.id} className="border-t border-gray-100"><td className="p-3">{r.tutor_id}</td><td className="p-3">{financialMoney(r.amount_minor)}</td><td className="p-3">{financialMoney(r.fee_minor)}</td><td className="p-3">{financialMoney(r.net_minor)}</td><td className="p-3">{r.status}</td><td className="p-3">{r.created_at}</td></tr>)}</tbody></table></div>
+    <div className="mt-3 flex justify-between text-xs"><button type="button" disabled={!records.data?.previous} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page}</span><button type="button" disabled={!records.data?.next} onClick={()=>setPage(p=>p+1)}>Next</button></div>
+  </section>;
 }
 
 function PaymentDetails({
@@ -362,16 +332,8 @@ function PaymentDetails({
     Refunded:"#7653b8",
   };
 
-  const timeline=[
-    {title:"Transaction initiated",description:"Preview payment record created",done:true},
-    {title:"Payment processing",description:"Payment information reviewed",done:record.status!=="Pending"},
-    {
-      title:record.status==="Failed"?"Payment failed":
-        record.status==="Refunded"?"Payment refunded":"Payment completed",
-      description:"Illustrative transaction status",
-      done:["Completed","Failed","Refunded"].includes(record.status),
-    },
-  ];
+  const details=useFinancialData(signal=>adminLearningApi.financialTransaction(record.id,signal).then(mapPayment),record.id);
+  const timeline=[{title:"Test payment verified",description:record.verifiedAt ?? "Verification time unavailable",done:true}];
 
   return <dialog ref={ref}
     aria-labelledby="financial-details-title"
@@ -401,7 +363,7 @@ function PaymentDetails({
           <div className="flex justify-between gap-3 text-xs">
             <span>Transaction amount</span>
             <span className="rounded-full bg-white/20 px-3 py-1">
-              {record.status}
+              Verified test
             </span>
           </div>
           <p className="mt-3 text-3xl font-semibold">{money(record.amount)}</p>
@@ -421,7 +383,7 @@ function PaymentDetails({
               ["Date",dateLabel(record.date)],
               ["Payment method",record.method],
               ["Transaction direction",record.direction],
-              ["Status",record.status]
+              ["Status","Verified test"]
             ].map(([label,value])=>
               <div key={label} className="flex justify-between gap-4 py-3 text-xs">
                 <dt className="shrink-0 text-gray-500">{label}</dt>
@@ -435,7 +397,7 @@ function PaymentDetails({
         <section>
 
           <h3 className="mb-3 text-xs font-semibold">
-            {record.category==="Freelancer"?"Freelancer information":"Customer information"}
+            {record.category==="Freelancer"?"Freelancer information":"Student information"}
           </h3>
 
           <div className="rounded-lg border border-gray-200 p-4">
@@ -450,6 +412,11 @@ function PaymentDetails({
 
         </section>
 
+        <section>
+          <h3 className="mb-3 text-xs font-semibold">Payment allocation</h3>
+          <LiveNotice {...details} note="Verified test ledger detail." />
+          {details.data?.allocation && <dl className="divide-y divide-gray-100">{Object.entries(details.data.allocation).map(([key,value])=><div key={key} className="flex justify-between py-2 text-xs"><dt>{key}</dt><dd>{financialMoney(value)}</dd></div>)}</dl>}
+        </section>
         <section>
 
           <h3 className="mb-4 text-xs font-semibold">Transaction timeline</h3>
@@ -482,8 +449,7 @@ function PaymentDetails({
         </section>
 
         <p className="rounded-lg bg-gray-50 p-3 text-xs leading-5 text-gray-500">
-          Preview data only. This record does not represent a real payment.
-          Financial operations remain disconnected.
+          Verified test ledger record only. No real money, settlement, refund or transfer.
         </p>
 
       </div>
@@ -493,7 +459,7 @@ function PaymentDetails({
         <button type="button"
           onClick={()=>exportRecords([record])}
           className={`${primary} flex w-full items-center justify-center gap-2`}>
-          <Download size={16}/>Download preview record
+          <Download size={16}/>Download test record
         </button>
 
         <button type="button" onClick={onClose}
@@ -520,13 +486,13 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
   const [page,setPage]=useState(1);
   const [selected,setSelected]=useState<FinancialRecord|null>(null);
 
-  const records=financialRecords.filter(row=>
-    mode==="learning"
-      ?row.category!=="Freelancer"
-      :mode==="freelancers"
-      ?row.category==="Freelancer"
-      :true
-  );
+  useEffect(()=>{setSelected(null);setPage(1);},[mode]);
+  const enabled=mode!=="freelancers";
+  const payments=useFinancialData(signal=>enabled?loadPayments(signal):Promise.resolve(null),mode+"-payments");
+  const statistics=useFinancialData(signal=>enabled?loadStatistics(signal):Promise.resolve(null),mode+"-stats");
+  const history=useFinancialData(signal=>enabled?loadHistory(signal):Promise.resolve(null),mode+"-history");
+  const internship=useFinancialData(signal=>mode==="learning"?adminLearningApi.internshipFinancialStatus(signal):Promise.resolve(null),mode+"-internship");
+  const records:FinancialRecord[]=enabled?(payments.data??[]):[];
 
   const filtered=records.filter(row=>
     (status==="All"||row.status===status)&&
@@ -556,9 +522,9 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
   }[mode];
 
   const subtitle={
-    learning:"Monitor course and internship payments across the platform",
-    freelancers:"Monitor freelancer earnings and payment activities",
-    transactions:"Manage and monitor all financial transactions",
+    learning:"Verified course test payments · internship processing unavailable",
+    freelancers:"Freelancer payment reporting not yet available",
+    transactions:"Verified course test transactions only",
   }[mode];
 
   function reset(){
@@ -574,7 +540,11 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
 
   return <section className="space-y-6 text-sm text-[#160b21]">
 
-    <PreviewNotice/>
+    {enabled ? <>
+      <LiveNotice {...payments} note="Verified course test records only. No live money, refunds or settlements."/>
+      {(statistics.loading||statistics.error)&&<LiveNotice {...statistics}/>}
+      {(history.loading||history.error)&&<LiveNotice {...history}/>}
+    </> : <p role="status" className="text-xs text-gray-500">Freelancer payment reporting is unavailable. No sample balances are displayed.</p>}
 
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
@@ -590,26 +560,25 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
       </button>
     </div>
 
-    <Summary rows={records} mode={mode}/>
+    <Summary totals={enabled?statistics.data:null} mode={mode}/>
 
-    <FinancialCharts rows={records} mode={mode}/>
+    <FinancialCharts rows={records} mode={mode} history={enabled?history.data:null} available={enabled&&payments.data!==null}/>
 
     {mode==="learning"&&
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
         <div className="flex items-center gap-3 text-amber-800">
           <Clock size={19}/>
           <div>
-            <p className="text-xs font-semibold">Pending payments</p>
+            <p className="text-xs font-semibold">Internship payments</p>
             <p className="mt-1 text-xs">
-              {records.filter(row=>["Pending","Processing"].includes(row.status)).length}
-              {" "}preview records are awaiting completion.
+              {internship.loading?"Checking availability…":internship.error?"Availability check failed.":internship.data?.available===false?"Internship payment processing is unavailable.":"Internship reporting not verified."}
             </p>
           </div>
         </div>
         <button type="button"
-          onClick={()=>{reset();setStatus("Pending")}}
+          disabled={!internship.error} onClick={internship.retry}
           className="rounded-md border border-amber-300 bg-white px-3 py-2 text-xs text-amber-800">
-          View pending
+          Retry availability
         </button>
       </div>
     }
@@ -626,7 +595,7 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
           </p>
         </div>
 
-        <span className="text-xs text-gray-500">{filtered.length} records</span>
+        <span className="text-xs text-gray-500">{enabled&&payments.data!==null?filtered.length:"—"} records</span>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -666,7 +635,7 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
           value={method}
           onChange={event=>{setMethod(event.target.value);setPage(1)}}
           className={field}>
-          {["All","Bank Transfer","Card","Wallet"].map(value=>
+          {["All","Paystack test"].map(value=>
             <option key={value} value={value}>{value==="All"?"All methods":value}</option>
           )}
         </select>
@@ -717,7 +686,7 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
               <tr>
                 {[
                   "Transaction ID",
-                  mode==="freelancers"?"Freelancer":"Customer",
+                  mode==="freelancers"?"Freelancer":"Student",
                   "Type",
                   "Amount",
                   "Date",
@@ -807,10 +776,10 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
 
             <FileText size={36} className="text-gray-300"/>
 
-            <h3 className="mt-4 font-medium">No financial records found</h3>
+            <h3 className="mt-4 font-medium">{!enabled?"Financial reporting unavailable":payments.loading?"Loading financial records…":payments.error?"Unable to load financial records":"No verified test records found"}</h3>
 
             <p className="mt-2 text-xs text-gray-500">
-              Try changing your current filters.
+              Only verified course test records are included.
             </p>
 
             <button type="button" onClick={reset}
@@ -830,7 +799,9 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
 
     </div>
 
-    {selected&&
+    {mode==="learning" && <TutorWithdrawals/>}
+
+    {enabled&&selected&&payments.data?.some(row=>row.id===selected.id)&&
       <PaymentDetails key={selected.id}
         record={selected}
         onClose={()=>setSelected(null)}/>
