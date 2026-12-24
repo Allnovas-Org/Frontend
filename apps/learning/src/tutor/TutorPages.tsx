@@ -1,3 +1,4 @@
+import { PremiumTutorProfile } from "./PremiumTutorProfile";
 import { PremiumSettings } from "../shared/components/PremiumSettings"
 import { PresenceIndicator } from '../shared/components/PresenceIndicator'
 import { StatusDropdown } from '../shared/components/StatusDropdown'
@@ -2419,6 +2420,16 @@ const profileExperience: TutorExperienceRange[] = [
 ]
 
 export function TutorProfilePage() {
+  const { application } = useTutorIdentity()
+
+  if (application && isEditableTutorApplication(application.status)) {
+    return <TutorApplicationProfileEditor />
+  }
+
+  return <PremiumTutorProfile />
+}
+
+function TutorApplicationProfileEditor() {
   const { application, tutorName, initials } = useTutorIdentity()
   const photo = useTutorPhoto()
 

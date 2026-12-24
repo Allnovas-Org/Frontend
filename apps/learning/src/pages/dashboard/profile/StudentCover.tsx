@@ -8,7 +8,9 @@ import {
   type CommunityMemberProfile,
 } from "../../../shared/api/learningCommunity";
 
-export function StudentCover() {
+export function StudentCover({
+  role = "student",
+}: { role?: "student" | "tutor" }) {
   const [profile, setProfile] =
     useState<CommunityMemberProfile | null>(null);
 
@@ -30,7 +32,7 @@ export function StudentCover() {
           controller.signal,
         );
 
-        if (!record.is_owner || record.role !== "student") {
+        if (!record.is_owner || record.role !== role) {
           throw new Error("Unable to verify profile ownership.");
         }
 
@@ -51,7 +53,7 @@ export function StudentCover() {
     void load();
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, role]);
 
   return (
     <div className="student-profile-cover">
