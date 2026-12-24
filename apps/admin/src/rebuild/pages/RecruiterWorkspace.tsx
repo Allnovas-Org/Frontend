@@ -7,6 +7,7 @@ import {
 import { PreviewDialog } from "../components/PreviewDialog";
 import PreviewPagination from "../components/PreviewPagination";
 import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { RecruitersTable } from "../components/RecruitersTable";
 import {
   companies, vacancies,
   type Company, type Vacancy
@@ -80,51 +81,6 @@ function Partner() {
         <span className="flex items-center gap-2"><Clock size={16}/>18 opportunities this month</span>
       </div>
     </div>
-  </div>;
-}
-
-function CompanyTable({
-  rows,onSelect
-}:{rows:Company[];onSelect:(company:Company)=>void}) {
-  return <div className="overflow-x-auto">
-    <table className="w-full min-w-[760px] text-left text-sm">
-      <thead className="bg-[#faf6fc]">
-        <tr>{["Company","Recruiters","Opportunities","Performance","Status","Action"].map(label=>
-          <th key={label} scope="col" className="px-4 py-4 font-medium">{label}</th>
-        )}</tr>
-      </thead>
-      <tbody>
-        {rows.map(c=><tr key={c.id} className="border-t border-gray-100">
-          <td className="px-4 py-4">
-            <div className="flex items-center gap-2">
-              <Avatar name={c.name}/>
-              <div>{c.name}<p className="mt-1 text-xs text-gray-500">{c.hires} hires</p></div>
-            </div>
-          </td>
-          <td className="px-4 py-4">
-            {c.recruiter}<p className="mt-1 text-xs text-gray-500">{c.email}</p>
-          </td>
-          <td className="px-4 py-4">
-            {c.roles} Roles<p className="mt-1 text-xs text-gray-500">{c.skills.slice(0,2).join(", ")}</p>
-          </td>
-          <td className="px-4 py-4">
-            <div className="flex items-center gap-2">
-              <div className="h-1.5 w-20 rounded-full bg-gray-200">
-                <div style={{width:`${c.performance}%`}}
-                  className={`h-full rounded-full ${c.performance>=80?"bg-green-600":"bg-amber-400"}`}/>
-              </div>
-              <span className="text-xs">{c.performance}%</span>
-            </div>
-          </td>
-          <td className="px-4 py-4"><Badge value={c.status}/></td>
-          <td className="px-4 py-4">
-            <button type="button" onClick={()=>onSelect(c)}
-              className="text-purple-700 hover:underline">View</button>
-          </td>
-        </tr>)}
-      </tbody>
-    </table>
-    {!rows.length && <p className="p-10 text-center text-gray-500">No companies match your filters.</p>}
   </div>;
 }
 
@@ -247,7 +203,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
             <p className="mt-1 text-xs text-gray-500">Manage platform hiring partners</p></div>
           <Link to="/admin/recruiters-companies" className="text-purple-700">View all</Link>
         </div>
-        <CompanyTable rows={companyRows.slice(0,6)} onSelect={setSelectedCompany}/>
+        <RecruitersTable rows={companyRows.slice(0,6)} onSelect={setSelectedCompany}/>
       </div>
 
       <div className="rounded-lg bg-white">
@@ -286,7 +242,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
       </div>
 
       <div className={mode==="available"?"space-y-4":"overflow-hidden rounded-lg border border-gray-200 bg-white"}>
-        {mode==="companies"&&<CompanyTable rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
+        {mode==="companies"&&<RecruitersTable rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
         {mode==="vacancies"&&<JobList rows={paginatedJobs} onSelect={setSelectedJob}/>}
         {mode==="available"&&<CompanyCards rows={paginatedCompanies} onSelect={setSelectedCompany}/>}
         <PreviewPagination page={current} total={total} size={pageSize} onChange={setPage}/>
@@ -301,7 +257,8 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
       <dl className="grid grid-cols-2 gap-4">
         {[
           ["Recruiter",selectedCompany.recruiter],
-          ["Email",selectedCompany.email],
+          ["Company email",selectedCompany.email],
+          ["Recruiter email",selectedCompany.recruiterEmail],
           ["Hires",selectedCompany.hires],
           ["Open roles",selectedCompany.roles],
           ["Performance",`${selectedCompany.performance}%`],

@@ -4,13 +4,6 @@ import { lazy, Suspense } from "react";
 
 
 
-import DesignPlaceholder from "./rebuild/DesignPlaceholder";
-
-
-
-
-
-
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AdminLayout from "./layout/AdminLayout";
@@ -51,7 +44,8 @@ const Freelancers = lazy(() => import("./rebuild/pages/Freelancers"));
 const AddFreelancer = lazy(() => import("./rebuild/pages/AddFreelancer"));
 const Projects = lazy(() => import("./rebuild/pages/Projects"));
 const ProjectDetails = lazy(() => import("./rebuild/pages/ProjectDetails"));
-
+const Dashboard = lazy(() => import("./rebuild/pages/Dashboard"));
+const CoursesManagement = lazy(() => import("./rebuild/pages/CoursesManagement"));
 const Profile = lazy(() => import("./rebuild/pages/Profile"));
 
 const Settings = lazy(() => import("./rebuild/pages/Settings"));
@@ -87,7 +81,7 @@ function App() {
             </RequireAdmin>
           }
         >
-          <Route index element={<DesignPlaceholder screen="Dashboard" />} />
+          <Route index element={<Dashboard />} />
           <Route path="students" element={<Students />} />
           <Route path="freelancers" element={<Freelancers />} />
           <Route path="freelancers/add" element={<AddFreelancer />} />
@@ -98,13 +92,13 @@ function App() {
 <Route path="available-job" element={<RecruiterWorkspace key="available" mode="available" />} />
 
 <Route path="projects" element={<Projects />} />
-<Route path="jobs" element={<DesignPlaceholder screen="AdminJobs" />} />
+<Route path="jobs" element={<Navigate to="/admin/recruiters-clients" replace />} />
 <Route path="projects/:id" element={<ProjectDetails />} />
 
-<Route path="courses" element={<DesignPlaceholder screen="LearningManagement" />} />
+<Route path="courses" element={<CoursesManagement />} />
 <Route path="applications" element={<Applications />} />
 <Route path="course-payments" element={<FinancialWorkspace key="learning" mode="learning" />} />
-<Route path="internships" element={<DesignPlaceholder screen="InternshipManagement" />} />
+<Route path="internships" element={<Navigate to="/admin/applications" replace />} />
 <Route path="freelancer-payments" element={<FinancialWorkspace key="freelancers" mode="freelancers" />} />
 <Route path="profile" element={<Profile />} />
 <Route path="transactions" element={<FinancialWorkspace key="transactions" mode="transactions" />} />

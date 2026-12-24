@@ -5,6 +5,7 @@ export type Company = {
   name: string;
   recruiter: string;
   email: string;
+  recruiterEmail: string;
   hires: number;
   roles: number;
   performance: number;
@@ -13,14 +14,14 @@ export type Company = {
 };
 
 export const companies: Company[] = [
-  {id:"c1",name:"Northstar",recruiter:"James Vale",email:"james@example.test",hires:18,roles:12,performance:100,status:"Pending",skills:["React","UI/UX","Frontend"]},
-  {id:"c2",name:"Payfield",recruiter:"Tony Reed",email:"tony@example.test",hires:25,roles:10,performance:85,status:"Active",skills:["Backend","DevOps"]},
-  {id:"c3",name:"Squareleaf",recruiter:"Bruce Lane",email:"bruce@example.test",hires:15,roles:8,performance:100,status:"Verified",skills:["Mobile","UI/UX"]},
-  {id:"c4",name:"Cloudline",recruiter:"Clark West",email:"clark@example.test",hires:30,roles:14,performance:100,status:"Inactive",skills:["Frontend","Backend"]},
-  {id:"c5",name:"Orchard",recruiter:"Diana Park",email:"diana@example.test",hires:22,roles:9,performance:100,status:"Verified",skills:["UX Research","Design"]},
-  {id:"c6",name:"Brightspace",recruiter:"Peter Hill",email:"peter@example.test",hires:28,roles:11,performance:58,status:"Verified",skills:["Data Science","AI"]},
-  {id:"c7",name:"Noteworks",recruiter:"Bessie Rowan",email:"bessie@example.test",hires:18,roles:12,performance:92,status:"Verified",skills:["React","Node.js","Figma","Next.js"]},
-  {id:"c8",name:"Studio Eight",recruiter:"Alex Brook",email:"alex@example.test",hires:10,roles:6,performance:72,status:"Pending",skills:["Design","React"]},
+  {id:"c1",name:"Northstar Studio",recruiter:"James Vale",email:"hello@northstar.example.test",recruiterEmail:"james.vale@example.test",hires:18,roles:12,performance:100,status:"Verified",skills:["React","UI/UX","Frontend"]},
+  {id:"c2",name:"Payfield",recruiter:"Tony Reed",email:"talent@payfield.example.test",recruiterEmail:"tony.reed@example.test",hires:25,roles:10,performance:85,status:"Pending",skills:["Backend","DevOps"]},
+  {id:"c3",name:"Squareleaf",recruiter:"Bruce Lane",email:"careers@squareleaf.example.test",recruiterEmail:"bruce.lane@example.test",hires:15,roles:8,performance:90,status:"Active",skills:["Mobile","UI/UX"]},
+  {id:"c4",name:"Cloudline",recruiter:"Clark West",email:"people@cloudline.example.test",recruiterEmail:"clark.west@example.test",hires:30,roles:14,performance:92,status:"Active",skills:["Frontend","Backend"]},
+  {id:"c5",name:"Orchard",recruiter:"Diana Park",email:"hiring@orchard.example.test",recruiterEmail:"diana.park@example.test",hires:22,roles:9,performance:88,status:"Verified",skills:["UX Research","Design"]},
+  {id:"c6",name:"Brightspace",recruiter:"Peter Hill",email:"jobs@brightspace.example.test",recruiterEmail:"peter.hill@example.test",hires:28,roles:11,performance:78,status:"Inactive",skills:["Data Science","AI"]},
+  {id:"c7",name:"Noteworks",recruiter:"Bessie Rowan",email:"careers@noteworks.example.test",recruiterEmail:"bessie.rowan@example.test",hires:18,roles:12,performance:92,status:"Verified",skills:["React","Node.js","Figma","Next.js"]},
+  {id:"c8",name:"Studio Eight",recruiter:"Alex Brook",email:"talent@studioeight.example.test",recruiterEmail:"alex.brook@example.test",hires:10,roles:6,performance:72,status:"Pending",skills:["Design","React"]},
 ];
 
 export type Vacancy = {

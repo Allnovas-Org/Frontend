@@ -1,0 +1,312 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  BookOpen,
+  BriefcaseBusiness,
+  GraduationCap,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { PreviewDialog } from "../components/PreviewDialog";
+import { Avatar, PreviewNotice, usePeoplePreview } from "../components/PeoplePreview";
+import { RecruitersTable } from "../components/RecruitersTable";
+import { dashboardFinance, dashboardInternshipApplications, type DashboardRevenuePeriod } from "../mocks/dashboard";
+import { initialCourses } from "../mocks/courses";
+import { companies, type Company } from "../mocks/recruiters";
+import type { Student } from "../mocks/people";
+
+const PURPLE = "#8700D4";
+const chartTooltip = {
+  border: "1px solid #e5e7eb",
+  borderRadius: 10,
+  boxShadow: "0 8px 24px rgba(34, 15, 49, .08)",
+};
+
+function StatCard({
+  label,
+  value,
+  caption,
+  Icon,
+  iconClass,
+  to,
+}: {
+  label: string;
+  value: number;
+  caption: string;
+  Icon: typeof Users;
+  iconClass: string;
+  to: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className="block rounded-xl border border-gray-100 bg-white p-4 shadow-[0_3px_18px_rgba(27,14,39,0.04)] transition hover:border-purple-200 hover:shadow-sm sm:p-5"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm text-gray-500">{label}</p>
+          <p className="mt-3 text-2xl font-semibold tracking-tight text-[#160b21]">{value.toLocaleString()}</p>
+        </div>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}>
+          <Icon size={20} />
+        </span>
+      </div>
+      <p className="mt-4 flex items-center gap-1.5 text-xs text-gray-500">
+        <TrendingUp size={14} className="text-teal-500" />
+        {caption}
+      </p>
+    </Link>
+  );
+}
+
+function currency(value: number) {
+  return `$${value.toLocaleString()}`;
+}
+
+export default function Dashboard() {
+  const { students } = usePeoplePreview();
+  const [period, setPeriod] = useState<DashboardRevenuePeriod>("Month");
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [selectedLearner, setSelectedLearner] = useState<Student | null>(null);
+  const data = dashboardFinance[period];
+  const paths = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const student of students) {
+      counts.set(student.path, (counts.get(student.path) ?? 0) + 1);
+    }
+    const colors = ["#9333EA", "#F59E9A", "#C026A6", "#9BC8F2", "#F9734B", "#E99AD7", "#F8CD8D"];
+    return [...counts].map(([name, value], index) => ({
+      name,
+      value,
+      color: colors[index % colors.length],
+      percentage: students.length ? (value / students.length) * 100 : 0,
+    }));
+  }, [students]);
+  const activeCourses = initialCourses.filter((course) => course.status === "Published").length;
+  const internshipApplications = dashboardInternshipApplications.length;
+
+  return (
+    <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
+      <PreviewNotice />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Welcome back, Admin</h1>
+          <p className="mt-1.5 text-sm text-gray-500">Here’s what’s happening on Allnova today.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/admin/freelancers/add"
+            className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#5e0998]"
+          >
+            <Users size={16} /> Add Freelancer
+          </Link>
+          <Link
+            to="/admin/post-project"
+            className="inline-flex items-center gap-2 rounded-md border border-purple-300 bg-white px-4 py-2.5 text-sm font-medium text-purple-800 transition hover:bg-purple-50"
+          >
+            <BriefcaseBusiness size={16} /> Post Project
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard label="Total learners" value={students.length} caption="Fictional preview records" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
+        <StatCard label="Active courses" value={activeCourses} caption="Published preview courses" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
+        <StatCard label="Internship applications" value={internshipApplications} caption="Fictional internship records" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-semibold">Total Revenue</h2>
+              <p className="mt-1 text-xs text-gray-500">Fictional preview revenue and expenses</p>
+            </div>
+            <div className="flex items-center rounded-lg border border-gray-100 bg-gray-50 p-1" role="group" aria-label="Revenue chart period">
+              {(["Day", "Week", "Month"] as const).map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={period === value}
+                  onClick={() => setPeriod(value)}
+                  className={`rounded-md px-2.5 py-1.5 text-xs transition sm:px-3 ${period === value ? "bg-white font-medium text-purple-800 shadow-sm" : "text-gray-500 hover:text-gray-800"}`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-5 h-56 min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value >= 1000 ? `$${Math.round(value / 1000)}k` : `$${value}`} width={48} />
+                <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
+                <Line type="monotone" dataKey="revenue" name="Revenue" stroke={PURPLE} strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#76E6B1" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-1 flex justify-center gap-5 text-xs text-gray-500">
+            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-purple-600" />Revenue</span>
+            <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-300" />Expenses</span>
+          </div>
+        </article>
+
+        <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+          <div>
+            <h2 className="font-semibold">Total Profit</h2>
+            <p className="mt-1 text-xs text-gray-500">Revenue less expenses · {period.toLowerCase()} view</p>
+          </div>
+          <div className="mt-5 h-56 min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                <defs>
+                  <linearGradient id="dashboard-profit-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={PURPLE} stopOpacity={0.18} />
+                    <stop offset="100%" stopColor={PURPLE} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value >= 1000 ? `$${Math.round(value / 1000)}k` : `$${value}`} width={48} />
+                <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
+                <Area type="monotone" dataKey="profit" name="Profit" stroke={PURPLE} strokeWidth={2.5} fill="url(#dashboard-profit-fill)" activeDot={{ r: 4 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </article>
+      </div>
+
+      <article className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+        <div>
+          <h2 className="font-semibold">Learning Path Distribution</h2>
+          <p className="mt-1 text-xs text-gray-500">Learner enrollment by path · fictional preview records</p>
+        </div>
+        {paths.length ? (
+          <div className="grid items-center gap-3 md:grid-cols-[minmax(230px,1fr)_minmax(240px,0.85fr)]">
+            <div className="mx-auto h-64 w-full max-w-[390px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={paths} dataKey="value" nameKey="name" innerRadius="52%" outerRadius="78%" paddingAngle={1} stroke="white" strokeWidth={2}>
+                    {paths.map((path) => <Cell key={path.name} fill={path.color} />)}
+                  </Pie>
+                  <Tooltip contentStyle={chartTooltip} formatter={(value, _name, item) => [`${value} learners`, item.payload.name]} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 md:grid-cols-1">
+              {paths.map((path) => (
+                <li key={path.name} className="flex min-w-0 items-center justify-between gap-3 text-sm">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: path.color }} />
+                    <span className="truncate">{path.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-gray-500">{path.value} · {path.percentage.toFixed(1)}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <p className="py-12 text-center text-sm text-gray-500">No learner enrollment data yet.</p>
+        )}
+      </article>
+
+      <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+          <div>
+            <h2 className="font-semibold">Recent Learners</h2>
+            <p className="mt-1 text-xs text-gray-500">Latest learner records in this preview</p>
+          </div>
+          <Link to="/admin/students" className="text-sm font-medium text-purple-700 hover:underline">View All</Link>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[690px] text-left text-sm">
+            <thead className="bg-[#fbf6ff] text-xs text-gray-600">
+              <tr>{["Learner", "Learning Path", "Progress", "Status", "Action"].map((label) => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}</tr>
+            </thead>
+            <tbody>
+              {students.map((student) => (
+                <tr key={student.id} className="border-t border-gray-100">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2.5"><Avatar name={student.name} /><span className="font-medium">{student.name}</span></div>
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">{student.path}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-gray-200" role="progressbar" aria-label={`${student.name} learning progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={student.progress}>
+                        <div className={`h-full rounded-full ${student.progress < 30 ? "bg-rose-500" : "bg-amber-400"}`} style={{ width: `${student.progress}%` }} />
+                      </div>
+                      <span className="whitespace-nowrap text-xs text-gray-600">{student.progress}%</span>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs ${student.status === "Active" ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}>• {student.status}</span></td>
+                  <td className="px-4 py-3"><button type="button" onClick={() => setSelectedLearner(student)} className="text-xs font-medium text-purple-700 hover:underline">View</button></td>
+                </tr>
+              ))}
+              {!students.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-500">No learners to display.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
+          <div>
+            <h2 className="font-semibold">Recruiters &amp; Companies</h2>
+            <p className="mt-1 text-xs text-gray-500">Manage platform hiring partners</p>
+          </div>
+          <Link to="/admin/recruiters-companies" className="text-sm font-medium text-purple-700 hover:underline">View All</Link>
+        </div>
+        <RecruitersTable rows={companies.slice(0, 7)} onSelect={setSelectedCompany} />
+      </section>
+
+      {selectedCompany && (
+        <PreviewDialog title="Company details" onClose={() => setSelectedCompany(null)}>
+          <div className="mb-5 flex items-center gap-3">
+            <Avatar name={selectedCompany.name} />
+            <div><h3 className="font-semibold">{selectedCompany.name}</h3><p className="text-xs text-gray-500">{selectedCompany.email}</p></div>
+          </div>
+          <dl className="grid grid-cols-2 gap-4 text-sm">
+            <div><dt className="text-xs text-gray-500">Recruiter</dt><dd className="mt-1">{selectedCompany.recruiter}</dd></div>
+            <div><dt className="text-xs text-gray-500">Recruiter email</dt><dd className="mt-1 break-all">{selectedCompany.recruiterEmail}</dd></div>
+            <div><dt className="text-xs text-gray-500">Opportunities</dt><dd className="mt-1">{selectedCompany.roles} roles</dd></div>
+            <div><dt className="text-xs text-gray-500">Performance</dt><dd className="mt-1">{selectedCompany.performance}%</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-gray-500">Associated skills</dt><dd className="mt-1">{selectedCompany.skills.join(", ")}</dd></div>
+          </dl>
+          <button type="button" onClick={() => setSelectedCompany(null)} className="mt-6 w-full rounded-md bg-[#710DB1] px-4 py-2 text-white">Close</button>
+        </PreviewDialog>
+      )}
+      {selectedLearner && (
+        <PreviewDialog title="Learner details" onClose={() => setSelectedLearner(null)}>
+          <div className="flex items-center gap-3">
+            <Avatar name={selectedLearner.name} />
+            <div><h3 className="font-semibold">{selectedLearner.name}</h3><p className="text-xs text-gray-500">{selectedLearner.email}</p></div>
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+            <div><dt className="text-xs text-gray-500">Learning path</dt><dd className="mt-1">{selectedLearner.path}</dd></div>
+            <div><dt className="text-xs text-gray-500">Status</dt><dd className="mt-1">{selectedLearner.status}</dd></div>
+            <div><dt className="text-xs text-gray-500">Progress</dt><dd className="mt-1">{selectedLearner.progress}%</dd></div>
+            <div><dt className="text-xs text-gray-500">Joined</dt><dd className="mt-1">{selectedLearner.joined}</dd></div>
+          </dl>
+          <Link to="/admin/students" onClick={() => setSelectedLearner(null)} className="mt-6 block rounded-md bg-[#710DB1] px-4 py-2 text-center text-sm text-white">Open Learners</Link>
+        </PreviewDialog>
+      )}
+    </section>
+  );
+}
