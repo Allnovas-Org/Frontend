@@ -1,7 +1,8 @@
+import { Camera } from "lucide-react";
 import "../pages/dashboard/profile/student-profile.css";
 import "../pages/dashboard/community/community-member.css";
 import "../learning-theme.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BadgeCheck, MapPin, Pencil, BriefcaseBusiness,
   GraduationCap, Star, ShieldCheck, BookOpen,
@@ -36,6 +37,10 @@ export function PremiumTutorProfile() {
   const { application, tutorName, initials } = useTutorIdentity();
   const photo = useTutorPhoto();
 
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+
+
   const [record, setRecord] = useState<TutorPublicProfile>();
   const [editing, setEditing] = useState<Section | null>(null);
   const [draft, setDraft] = useState("");
@@ -62,6 +67,40 @@ export function PremiumTutorProfile() {
 
     return () => controller.abort();
   }, [retry]);
+
+  async function replacePhoto(file: File) {
+    if (!record?.editable || photoUploading) return;
+
+    setError("");
+    setNotice("");
+
+    if (
+      !["image/jpeg", "image/png"].includes(file.type) ||
+      file.size <= 0 ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      setError("Choose a JPG or PNG image no larger than 5 MB.");
+      return;
+    }
+
+    setPhotoUploading(true);
+
+    try {
+      await tutorPublicProfileApi.uploadPhoto(file);
+
+      window.dispatchEvent(
+        new Event("allnova:tutor-profile-updated")
+      );
+
+      setNotice("Your profile photo has been updated.");
+    } catch (cause) {
+      setError(cause instanceof Error
+        ? cause.message
+        : "Unable to upload your profile photo.");
+    } finally {
+      setPhotoUploading(false);
+    }
+  }
 
   function start(section: Section) {
     if (!record?.editable || saving) return;
@@ -216,8 +255,40 @@ export function PremiumTutorProfile() {
             <StudentCover role="tutor" />
 
             <div className="ptp-identity">
-              <div className="ptp-avatar">
-                {photo ? <img src={photo} alt="" /> : initials}
+              <div className="ptp-avatar-wrap">
+                <div className="ptp-avatar">
+                  {photo ? <img src={photo} alt="" /> : initials}
+                </div>
+
+                {record?.editable && (
+                  <>
+                    <button
+                      type="button"
+                      className="ptp-avatar-edit"
+                      aria-label="Change profile photo"
+                      title="Change profile photo"
+                      disabled={photoUploading}
+                      onClick={() => photoInput.current?.click()}
+                    >
+                      {photoUploading
+                        ? <LoaderCircle size={17} className="animate-spin" />
+                        : <Camera size={17} />}
+                    </button>
+
+                    <input
+                      ref={photoInput}
+                      type="file"
+                      accept="image/jpeg,image/png"
+                      hidden
+                      disabled={photoUploading}
+                      onChange={event => {
+                        const file = event.currentTarget.files?.[0];
+                        event.currentTarget.value = "";
+                        if (file) void replacePhoto(file);
+                      }}
+                    />
+                  </>
+                )}
               </div>
 
               <div className="ptp-identity-copy">
@@ -254,6 +325,12 @@ export function PremiumTutorProfile() {
                 <BookOpen size={20} />
                 <strong>{application.subject_ids.length}</strong>
                 <span>Teaching areas</span>
+              </div>
+
+              <div>
+                <BookOpen size={20} />
+                <strong>{record?.published_courses ?? "—"}</strong>
+                <span>Published courses</span>
               </div>
 
               <div>

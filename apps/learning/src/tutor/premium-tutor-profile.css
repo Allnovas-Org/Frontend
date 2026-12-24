@@ -538,3 +538,78 @@ html[data-learning-theme="dark"]
     height: 34px !important;
   }
 }
+
+/* Independent profile photo management */
+
+.ptp-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 4;
+}
+
+.ptp-avatar-edit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid var(--ptp-card);
+  background: #7800b3;
+  color: #fff;
+  box-shadow: 0 3px 12px #00000024;
+  cursor: pointer;
+  transition: transform .18s, background .18s;
+}
+
+.ptp-avatar-edit:hover {
+  background: #9428ca;
+  transform: translateY(-2px);
+}
+
+.ptp-avatar-edit:focus-visible {
+  outline: 2px solid #b56ee7;
+  outline-offset: 3px;
+}
+
+.ptp-avatar-edit:disabled {
+  cursor: wait;
+}
+
+.ptp-overview {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+
+.ptp-overview > div {
+  min-width: 0;
+}
+
+.ptp-overview strong,
+.ptp-overview a {
+  overflow-wrap: anywhere;
+}
+
+@media(max-width: 700px) {
+  .ptp-overview {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px 0;
+  }
+
+  .ptp-overview > div:nth-child(2) {
+    border-right: 0;
+  }
+
+  .ptp-avatar-edit {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .ptp-avatar-edit {
+    transition: none;
+  }
+}
