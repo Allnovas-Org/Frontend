@@ -1,3 +1,4 @@
+import { StatusDropdown } from '../shared/components/StatusDropdown'
 import "./assessment-premium.css"
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import "./learning-paths-premium.css"
@@ -805,21 +806,14 @@ export function TutorLearningPathsPage() {
             ))}
           </div>
 
-          <select
-            aria-label="Filter by publication status"
-            className="lp-status-filter"
+          <StatusDropdown
             value={tab}
-            onChange={event => {
-              setTab(event.target.value)
+            options={statuses}
+            onChange={value => {
+              setTab(value)
               setMenu(null)
             }}
-          >
-            {statuses.map(value => (
-              <option key={value} value={value}>
-                {value === 'All' ? 'All statuses' : value}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         {loading ? (
