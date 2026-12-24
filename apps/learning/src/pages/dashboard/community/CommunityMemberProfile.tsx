@@ -1,3 +1,4 @@
+import { CommunityConnections } from './CommunityConnections';
 import { CommunityCover } from './CommunityCover';
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react';
@@ -43,6 +44,9 @@ function ProfileContent({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [postLoading, setPostLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [connections, setConnections] =
+    useState<'followers' | 'following'>();
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,16 +156,41 @@ function ProfileContent({ id }: { id: string }) {
         </div>
 
         <div className="lcp-stats">
-          {[
-            ['Followers', profile.follower_count || 0],
-            ['Following', profile.following_count],
-            ['Contributions', profile.contribution_count],
-            ['Showcases', profile.showcase_count],
-          ].map(([label, value]) => <div key={label}>
-            <strong>{value}</strong>
-            <span>{label}</span>
-          </div>)}
+          <button
+            className="lcp-stat-link"
+            onClick={() => setConnections('followers')}
+            aria-haspopup="dialog"
+          >
+            <strong>{profile.follower_count || 0}</strong>
+            <span>Followers</span>
+          </button>
+
+          <button
+            className="lcp-stat-link"
+            onClick={() => setConnections('following')}
+            aria-haspopup="dialog"
+          >
+            <strong>{profile.following_count}</strong>
+            <span>Following</span>
+          </button>
+
+          <div>
+            <strong>{profile.contribution_count}</strong>
+            <span>Contributions</span>
+          </div>
+
+          <div>
+            <strong>{profile.showcase_count}</strong>
+            <span>Showcases</span>
+          </div>
         </div>
+
+        {connections && <CommunityConnections
+          profile={profile}
+          initialTab={connections}
+          onClose={() => setConnections(undefined)}
+          onProfileChange={setProfile}
+        />}
       </section>
 
       <nav className="lcp-tabs" aria-label="Member profile sections">

@@ -267,6 +267,18 @@ export interface CommunityMemberProfile extends Member {
 }
 
 export const communityProfileApi = {
+  connections: (
+    id: string,
+    direction: 'followers' | 'following',
+    page = 1,
+    search = '',
+    signal?: AbortSignal,
+  ) =>
+    read<Page<Member & { is_self: boolean }>>(
+      `members/${encodeURIComponent(id)}/connections/${direction}/?page=${page}&search=${encodeURIComponent(search)}`,
+      signal,
+    ),
+
   uploadCover: (
     id: string,
     image: File,
