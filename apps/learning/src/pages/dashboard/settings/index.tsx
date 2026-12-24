@@ -1,3 +1,4 @@
+import { PresencePreferences } from "../../../shared/components/PresencePreferences";
 import { useState, type FormEvent, type ReactNode } from "react";
 import {
   Bell,
@@ -125,7 +126,7 @@ export function SettingsPage() {
           {activeTab === "Notifications" && <NotificationSettings />}
           {activeTab === "Security" && <SecuritySettings onSave={() => navigate("/forgot-password")} onRevoke={() => void revokeAllSessions()} />}
           {activeTab === "Payment & Billing" && <BillingSettings onNotice={setNotice} />}
-          {activeTab === "Preferences" && <PreferenceSettings />}
+          {activeTab === "Preferences" && <><PreferenceSettings /><PresencePreferences /></>}
           {activeTab === "Help & Support" && <SupportSettings onNotice={setNotice} />}
         </main>
       </div>

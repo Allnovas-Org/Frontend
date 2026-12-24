@@ -1,3 +1,4 @@
+import { PresenceIndicator } from '../../../shared/components/PresenceIndicator';
 import { SmartImage } from '../../../shared/components/SmartImage';
 import { Link, useLocation } from 'react-router-dom';
 import { BadgeCheck } from 'lucide-react';
@@ -37,13 +38,15 @@ export function MemberAvatar({ member }: { member: Member }) {
   }
 
   return (
-    <span className={`lc-avatar ${member.role}`}>
+    <span className="relative inline-flex shrink-0"><span className={`lc-avatar ${member.role}`}>
       <SmartImage
         src={src}
         alt={member.name}
         className="allnova-member-avatar"
         placeholder={initials || 'A'}
       />
+    </span>
+    <PresenceIndicator memberId={member.id} />
     </span>
   );
 }

@@ -1,3 +1,4 @@
+import { LearningPresenceProvider } from './LearningPresenceProvider'
 import {
   useCallback,
   useEffect,
@@ -214,7 +215,9 @@ export function AuthSessionProvider({
 
   return (
     <AuthSessionContext.Provider value={value}>
-      {children}
+      <LearningPresenceProvider>
+        {children}
+      </LearningPresenceProvider>
     </AuthSessionContext.Provider>
   )
 }

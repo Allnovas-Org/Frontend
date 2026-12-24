@@ -1,3 +1,4 @@
+import { PresenceIndicator } from "./PresenceIndicator";
 import { LoadingSkeleton } from './LoadingSkeleton'
 import { useEffect, useRef, useState } from "react";
 import {
@@ -15,11 +16,12 @@ const folders: MessageFolder[] = [
   "All", "Unread", "Pinned", "Archived",
 ];
 
-function Avatar({ name }: { name: string }) {
+function Avatar({ name, memberId }: { name: string; memberId?: string }) {
   return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-sm font-bold text-violet-800">
+    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-sm font-bold text-violet-800">
       {name.trim().split(/\s+/).slice(0, 2)
         .map(part => part[0]).join("").toUpperCase()}
+      <PresenceIndicator memberId={memberId}/>
     </span>
   );
 }
@@ -173,7 +175,7 @@ export function LearningMessaging({
                     type="button" disabled={starting || chat.sending}
                     onClick={() => void start(contact.enrollment_id)}
                     className="flex w-full items-center gap-3 rounded-xl bg-white p-3 text-left hover:shadow-sm">
-                    <Avatar name={contact.name}/>
+                    <Avatar name={contact.name} memberId={contact.member_id}/>
                     <span className="min-w-0 flex-1">
                       <strong className="block truncate text-sm">{contact.name}</strong>
                       <span className="block truncate text-xs text-slate-500">{contact.course}</span>
@@ -201,7 +203,7 @@ export function LearningMessaging({
                     setMobileChat(true);
                   }}
                   className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left">
-                  <Avatar name={conversation.name}/>
+                  <Avatar name={conversation.name} memberId={conversation.member_id}/>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <strong className="truncate text-sm text-slate-900">{conversation.name}</strong>
@@ -245,9 +247,10 @@ export function LearningMessaging({
                 <button type="button" aria-label="Back to inbox"
                   onClick={() => setMobileChat(false)}
                   className="p-2 lg:hidden"><ArrowLeft size={20}/></button>
-                <Avatar name={selected.name}/>
+                <Avatar name={selected.name} memberId={selected.member_id}/>
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate font-bold text-slate-900">{selected.name}</h2>
+                  <PresenceIndicator memberId={selected.member_id} label/>
                   <p className="flex items-center gap-1 truncate text-xs text-slate-500">
                     <BookOpen size={12}/>{selected.course}
                   </p>
@@ -300,7 +303,7 @@ export function LearningMessaging({
                 ))}
                 {!chat.messages.length && (
                   <div className="py-16 text-center">
-                    <Avatar name={selected.name}/>
+                    <Avatar name={selected.name} memberId={selected.member_id}/>
                     <p className="mt-4 font-semibold text-slate-800">Start your conversation</p>
                     <p className="mt-2 text-sm text-slate-500">Say hello to {selected.name}.</p>
                   </div>

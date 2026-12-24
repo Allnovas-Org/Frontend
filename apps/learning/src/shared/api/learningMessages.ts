@@ -6,6 +6,7 @@ export type MessageFolder =
   "All" | "Unread" | "Pinned" | "Archived";
 
 export interface LearningContact {
+  member_id?: string;
   enrollment_id: string;
   name: string;
   course: string;
