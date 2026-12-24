@@ -251,6 +251,10 @@ export const communityNetworkApi = {
 
 
 export interface CommunityMemberProfile extends Member {
+  cover_path?: string | null;
+  cover_position_x?: number;
+  cover_position_y?: number;
+
   headline: string;
   biography: string;
   skills: { name: string; level: string }[];
@@ -263,6 +267,37 @@ export interface CommunityMemberProfile extends Member {
 }
 
 export const communityProfileApi = {
+  uploadCover: (
+    id: string,
+    image: File,
+    x: number,
+    y: number,
+  ) => {
+    const body = new FormData();
+    body.append('image', image);
+    body.append('position_x', String(x));
+    body.append('position_y', String(y));
+
+    return write<Partial<CommunityMemberProfile>>(
+      `members/${encodeURIComponent(id)}/cover/`,
+      'POST',
+      body,
+    );
+  },
+
+  positionCover: (id: string, x: number, y: number) =>
+    write<Partial<CommunityMemberProfile>>(
+      `members/${encodeURIComponent(id)}/cover/`,
+      'PATCH',
+      { position_x: x, position_y: y },
+    ),
+
+  removeCover: (id: string) =>
+    write<Partial<CommunityMemberProfile>>(
+      `members/${encodeURIComponent(id)}/cover/`,
+      'DELETE',
+    ),
+
   profile: (id: string, signal?: AbortSignal) =>
     read<CommunityMemberProfile>(
       `members/${encodeURIComponent(id)}/`, signal

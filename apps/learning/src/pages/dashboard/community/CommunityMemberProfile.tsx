@@ -1,9 +1,10 @@
+import { CommunityCover } from './CommunityCover';
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, BadgeCheck, Briefcase, GraduationCap,
-  LayoutGrid, MessageSquare, UserPlus, Users,
+  LayoutGrid, MessageSquare, UserPlus,
 } from 'lucide-react';
 
 import {
@@ -111,11 +112,12 @@ function ProfileContent({ id }: { id: string }) {
     : !profile ? <div className="lcp-empty">Profile unavailable.</div>
     : <>
       <section className="lcp-header">
-        <div className="lcp-cover">
-          <span>ALLNOVA PROFESSIONAL NETWORK</span>
-          <h2>Learn. Connect. Grow.</h2>
-          <div className="lcp-decoration"><Users size={110}/></div>
-        </div>
+        <CommunityCover
+          profile={profile}
+          onChange={value => setProfile(current =>
+            current ? { ...current, ...value } : current
+          )}
+        />
 
         <div className="lcp-identity">
           <div className="lcp-large-avatar">
