@@ -41,6 +41,16 @@ function coverUrl(profile: CommunityMemberProfile) {
   }
 }
 
+function CoverLoading() {
+  return (
+    <div
+      className="allnova-cover-loading"
+      role="status"
+      aria-label="Loading cover photo"
+    />
+  );
+}
+
 function Fallback() {
   return <div className="lcp-cover-fallback">
     <span>ALLNOVA PROFESSIONAL NETWORK</span>
@@ -192,7 +202,7 @@ export function CommunityCover({ profile, onChange }: Props) {
           alt="Community profile cover"
           priority
           className="lcp-cover-smart-image"
-          placeholder={<Fallback/>}
+          placeholder={src ? <CoverLoading/> : <Fallback/>}
         />
       </div>
 
@@ -244,7 +254,7 @@ export function CommunityCover({ profile, onChange }: Props) {
           alt="Cover photo preview"
           priority
           className="lcp-cover-smart-image"
-          placeholder={<Fallback/>}
+          placeholder={(preview || src) ? <CoverLoading/> : <Fallback/>}
         />
       </div>
 

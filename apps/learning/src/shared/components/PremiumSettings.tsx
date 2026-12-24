@@ -1,3 +1,5 @@
+import { AppearanceSettings } from "./AppearanceSettings";
+import { Palette } from "lucide-react";
 import {
   useEffect,
   useState,
@@ -49,6 +51,8 @@ const sections = [
     description: "Manage your learning finances." },
   { id: "preferences", title: "Preferences", icon: SlidersHorizontal,
     description: "Personalize your Allnova experience." },
+  { id: "appearance", title: "Appearance", icon: Palette,
+    description: "Choose how your Allnova workspace looks." },
   { id: "support", title: "Help & Support", icon: CircleHelp,
     description: "Find answers and get assistance." },
 ];
@@ -535,6 +539,13 @@ function SettingsContent({
                     <PresencePreferences />
                   </Panel>
                 </>
+              )}
+
+              {active.id === "appearance" && (
+                <Panel title="Display theme"
+                  description="Choose a light or dark workspace, or follow your device settings.">
+                  <AppearanceSettings />
+                </Panel>
               )}
 
               {active.id === "support" && (

@@ -21,7 +21,7 @@ export function DashboardLayout() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="learning-workspace flex min-h-screen flex-col bg-white">
       <Navbar
         userName={currentUser.name}
         avatarUrl={currentUser.avatarUrl}

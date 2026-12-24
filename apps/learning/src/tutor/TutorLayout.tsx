@@ -50,7 +50,7 @@ export function TutorLayout() {
   const closeNav = () => setMobileNavOpen(false)
 
   return (
-    <div className="td-shell min-h-screen text-[#1b1721]">
+    <div className="learning-workspace td-shell min-h-screen text-[#1b1721]">
       <header className="td-header fixed inset-x-0 top-0 z-50 flex h-[68px] items-center gap-4 border-b border-[#eeeaf2] bg-white px-4 sm:px-7 lg:px-9">
         <button
           type="button"

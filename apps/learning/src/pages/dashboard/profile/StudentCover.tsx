@@ -64,16 +64,7 @@ export function StudentCover() {
           )}
         />
       ) : (
-        <div className="sp-cover-loading">
-          <div className="sp-cover-orbit sp-cover-orbit-one" />
-          <div className="sp-cover-orbit sp-cover-orbit-two" />
-
-          <div className="sp-cover-loading-copy">
-            <span>ALLNOVA LEARNING</span>
-            <h2>Build your future.</h2>
-            <p>Your skills. Your journey. Your opportunities.</p>
-          </div>
-
+        <div className="sp-cover-loading allnova-cover-loading">
           {error ? (
             <div className="sp-cover-retry">
               <p role="alert">{error}</p>
