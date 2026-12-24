@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Award, FileCheck2, Search, X } from "lucide-react";
-import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { Avatar } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
 import PreviewPagination from "../components/PreviewPagination";
 import {
-  initialCertificates,
   type CertificateRecord,
   type CertificateStatus
 } from "../mocks/certificates";
+
+import { adminCertificateApi as api } from "../../services/adminLearningApi";
+import { useCertificateDashboard, certificateError, type CertificateKind } from "../../hooks/useCertificateDashboard";
 
 const primary="rounded-md bg-[#710DB1] px-4 py-2.5 text-white";
 
@@ -27,63 +29,52 @@ function Badge({status}:{status:CertificateStatus}){
 
 export default function Certificates(){
 
-  const [records,setRecords]=useState(initialCertificates);
-  const [tab,setTab]=useState("Eligible Students");
+  const [kind,setKind]=useState<CertificateKind>("course");
+  const [revision,setRevision]=useState(0);
+  const [notice,setNotice]=useState("");
+  const [busy,setBusy]=useState(false);
+  const lock=useRef(false);
+  const [tab,setTab]=useState<"Eligible Students"|"Issued Certificates">("Eligible Students");
   const [status,setStatus]=useState("All");
   const [query,setQuery]=useState("");
   const [page,setPage]=useState(1);
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const [issueId,setIssueId]=useState<string|null>(null);
   const [generate,setGenerate]=useState(false);
-  const [preview,setPreview]=useState(false);
 
-  const selected=records.find(record=>record.id===selectedId);
-  const issuing=records.find(record=>record.id===issueId);
-
-  const eligible=records.filter(record=>record.status==="Eligible");
-  const issued=records.filter(record=>record.status==="Issued");
-
-  const month=new Date().toISOString().slice(0,7);
-
+  const data=useCertificateDashboard(tab,kind,page,query,
+    ({Eligible:"eligible",Issued:"issued",Revoked:"revoked","Pending Approval":"pending"} as Record<string,string>)[status]||"",revision);
+  const records:CertificateRecord[]=tab==="Eligible Students"?data.eligibility.map(r=>({
+    id:r.enrollment_id,name:r.student_name||"Name unavailable",email:r.student_email,course:r.title,category:r.kind,tutor:"—",progress:r.progress_percentage,completed:"—",status:r.eligible?"Eligible":"Pending Approval"
+  })):data.certificates.map(r=>({id:r.id,name:r.recipient_name,email:"—",course:r.title,category:r.kind,tutor:"—",progress:null,completed:"—",status:r.status==="issued"?"Issued":"Revoked",issuedAt:r.issued_at,downloadAvailable:r.download_available}));
+  const selected=records.find(r=>r.id===selectedId);
+  const issuing=records.find(r=>r.id===issueId);
+  const eligible=records.filter(r=>r.status==="Eligible");
   const summaries=[
-    ["Eligible Students",eligible.length],
-    ["Certificates Issued",issued.length],
-    ["Pending Approval",records.filter(r=>r.status==="Pending Approval").length],
-    ["Issued This Month",issued.filter(r=>r.issuedAt?.startsWith(month)).length],
+    ["Eligible Students",data.statistics?.eligible_students??"—"],
+    ["Certificates Issued",data.statistics?.certificates_issued??"—"],
+    ["Pending Approval",data.statistics?.pending_students??"—"],
+    ["Issued This Month",data.statistics?.issued_this_month??"—"],
   ];
-
-  const filtered=records.filter(record=>
-    (tab==="Issued Certificates"
-      ?["Issued","Revoked"].includes(record.status)
-      :true)&&
-    (status==="All"||record.status===status)&&
-    `${record.name} ${record.course} ${record.id}`.toLowerCase()
-      .includes(query.trim().toLowerCase())
-  );
-
-  const size=8;
-  const current=Math.min(page,Math.max(1,Math.ceil(filtered.length/size)));
-  const rows=filtered.slice((current-1)*size,current*size);
-
-  function issue(){
-    if(!issuing||issuing.status!=="Eligible")return;
-
-    setRecords(current=>current.map(record=>
-      record.id===issuing.id
-        ?{
-          ...record,
-          status:"Issued",
-          issuedAt:new Date().toISOString().slice(0,10)
-        }
-        :record
-    ));
-
-    setIssueId(null);
+  const rows=records;
+  async function issue(){
+    if(!issuing||issuing.status!=="Eligible"||!data.statistics?.can_issue||lock.current)return;
+    lock.current=true;setBusy(true);setNotice("");
+    try { await api.issue(kind,issuing.id);setNotice("Official certificate issued.");setIssueId(null);setSelectedId(null);setTab("Issued Certificates");setStatus("All");setQuery("");setPage(1); }
+    catch(e){setNotice(certificateError(e));}
+    finally{lock.current=false;setBusy(false);setRevision(v=>v+1);}
+  }
+  async function download(record:CertificateRecord){
+    if(!record.downloadAvailable||lock.current)return;
+    lock.current=true;setBusy(true);
+    try{const blob=await api.download(record.id);const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`certificate-${record.id}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+    catch(e){setNotice(certificateError(e));}finally{lock.current=false;setBusy(false);}
   }
 
   return <section className="space-y-6 text-sm text-[#160b21]">
 
-    <PreviewNotice/>
+    {(notice||data.error||data.statisticsError)&&<p role="status" className="rounded-lg border border-purple-200 p-3">{notice||data.error||data.statisticsError}</p>}
+    <button type="button" onClick={()=>setRevision(v=>v+1)} className="text-xs text-purple-700">Refresh records</button>
 
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
@@ -94,7 +85,7 @@ export default function Certificates(){
       </div>
 
       <button type="button"
-        onClick={()=>setGenerate(true)}
+        disabled={busy||!data.statistics?.can_issue} onClick={()=>{setTab("Eligible Students");setStatus("All");setPage(1);setGenerate(true)}}
         className={`${primary} flex items-center gap-2`}>
         <FileCheck2 size={18}/>Generate Certificate
       </button>
@@ -121,7 +112,7 @@ export default function Certificates(){
         {["Eligible Students","Issued Certificates"].map(value=>
           <button key={value} type="button"
             aria-pressed={tab===value}
-            onClick={()=>{setTab(value);setStatus("All");setPage(1)}}
+            onClick={()=>{setTab(value as typeof tab);setStatus("All");setPage(1)}}
             className={`rounded px-3 py-2 text-xs ${
               tab===value
               ?"border border-purple-300 bg-white text-purple-700"
@@ -144,6 +135,7 @@ export default function Certificates(){
             className="rounded-md border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-xs"/>
         </div>
 
+        <select aria-label="Certificate kind" value={kind} onChange={e=>{setKind(e.target.value as CertificateKind);setPage(1);setSelectedId(null);setIssueId(null)}} className="rounded-md border px-3 py-2"><option value="course">Courses</option><option value="path">Learning paths</option></select>
         <select aria-label="Certificate status"
           value={status}
           onChange={e=>{setStatus(e.target.value);setPage(1)}}
@@ -151,7 +143,7 @@ export default function Certificates(){
 
           {(tab==="Issued Certificates"
             ?["All","Issued","Revoked"]
-            :["All","Eligible","Issued","Pending Approval","Revoked"]
+            :["All","Eligible","Pending Approval"]
           ).map(value=><option key={value}>{value}</option>)}
 
         </select>
@@ -222,7 +214,7 @@ export default function Certificates(){
                   <div className="flex items-center gap-2">
                     <div className="h-1.5 w-16 overflow-hidden rounded-full bg-gray-100">
 
-                      <div style={{width:`${record.progress}%`}}
+                      <div style={{width:`${record.progress??0}%`}}
                         className={`h-full rounded-full ${
                           record.progress===100?"bg-green-600":"bg-amber-400"
                         }`}/>
@@ -232,7 +224,7 @@ export default function Certificates(){
                     <span className={`text-xs ${
                       record.progress===100?"text-green-700":"text-amber-600"
                     }`}>
-                      {record.progress}%
+                      {record.progress==null?"—":`${record.progress}%`}
                     </span>
 
                   </div>
@@ -252,7 +244,7 @@ export default function Certificates(){
                   <div className="flex items-center gap-3">
 
                     <button type="button"
-                      disabled={record.status!=="Eligible"}
+                      disabled={busy||!data.statistics?.can_issue||record.status!=="Eligible"}
                       onClick={()=>setIssueId(record.id)}
                       className="rounded-full bg-[#710DB1] px-3 py-1.5 text-xs text-white disabled:bg-gray-300">
 
@@ -282,18 +274,18 @@ export default function Certificates(){
       {!rows.length&&
         <div className="py-16 text-center text-gray-500">
           <Award size={32} className="mx-auto mb-3 text-gray-300"/>
-          No matching certificate records.
+          {data.loading?"Loading records…":data.error?"Unable to load records.":"No matching certificate records."}
         </div>
       }
 
-      <PreviewPagination page={current}
-        total={filtered.length}
-        size={size}
+      <PreviewPagination page={page}
+        total={data.count}
+        size={25}
         onChange={setPage}/>
 
     </div>
 
-    {selected&&!preview&&!issueId&&
+    {selected&&!issueId&&
       <PreviewDialog title="Certificate Details"
         onClose={()=>setSelectedId(null)}>
 
@@ -311,7 +303,7 @@ export default function Certificates(){
             ["Certificate reference",selected.id],
             ["Course",selected.course],
             ["Tutor",selected.tutor],
-            ["Progress",`${selected.progress}%`],
+            ["Progress",selected.progress==null?"—":`${selected.progress}%`],
             ["Completion date",selected.completed],
             ["Status",selected.status]
           ].map(([label,value])=>
@@ -326,12 +318,12 @@ export default function Certificates(){
         <div className="mt-6 flex gap-2">
 
           <button type="button"
-            onClick={()=>setPreview(true)}
+            disabled={busy||!selected.downloadAvailable} onClick={()=>void download(selected)}
             className="flex-1 rounded border border-purple-300 py-2 text-purple-700">
-            Preview Certificate
+            Download official PDF
           </button>
 
-          {selected.status==="Eligible"&&
+          {selected.status==="Eligible"&&data.statistics?.can_issue&&
             <button type="button"
               onClick={()=>setIssueId(selected.id)}
               className={primary}>
@@ -340,57 +332,6 @@ export default function Certificates(){
           }
 
         </div>
-
-      </PreviewDialog>
-    }
-
-    {selected&&preview&&
-      <PreviewDialog title="Certificate Preview"
-        onClose={()=>setPreview(false)}>
-
-        <div className="relative overflow-hidden border-4 border-double border-purple-700 bg-white p-8 text-center">
-
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="-rotate-30 text-4xl font-bold text-purple-100">
-              SAMPLE
-            </span>
-          </div>
-
-          <div className="relative">
-
-            <p className="font-bold tracking-widest text-purple-800">
-              ALLNOVA
-            </p>
-
-            <Award size={45} className="mx-auto my-5 text-purple-700"/>
-
-            <h2 className="text-xl font-serif">Certificate of Completion</h2>
-
-            <p className="mt-5 text-xs text-gray-500">Presented to</p>
-
-            <p className="mt-2 text-xl font-semibold">{selected.name}</p>
-
-            <p className="mt-4 text-xs text-gray-600">
-              For completing the preview course
-            </p>
-
-            <p className="mt-2 font-medium">{selected.course}</p>
-
-            <p className="mt-5 text-xs text-gray-500">{selected.id}</p>
-
-            <p className="mt-3 text-[10px] font-semibold text-red-600">
-              NOT A VALID CERTIFICATE
-            </p>
-
-          </div>
-
-        </div>
-
-        <button type="button"
-          onClick={()=>setPreview(false)}
-          className="mt-5 w-full rounded bg-purple-700 py-2 text-white">
-          Back
-        </button>
 
       </PreviewDialog>
     }
@@ -404,12 +345,11 @@ export default function Certificates(){
           <Award size={40} className="mx-auto text-purple-700"/>
 
           <p className="mt-4 font-medium">
-            Issue a preview certificate to {issuing.name}?
+            Issue an official certificate to {issuing.name}?
           </p>
 
           <p className="mt-3 text-xs leading-5 text-gray-500">
-            This changes fictional local data only.
-            No valid certificate will be created or sent.
+            The server will revalidate eligibility before creating an official certificate.
           </p>
 
         </div>
@@ -423,7 +363,7 @@ export default function Certificates(){
           </button>
 
           <button type="button" onClick={issue}
-            disabled={issuing.status!=="Eligible"}
+            disabled={busy||!data.statistics?.can_issue||issuing.status!=="Eligible"}
             className={`${primary} disabled:opacity-40`}>
             Confirm
           </button>
@@ -438,7 +378,7 @@ export default function Certificates(){
         onClose={()=>setGenerate(false)}>
 
         <p className="mb-4 text-xs text-gray-500">
-          Select an eligible fictional student.
+          Select an eligible student on this page.
         </p>
 
         {eligible.map(record=>
@@ -458,7 +398,7 @@ export default function Certificates(){
 
         {!eligible.length&&
           <p className="py-6 text-center text-gray-500">
-            No eligible preview students.
+            No eligible students on this page.
           </p>
         }
 
