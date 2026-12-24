@@ -3,7 +3,7 @@ import { useTutorPhoto } from './components/useTutorPhoto'
 import { useTutorIdentity } from './components/useTutorIdentity'
 import { useEffect, useState } from 'react'
 import './tutor-premium.css'
-import { ChevronDown, Menu, Search, Settings, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/allnova-logo.png'
 import { tutorAccountNavigation, tutorNavigation } from './data'
@@ -114,9 +114,7 @@ export function TutorLayout() {
               <NavLink to="/logout" onClick={() => setProfileOpen(false)}>Sign out</NavLink>
             </div>
           )}
-          <NavLink to="/tutor/settings" aria-label="Tutor settings" className="hidden rounded-lg p-2 text-slate-600 hover:bg-violet-50 hover:text-primary md:inline-flex">
-            <Settings size={19} />
-          </NavLink>
+
         </div>
       </header>
 

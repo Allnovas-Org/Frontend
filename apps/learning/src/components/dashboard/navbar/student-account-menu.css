@@ -1,0 +1,196 @@
+.sam-container {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sam-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #17131d;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.sam-trigger:hover,
+.sam-trigger[aria-expanded="true"] {
+  background: #f6f1fa;
+}
+
+.sam-trigger:focus-visible,
+.sam-menu a:focus-visible {
+  outline: 2px solid #7800b3;
+  outline-offset: 2px;
+}
+
+.sam-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f0e2fb;
+  color: #7800b3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sam-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sam-identity {
+  display: block;
+  min-width: 0;
+  max-width: 160px;
+  text-align: left;
+}
+
+.sam-identity strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sam-identity small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #777181;
+}
+
+.sam-chevron {
+  flex-shrink: 0;
+  transition: transform .15s ease;
+}
+
+.sam-chevron.sam-open {
+  transform: rotate(180deg);
+}
+
+.sam-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 100;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  padding: 9px;
+  border: 1px solid #ebe7ef;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 15px 45px #24133220;
+  animation: sam-enter .15s ease-out;
+}
+
+.sam-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 12px 15px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #eeeaf1;
+  overflow-wrap: anywhere;
+}
+
+.sam-heading strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #17131d;
+}
+
+.sam-heading span {
+  color: #807987;
+  font-size: 12px;
+}
+
+.sam-menu a {
+  display: block;
+  padding: 13px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: #302a38;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+
+.sam-menu a:hover {
+  background: #f5eefb;
+  color: #7800b3;
+}
+
+@keyframes sam-enter {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html[data-learning-theme="dark"] .sam-trigger,
+html[data-learning-theme="dark"] .sam-heading strong {
+  color: #f4edf9;
+}
+
+html[data-learning-theme="dark"] .sam-menu {
+  background: #21192b;
+  border-color: #392d46;
+  box-shadow: 0 15px 45px #0005;
+}
+
+html[data-learning-theme="dark"] .sam-heading {
+  border-color: #392d46;
+}
+
+html[data-learning-theme="dark"] .sam-heading span,
+html[data-learning-theme="dark"] .sam-identity small {
+  color: #b7a9c4;
+}
+
+html[data-learning-theme="dark"] .sam-menu a {
+  color: #e8dff0;
+}
+
+html[data-learning-theme="dark"] .sam-trigger:hover,
+html[data-learning-theme="dark"] .sam-trigger[aria-expanded="true"],
+html[data-learning-theme="dark"] .sam-menu a:hover {
+  background: #352443;
+  color: #f2e4ff;
+}
+
+@media (max-width: 639px) {
+  .sam-identity {
+    display: none;
+  }
+
+  .sam-trigger {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .sam-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sam-menu {
+    animation: none;
+  }
+
+  .sam-trigger,
+  .sam-chevron,
+  .sam-menu a {
+    transition: none;
+  }
+}
