@@ -1,3 +1,4 @@
+import StudentCourseReview from "./StudentCourseReview";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { StudentPaidCheckout } from "./StudentPaidCheckout";
 import StudentCourseAssessment from "./StudentCourseAssessment";
@@ -352,7 +353,7 @@ export function CoursePage() {
         </div>
 
         <div className="mt-6 border-b border-gray-200">
-          <div className="flex gap-6" role="tablist" aria-label="Course information">
+          <div className="flex gap-6 overflow-x-auto" role="tablist" aria-label="Course information">
             {(["Curriculum", "Instructor", "Reviews", "Assessment"] as const).map((tab) => (
               <button
                 key={tab}
@@ -473,10 +474,13 @@ export function CoursePage() {
 
         {activeTab === "Assessment" && (
           enrollment.enrolled ? (
-            <StudentCourseAssessment
+            <>
+<StudentCourseAssessment
               key={requestKey}
               courseId={course.id}
             />
+
+</>
           ) : (
             <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
               <h2 className="font-semibold text-gray-900">
@@ -505,11 +509,21 @@ export function CoursePage() {
         )}
 
         {activeTab === "Reviews" && (
-          <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
-            <p className="text-sm text-gray-500">
-              Learner reviews are not available yet.
-            </p>
-          </section>
+          enrollment.enrolled ? (
+            <StudentCourseReview
+              key={requestKey}
+              courseId={course.id}
+            />
+          ) : (
+            <section className="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
+              <h2 className="font-semibold text-gray-900">
+                Course feedback
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">
+                Eligible enrolled learners can review this course.
+              </p>
+            </section>
+          )
         )}
 
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">

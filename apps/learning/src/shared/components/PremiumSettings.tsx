@@ -82,6 +82,9 @@ const notifications: {
     role: "student" },
   { key: "mentorship_notifications", title: "Mentorship activity",
     description: "Requests, status updates and workspace activity." },
+  { key: "review_notifications", title: "Reviews and responses",
+    description: "New course reviews and tutor responses to feedback." },
+
 ];
 
 function Panel({

@@ -1,3 +1,4 @@
+import { PremiumTutorReviews } from "./PremiumTutorReviews";
 import { PremiumTutorProfile } from "./PremiumTutorProfile";
 import { PremiumSettings } from "../shared/components/PremiumSettings"
 import { PresenceIndicator } from '../shared/components/PresenceIndicator'
@@ -1942,29 +1943,7 @@ function TutorSubmissionReview({ submissionId }: { submissionId: string }) {
 }
 
 export function TutorReviewsPage() {
-  const [filter, setFilter] = useState('All reviews')
-  const [replying, setReplying] = useState<string | null>(null)
-  const [reply, setReply] = useState('')
-  const [notice, setNotice] = useState('')
-  const reviews = [
-    { initials: 'SJ', name: 'Sarah Johnson', course: 'UI/UX Design Fundamentals', date: 'Jun 11, 2026', rating: 5, replied: false, body: 'This course has been really helpful. The lessons are easy to understand and the assignments helped me practice what I learned. Alex is an excellent instructor!' },
-    { initials: 'MK', name: 'Michael Kim', course: 'Advanced Prototyping Techniques', date: 'Jul 15, 2026', rating: 4.8, replied: true, body: 'I gained a lot of insights from this course. The content was relevant and the projects pushed my skills to the next level. Highly recommended!' },
-    { initials: 'LT', name: 'Laura Thompson', course: 'Design Thinking Workshop', date: 'Aug 22, 2026', rating: 4.9, replied: true, body: 'An engaging experience that opened my eyes to new approaches in design. The interactive sessions were particularly beneficial!' },
-  ].filter((review) => filter === 'All reviews' || (filter === 'Unreplied' && !review.replied) || (filter === 'Replied' && review.replied) || (filter === '5 stars' && review.rating === 5) || (filter === 'Low ratings' && review.rating < 4))
-  return (
-    <>
-      <PageHeader title="Reviews" description="Read student feedback and respond to reviews." />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Overall rating" value="4.6" note="248 total ratings" icon={Star} /><StatCard label="Total reviews" value="248" note="Across your courses" icon={MessageCircle} tone="blue" /><StatCard label="Positive reviews" value="92%" note="4 and 5 star ratings" icon={ArrowUpRight} tone="green" /><StatCard label="Unreplied" value="6" note="Responses help students" icon={MessageCircle} tone="amber" /></div>
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]">
-        <div>
-          <div className="mb-3 flex flex-wrap gap-1">{['All reviews', 'Unreplied', 'Replied', '5 stars', 'Low ratings'].map((value) => <button key={value} type="button" onClick={() => setFilter(value)} className={`rounded-md px-3 py-2 text-[10px] ${filter === value ? 'bg-primary text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>{value}</button>)}</div>
-          <div className="space-y-3">{reviews.map((review) => <Card key={review.name} className="p-4"><div className="flex items-start justify-between gap-3"><div className="flex items-center gap-2"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-cyan-100 text-[10px] font-semibold text-cyan-700">{review.initials}</span><div><p className="text-xs font-semibold">{review.name}<span className="ml-2 font-normal text-slate-400">· {review.course}</span></p><p className="mt-1 text-xs text-amber-500">{'★'.repeat(Math.round(review.rating))} <span className="font-semibold text-emerald-600">{review.rating.toFixed(1)}</span></p></div></div><span className="whitespace-nowrap text-[10px] text-slate-400">{review.date}</span></div><p className="mt-3 text-xs leading-5 text-slate-600">“{review.body}”</p>{replying === review.name ? <div className="mt-3"><textarea value={reply} onChange={(event) => setReply(event.target.value)} rows={3} placeholder="Write a thoughtful response..." className="w-full rounded-lg border border-slate-200 p-3 text-xs outline-none focus:border-primary" /><div className="mt-2 flex justify-end gap-2"><SecondaryButton onClick={() => setReplying(null)}>Cancel</SecondaryButton><PrimaryButton onClick={() => { setReplying(null); setReply(''); setNotice('Reply not posted. Connect the reviews service to publish a response.') }}>Post reply</PrimaryButton></div></div> : <button type="button" onClick={() => setReplying(review.name)} className="mt-3 text-xs font-medium text-primary">↪ Reply</button>}</Card>)}</div>
-        </div>
-        <Card className="h-fit p-4 sm:p-5"><SectionTitle>Rating breakdown</SectionTitle><div className="space-y-3">{[5, 4, 3, 2, 1].map((stars, index) => <div key={stars} className="flex items-center gap-2 text-xs"><span className="w-6">{stars} ★</span><div className="h-1.5 flex-1 rounded-full bg-slate-100"><div className={`h-full rounded-full ${stars >= 4 ? 'bg-amber-400' : 'bg-rose-400'}`} style={{ width: `${[78, 35, 14, 5, 2][index]}%` }} /></div><span className="w-8 text-right text-[10px] text-slate-400">{[180, 45, 15, 5, 3][index]}</span></div>)}</div><div className="mt-5 border-t border-slate-100 pt-4"><p className="text-3xl font-semibold">4.6 <span className="text-base text-amber-400">★★★★★</span></p><p className="text-[10px] text-slate-400">248 total ratings</p></div></Card>
-      </div>
-      {notice && <DemoNotice onClose={() => setNotice('')}>{notice}</DemoNotice>}
-    </>
-  )
+  return <PremiumTutorReviews />
 }
 
 function useFinancialData<T>(
