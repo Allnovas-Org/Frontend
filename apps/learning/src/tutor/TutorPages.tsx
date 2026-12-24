@@ -1,3 +1,4 @@
+import { AllnovaLoader } from '../shared/components/AllnovaLoader'
 import "./learning-paths-premium.css"
 import { Layers3, Globe, FileText, Sparkles, LayoutGrid, List, Trash2 } from "lucide-react"
 import { LearningMessaging } from "../shared/components/LearningMessaging"
@@ -2406,9 +2407,7 @@ export function TutorProfilePage() {
       />
 
       {!form ? (
-        <p role="status" className="py-8 text-center text-sm text-slate-500">
-          Loading your Tutor profile...
-        </p>
+        <AllnovaLoader inline />
       ) : (
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.7fr)]">
           <Card className="p-5 sm:p-6">

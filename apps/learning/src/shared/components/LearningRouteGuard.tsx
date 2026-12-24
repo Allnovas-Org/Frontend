@@ -1,3 +1,4 @@
+import { AllnovaLoader } from './AllnovaLoader'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthSession } from '../hooks/useAuthSession'
@@ -19,11 +20,7 @@ export function LearningRouteGuard({
   const location = useLocation()
 
   if (restoring) {
-    return (
-      <p role="status" className="p-6 text-center text-sm text-slate-500">
-        Restoring your session...
-      </p>
-    )
+    return <AllnovaLoader />
   }
 
   if (restorationError) {

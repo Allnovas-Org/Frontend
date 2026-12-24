@@ -1,3 +1,4 @@
+import { AllnovaLoader } from '../shared/components/AllnovaLoader'
 import {
   useEffect,
   useState,
@@ -63,14 +64,16 @@ export function TutorOnboardingGuard({
     return () => controller.abort()
   }, [session?.profile.id, attempt])
 
-  if (loading || error || !application) {
+  if (loading) {
+    return <AllnovaLoader />
+  }
+
+  if (error || !application) {
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
         <section className="max-w-md text-center">
           <p role="status">
-            {loading
-              ? 'Loading your tutor profile...'
-              : error || 'Unable to load your application.'}
+            {'We could not prepare your account. Please try again.'}
           </p>
 
           {!loading && (
