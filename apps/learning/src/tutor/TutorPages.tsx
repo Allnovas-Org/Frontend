@@ -1,5 +1,5 @@
+import { PremiumSettings } from "../shared/components/PremiumSettings"
 import { PresenceIndicator } from '../shared/components/PresenceIndicator'
-import { PresencePreferences } from '../shared/components/PresencePreferences'
 import { StatusDropdown } from '../shared/components/StatusDropdown'
 import "./assessment-premium.css"
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
@@ -2790,14 +2790,11 @@ function TutorVerificationSettings() {
 }
 
 export function TutorSettingsPage() {
-  const [active, setActive] = useState('Account')
-  const [notice, setNotice] = useState('')
-  const sections = ['Account', 'Notifications', 'Security', 'Payouts', 'Preferences']
   return (
-    <>
-      <PageHeader title="Settings" description="Manage your account, notifications and tutor preferences." />
-      <div className="grid gap-5 lg:grid-cols-[200px_minmax(0,1fr)]"><nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto lg:block lg:space-y-1">{sections.map((section) => <button key={section} type="button" onClick={() => setActive(section)} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs lg:w-full ${section === active ? 'bg-violet-50 font-medium text-primary' : 'text-slate-600 hover:bg-slate-50'}`}>{section}</button>)}</nav><Card className="p-5 sm:p-6"><h2 className="font-semibold">{active}</h2><p className="mt-1 text-xs text-slate-500">Update preferences for your Allnova tutor workspace.</p><div className="mt-5 space-y-4">{(active === 'Notifications' ? [['Email notifications', 'Course updates and announcements'], ['Student messages', 'When a student sends you a message'], ['New reviews', 'When a student leaves course feedback']] : active === 'Security' ? [['Two-factor authentication', 'Add an extra layer of account security'], ['Login alerts', 'Get notified about new sign-ins']] : active === 'Payouts' ? [['Payout information', 'Manage your payment destination'], ['Payout schedule', 'Review payout timing and fees']] : active === 'Preferences' ? [['Language', 'English'], ['Time zone', 'Africa/Lagos']] : []).map(([label, description]) => <div key={label} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-4"><span><strong className="block text-xs">{label}</strong><span className="mt-1 block text-[10px] text-slate-500">{description}</span></span>{active === 'Notifications' || active === 'Security' ? <input type="checkbox" defaultChecked className="h-4 w-4 accent-primary" /> : active === 'Preferences' ? <select aria-label={label} defaultValue={description} className="rounded border border-slate-200 bg-white px-2 py-1 text-xs">{(label === 'Language' ? ['English', 'French', 'Spanish'] : ['Africa/Lagos', 'Europe/London', 'America/New_York']).map((option) => <option key={option}>{option}</option>)}</select> : active === 'Payouts' ? <Link to="/tutor/withdrawals" className="text-xs font-medium text-primary">Manage</Link> : <span className="text-[10px] text-slate-400">Demo</span>}</div>)}</div>{active === 'Account' && <TutorVerificationSettings />}{active === 'Preferences' && <PresencePreferences />}<div className="mt-5 flex justify-end"><PrimaryButton onClick={() => setNotice('Settings are preview-only and have not been saved.')}>Save preferences</PrimaryButton></div>{notice && <DemoNotice>{notice}</DemoNotice>}</Card></div>
-    </>
+    <PremiumSettings
+      role="tutor"
+      verification={<TutorVerificationSettings />}
+    />
   )
 }
 
