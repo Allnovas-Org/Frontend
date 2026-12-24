@@ -1,8 +1,9 @@
+import { NotificationCenter } from '../shared/components/NotificationCenter'
 import { useTutorPhoto } from './components/useTutorPhoto'
 import { useTutorIdentity } from './components/useTutorIdentity'
 import { useEffect, useState } from 'react'
 import './tutor-premium.css'
-import { Bell, ChevronDown, Menu, Search, Settings, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, Settings, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/allnova-logo.png'
 import { tutorAccountNavigation, tutorNavigation } from './data'
@@ -11,7 +12,6 @@ export function TutorLayout() {
   const { tutorName, initials } = useTutorIdentity()
   const photo = useTutorPhoto()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [profileOpen, setProfileOpen] = useState(false)
   const navigate = useNavigate()
@@ -19,7 +19,6 @@ export function TutorLayout() {
 
   useEffect(() => {
     setProfileOpen(false)
-    setNotificationsOpen(false)
     setMobileNavOpen(false)
   }, [location.pathname])
 
@@ -27,7 +26,6 @@ export function TutorLayout() {
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setProfileOpen(false)
-        setNotificationsOpen(false)
         setMobileNavOpen(false)
       }
     }
@@ -86,36 +84,11 @@ export function TutorLayout() {
           </label>
         </form>
         <div className="relative ml-auto flex items-center gap-2 sm:ml-0">
-          <button
-            type="button"
-            aria-label="Notifications"
-            aria-expanded={notificationsOpen}
-            className="relative rounded-lg p-2 text-slate-700 hover:bg-violet-50 hover:text-primary"
-            onClick={() => {
-              setProfileOpen(false)
-              setNotificationsOpen(open => !open)
-            }}
-          >
-            <Bell size={20} strokeWidth={1.6} />
-          </button>
-          {notificationsOpen && (
-            <div className="absolute right-14 top-12 z-50 w-[min(340px,calc(100vw-32px))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold">Notifications</h2>
-                <button type="button" className="text-xs font-medium text-primary" onClick={() => setNotificationsOpen(false)}>Done</button>
-              </div>
-              <div className="td-notification-empty">
-                <Bell size={25} />
-                <strong>Notifications</strong>
-                <p>Live notification delivery is not connected yet.</p>
-              </div>
-            </div>
-          )}
+          <NotificationCenter />
           <button type="button"
             aria-expanded={profileOpen}
             aria-label="Open tutor account menu"
             onClick={() => {
-              setNotificationsOpen(false)
               setProfileOpen(open => !open)
             }}
             className="td-account-trigger">

@@ -1,4 +1,5 @@
-import { Bell, Settings } from "lucide-react";
+import { NotificationCenter } from "../../../shared/components/NotificationCenter";
+import { Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface UserMenuProps {
@@ -9,14 +10,7 @@ interface UserMenuProps {
 export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
   return (
     <div className="flex items-center gap-2">
-      <Link
-        to="/dashboard/settings?tab=notifications"
-        aria-label="Notifications"
-        className="relative rounded-lg p-2 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-      >
-        <Bell size={22} strokeWidth={1.5} />
-        <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" />
-      </Link>
+      <NotificationCenter />
 
       {avatarUrl ? (
         <img
