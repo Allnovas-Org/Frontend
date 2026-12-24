@@ -1,3 +1,4 @@
+import Applications from "./rebuild/pages/Applications";
 import RecruiterWorkspace from "./rebuild/pages/RecruiterWorkspace";
 import DesignPlaceholder from "./rebuild/DesignPlaceholder";
 import Students from "./rebuild/pages/Students";
@@ -77,7 +78,7 @@ function App() {
 <Route path="projects/:id" element={<ProjectDetails />} />
 
 <Route path="courses" element={<DesignPlaceholder screen="LearningManagement" />} />
-<Route path="applications" element={<DesignPlaceholder screen="Applications" />} />
+<Route path="applications" element={<Applications />} />
 <Route path="course-payments" element={<DesignPlaceholder screen="CourseInternshipPayments" />} />
 <Route path="internships" element={<DesignPlaceholder screen="InternshipManagement" />} />
 <Route path="freelancer-payments" element={<DesignPlaceholder screen="FreelancerPayments" />} />
