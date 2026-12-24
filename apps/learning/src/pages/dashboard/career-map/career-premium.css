@@ -81,3 +81,57 @@
     transition: none;
   }
 }
+
+/* Authenticated learning path discovery */
+.cm-discovery {
+  min-width: 0;
+  padding: 12px 0 24px;
+}
+
+.cm-discovery article {
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.cm-discovery article:hover {
+  transform: translateY(-2px);
+}
+
+html[data-learning-theme="dark"] .cm-discovery article,
+html[data-learning-theme="dark"] .cm-discovery .bg-white {
+  background: #191522;
+  border-color: #342a40;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .text-neutral-900,
+  .text-neutral-800,
+  .text-neutral-700
+) {
+  color: #f1eaf8;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .text-neutral-500,
+  .text-neutral-400,
+  .text-secondary
+) {
+  color: #b4a9c3;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .border-neutral-100,
+  .border-neutral-200,
+  .border-neutral-300
+) {
+  border-color: #342a40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-discovery article {
+    transition: none;
+  }
+
+  .cm-discovery article:hover {
+    transform: none;
+  }
+}

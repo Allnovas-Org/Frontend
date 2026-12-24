@@ -136,7 +136,7 @@ function CourseCard({ course }: { course: CataloguePath }) {
   }
 
   return (
-    <article className="overflow-hidden border border-neutral-200">
+    <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-shadow hover:shadow-md">
       <div className="p-3">
         <div className="relative h-38 w-full overflow-hidden rounded-2xl bg-[#1a0b2e]">
           <img
@@ -304,7 +304,7 @@ function CourseCard({ course }: { course: CataloguePath }) {
   );
 }
 
-export function CareerSection() {
+export function CareerSection({ dashboard = false }: { dashboard?: boolean } = {}) {
   const [courses, setCourses] = useState<CataloguePath[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -345,7 +345,7 @@ export function CareerSection() {
   };
 
   return (
-    <section className="mt-8 md:p-8">
+    <section className={dashboard ? "cm-discovery" : "mt-8 md:p-8"}>
       <h2 className="mb-0 text-center font-display text-[clamp(1.7rem,3.5vw,2.5rem)] font-bold text-neutral-900">
         Explore Career Path
       </h2>
@@ -365,9 +365,23 @@ export function CareerSection() {
           }}>Try again</button>
         </div>
       ) : courses.length === 0 ? (
-        <p className="mt-8 text-center text-sm text-secondary">
-          No published learning paths are available yet.
-        </p>
+        <div className="mt-8 rounded-2xl border border-neutral-200 bg-white px-6 py-14 text-center">
+          <h3 className="text-lg font-bold text-neutral-900">
+            New learning paths are on the way
+          </h3>
+          <p className="mx-auto mt-3 max-w-md text-sm text-neutral-500">
+            No published learning paths are available yet.
+            Check back as tutors publish new career journeys.
+          </p>
+          {dashboard && (
+            <Link
+              to="/dashboard/course"
+              className="mt-5 inline-flex rounded-xl bg-[#7800B3] px-5 py-3 text-sm font-semibold text-white"
+            >
+              Explore available courses
+            </Link>
+          )}
+        </div>
       ) : (
       <div className="mx-auto mt-8 grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
         {courses.map((course) => (

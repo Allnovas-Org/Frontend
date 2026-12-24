@@ -1,3 +1,4 @@
+import { CareerSection } from "../../../components/sections/CareerSection";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import "./career-premium.css";
 import { ArrowRight, BookOpen, Clock3, Compass, GraduationCap, Map, Sparkles, Target } from "lucide-react";
@@ -38,6 +39,7 @@ function CareerMapContent() {
   const [params, setParams] = useSearchParams();
 
   const pathId = params.get("id") ?? "";
+  const exploring = !pathId && params.get("view") === "explore";
 
   const [paths, setPaths] = useState<CataloguePath[]>([]);
   const [progress, setProgress] = useState<PathProgress | null>(null);
@@ -96,6 +98,34 @@ function CareerMapContent() {
     return () => controller.abort();
   }, [pathId, revision, page]);
 
+  if (exploring) {
+    return (
+      <div className="cm-workspace mx-auto max-w-[1600px] space-y-6">
+        <Link
+          to="/dashboard/career-map"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#7800B3]"
+        >
+          <ArrowLeft size={17} /> Back to Career Map
+        </Link>
+
+        <section className="cm-hero p-6 text-white sm:p-9">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs">
+            <Compass size={14} /> Discover your future
+          </span>
+          <h1 className="mt-5 text-3xl font-bold sm:text-4xl">
+            Find your next career path.
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-violet-200">
+            Explore structured learning journeys, develop practical
+            skills and work toward your career goals.
+          </p>
+        </section>
+
+        <CareerSection dashboard />
+      </div>
+    );
+  }
+
   if (loadedId !== pathId) {
     return (
       <LoadingSkeleton kind="cards" label="Loading your learning paths..." />
@@ -141,7 +171,7 @@ function CareerMapContent() {
               Build your skills, achieve milestones and move toward your next career.
             </p>
           </div>
-          <Link to="/courses"
+          <Link to="/dashboard/career-map?view=explore"
             className="inline-flex items-center gap-2 rounded-xl bg-[#7800B3] px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
             <Compass size={17}/> Explore learning paths
           </Link>
@@ -160,7 +190,7 @@ function CareerMapContent() {
               Follow structured learning paths, develop practical skills and work toward meaningful career outcomes.
             </p>
             <Link
-              to="/courses"
+              to="/dashboard/career-map?view=explore"
               className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-violet-950 hover:bg-violet-100">
               Discover your next path <ArrowRight size={16}/>
             </Link>
@@ -285,7 +315,7 @@ function CareerMapContent() {
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
                 You haven't enrolled in a learning path yet. Discover a path that matches your ambitions and start building your future.
               </p>
-              <Link to="/courses"
+              <Link to="/dashboard/career-map?view=explore"
                 className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#7800B3] px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
                 Find my learning path <ArrowRight size={17}/>
               </Link>
