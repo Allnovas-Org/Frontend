@@ -496,3 +496,37 @@ export const adminCertificateApi = {
     return blob;
   },
 };
+
+export const adminInternshipApi = {
+  list(status = "", page = 1, signal?: AbortSignal) {
+    const query = new URLSearchParams({
+      page: String(page),
+    });
+
+    if (status) query.set("status", status);
+
+    return json(
+      `/internships/?${query}`,
+      "GET", undefined, signal
+    );
+  },
+
+  detail(id: string, signal?: AbortSignal) {
+    return json(
+      `/internships/${segment(id)}/`,
+      "GET", undefined, signal
+    );
+  },
+
+  review(
+    id: string,
+    action: "approve" | "reject" | "close",
+    feedback: string,
+  ) {
+    return json(
+      `/internships/${segment(id)}/`,
+      "POST",
+      { action, feedback }
+    );
+  },
+};

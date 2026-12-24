@@ -24,6 +24,7 @@ import AdminJobs from "./pages/AdminJobs";
 import ProjectDetails from "./pages/ProjectDetails";
 import Applications from "./pages/Applications";
 import CourseInternshipPayments from "./pages/CourseInternshipPayments";
+import InternshipManagement from "./pages/InternshipManagement";
 import FreelancerPayments from "./pages/FreelancerPayments";
 import Profile from "./pages/Profile";
 import Transactions from "./pages/Transactions";
@@ -73,6 +74,7 @@ function App() {
 <Route path="courses" element={<LearningManagement />} />
 <Route path="applications" element={<Applications />} />
 <Route path="course-payments" element={<CourseInternshipPayments />} />
+<Route path="internships" element={<InternshipManagement />} />
 <Route path="freelancer-payments" element={<FreelancerPayments />} />
 <Route path="profile" element={<Profile />} />
 <Route path="transactions" element={<Transactions />} />
