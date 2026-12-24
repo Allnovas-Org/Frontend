@@ -1,5 +1,5 @@
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
-import { useState, useRef, type FormEvent } from "react";
+import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -12,7 +12,9 @@ import {
   Camera,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import coverImage from "../../../assets/about-hero.png";
+import { StudentCover } from "./StudentCover";
+import { useAuthSession } from "../../../shared/hooks/useAuthSession";
+import "./student-profile.css";
 import { useStudentProfile } from "../../../shared/context/studentProfileContext";
 import {
   studentProfileApi,
@@ -42,12 +44,16 @@ const inputClass =
 
 export function ProfilePage() {
   const { profile } = useStudentProfile();
+  const { session } = useAuthSession();
 
   if (!profile) {
     return <LoadingSkeleton kind="profile" label="Loading your profile..." />;
   }
 
-  return <StudentProfileEditor profile={profile} />;
+  return <StudentProfileEditor
+    key={String(session?.profile.id ?? "")}
+    profile={profile}
+  />;
 }
 
 function StudentProfileEditor({
@@ -57,17 +63,48 @@ function StudentProfileEditor({
 }) {
   const { photo, acceptProfile, photoError } = useStudentProfile();
 
-  const [isEditing, setIsEditing] = useState(false);
+  type EditSection = "all" | "personal" | "about" | "preferences" | "skills";
+
+  const [editingSection, setEditingSection] = useState<EditSection | null>(null);
+  const isEditing = editingSection !== null;
+  const editingPersonal = editingSection === "all" || editingSection === "personal";
+  const editingAbout = editingSection === "all" || editingSection === "about";
+  const editingPreferences = editingSection === "all" || editingSection === "preferences";
+  const editingSkills = editingSection === "all" || editingSection === "skills";
   const [savedNotice, setSavedNotice] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<StudentProfileFields>(profile);
   const [interestText, setInterestText] = useState(profile.interests.join(", "));
   const lock = useRef(false);
+  const photoInput = useRef<HTMLInputElement>(null);
 
-  const about = isEditing ? draft.biography : profile.biography;
+  useEffect(() => {
+    if (!editingSection || editingSection === "all") return;
 
-  const skills = (isEditing ? draft.skills : profile.skills)
+    const editor = document.querySelector(
+      `[data-profile-editor="${editingSection}"]`
+    );
+
+    if (editor) {
+      editor.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+
+      const field = editor.querySelector<HTMLElement>(
+        "input:not([type=hidden]), textarea, select"
+      );
+
+      field?.focus({ preventScroll: true });
+    }
+  }, [editingSection]);
+
+  const about = editingAbout ? draft.biography : profile.biography;
+
+  const skills = (editingSkills ? draft.skills : profile.skills)
     .map(skill => [skill.name, skill.level]);
 
   function update<K extends keyof StudentProfileFields>(
@@ -95,19 +132,19 @@ function StudentProfileEditor({
     }));
   }
 
-  function startEditing() {
+  function startEditing(section: EditSection = "all") {
     setDraft(profile);
     setInterestText(profile.interests.join(", "));
     setSavedNotice(false);
     setError("");
-    setIsEditing(true);
+    setEditingSection(section);
   }
 
   function cancelEditing() {
     setDraft(profile);
     setInterestText(profile.interests.join(", "));
     setError("");
-    setIsEditing(false);
+    setEditingSection(null);
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -121,7 +158,7 @@ function StudentProfileEditor({
     setSavedNotice(false);
 
     try {
-      const record = await studentProfileApi.save({
+      const fields: Partial<StudentProfileFields> = {
         first_name: draft.first_name.trim(),
         last_name: draft.last_name.trim(),
         location: draft.location.trim(),
@@ -138,11 +175,25 @@ function StudentProfileEditor({
           .map(value => value.trim()).filter(Boolean),
         opportunity_preferences: draft.opportunity_preferences,
         work_preferences: draft.work_preferences,
-      });
+      };
+
+      const groups: Record<EditSection, (keyof StudentProfileFields)[]> = {
+        all: Object.keys(fields) as (keyof StudentProfileFields)[],
+        personal: ["first_name", "last_name", "location", "professional_headline", "github_url", "linkedin_url"],
+        about: ["biography"],
+        preferences: ["career_goal", "interests", "opportunity_preferences", "work_preferences"],
+        skills: ["skills"],
+      };
+
+      const selected = Object.fromEntries(
+        groups[editingSection || "all"].map(key => [key, fields[key]])
+      ) as Partial<StudentProfileFields>;
+
+      const record = await studentProfileApi.save(selected);
 
       acceptProfile(record);
       setDraft(record);
-      setIsEditing(false);
+      setEditingSection(null);
       setSavedNotice(true);
     } catch (cause) {
       setError(cause instanceof Error
@@ -198,8 +249,39 @@ function StudentProfileEditor({
     }
   }
 
+  function editButton(section: EditSection, label: string) {
+    return (
+      <button
+        type="button"
+        disabled={busy || isEditing}
+        onClick={() => startEditing(section)}
+        aria-label={label}
+        title={label}
+        className="inline-flex items-center gap-2 rounded-lg border border-violet-100 bg-violet-50 px-3 py-2 text-sm font-medium text-[#7800B3] transition hover:bg-violet-100 disabled:opacity-40"
+      >
+        <Pencil size={14} />
+        <span>Edit</span>
+      </button>
+    );
+  }
+
+  function saveControls() {
+    return (
+      <div className="mt-5 flex justify-end gap-2 border-t border-gray-100 pt-4">
+        <button type="button" onClick={cancelEditing}
+          className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="submit"
+          className="rounded-lg bg-[#7800B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#610895]">
+          {busy ? "Saving..." : "Save changes"}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-5xl" aria-busy={busy}>
+    <div className="student-profile-page mx-auto max-w-5xl pb-10" aria-busy={busy}>
       {error && (
         <p role="alert" className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
           {error}
@@ -229,55 +311,88 @@ function StudentProfileEditor({
       </header>
 
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-        <div className="relative h-40 sm:h-56">
-          <img src={coverImage} alt="Mountain landscape cover" className="h-full w-full object-cover" />
-          <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-xs text-gray-600">Cover photo</span>
-        </div>
+        <StudentCover />
         <div className="px-5 pb-5 sm:px-7">
           <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
-            <div className="relative">
+            <div className="relative z-10">
               {photo ? (
-                <img src={photo} alt="Your profile" className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-sm" />
+                <img src={photo} alt="Your profile" className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl border-4 border-white object-cover shadow-sm" />
               ) : (
                 <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-violet-50 text-[#7800B3] shadow-sm">
                   <UserRound size={30} />
                 </div>
               )}
-              {isEditing && (
-                <label className="absolute bottom-0 right-0 cursor-pointer rounded-full border border-gray-200 bg-white p-2 shadow-sm">
-                  <Camera size={15} />
-                  <input
-                    aria-label="Change profile photo"
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    disabled={busy}
-                    className="sr-only"
-                    onChange={event => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      void changePhoto(file);
-                    }}
-                  />
-                </label>
-              )}
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/jpeg,image/png"
+                hidden
+                disabled={busy}
+                onChange={event => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  void changePhoto(file);
+                }}
+              />
+              <button
+                type="button"
+                disabled={busy}
+                aria-label="Change profile photo"
+                title="Change profile photo"
+                onClick={() => photoInput.current?.click()}
+                className="absolute bottom-0 right-0 rounded-full border-2 border-white bg-[#7800B3] p-2 text-white shadow-md hover:bg-[#610895]"
+              >
+                <Camera size={15} />
+              </button>
             </div>
             <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Student
             </span>
           </div>
-          <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button type="button" disabled={busy}
+              onClick={() => photoInput.current?.click()}
+              className="text-xs font-medium text-[#7800B3] hover:underline">
+              {profile.has_photo ? "Change photo" : "Add profile photo"}
+            </button>
+            {profile.has_photo && (
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  if (window.confirm("Remove your profile photo?")) void removePhoto();
+                }}
+                className="text-xs text-gray-500 hover:text-rose-600 hover:underline">
+                Remove photo
+              </button>
+            )}
+          </div>
+          {photoError && <p className="mt-2 text-xs text-gray-500">{photoError}</p>}
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-gray-950">{[profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"}</h2>
               <p className="mt-1 text-sm text-gray-600">{profile.professional_headline || "Student"}</p>
               <p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><MapPin size={13} /> {profile.location || "Location not added"}</p>
-              <p className="mt-2 text-xs text-gray-500">Profile {profile.completion_percentage}% complete</p>
+              <div className="mt-4 max-w-xs">
+                <div className="flex items-center justify-between gap-6 text-xs font-medium text-gray-500">
+                  <span>Profile strength</span>
+                  <span className="font-semibold text-[#7800B3]">{profile.completion_percentage}%</span>
+                </div>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-violet-100">
+                  <div className="h-full rounded-full bg-[#7800B3] transition-all duration-500"
+                    style={{ width: `${Math.max(0, Math.min(100, profile.completion_percentage))}%` }} />
+                </div>
+              </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {editButton("personal", "Edit personal information")}
               {profile.github_url && <a href={profile.github_url} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>}
               {profile.linkedin_url && <a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-[#7800B3]"><ExternalLink size={17} /></a>}
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-gray-800">Opportunity preferences</h3>
+            {editButton("preferences", "Edit opportunity preferences")}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
             {[...profile.opportunity_preferences.map(value => opportunityLabels[value]), ...profile.work_preferences.map(value => workLabels[value])].map((item) => (
               <span key={item} className="rounded-full border border-violet-200 px-3 py-1 text-xs text-violet-800">{item}</span>
             ))}
@@ -287,8 +402,8 @@ function StudentProfileEditor({
 
       <form onSubmit={saveProfile} className="mt-4 space-y-4">
         <fieldset disabled={busy} className="space-y-4">
-        {isEditing && (
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        {editingPersonal && (
+          <section data-profile-editor="personal" className="rounded-2xl border border-violet-200 bg-white p-5 sm:p-6">
             <h2 className="font-bold text-gray-900">Personal information</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {([
@@ -313,25 +428,26 @@ function StudentProfileEditor({
               ))}
             </div>
             <p className="mt-4 text-xs text-gray-500">{profile.email}</p>
-            {profile.has_photo && (
-              <button type="button" onClick={() => void removePhoto()} className="mt-3 text-sm text-rose-600">
-                Remove profile photo
-              </button>
-            )}
-            {photoError && <p className="mt-2 text-xs text-gray-500">{photoError}</p>}
+
+            {editingSection === "personal" && saveControls()}
           </section>
         )}
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <section data-profile-editor="about" className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-gray-900">About</h2>
-            {isEditing && <span className="text-xs text-[#7800B3]">Editing</span>}
+            {editingAbout
+              ? <span className="text-xs text-[#7800B3]">Editing</span>
+              : editButton("about", "Edit biography")}
           </div>
-          {isEditing ? (
+          {editingAbout ? (
             <textarea maxLength={3000} value={about} onChange={(event) => setAbout(event.target.value)} rows={4} className="mt-3 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm leading-6 text-gray-700 outline-none focus:border-[#7800B3]" />
           ) : (
             <>
               <p className="mt-3 text-sm leading-6 text-gray-600">{about || "No biography added yet."}</p>
-              <h3 className="mt-4 text-sm font-semibold text-gray-800">Career goal</h3>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-gray-800">Career goal & interests</h3>
+                {editButton("preferences", "Edit career goal and interests")}
+              </div>
               <p className="mt-1 text-sm text-gray-600">{profile.career_goal || "No career goal added yet."}</p>
               <h3 className="mt-4 text-sm font-semibold text-gray-800">Interests</h3>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -341,10 +457,11 @@ function StudentProfileEditor({
               </div>
             </>
           )}
+          {editingSection === "about" && saveControls()}
         </section>
 
-        {isEditing && (
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        {editingPreferences && (
+          <section data-profile-editor="preferences" className="rounded-2xl border border-violet-200 bg-white p-5 sm:p-6">
             <h2 className="font-bold text-gray-900">Career preferences</h2>
 
             <label className="mt-4 block text-sm font-medium text-gray-700">
@@ -410,15 +527,16 @@ function StudentProfileEditor({
                 </label>
               ))}
             </div>
+            {editingSection === "preferences" && saveControls()}
           </section>
         )}
 
-        <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
+        <section data-profile-editor="skills" className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div><h2 className="font-bold text-gray-900">Skills & technologies</h2><p className="mt-1 text-xs text-gray-500">{skills.length} skills added</p></div>
-            {!isEditing && <button type="button" onClick={startEditing} aria-label="Edit skills" className="rounded-md p-2 text-gray-400 hover:bg-gray-50 hover:text-gray-800"><Pencil size={15} /></button>}
+            {!editingSkills && editButton("skills", "Edit skills")}
           </div>
-          {isEditing ? (
+          {editingSkills ? (
             <div className="mt-4 space-y-2">
               {skills.map(([skill, level], index) => (
                 <div key={index} className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
@@ -440,12 +558,7 @@ function StudentProfileEditor({
               ))}
             </div>
           )}
-          {isEditing && (
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={cancelEditing} className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">Cancel</button>
-              <button type="submit" className="rounded-lg bg-[#7800B3] px-4 py-2 text-sm font-semibold text-white hover:bg-[#610895]">{busy ? "Saving..." : "Save profile"}</button>
-            </div>
-          )}
+          {editingSkills && saveControls()}
         </section>
         </fieldset>
       </form>
