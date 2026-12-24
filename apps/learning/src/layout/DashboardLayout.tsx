@@ -21,19 +21,21 @@ export function DashboardLayout() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   return (
-    <div className="learning-workspace flex min-h-screen flex-col bg-white">
+    <div className="learning-workspace flex h-dvh min-h-0 flex-col overflow-hidden bg-white">
+      <div className="relative z-40 shrink-0">
       <Navbar
         userName={currentUser.name}
         avatarUrl={currentUser.avatarUrl}
         onMenuClick={() => setIsMobileNavOpen((open) => !open)}
         isMobileNavOpen={isMobileNavOpen}
       />
-      <div className="relative flex min-h-0 flex-1">
+      </div>
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
           isMobileNavOpen={isMobileNavOpen}
           onNavigate={() => setIsMobileNavOpen(false)}
         />
-        <main className="min-w-0 flex-1 overflow-y-auto bg-[#fcfbfd] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain bg-[#fcfbfd] px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
           <SavedCoursesProvider key={session?.profile.id ?? "signed-out"}>
             <Outlet />
           </SavedCoursesProvider>
