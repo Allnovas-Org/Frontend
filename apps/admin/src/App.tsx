@@ -1,4 +1,9 @@
 import DesignPlaceholder from "./rebuild/DesignPlaceholder";
+import Students from "./rebuild/pages/Students";
+import Freelancers from "./rebuild/pages/Freelancers";
+import AddFreelancer from "./rebuild/pages/AddFreelancer";
+import Projects from "./rebuild/pages/Projects";
+import ProjectDetails from "./rebuild/pages/ProjectDetails";
 
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -57,18 +62,18 @@ function App() {
           }
         >
           <Route index element={<DesignPlaceholder screen="Dashboard" />} />
-          <Route path="students" element={<DesignPlaceholder screen="Students" />} />
-          <Route path="freelancers" element={<DesignPlaceholder screen="Freelancers" />} />
-          <Route path="freelancers/add" element={<DesignPlaceholder screen="AddFreelancer" />} />
+          <Route path="students" element={<Students />} />
+          <Route path="freelancers" element={<Freelancers />} />
+          <Route path="freelancers/add" element={<AddFreelancer />} />
           
 <Route path="recruiters-clients" element={<DesignPlaceholder screen="RecruitersClients" />} />
 <Route path="recruiters-companies" element={<DesignPlaceholder screen="RecruitersCompanies" />} />
 <Route path="job-vacancy" element={<DesignPlaceholder screen="JobVacancy" />} />
 <Route path="available-job" element={<DesignPlaceholder screen="AvailableJob" />} />
 
-<Route path="projects" element={<DesignPlaceholder screen="Projects" />} />
+<Route path="projects" element={<Projects />} />
 <Route path="jobs" element={<DesignPlaceholder screen="AdminJobs" />} />
-<Route path="projects/:id" element={<DesignPlaceholder screen="ProjectDetails" />} />
+<Route path="projects/:id" element={<ProjectDetails />} />
 
 <Route path="courses" element={<DesignPlaceholder screen="LearningManagement" />} />
 <Route path="applications" element={<DesignPlaceholder screen="Applications" />} />

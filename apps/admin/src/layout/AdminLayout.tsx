@@ -1,10 +1,19 @@
-import React, { useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import AdminNavbar from "../components/AdminNavbar";
 import allnovaLogo from "../assets/AllNova black 2 (1).png";
-import { Search, Bell, Settings, Plus } from "lucide-react";
+import { Search, Bell, Settings, Menu, X } from "lucide-react";
 import adminProfile from "../assets/demilade.png";
+import { PeoplePreview } from "../rebuild/components/PeoplePreview";
+import { ProjectsPreview } from "../rebuild/components/ProjectsPreview";
 const AdminLayout = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem("allnova-admin-settings-preferences.v1");
@@ -23,17 +32,19 @@ const AdminLayout = () => {
     <div className="relative flex min-h-screen bg-gray-50">
 
       {/* Admin Sidebar */}
-      <div className="w-64 shrink-0 bg-[#100018] pt-20">
-  <AdminNavbar />
-</div>
+      {menuOpen && <button type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-30 bg-black/40 lg:hidden" />}
+      <div id="admin-navigation" className={`${menuOpen ? "block" : "hidden"} fixed bottom-0 left-0 top-20 z-40 w-64 bg-[#100018] lg:static lg:block lg:shrink-0 lg:pt-20`}>
+        <AdminNavbar />
+      </div>
 
       {/* Right Side Content */}
       <div className="flex min-w-0 flex-1 flex-col">
 
         {/* Top Navigation Bar */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex h-20 items-center justify-between border-b border-gray-200 bg-white px-6">
+        <header className="fixed top-0 left-0 right-0 z-50 flex h-20 items-center justify-between gap-3 border-b border-gray-200 bg-white px-3 sm:px-6">
+<button type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="admin-navigation" onClick={() => setMenuOpen((open) => !open)} className="rounded p-1 lg:hidden">{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
 {/* Allnova Logo */}
-<div className="w-64 flex-shrink-0 flex items-center justify-center">
+<div className="flex w-24 shrink-0 items-center justify-center sm:w-32 lg:w-64">
   <img
     src={allnovaLogo}
     alt="Allnova Logo"
@@ -55,7 +66,7 @@ const AdminLayout = () => {
 </div>
 
           {/* Right Side Icons */}
-          <div className="ml-4 flex items-center gap-6">
+          <div className="flex items-center gap-2 sm:ml-4 sm:gap-6">
 
            {/* Notifications */}
 <button
@@ -89,8 +100,8 @@ const AdminLayout = () => {
         </header>
 
         {/* Dashboard Page Content */}
-        <main className="min-w-0 flex-1 p-6 pt-24">
-          <Outlet />
+        <main className="min-w-0 flex-1 p-3 pt-24 sm:p-6 sm:pt-24">
+          <PeoplePreview><ProjectsPreview><Outlet /></ProjectsPreview></PeoplePreview>
         </main>
 
       </div>
