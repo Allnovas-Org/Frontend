@@ -57,6 +57,7 @@ import { CommunitySubpage, GroupDetail } from "./pages/community/Groups";
 // Client pages
 import Projects from "./pages/projects";
 import PostJob from "./pages/projects/Postjob";
+import InternshipRecruitment from "./pages/clients/InternshipRecruitment";
 import ProjectDetails from "./pages/projects/projectDetails";
 import OfferFlow from "./pages/projects/projectDetails/hire";
 
@@ -241,6 +242,7 @@ function App() {
 					<Route path="community/groups/:slug" element={<GroupDetail />} />
 					<Route path="projects" element={<Projects />} />
 					<Route path="post-a-job" element={<PostJob />} />
+                                    <Route path="internships" element={<InternshipRecruitment />} />
 					<Route path="edit-job/:jobId" element={<PostJob />} />
 					<Route path="projects/:projectId" element={<ProjectDetails />} />
 					<Route path="hire/:candidateId" element={<OfferFlow />} />

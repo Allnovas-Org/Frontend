@@ -25,6 +25,7 @@ import "./client-navigation-premium.css";
 const clientHeaderLinks = [
     { title: "Messages", url: "/clients/messages", icon: MessageCircle },
     { title: "Projects", url: "/clients/projects", icon: BriefcaseBusiness },
+    { title: "Internships", url: "/clients/internships", icon: BriefcaseBusiness },
     { title: "Spotlight Talents", url: "/clients", icon: UsersRound },
     { title: "Community", url: "/clients/community", icon: Globe2 },
 ];
