@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { initialProjects, type Project } from "../mocks/projects";
+import { type Project } from "../mocks/projects";
 
 type ProjectsContextValue = {
   projects: Project[];
@@ -8,7 +8,7 @@ type ProjectsContextValue = {
 const ProjectsContext = createContext<ProjectsContextValue | null>(null);
 
 export function ProjectsPreview({ children }: { children: ReactNode }) {
-  const [projects, setProjects] = useState(initialProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
   return <ProjectsContext.Provider value={{ projects, setProjects }}>{children}</ProjectsContext.Provider>;
 }
 

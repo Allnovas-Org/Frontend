@@ -85,16 +85,6 @@ function currency(value: number) {
 export default function Dashboard() {
   const learners = useFinancialData(signal=>fetchAdminUsers({search:"",role:"Student",page:1,signal}), "dashboard-learners");
   const clients = useFinancialData(signal=>fetchAdminClients({search:"",page:1,signal}), "dashboard-clients");
-  const courses = useFinancialData(async signal=>{
-    const result: unknown = await adminLearningApi.publications("courses","published",1,signal);
-    if (typeof result !== "object" || result===null || !("count" in result) ||
-        typeof result.count!=="number" || !Number.isSafeInteger(result.count) || result.count<0 ||
-        !("results" in result) || !Array.isArray(result.results) ||
-        !result.results.every(row=>typeof row==="object" && row!==null && "status" in row && row.status==="published")) {
-      throw new Error("Published course count response could not be verified.");
-    }
-    return result.count;
-  }, "dashboard-published-courses");
   const students = (learners.data?.results ?? []).map(studentRecord).slice(0,7);
   const companies = (clients.data?.results ?? []).filter(u=>u.client_type==="Company_Client").map(companyRecord);
   const [period, setPeriod] = useState<DashboardRevenuePeriod>("Month");
@@ -102,14 +92,14 @@ export default function Dashboard() {
   const [selectedLearner, setSelectedLearner] = useState<Student | null>(null);
   const data: RevenuePoint[] = [];
   const paths: {name:string;value:number;color:string;percentage:number}[] = [];
-  const activeCourses = courses.data;
+  const activeCourses = null;
   const internshipApplications = null;
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
       <LiveNotice {...learners} note="Learner account directory." />
       {(clients.loading || clients.error) && <LiveNotice {...clients} note="Client accounts." />}
-      {(courses.loading || courses.error) && <LiveNotice {...courses} note="Published course count." />}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Welcome back, Admin</h1>
@@ -133,7 +123,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Total learners" value={learners.data?.count ?? null} caption="Student accounts" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
-        <StatCard label="Active courses" value={activeCourses} caption="Published courses" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
+        <StatCard label="Active courses" value={activeCourses} caption="Published course total unavailable" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
         <StatCard label="Internship applications" value={internshipApplications} caption="Count endpoint not yet verified" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
       </div>
 

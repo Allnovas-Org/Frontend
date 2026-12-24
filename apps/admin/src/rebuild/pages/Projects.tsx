@@ -54,7 +54,7 @@ export default function Projects() {
 
   useEffect(() => {
     if (params.get("create") === "1") {
-      setCreating(true);
+      setCreating(false);
       const next = new URLSearchParams(params);
       next.delete("create");
       setParams(next, { replace: true });
@@ -72,11 +72,11 @@ export default function Projects() {
     return 0;
   });
   return <section className="text-sm text-[#160b21]">
-    <PreviewNotice />
-    <div className="flex flex-wrap justify-between gap-4"><div><h1 className="text-xl font-semibold">Projects Management</h1><p className="mt-2 text-gray-500">Manage and monitor all student and freelancer projects</p></div><button type="button" onClick={() => setCreating(true)} className="flex items-center gap-2 rounded bg-purple-700 px-4 py-2 text-white"><Plus size={18} /> New Project</button></div>
+    <p role="status" className="mb-4 text-xs text-gray-500">Project directory is unavailable in the inspected backend. Project creation and editing are disabled until the admin project API is implemented.</p>
+    <div className="flex flex-wrap justify-between gap-4"><div><h1 className="text-xl font-semibold">Projects Management</h1><p className="mt-2 text-gray-500">Manage and monitor all student and freelancer projects</p></div><button type="button" disabled title="Admin project creation unavailable" onClick={() => setCreating(false)} className="flex items-center gap-2 rounded bg-purple-700 px-4 py-2 text-white"><Plus size={18} /> New Project</button></div>
     <div className="my-6 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap rounded-lg border border-gray-200 bg-gray-50 p-1" role="group" aria-label="Project owner type">
-        {(["All", "Student", "Freelancer"] as const).map((value) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)} className={`rounded px-3 py-2 ${kind === value ? "border border-purple-300 bg-white" : "text-gray-500"}`}>{value === "All" ? "All Projects" : `${value}s`} ({projects.filter((project) => value === "All" || project.ownerType === value).length})</button>)}
+        {(["All", "Student", "Freelancer"] as const).map((value) => <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)} className={`rounded px-3 py-2 ${kind === value ? "border border-purple-300 bg-white" : "text-gray-500"}`}>{value === "All" ? "All Projects" : `${value}s`} (—)</button>)}
       </div>
       <label className="sr-only" htmlFor="project-status">Filter projects by status</label><select id="project-status" value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-md border border-gray-200 bg-white px-3 py-2">{["All", "Active", "Completed", "Rejected"].map((item) => <option key={item}>{item}</option>)}</select>
     </div>
@@ -102,7 +102,7 @@ export default function Projects() {
       <p className="mt-3 flex items-center gap-1 text-gray-500"><Tag size={15} />{project.category}</p>
       <Link to={`/admin/projects/${project.id}`} className="mt-7 flex items-center justify-center gap-2 rounded border border-gray-300 py-2"><Eye size={16} /> View Project</Link>
     </article>)}</div>
-    {visible.length === 0 && <p className="py-12 text-center text-gray-500">No projects match these filters.</p>}
-    {creating && <NewProject onClose={() => setCreating(false)} />}
+    {visible.length === 0 && <p className="py-12 text-center text-gray-500">Project records are unavailable.</p>}
+    {false && creating && <NewProject onClose={() => setCreating(false)} />}
   </section>;
 }

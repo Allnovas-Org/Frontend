@@ -12,7 +12,7 @@ export default function ProjectDetails() {
   const [editing, setEditing] = useState(false);
   const [action, setAction] = useState<"Approve" | "Reject" | null>(null);
 
-  if (!project) return <section><PreviewNotice /><p>Project not found in this preview.</p><Link className="text-purple-700 underline" to="/admin/projects">Back to projects</Link></section>;
+  if (!project) return <section><p>Project details unavailable: the admin project endpoint is not registered in the inspected backend.</p><Link className="text-purple-700 underline" to="/admin/projects">Back to projects</Link></section>;
   function confirm() {
     if (!project || !action) return;
     setProjects((current) => current.map((item) => item.id === project.id ? { ...item, status: action === "Approve" ? "Active" : "Rejected" } : item));

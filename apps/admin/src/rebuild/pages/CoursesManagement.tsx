@@ -13,14 +13,14 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { Avatar } from "../components/PeoplePreview";
+import { loadCourses, loadTutors } from "../data/liveLearning";
+import { LiveNotice } from "../components/LiveNotice";
+import { useFinancialData } from "../../services/useFinancialData";
+import { adminLearningApi } from "../../services/adminLearningApi";
 import PreviewPagination from "../components/PreviewPagination";
 import { PreviewDialog } from "../components/PreviewDialog";
 import {
-  courseCategories as initialCategories,
-  initialCourseReviews,
-  initialCourses,
-  initialTutors,
   type Course,
   type CourseReview,
   type CourseStatus,
@@ -47,6 +47,7 @@ function Badge({ value }: { value: CourseStatus | TutorStatus | ReviewStatus }) 
     Published: "bg-green-50 text-green-700",
     Rejected: "bg-rose-50 text-rose-700",
     Archived: "bg-gray-100 text-gray-500",
+    "Corrections required": "bg-amber-50 text-amber-700",
     Verified: "bg-green-50 text-green-700",
     Pending: "bg-amber-50 text-amber-700",
     Approved: "bg-green-50 text-green-700",
@@ -175,29 +176,30 @@ function CourseForm({
 }
 
 export default function CoursesManagement() {
-  const [courses, setCourses] = useState(initialCourses);
-  const [tutors, setTutors] = useState(initialTutors);
-  const [categories, setCategories] = useState(initialCategories);
-  const [reviews, setReviews] = useState(initialCourseReviews);
+  const courseData = useFinancialData(signal => loadCourses(signal), "course-review-queue");
+  const courses = courseData.data ?? [];
+  const tutorData = useFinancialData(signal => loadTutors(signal), "tutor-applications");
+  const tutors = tutorData.data ?? [];
+  const [categories, setCategories] = useState<string[]>([]);
+  const [reviews, setReviews] = useState<CourseReview[]>([]);
   const [tab, setTab] = useState<Tab>("courses");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [categoryFilter, setCategoryFilter] = useState("All categories");
   const [sort, setSort] = useState("Recently updated");
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const loading = tab === "courses" ? courseData.loading : tab === "tutors" ? tutorData.loading : false;
   const [notice, setNotice] = useState("");
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null);
+  const courseDetail = useFinancialData(signal => selectedCourse ? adminLearningApi.publication("courses", selectedCourse.id, signal) : Promise.resolve(null), selectedCourse?.id ?? "none");
+  const tutorDetail = useFinancialData(signal => selectedTutor ? adminLearningApi.tutorApplication(Number(selectedTutor.id), signal) : Promise.resolve(null), selectedTutor?.id ?? "none");
   const [selectedReview, setSelectedReview] = useState<CourseReview | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null | undefined>(undefined);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [newCategory, setNewCategory] = useState("");
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 300);
-    return () => window.clearTimeout(timer);
-  }, []);
+
 
   const tutorNames = useMemo(() => new Map(tutors.map((tutor) => [tutor.id, tutor.name])), [tutors]);
   const filteredCourses = useMemo(() => {
@@ -209,8 +211,8 @@ export default function CoursesManagement() {
         && `${course.name} ${course.category} ${tutorName}`.toLowerCase().includes(query);
     }).sort((a, b) => {
       if (sort === "Course name") return a.name.localeCompare(b.name);
-      if (sort === "Enrollments: high to low") return b.enrollments - a.enrollments;
-      if (sort === "Price: low to high") return a.price - b.price;
+      if (sort === "Enrollments: high to low") return (b.enrollments ?? 0) - (a.enrollments ?? 0);
+      if (sort === "Price: low to high") return (a.price ?? 0) - (b.price ?? 0);
       return b.updated.localeCompare(a.updated);
     });
   }, [categoryFilter, courses, search, sort, statusFilter, tutorNames]);
@@ -225,83 +227,11 @@ export default function CoursesManagement() {
   const visibleTutors = filteredTutors.slice(start, start + pageSize);
   const visibleReviews = filteredReviews.slice(start, start + pageSize);
 
-  function updateCourses(next: Course[]) {
-    setCourses(next);
-    setTutors((current) => current.map((tutor) => ({
-      ...tutor,
-      courses: next.filter((course) => course.tutorId === tutor.id).length,
-      students: next.filter((course) => course.tutorId === tutor.id).reduce((total, course) => total + course.enrollments, 0),
-    })));
-  }
-
-  function saveCourse(course: Course) {
-    const next = courses.some((item) => item.id === course.id)
-      ? courses.map((item) => item.id === course.id ? course : item)
-      : [course, ...courses];
-    updateCourses(next);
-    setEditingCourse(undefined);
-    setSelectedCourse(null);
-    setNotice(`"${course.name}" saved to this preview only.`);
-  }
-
-  function requestCourseStatus(course: Course, status: CourseStatus, title: string, actionLabel: string, danger = false) {
-    setConfirmation({
-      title,
-      description: `This preview will change "${course.name}" from ${course.status} to ${status}. No backend action will be performed.`,
-      actionLabel,
-      danger,
-      confirm: () => {
-        const updated = { ...course, status, updated: new Date().toISOString().slice(0, 10) };
-        updateCourses(courses.map((item) => item.id === course.id ? updated : item));
-        setSelectedCourse(updated);
-        setNotice(`Preview status updated to ${status}.`);
-        setConfirmation(null);
-      },
-    });
-  }
-
-  function requestTutorDecision(tutor: Tutor, status: TutorStatus) {
-    const action = status === "Verified" ? "Approve" : "Reject";
-    setConfirmation({
-      title: `${action} tutor`,
-      description: `${action} ${tutor.name} in this local preview? This does not verify a real account or send a backend request.`,
-      actionLabel: `${action} in preview`,
-      danger: status === "Rejected",
-      confirm: () => {
-        const updated = { ...tutor, status, active: status === "Verified" };
-        setTutors((current) => current.map((item) => item.id === tutor.id ? updated : item));
-        setSelectedTutor(updated);
-        setNotice(`${tutor.name} marked ${status.toLowerCase()} in the preview.`);
-        setConfirmation(null);
-      },
-    });
-  }
-
-  function moderateReview(review: CourseReview, status: ReviewStatus) {
-    const label = status === "Approved" ? "Approve" : "Reject";
-    setConfirmation({
-      title: `${label} course review`,
-      description: `${label} this review for a local moderation preview. The review will not be published to learners.`,
-      actionLabel: `${label} in preview`,
-      danger: status === "Rejected",
-      confirm: () => {
-        const updated = { ...review, status };
-        setReviews((current) => current.map((item) => item.id === review.id ? updated : item));
-        setSelectedReview(updated);
-        setNotice(`Review marked ${status.toLowerCase()} in the preview.`);
-        setConfirmation(null);
-      },
-    });
-  }
-
-  function addCategory(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = newCategory.trim();
-    if (!value || categories.some((category) => category.toLowerCase() === value.toLowerCase())) return;
-    setCategories((current) => [...current, value]);
-    setNewCategory("");
-    setNotice(`${value} added to preview categories.`);
-  }
+  function saveCourse(_course: Course) { setNotice("Course creation and editing are not supported by the admin API."); }
+  function requestCourseStatus(_course: Course, _status: CourseStatus, _title: string, _actionLabel: string, _danger = false) { setNotice("Publication decisions require the complete curriculum and media review workflow."); }
+  function requestTutorDecision(_tutor: Tutor, _status: TutorStatus) { setNotice("Tutor decisions require evidence review and verification."); }
+  function moderateReview(_review: CourseReview, _status: ReviewStatus) { setNotice("Admin review moderation is not connected."); }
+  function addCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setNotice("Category management is not connected."); }
 
   const tabs: { value: Tab; label: string }[] = [
     { value: "courses", label: "All Courses" },
@@ -312,7 +242,8 @@ export default function CoursesManagement() {
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-5 text-sm text-[#160b21]">
-      <PreviewNotice />
+      <LiveNotice loading={courseData.loading} error={courseData.error} retry={courseData.retry} note="Course publication queue only; complete catalogue totals are unavailable." />
+      <LiveNotice loading={tutorData.loading} error={tutorData.error} retry={tutorData.retry} note="Tutor application records; approval does not establish current account activity." />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-purple-700">Learning management</p>
@@ -320,7 +251,7 @@ export default function CoursesManagement() {
           <p className="mt-1.5 text-sm text-gray-500">Review courses, tutors, categories, and learner feedback.</p>
         </div>
         {tab === "courses" && (
-          <button type="button" onClick={() => setEditingCourse(null)} className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white transition hover:bg-[#5e0998]">
+          <button type="button" disabled title="Admin course creation unavailable" onClick={() => setEditingCourse(null)} className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white transition hover:bg-[#5e0998]">
             <Plus size={17} /> Add Course
           </button>
         )}
@@ -328,17 +259,17 @@ export default function CoursesManagement() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total courses", value: courses.length, icon: BookOpen, tint: "bg-violet-50 text-violet-700" },
-          { label: "Published courses", value: courses.filter((course) => course.status === "Published").length, icon: Check, tint: "bg-green-50 text-green-700" },
-          { label: "Pending review", value: courses.filter((course) => course.status === "Pending Review").length, icon: Eye, tint: "bg-amber-50 text-amber-700" },
-          { label: "Active tutors", value: tutors.filter((tutor) => tutor.active).length, icon: GraduationCap, tint: "bg-pink-50 text-pink-700" },
+          { label: "Total courses", value: "—", icon: BookOpen, tint: "bg-violet-50 text-violet-700" },
+          { label: "Published courses", value: "—", icon: Check, tint: "bg-green-50 text-green-700" },
+          { label: "Pending review", value: courseData.data ? courses.length : "—", icon: Eye, tint: "bg-amber-50 text-amber-700" },
+          { label: "Active tutors", value: "—", icon: GraduationCap, tint: "bg-pink-50 text-pink-700" },
         ].map(({ label, value, icon: Icon, tint }) => (
           <article key={label} className="rounded-xl border border-gray-200 bg-white p-4 shadow-[0_3px_18px_rgba(27,14,39,0.03)]">
             <div className="flex items-center justify-between gap-3">
               <div><p className="text-sm text-gray-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tint}`}><Icon size={20} /></span>
             </div>
-            <p className="mt-3 text-xs text-gray-400">Fictional preview data</p>
+            <p className="mt-3 text-xs text-gray-400">Verified values only</p>
           </article>
         ))}
       </div>
@@ -374,16 +305,16 @@ export default function CoursesManagement() {
               {["All categories", ...categories].map((category) => <option key={category}>{category}</option>)}
             </select>
             <select aria-label="Sort courses" value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
-              {["Recently updated", "Course name", "Enrollments: high to low", "Price: low to high"].map((value) => <option key={value}>{value}</option>)}
+              {["Recently updated", "Course name"].map((value) => <option key={value}>{value}</option>)}
             </select>
           </>}
-          {tab === "tutors" && <span className="inline-flex items-center gap-1 text-xs text-gray-500"><ShieldCheck size={15} /> Verification status shown</span>}
+          {tab === "tutors" && <span className="inline-flex items-center gap-1 text-xs text-gray-500"><ShieldCheck size={15} /> Application review status shown</span>}
         </div>
 
         {notice && <div role="status" className="flex items-center justify-between gap-3 border-b border-purple-100 bg-purple-50 px-4 py-2.5 text-xs text-purple-900 sm:px-5">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
 
         {loading ? (
-          <div role="status" className="space-y-3 p-5"><span className="sr-only">Loading preview records...</span>{[1, 2, 3].map((row) => <div key={row} className="h-14 animate-pulse rounded-md bg-gray-100" />)}</div>
+          <div role="status" className="space-y-3 p-5"><span className="sr-only">Loading live records...</span>{[1, 2, 3].map((row) => <div key={row} className="h-14 animate-pulse rounded-md bg-gray-100" />)}</div>
         ) : tab === "courses" ? (
           <>
             <div className="overflow-x-auto">
@@ -395,24 +326,24 @@ export default function CoursesManagement() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-50 text-purple-700"><BookOpen size={19} /></span>
-                          <div className="min-w-0"><button type="button" onClick={() => setSelectedCourse(course)} className="max-w-[260px] truncate text-left font-medium hover:text-purple-700">{course.name}</button><p className="mt-1 text-xs text-gray-400">Updated {course.updated}</p></div>
+                          <div className="min-w-0"><button type="button" onClick={() => setSelectedCourse(course)} className="max-w-[260px] truncate text-left font-medium hover:text-purple-700">{course.name}</button><p className="mt-1 text-xs text-gray-400">Submitted {course.updated}</p></div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">{tutorNames.get(course.tutorId) ?? "Unassigned"}</td>
+                      <td className="px-4 py-3">{tutorNames.get(course.tutorId) ?? "Not available"}</td>
                       <td className="px-4 py-3 text-gray-600">{course.category}</td>
-                      <td className="px-4 py-3">{course.enrollments.toLocaleString()}</td>
-                      <td className="px-4 py-3">${course.price.toFixed(2)}</td>
+                      <td className="px-4 py-3">{"—"}</td>
+                      <td className="px-4 py-3">{"—"}</td>
                       <td className="px-4 py-3"><Badge value={course.status} /></td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1">
                           <button type="button" aria-label={`View ${course.name}`} onClick={() => setSelectedCourse(course)} className="rounded p-2 text-gray-500 hover:bg-purple-50 hover:text-purple-700"><Eye size={16} /></button>
-                          <button type="button" aria-label={`Edit ${course.name}`} onClick={() => setEditingCourse(course)} className="rounded p-2 text-gray-500 hover:bg-purple-50 hover:text-purple-700"><Pencil size={16} /></button>
-                          <span title="Preview actions only" className="p-2 text-gray-400"><MoreHorizontal size={16} /></span>
+                          <button type="button" aria-label={`Edit ${course.name}`} disabled title="Admin course editing unavailable" onClick={() => setEditingCourse(course)} className="rounded p-2 text-gray-500 hover:bg-purple-50 hover:text-purple-700"><Pencil size={16} /></button>
+                          <span title="Additional actions unavailable" className="p-2 text-gray-400"><MoreHorizontal size={16} /></span>
                         </div>
                       </td>
                     </tr>
                   ))}
-                  {!visibleCourses.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">{courses.length ? "No courses match your search or filters." : "No courses yet. Add a course to this preview."}</td></tr>}
+                  {!visibleCourses.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">{courses.length ? "No courses match your search or filters." : "No courses awaiting publication review."}</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -422,13 +353,13 @@ export default function CoursesManagement() {
           <>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-left text-sm">
-                <thead className="bg-[#fbf6ff] text-xs text-gray-600"><tr>{["Tutor", "Specialty", "Courses", "Learners", "Verification", "Actions"].map((label) => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}</tr></thead>
+                <thead className="bg-[#fbf6ff] text-xs text-gray-600"><tr>{["Tutor", "Specialty", "Courses", "Learners", "Application status", "Actions"].map((label) => <th key={label} scope="col" className="px-4 py-3 font-medium">{label}</th>)}</tr></thead>
                 <tbody>
                   {visibleTutors.map((tutor) => (
                     <tr key={tutor.id} className="border-t border-gray-100">
                       <td className="px-4 py-3"><button type="button" onClick={() => setSelectedTutor(tutor)} className="flex items-center gap-2.5 text-left"><Avatar name={tutor.name} /><span><span className="block font-medium">{tutor.name}</span><span className="mt-0.5 block text-xs text-gray-500">{tutor.email}</span></span></button></td>
-                      <td className="px-4 py-3 text-gray-600">{tutor.specialty}</td><td className="px-4 py-3">{tutor.courses}</td><td className="px-4 py-3">{tutor.students.toLocaleString()}</td><td className="px-4 py-3"><Badge value={tutor.status} /><p className="mt-1 text-[11px] text-gray-500">{tutor.active ? "Account active" : "Account inactive"}</p></td>
-                      <td className="px-4 py-3"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedTutor(tutor)} className="text-xs font-medium text-purple-700 hover:underline">Profile</button>{tutor.status === "Pending" && <><button type="button" onClick={() => requestTutorDecision(tutor, "Verified")} className="text-xs font-medium text-green-700 hover:underline">Approve</button><button type="button" onClick={() => requestTutorDecision(tutor, "Rejected")} className="text-xs font-medium text-rose-700 hover:underline">Reject</button></>}</div></td>
+                      <td className="px-4 py-3 text-gray-600">{tutor.specialty}</td><td className="px-4 py-3">{"—"}</td><td className="px-4 py-3">{"—"}</td><td className="px-4 py-3"><Badge value={tutor.status} /><p className="mt-1 text-[11px] text-gray-500">{"Account activity unavailable"}</p></td>
+                      <td className="px-4 py-3"><div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedTutor(tutor)} className="text-xs font-medium text-purple-700 hover:underline">Profile</button>{tutor.status === "Pending" && <><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(tutor, "Verified")} className="text-xs font-medium text-green-700 hover:underline">Approve</button><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(tutor, "Rejected")} className="text-xs font-medium text-rose-700 hover:underline">Reject</button></>}</div></td>
                     </tr>
                   ))}
                   {!visibleTutors.length && <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-500">No tutors match your search.</td></tr>}
@@ -442,7 +373,7 @@ export default function CoursesManagement() {
             <form onSubmit={addCategory} className="flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="new-course-category">New category name</label>
               <input id="new-course-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} required pattern=".*\S.*" placeholder="Add a course category" className={`${fieldClass} mt-0 min-w-[220px] flex-1`} />
-              <button type="submit" className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white"><Plus size={16} /> Add category</button>
+              <button type="submit" disabled title="Category management unavailable" className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white"><Plus size={16} /> Add category</button>
             </form>
             <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
               {categories.map((category) => {
@@ -452,7 +383,7 @@ export default function CoursesManagement() {
                   <button type="button" disabled={used} onClick={() => setCategories((current) => current.filter((value) => value !== category))} title={used ? "Reassign courses before removing this category" : "Remove category from preview"} className="rounded-md p-2 text-gray-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30"><X size={16} /></button>
                 </li>;
               })}
-              {!categories.length && <li className="px-4 py-10 text-center text-gray-500">No categories yet. Add one above.</li>}
+              {!categories.length && <li className="px-4 py-10 text-center text-gray-500">Category directory is not available through the admin API.</li>}
             </ul>
           </div>
         ) : (
@@ -467,7 +398,7 @@ export default function CoursesManagement() {
                     <td className="max-w-[240px] truncate px-4 py-3 text-gray-600">{review.comment}</td><td className="px-4 py-3 text-gray-500">{review.date}</td><td className="px-4 py-3"><Badge value={review.status} /></td>
                     <td className="px-4 py-3"><button type="button" onClick={() => setSelectedReview(review)} className="text-xs font-medium text-purple-700 hover:underline">Review</button></td>
                   </tr>)}
-                  {!visibleReviews.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">No reviews match your search.</td></tr>}
+                  {!visibleReviews.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">Admin review directory is not available through the inspected API.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -480,41 +411,43 @@ export default function CoursesManagement() {
 
       {selectedCourse && (
         <PreviewDrawer title="Course details" onClose={() => setSelectedCourse(null)}>
+          <LiveNotice loading={courseDetail.loading} error={courseDetail.error} retry={courseDetail.retry} note="Publication details loaded; review actions remain disabled." />
           <div className="flex items-start gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><BookOpen size={22} /></span>
             <div className="min-w-0"><Badge value={selectedCourse.status} /><h3 className="mt-2 text-lg font-semibold">{selectedCourse.name}</h3><p className="mt-1 text-sm text-gray-500">{selectedCourse.category} · {selectedCourse.duration}</p></div>
           </div>
-          <p className="mt-5 text-sm leading-6 text-gray-600">{selectedCourse.description}</p>
+          <p className="mt-5 text-sm leading-6 text-gray-600">{typeof courseDetail.data?.item?.short_description === "string" ? courseDetail.data.item.short_description : selectedCourse.description}</p>
           <dl className="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-gray-200 p-4 text-sm">
-            <div><dt className="text-xs text-gray-500">Tutor</dt><dd className="mt-1 font-medium">{tutorNames.get(selectedCourse.tutorId) ?? "Unassigned"}</dd></div>
-            <div><dt className="text-xs text-gray-500">Enrollments</dt><dd className="mt-1 font-medium">{selectedCourse.enrollments.toLocaleString()}</dd></div>
-            <div><dt className="text-xs text-gray-500">Price</dt><dd className="mt-1 font-medium">${selectedCourse.price.toFixed(2)}</dd></div>
-            <div><dt className="text-xs text-gray-500">Updated</dt><dd className="mt-1 font-medium">{selectedCourse.updated}</dd></div>
+            <div><dt className="text-xs text-gray-500">Tutor</dt><dd className="mt-1 font-medium">{tutorNames.get(selectedCourse.tutorId) ?? "Not available"}</dd></div>
+            <div><dt className="text-xs text-gray-500">Enrollments</dt><dd className="mt-1 font-medium">{"—"}</dd></div>
+            <div><dt className="text-xs text-gray-500">Price</dt><dd className="mt-1 font-medium">{"—"}</dd></div>
+            <div><dt className="text-xs text-gray-500">Submitted</dt><dd className="mt-1 font-medium">{selectedCourse.updated}</dd></div>
           </dl>
-          <p className="mt-5 text-xs text-gray-500">Administrative changes below are simulated preview operations only.</p>
+          <p className="mt-5 text-xs text-gray-500">Publication decisions are disabled until full curriculum and media review is connected.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={() => { setEditingCourse(selectedCourse); setSelectedCourse(null); }} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Pencil size={15} /> Edit</button>
-            {selectedCourse.status === "Draft" && <button type="button" onClick={() => requestCourseStatus(selectedCourse, "Pending Review", "Submit course for review", "Submit in preview")} className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-3 py-2 text-sm text-white">Submit for review</button>}
+            <button type="button" disabled title="Admin course editing unavailable" onClick={() => { setEditingCourse(selectedCourse); setSelectedCourse(null); }} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Pencil size={15} /> Edit</button>
+            {selectedCourse.status === "Draft" && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Pending Review", "Submit course for review", "Submit in preview")} className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-3 py-2 text-sm text-white">Submit for review</button>}
             {selectedCourse.status === "Pending Review" && <>
-              <button type="button" onClick={() => requestCourseStatus(selectedCourse, "Published", "Publish course", "Publish in preview")} className="inline-flex items-center gap-2 rounded-md bg-green-700 px-3 py-2 text-sm text-white"><Check size={15} /> Publish</button>
-              <button type="button" onClick={() => requestCourseStatus(selectedCourse, "Rejected", "Reject course", "Reject in preview", true)} className="rounded-md border border-rose-200 px-3 py-2 text-sm text-rose-700">Reject</button>
+              <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Published", "Publish course", "Publish in preview")} className="inline-flex items-center gap-2 rounded-md bg-green-700 px-3 py-2 text-sm text-white"><Check size={15} /> Publish</button>
+              <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Rejected", "Reject course", "Reject in preview", true)} className="rounded-md border border-rose-200 px-3 py-2 text-sm text-rose-700">Reject</button>
             </>}
-            {selectedCourse.status === "Published" && <button type="button" onClick={() => requestCourseStatus(selectedCourse, "Archived", "Archive course", "Archive in preview", true)} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Archive size={15} /> Archive</button>}
-            {(selectedCourse.status === "Rejected" || selectedCourse.status === "Archived") && <button type="button" onClick={() => requestCourseStatus(selectedCourse, "Draft", "Return course to draft", "Return to draft")} className="rounded-md border border-gray-300 px-3 py-2 text-sm">Return to draft</button>}
+            {selectedCourse.status === "Published" && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Archived", "Archive course", "Archive in preview", true)} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Archive size={15} /> Archive</button>}
+            {(selectedCourse.status === "Rejected" || selectedCourse.status === "Archived") && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Draft", "Return course to draft", "Return to draft")} className="rounded-md border border-gray-300 px-3 py-2 text-sm">Return to draft</button>}
           </div>
         </PreviewDrawer>
       )}
 
       {selectedTutor && (
         <PreviewDrawer title="Tutor profile" onClose={() => setSelectedTutor(null)}>
+          <LiveNotice loading={tutorDetail.loading} error={tutorDetail.error} retry={tutorDetail.retry} note="Application details loaded; document verification remains pending integration." />
           <div className="flex items-center gap-3"><Avatar name={selectedTutor.name} /><div><h3 className="font-semibold">{selectedTutor.name}</h3><p className="text-xs text-gray-500">{selectedTutor.email}</p></div><div className="ml-auto"><Badge value={selectedTutor.status} /></div></div>
           <div className="mt-6 rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Specialty</p><p className="mt-1 font-medium">{selectedTutor.specialty}</p>
-            <p className="mt-4 text-xs text-gray-500">Profile summary</p><p className="mt-1 leading-6 text-gray-600">{selectedTutor.bio}</p>
-            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4"><div><p className="text-xs text-gray-500">Courses</p><p className="mt-1 font-semibold">{selectedTutor.courses}</p></div><div><p className="text-xs text-gray-500">Learners</p><p className="mt-1 font-semibold">{selectedTutor.students.toLocaleString()}</p></div><div><p className="text-xs text-gray-500">Account</p><p className="mt-1 font-semibold">{selectedTutor.active ? "Active" : "Inactive"}</p></div></div>
+            <p className="mt-4 text-xs text-gray-500">Profile summary</p><p className="mt-1 leading-6 text-gray-600">{selectedTutor.bio}</p><p className="mt-3 text-xs text-gray-500">Application status: {typeof tutorDetail.data?.application?.status === "string" ? tutorDetail.data.application.status : "Not available"}</p><p className="mt-1 text-xs text-gray-500">Supporting documents: {Array.isArray(tutorDetail.data?.documents) ? tutorDetail.data.documents.length : "Not available"}</p>
+            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4"><div><p className="text-xs text-gray-500">Courses</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Learners</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Account</p><p className="mt-1 font-semibold">{"Not available"}</p></div></div>
           </div>
-          <p className="mt-5 text-xs text-gray-500">Verification controls only change this fictional preview status.</p>
-          {selectedTutor.status === "Pending" && <div className="mt-4 flex gap-2"><button type="button" onClick={() => requestTutorDecision(selectedTutor, "Verified")} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white">Approve tutor</button><button type="button" onClick={() => requestTutorDecision(selectedTutor, "Rejected")} className="rounded-md border border-rose-200 px-4 py-2 text-sm text-rose-700">Reject</button></div>}
+          <p className="mt-5 text-xs text-gray-500">Approval requires document inspection and verification; decisions are not connected yet.</p>
+          {selectedTutor.status === "Pending" && <div className="mt-4 flex gap-2"><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Verified")} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white">Approve tutor</button><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Rejected")} className="rounded-md border border-rose-200 px-4 py-2 text-sm text-rose-700">Reject</button></div>}
         </PreviewDrawer>
       )}
 

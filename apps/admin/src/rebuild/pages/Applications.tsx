@@ -5,10 +5,9 @@ import {
   Clock, MapPin, Building2
 } from "lucide-react";
 
-import { Avatar, PreviewNotice } from "../components/PeoplePreview";
+import { Avatar } from "../components/PeoplePreview";
 import PreviewPagination from "../components/PreviewPagination";
 import {
-  initialApplications,
   type Application,
   type ApplicationStage
 } from "../mocks/applications";
@@ -201,7 +200,7 @@ function Details({
             ].map(([label,value])=>
               <div key={label} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                 <p className="text-[11px] text-gray-500">{label}</p>
-                <p className="mt-1 break-words text-xs font-medium">{value}</p>
+                <p className="mt-1 break-words text-xs font-medium">{"—"}</p>
               </div>
             )}
           </div>
@@ -339,7 +338,7 @@ function Details({
 }
 
 export default function Applications() {
-  const [applications,setApplications]=useState(initialApplications);
+  const [applications,setApplications]=useState<Application[]>([]);
   const [kind,setKind]=useState<"Student"|"Freelancer">("Student");
   const [status,setStatus]=useState("All");
   const [query,setQuery]=useState("");
@@ -371,7 +370,7 @@ export default function Applications() {
   ];
 
   return <section className="text-sm text-[#160b21]">
-    <PreviewNotice/>
+    <p role="status" className="mb-4 text-xs text-gray-500">Admin candidate directory is not available in the inspected backend. No applicant records or totals are shown. Employer-only APIs cannot be used by administrators.</p>
 
     <div className="mb-6">
       <h1 className="text-xl font-semibold">Application management</h1>
@@ -386,7 +385,7 @@ export default function Applications() {
           <div className="flex justify-between gap-3">
             <div>
               <p className="text-gray-500">{label}</p>
-              <p className="mt-4 text-3xl font-semibold">{value}</p>
+              <p className="mt-4 text-3xl font-semibold">{"—"}</p>
             </div>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-700">
               <Icon size={19}/>
@@ -499,8 +498,8 @@ export default function Applications() {
       {!visible.length&&
         <div className="flex flex-col items-center py-20 text-center">
           <ClipboardList size={36} className="text-gray-300"/>
-          <h2 className="mt-4 font-medium">No applications found</h2>
-          <p className="mt-2 text-xs text-gray-500">Try changing your current filters.</p>
+          <h2 className="mt-4 font-medium">Application directory unavailable</h2>
+          <p className="mt-2 text-xs text-gray-500">Candidate management requires a dedicated administrator API.</p>
           <button type="button"
             onClick={()=>{setQuery("");setStatus("All");setAssignment("All");setPage(1)}}
             className="mt-4 text-sm text-purple-700">

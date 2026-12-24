@@ -5,7 +5,7 @@ export type CourseStatus =
   | "Rejected"
   | "Archived";
 
-export type TutorStatus = "Verified" | "Pending" | "Rejected";
+export type TutorStatus = "Verified" | "Pending" | "Rejected" | "Corrections required" | "Approved";
 export type ReviewStatus = "Pending" | "Approved" | "Rejected";
 
 export type Course = {
@@ -13,8 +13,8 @@ export type Course = {
   name: string;
   tutorId: string;
   category: string;
-  enrollments: number;
-  price: number;
+  enrollments: number | null;
+  price: number | null;
   status: CourseStatus;
   updated: string;
   description: string;
@@ -26,10 +26,10 @@ export type Tutor = {
   name: string;
   email: string;
   specialty: string;
-  courses: number;
-  students: number;
+  courses: number | null;
+  students: number | null;
   status: TutorStatus;
-  active: boolean;
+  active: boolean | null;
   bio: string;
 };
 
