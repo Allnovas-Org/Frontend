@@ -30,6 +30,8 @@ export interface CommunityPost {
   following: boolean;
   is_owner: boolean;
   has_image: boolean;
+  images?: { id: string }[];
+
 }
 
 export interface CommunityComment {
@@ -84,6 +86,27 @@ async function write<T>(
 }
 
 export const communityApi = {
+  publishGallery: (
+    data: PostInput,
+    images: File[],
+    retained: string[],
+    id?: string,
+  ) => {
+    const body = new FormData();
+    body.append('title', data.title);
+    body.append('body', data.body);
+    body.append('category', data.category);
+    body.append('retain', JSON.stringify(retained));
+
+    images.forEach(image => body.append('images', image));
+
+    return write<CommunityPost>(
+      id ? `posts/${id}/publish/` : 'posts/publish/',
+      'POST',
+      body,
+    );
+  },
+
   me: (signal?: AbortSignal) =>
     read<Member>('me/', signal),
 

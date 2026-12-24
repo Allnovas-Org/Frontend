@@ -1,3 +1,10 @@
+import {
+  CommunityGallery,
+  GalleryPicture,
+  LocalPicture,
+  postImages,
+  pictureUrl,
+} from './CommunityGallery';
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { MemberLink } from './CommunityMember';
 import './community-member.css';
@@ -56,24 +63,6 @@ function relativeTime(value: string) {
   if (minutes < 60) return `${minutes}m ago`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
   return new Date(value).toLocaleDateString();
-}
-
-function PostImage({ post }: { post: CommunityPost }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => setFailed(false), [post.id, post.updated_at]);
-
-  if (!post.has_image) return null;
-
-  return failed
-    ? <div className="lc-image-error">Image currently unavailable.</div>
-    : <img
-        className="lc-post-image"
-        src={`https://backend.allnovas.com/api/v1/learning/community/posts/${post.id}/image/?v=${encodeURIComponent(post.updated_at)}`}
-        alt={post.title || 'Community post image'}
-        loading="lazy"
-        onError={() => setFailed(true)}
-      />;
 }
 
 function PostCard({
@@ -164,7 +153,7 @@ function PostCard({
 
     {post.title && <h3>{post.title}</h3>}
     <p className="lc-post-body">{post.body}</p>
-    <PostImage post={post} />
+    <CommunityGallery post={post} />
 
     <div className="lc-engagement">
       <button disabled={busy} className={post.liked ? 'active' : ''}
@@ -295,8 +284,9 @@ function PremiumCommunityContent({ role }: { role: Role }) {
   const [form, setForm] = useState<PostInput>({
     title: '', body: '', category: 'discussion',
   });
-  const [image, setImage] = useState<File | null>(null);
-  const [preview, setPreview] = useState('');
+  const [images, setImages] = useState<File[]>([]);
+  const [retained, setRetained] = useState<string[]>([]);
+  const [composerError, setComposerError] = useState('');
   const [publishing, setPublishing] = useState(false);
 
   const futureSection = section === 'events' ||
@@ -376,16 +366,7 @@ function PremiumCommunityContent({ role }: { role: Role }) {
     return () => controller.abort();
   }, [section, query, filter, feed, page, revision, sharedPost, futureSection]);
 
-  useEffect(() => {
-    if (!image) {
-      setPreview('');
-      return;
-    }
 
-    const url = URL.createObjectURL(image);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
 
   useEffect(() => {
     if (!notice) return;
@@ -398,38 +379,76 @@ function PremiumCommunityContent({ role }: { role: Role }) {
     setForm(post
       ? { title: post.title, body: post.body, category: post.category }
       : { title: '', body: '', category });
-    setImage(null);
+    setImages([]);
+    setRetained(post ? postImages(post).map(image => image.id) : []);
+    setComposerError('');
     setComposer(true);
+  }
+
+  function selectPictures(files: File[]) {
+    if (publishing) return;
+
+    setComposerError('');
+
+    if (files.some(file =>
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+    )) {
+      setComposerError('Choose JPEG, PNG or WebP pictures.');
+      return;
+    }
+
+    if (files.some(file =>
+      file.size === 0 || file.size > 5 * 1024 * 1024
+    )) {
+      setComposerError('Each picture must be 5 MB or smaller.');
+      return;
+    }
+
+    const combined = [...images];
+
+    for (const file of files) {
+      if (!combined.some(item =>
+        item.name === file.name &&
+        item.size === file.size &&
+        item.lastModified === file.lastModified
+      )) {
+        combined.push(file);
+      }
+    }
+
+    if (combined.length + retained.length > 8) {
+      setComposerError('You can attach up to eight pictures per post.');
+      return;
+    }
+
+    setImages(combined);
   }
 
   async function publish() {
     if (publishing || !form.body.trim()) return;
 
     setPublishing(true);
-    try {
-      const post = editing
-        ? await communityApi.edit(editing.id, form)
-        : await communityApi.create(form);
+    setComposerError('');
 
-      if (image) {
-        try {
-          await communityApi.uploadImage(post.id, image);
-        } catch (error) {
-          setNotice(`Post saved, but image upload failed: ${errorMessage(error)}`);
-          setEditing(post);
-          setRevision(value => value + 1);
-          return;
-        }
-      }
+    try {
+      await communityApi.publishGallery(
+        form,
+        images,
+        retained,
+        editing?.id,
+      );
 
       setComposer(false);
       setEditing(null);
-      setImage(null);
-      setNotice('Your post has been published.');
+      setImages([]);
+      setRetained([]);
+      setNotice(editing
+        ? 'Your post has been updated.'
+        : 'Your post has been published.');
       setPage(1);
       setRevision(value => value + 1);
     } catch (error) {
-      setNotice(errorMessage(error));
+      setComposerError(errorMessage(error));
     } finally {
       setPublishing(false);
     }
@@ -662,33 +681,80 @@ function PremiumCommunityContent({ role }: { role: Role }) {
 
           <div className="lc-character-count">{form.body.length}/10,000</div>
 
-          {preview && <div className="lc-preview">
-            <img src={preview} alt="Image preview" />
-            <button type="button" onClick={() => setImage(null)} aria-label="Remove selected image"><X size={18} /></button>
+          {composerError && <div
+            className="lc-gallery-composer-error"
+            role="alert"
+          >{composerError}</div>}
+
+          {retained.length + images.length > 0 &&
+            <div className="lc-gallery-composer">
+              <div className="lc-gallery-composer-heading">
+                <strong>Post pictures</strong>
+                <span>{retained.length + images.length}/8</span>
+              </div>
+
+              <div className="lc-gallery-previews">
+                {editing && retained.map(id => <div
+                  className="lc-gallery-preview-tile"
+                  key={id}
+                >
+                  <GalleryPicture
+                    src={pictureUrl(editing, id)}
+                    alt="Existing post picture"
+                  />
+                  <button
+                    type="button"
+                    disabled={publishing}
+                    aria-label="Remove existing picture"
+                    onClick={() => setRetained(current =>
+                      current.filter(item => item !== id)
+                    )}
+                  ><X size={16}/></button>
+                </div>)}
+
+                {images.map((file, index) => <div
+                  className="lc-gallery-preview-tile"
+                  key={`${file.name}-${file.size}-${file.lastModified}`}
+                >
+                  <LocalPicture file={file}/>
+                  <button
+                    type="button"
+                    disabled={publishing}
+                    aria-label={`Remove picture ${index + 1}`}
+                    onClick={() => setImages(current =>
+                      current.filter((_, i) => i !== index)
+                    )}
+                  ><X size={16}/></button>
+                </div>)}
+              </div>
+            </div>
+          }
+
+          {publishing && <div
+            className="lc-gallery-upload-status"
+            role="status"
+          >
+            <div className="lc-gallery-progress"/>
+            <span>Saving your post and processing pictures...</span>
           </div>}
 
-          {editing?.has_image && !preview && <button type="button" className="lc-follow"
-            disabled={publishing} onClick={async () => {
-              try {
-                await communityApi.removeImage(editing.id);
-                setEditing({ ...editing, has_image: false });
-                setRevision(value => value + 1);
-              } catch (error) { setNotice(errorMessage(error)); }
-            }}>Remove existing image</button>}
-
           <div className="lc-modal-footer">
-            <label className="lc-upload">
-              <ImagePlus size={20} /> Add image
-              <input type="file" accept="image/jpeg,image/png,image/webp"
+            <label className={`lc-upload ${
+              publishing || retained.length + images.length >= 8
+                ? 'disabled' : ''
+            }`}>
+              <ImagePlus size={20}/>
+              Add pictures
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                disabled={publishing || retained.length + images.length >= 8}
                 onChange={event => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  if (file.size > 5 * 1024 * 1024) {
-                    setNotice('Choose an image smaller than 5 MB.');
-                    return;
-                  }
-                  setImage(file);
-                }} />
+                  selectPictures(Array.from(event.target.files || []));
+                  event.target.value = '';
+                }}
+              />
             </label>
             <button className="lc-primary" disabled={publishing || !form.body.trim()}>
               {publishing ? 'Publishing…' : editing ? 'Save changes' : 'Publish post'}
