@@ -1,12 +1,15 @@
-import FinancialWorkspace from "./rebuild/pages/FinancialWorkspace";
-import Applications from "./rebuild/pages/Applications";
-import RecruiterWorkspace from "./rebuild/pages/RecruiterWorkspace";
+import { lazy, Suspense } from "react";
+
+
+
+
+
 import DesignPlaceholder from "./rebuild/DesignPlaceholder";
-import Students from "./rebuild/pages/Students";
-import Freelancers from "./rebuild/pages/Freelancers";
-import AddFreelancer from "./rebuild/pages/AddFreelancer";
-import Projects from "./rebuild/pages/Projects";
-import ProjectDetails from "./rebuild/pages/ProjectDetails";
+
+
+
+
+
 
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
@@ -38,9 +41,25 @@ import ResetPassword from "./auth/ResetPassword";
 
 
 
+const Certificates = lazy(() => import("./rebuild/pages/Certificates"));
+const Messages = lazy(() => import("./rebuild/pages/Messages"));
+const FinancialWorkspace = lazy(() => import("./rebuild/pages/FinancialWorkspace"));
+const Applications = lazy(() => import("./rebuild/pages/Applications"));
+const RecruiterWorkspace = lazy(() => import("./rebuild/pages/RecruiterWorkspace"));
+const Students = lazy(() => import("./rebuild/pages/Students"));
+const Freelancers = lazy(() => import("./rebuild/pages/Freelancers"));
+const AddFreelancer = lazy(() => import("./rebuild/pages/AddFreelancer"));
+const Projects = lazy(() => import("./rebuild/pages/Projects"));
+const ProjectDetails = lazy(() => import("./rebuild/pages/ProjectDetails"));
+
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={
+        <div role="status" className="p-8 text-center text-sm text-gray-500">
+          Loading admin page...
+        </div>
+      }>
       <Routes>
         <Route path="/" element={<Navigate to="/sign-in" replace />} />
         <Route path="/sign-in" element={<SignIn />} />
@@ -85,12 +104,13 @@ function App() {
 <Route path="freelancer-payments" element={<FinancialWorkspace key="freelancers" mode="freelancers" />} />
 <Route path="profile" element={<DesignPlaceholder screen="Profile" />} />
 <Route path="transactions" element={<FinancialWorkspace key="transactions" mode="transactions" />} />
-<Route path="messages" element={<DesignPlaceholder screen="Messages" />} />
-<Route path="certificates" element={<DesignPlaceholder screen="CertificateManagement" />} />
+<Route path="messages" element={<Messages />} />
+<Route path="certificates" element={<Certificates />} />
 <Route path="settings" element={<DesignPlaceholder screen="Settings" />} />
 
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
