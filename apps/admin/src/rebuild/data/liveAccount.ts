@@ -7,7 +7,17 @@ export type Page<T>={results:T[];next:string|null};
 export async function request<T=unknown>(path:string,init:RequestInit={}):Promise<T>{
  const token=getAdminSession()?.accessToken;if(!token)throw new Error("Sign in again to access your account.");
  const headers=new Headers(init.headers);headers.set("Authorization",`Bearer ${token}`);headers.set("Accept","application/json");if(typeof init.body==="string")headers.set("Content-Type","application/json");
- const response=await fetch(adminApiUrl(path),{...init,headers,cache:"no-store"});if(!response.ok)throw new Error(`Request failed (${response.status}).`);return response.status===204?undefined as T:await response.json() as T;
+ const response=await fetch(adminApiUrl(path),{...init,headers,cache:"no-store"});if(!response.ok)throw new Error(`Request failed (${response.status}).`);
+ if (response.status === 204) return undefined as T;
+
+ const contentType = response.headers.get("content-type") || "";
+
+ if (!contentType.toLowerCase().includes("application/json")) {
+   throw new Error("The server returned an unexpected response. Please refresh and try again.");
+ }
+
+ return await response.json() as T;
+
 }
 export async function currentUser(signal?:AbortSignal){const user=await request<Account>("/api/v1/auth/me/",{signal});if(user.user_role!=="admin"||!user.id)throw new Error("Administrator account could not be verified.");return user;}
 

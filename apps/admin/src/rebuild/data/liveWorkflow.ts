@@ -62,14 +62,14 @@ function query(page: number, search = "", status = "") {
 export const liveWorkflow = {
   projects(page = 1, search = "", status = "", signal?: AbortSignal) {
     return request<WorkflowPage<LiveProject>>(
-      `/admin/projects/?${query(page, search, status)}`,
+      `/api/v1/admin/projects/?${query(page, search, status)}`,
       { signal }
     );
   },
 
   project(id: string, signal?: AbortSignal) {
     return request<LiveProject>(
-      `/admin/projects/${encodeURIComponent(id)}/`,
+      `/api/v1/admin/projects/${encodeURIComponent(id)}/`,
       { signal }
     );
   },
@@ -82,7 +82,7 @@ export const liveWorkflow = {
     signal?: AbortSignal
   ) {
     return request<WorkflowPage<LiveApplication>>(
-      `/admin/applications/${kind}/?${query(page, search, status)}`,
+      `/api/v1/admin/applications/${kind}/?${query(page, search, status)}`,
       { signal }
     );
   },
@@ -93,7 +93,7 @@ export const liveWorkflow = {
     signal?: AbortSignal
   ) {
     return request<LiveApplication>(
-      `/admin/applications/${kind}/${encodeURIComponent(id)}/`,
+      `/api/v1/admin/applications/${kind}/${encodeURIComponent(id)}/`,
       { signal }
     );
   },
