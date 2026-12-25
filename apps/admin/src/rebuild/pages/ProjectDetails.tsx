@@ -1,3 +1,4 @@
+import PersonRecordDetails from "../components/PersonRecordDetails";
 import {useEffect,useState} from "react";
 import {Link,useParams} from "react-router-dom";
 import {CalendarDays,Clock,DollarSign,Tag} from "lucide-react";
@@ -24,8 +25,25 @@ export default function ProjectDetails(){
             { label: "Category", value: project.category, Icon: Tag },
           ].map(({ label, value, Icon }) => <div key={label} className="flex items-center gap-3"><Icon size={20} className="text-gray-500" /><div><dt className="text-gray-500">{label}</dt><dd>{value}</dd></div></div>)}</dl>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-6"><h2 className="font-medium">Milestones &amp; Timeline</h2><p className="mt-4 text-gray-500">Milestone data unavailable.</p></div>
-        <div className="rounded-xl border border-gray-200 bg-white p-6"><h2 className="font-medium">Deliverables &amp; Files</h2><p className="mt-4 text-gray-500">File data unavailable.</p></div>
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
+          <h2 className="font-semibold">Project operations</h2>
+          <p className="mt-2 text-xs text-gray-500">
+            Contracts, milestones, deliverables and review records.
+          </p>
+          <PersonRecordDetails
+            key={project.id}
+            userId={project.id}
+            endpoint="/api/v1/admin/projects/"
+            endpointSuffix="/operations/"
+            tabs={[
+              { key: "contracts", label: "Contracts" },
+              { key: "milestones", label: "Milestones" },
+              { key: "submissions", label: "Submissions" },
+              { key: "attachments", label: "Files" },
+              { key: "reviews", label: "Reviews" },
+            ]}
+          />
+        </div>
       </div>
       <div className="space-y-4">
         <div className="rounded-xl border border-gray-200 bg-white p-6"><h2 className="font-medium">Project Owner</h2><div className="mt-5 flex items-center gap-3"><Avatar name={project.company_name || project.client_name || "Unavailable"} /><div>{project.company_name || project.client_name || "Unavailable"}<p className="text-gray-500">{"Client"}</p></div></div><button type="button" disabled title="Profile integration is not yet available" className="mt-5 w-full rounded border border-gray-200 py-2 text-gray-400">View Profile unavailable</button></div>

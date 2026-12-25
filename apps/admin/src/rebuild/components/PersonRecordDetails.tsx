@@ -76,11 +76,12 @@ function FieldList({ fields }: { fields: Fields }) {
 
 export default function PersonRecordDetails({
   userId,
-  endpoint,
+  endpoint, endpointSuffix = "/",
   tabs,
 }: {
   userId: string;
   endpoint: string;
+  endpointSuffix?: string;
   tabs: Tab[];
 }) {
   const [data, setData] = useState<ProfileData | null>(null);
@@ -95,7 +96,7 @@ export default function PersonRecordDetails({
     setError(false);
 
     request<ProfileData>(
-      `${endpoint}${encodeURIComponent(userId)}/`,
+      `${endpoint}${encodeURIComponent(userId)}${endpointSuffix}`,
       { signal: controller.signal }
     ).then(result => {
       if (controller.signal.aborted) return;
@@ -110,11 +111,11 @@ export default function PersonRecordDetails({
     });
 
     return () => controller.abort();
-  }, [userId, endpoint, revision]);
+  }, [userId, endpoint, endpointSuffix, revision]);
 
   if (error) return (
     <div className="mt-5 rounded-lg bg-amber-50 p-4">
-      <p>Unable to load profile details.</p>
+      <p>Unable to load record details.</p>
       <button type="button"
         className="mt-2 font-medium text-purple-700"
         onClick={() => setRevision(v => v + 1)}>
@@ -126,7 +127,7 @@ export default function PersonRecordDetails({
   if (!data) return (
     <div role="status"
       className="mt-5 animate-pulse rounded-lg bg-gray-100 p-5">
-      Loading profile details...
+      Loading record details...
     </div>
   );
 

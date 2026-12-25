@@ -1,3 +1,6 @@
+import CourseReviewDirectory from "../components/CourseReviewDirectory";
+import AcademicOperations from "../components/AcademicOperations";
+import LearningPathCatalogue from "../components/LearningPathCatalogue";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Archive,
@@ -731,7 +734,7 @@ export default function CoursesManagement() {
                     <td className="max-w-[240px] truncate px-4 py-3 text-gray-600">{review.comment}</td><td className="px-4 py-3 text-gray-500">{review.date}</td><td className="px-4 py-3"><Badge value={review.status} /></td>
                     <td className="px-4 py-3"><button type="button" onClick={() => setSelectedReview(review)} className="text-xs font-medium text-purple-700 hover:underline">Review</button></td>
                   </tr>)}
-                  {!visibleReviews.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">Admin review directory is not available through the inspected API.</td></tr>}
+                  {!visibleReviews.length && <tr><td colSpan={7} className="px-4 py-12 text-center text-gray-500">Live student reviews are displayed below.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -742,6 +745,14 @@ export default function CoursesManagement() {
 
       {editingCourse !== undefined && <CourseForm course={editingCourse} tutors={tutors} categories={categories} onClose={() => setEditingCourse(undefined)} onSave={saveCourse} />}
 
+      {tab === "reviews" && (
+        <div className="my-5 rounded-xl border border-gray-200 bg-white p-5">
+          <CourseReviewDirectory search={search} />
+        </div>
+      )}
+
+      <LearningPathCatalogue />
+
       {selectedCourse && (
         <PreviewDrawer title="Course details" onClose={() => setSelectedCourse(null)}>
           <LiveNotice loading={courseDetail.loading} error={courseDetail.error} retry={courseDetail.retry} note="Review the submitted curriculum and media before making a publication decision." />
@@ -749,6 +760,11 @@ export default function CoursesManagement() {
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><BookOpen size={22} /></span>
             <div className="min-w-0"><Badge value={selectedCourse.status} /><h3 className="mt-2 text-lg font-semibold">{selectedCourse.name}</h3><p className="mt-1 text-sm text-gray-500">{selectedCourse.category} · {selectedCourse.duration}</p></div>
           </div>
+          <AcademicOperations
+            key={selectedCourse.id}
+            kind="courses"
+            id={selectedCourse.id}
+          />
           <p className="mt-5 text-sm leading-6 text-gray-600">{typeof courseDetail.data?.item?.short_description === "string" ? courseDetail.data.item.short_description : selectedCourse.description}</p>
           <dl className="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-gray-200 p-4 text-sm">
             <div><dt className="text-xs text-gray-500">Tutor</dt><dd className="mt-1 font-medium">{tutorNames.get(selectedCourse.tutorId) ?? "Not available"}</dd></div>
