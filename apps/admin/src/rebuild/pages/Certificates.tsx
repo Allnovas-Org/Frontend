@@ -64,6 +64,45 @@ export default function Certificates(){
     catch(e){setNotice(certificateError(e));}
     finally{lock.current=false;setBusy(false);setRevision(v=>v+1);}
   }
+
+  async function revoke(record:CertificateRecord){
+    if(record.status!=="Issued"||lock.current)return;
+
+    lock.current=true;
+    setBusy(true);
+    setNotice("");
+
+    try {
+      const detail=await api.detail(record.id);
+
+      if(!detail?.can_revoke){
+        setNotice("You do not have permission to revoke this certificate.");
+        return;
+      }
+
+      const reason=window.prompt(
+        "Enter the official reason for revoking this certificate:"
+      );
+
+      if(!reason?.trim())return;
+
+      if(!window.confirm(
+        "Revoke this certificate? Its official verification status will change."
+      ))return;
+
+      await api.revoke(record.id,reason.trim());
+
+      setNotice("Certificate successfully revoked.");
+      setSelectedId(null);
+    }catch(e){
+      setNotice(certificateError(e));
+    }finally{
+      lock.current=false;
+      setBusy(false);
+      setRevision(v=>v+1);
+    }
+  }
+
   async function download(record:CertificateRecord){
     if(!record.downloadAvailable||lock.current)return;
     lock.current=true;setBusy(true);
@@ -322,6 +361,17 @@ export default function Certificates(){
             className="flex-1 rounded border border-purple-300 py-2 text-purple-700">
             Download official PDF
           </button>
+
+
+          {selected.status==="Issued"&&
+            <button
+              type="button"
+              disabled={busy}
+              onClick={()=>void revoke(selected)}
+              className="rounded border border-rose-200 px-3 py-2 text-rose-700 disabled:opacity-40">
+              Revoke certificate
+            </button>
+          }
 
           {selected.status==="Eligible"&&data.statistics?.can_issue&&
             <button type="button"
