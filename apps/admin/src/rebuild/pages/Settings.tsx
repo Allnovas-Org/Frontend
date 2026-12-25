@@ -1,3 +1,6 @@
+import AdministratorManagement from "../components/AdministratorManagement";
+import SupportManagement from "../components/SupportManagement";
+import CommunityManagement from "../components/CommunityManagement";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -296,6 +299,9 @@ export default function Settings(){
 
       </Panel>
 
+      <CommunityManagement />
+      <SupportManagement />
+
       <Panel title="Help & Support">
 
         <Row title="Contact Support"
@@ -426,6 +432,7 @@ export default function Settings(){
     </>}
 
     {tab==="Security"&&<>
+      <AdministratorManagement />
 
       <Panel title="Password & Authentication"
         description="Manage how your administrator account is protected.">
@@ -460,7 +467,7 @@ export default function Settings(){
       </Panel>
 
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
-        Security settings are visual previews only.
+        Password and session controls below remain unavailable.
         Existing authentication and logout behavior remain unchanged.
       </div>
 

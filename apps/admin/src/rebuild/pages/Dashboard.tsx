@@ -1,3 +1,8 @@
+import {
+  PlatformMetrics,
+  RegistrationChart,
+  usePlatformAnalytics
+} from "../components/PlatformAnalytics";
 import { useState } from "react";
 import {
   learningOverview,
@@ -5,8 +10,6 @@ import {
 } from "../data/liveLearningOverview";
 import { Link } from "react-router-dom";
 import {
-  Area,
-  AreaChart,
   CartesianGrid,
   Cell,
   Line,
@@ -88,6 +91,7 @@ function currency(value: number) {
 }
 
 export default function Dashboard() {
+  const platformAnalytics = usePlatformAnalytics();
   const learners = useFinancialData(signal=>learningOverview.students(1,signal), "dashboard-learners");
   const clients = useFinancialData(signal=>fetchAdminClients({search:"",page:1,signal}), "dashboard-clients");
   const students = (learners.data?.results ?? []).map(learningStudentRecord).slice(0,7);
@@ -167,6 +171,8 @@ export default function Dashboard() {
         <StatCard label="Internship applications" value={internshipApplications} caption="Total internship applications" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
       </div>
 
+      <PlatformMetrics analytics={platformAnalytics} />
+
       <div className="grid gap-4 xl:grid-cols-2">
         <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -208,30 +214,7 @@ export default function Dashboard() {
           </div>
         </article>
 
-        <article className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
-          <div>
-            <h2 className="font-semibold">Total Profit</h2>
-            <p className="mt-1 text-xs text-gray-500">Actual company profit unavailable · {period.toLowerCase()} view</p>
-          </div>
-          <div className="relative mt-5 h-56 min-w-0">
-            <p className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-xs text-gray-500">Operating expenses and actual profit unavailable</p>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={[]} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
-                <defs>
-                  <linearGradient id="dashboard-profit-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={PURPLE} stopOpacity={0.18} />
-                    <stop offset="100%" stopColor={PURPLE} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="#f1edf4" strokeDasharray="3 5" vertical={false} />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#77717d" }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#77717d" }} tickFormatter={(value: number) => value.toLocaleString()} width={48} />
-                <Tooltip contentStyle={chartTooltip} formatter={(value) => currency(Number(value))} />
-                <Area type="monotone" dataKey="profit" name="Profit" stroke={PURPLE} strokeWidth={2.5} fill="url(#dashboard-profit-fill)" activeDot={{ r: 4 }} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
+        <RegistrationChart analytics={platformAnalytics} />
       </div>
 
       <article className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
