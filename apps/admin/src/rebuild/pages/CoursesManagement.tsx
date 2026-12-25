@@ -270,6 +270,130 @@ export default function CoursesManagement() {
     }
   }
 
+
+  const [verificationBusy, setVerificationBusy] = useState(false);
+
+  async function verifyEvidence(
+    kind: "identity" | "professional"
+  ) {
+    if (!selectedTutor || verificationBusy) return;
+
+    const application = tutorDetail.data?.application;
+
+    if (application?.status !== "submitted") return;
+
+    const documents = Array.isArray(tutorDetail.data?.documents)
+      ? tutorDetail.data.documents.filter(
+          (doc: Record<string, unknown>) =>
+            doc.kind === kind &&
+            Number.isSafeInteger(Number(doc.id)) &&
+            Number(doc.id) > 0
+        )
+      : [];
+
+    if (!documents.length) {
+      setNotice("No matching verification documents available.");
+      return;
+    }
+
+    const references = documents.map(
+      (doc: Record<string, unknown>) => Number(doc.id)
+    );
+
+    const selection = window.prompt(
+      `Enter the IDs of the ${kind} documents you personally reviewed. Available IDs: ${references.join(", ")}`
+    );
+
+    if (!selection?.trim()) return;
+
+    const ids = [...new Set(
+      selection.split(",").map(value => Number(value.trim()))
+    )];
+
+    if (!ids.length || ids.some(id => !references.includes(id))) {
+      setNotice("Invalid document selection.");
+      return;
+    }
+
+    const reason = window.prompt(
+      "Describe the verification performed and its findings:"
+    );
+
+    if (!reason?.trim()) return;
+
+    if (!window.confirm(
+      `Confirm that you personally reviewed these documents and verified the applicant's ${kind} evidence?`
+    )) return;
+
+    setVerificationBusy(true);
+
+    try {
+      await adminLearningApi.verifyTutor(
+        Number(selectedTutor.id),
+        kind,
+        true,
+        ids,
+        reason.trim()
+      );
+
+      setNotice("Verification recorded successfully.");
+      tutorDetail.retry();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Verification failed.");
+    } finally {
+      setVerificationBusy(false);
+    }
+  }
+
+  async function submitTutorReview(
+    decision: "approved" | "rejected" | "corrections_required"
+  ) {
+    if (!selectedTutor || verificationBusy) return;
+
+    const application = tutorDetail.data?.application;
+
+    if (application?.status !== "submitted") return;
+
+    if (decision === "approved" && (
+      application.identity_verified !== true ||
+      (
+        application.verification_method === "professional" &&
+        application.professional_verified !== true
+      )
+    )) {
+      setNotice("Complete the required verification first.");
+      return;
+    }
+
+    const feedback = window.prompt(
+      "Enter your official review feedback:"
+    );
+
+    if (!feedback?.trim()) return;
+
+    if (!window.confirm(
+      `Confirm tutor review decision: ${decision.replaceAll("_", " ")}?`
+    )) return;
+
+    setVerificationBusy(true);
+
+    try {
+      await adminLearningApi.reviewTutor(
+        Number(selectedTutor.id),
+        decision,
+        feedback.trim()
+      );
+
+      setNotice("Tutor review decision recorded successfully.");
+      setSelectedTutor(null);
+      window.setTimeout(() => window.location.reload(), 1200);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Tutor review failed.");
+    } finally {
+      setVerificationBusy(false);
+    }
+  }
+
   function requestTutorDecision(_tutor: Tutor, _status: TutorStatus) { setNotice("Tutor decisions require evidence review and verification."); }
   function moderateReview(_review: CourseReview, _status: ReviewStatus) { setNotice("Admin review moderation is not connected."); }
   function addCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setNotice("Category management is not connected."); }
@@ -549,7 +673,92 @@ export default function CoursesManagement() {
             </div>
           </section>
 
-          {selectedTutor.status === "Pending" && <div className="mt-4 flex gap-2"><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Verified")} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white">Approve tutor</button><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Rejected")} className="rounded-md border border-rose-200 px-4 py-2 text-sm text-rose-700">Reject</button></div>}
+
+          {tutorDetail.data?.application?.status === "submitted" && (
+            <section className="mt-5 rounded-lg border border-gray-200 p-4">
+              <h4 className="text-sm font-semibold">
+                Verification and review
+              </h4>
+
+              <div className="mt-3 space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <span>
+                    Identity: {
+                      tutorDetail.data.application.identity_verified === true
+                        ? "Verified" : "Pending"
+                    }
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={verificationBusy || documentBusy}
+                    onClick={() => void verifyEvidence("identity")}
+                    className="rounded border border-purple-200 px-3 py-2 text-xs text-purple-700 disabled:opacity-40"
+                  >
+                    Verify identity
+                  </button>
+                </div>
+
+                {tutorDetail.data.application.verification_method === "professional" && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span>
+                      Professional: {
+                        tutorDetail.data.application.professional_verified === true
+                          ? "Verified" : "Pending"
+                      }
+                    </span>
+
+                    <button
+                      type="button"
+                      disabled={verificationBusy || documentBusy}
+                      onClick={() => void verifyEvidence("professional")}
+                      className="rounded border border-purple-200 px-3 py-2 text-xs text-purple-700 disabled:opacity-40"
+                    >
+                      Verify qualifications
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={
+                    verificationBusy ||
+                    documentBusy ||
+                    tutorDetail.data.application.identity_verified !== true ||
+                    (
+                      tutorDetail.data.application.verification_method === "professional" &&
+                      tutorDetail.data.application.professional_verified !== true
+                    )
+                  }
+                  onClick={() => void submitTutorReview("approved")}
+                  className="rounded-md bg-green-700 px-4 py-2 text-sm text-white disabled:opacity-40"
+                >
+                  Approve tutor
+                </button>
+
+                <button
+                  type="button"
+                  disabled={verificationBusy || documentBusy}
+                  onClick={() => void submitTutorReview("corrections_required")}
+                  className="rounded-md border border-amber-200 px-3 py-2 text-sm text-amber-700 disabled:opacity-40"
+                >
+                  Request corrections
+                </button>
+
+                <button
+                  type="button"
+                  disabled={verificationBusy || documentBusy}
+                  onClick={() => void submitTutorReview("rejected")}
+                  className="rounded-md border border-rose-200 px-3 py-2 text-sm text-rose-700 disabled:opacity-40"
+                >
+                  Reject
+                </button>
+              </div>
+            </section>
+          )}
+
         </PreviewDrawer>
       )}
 
