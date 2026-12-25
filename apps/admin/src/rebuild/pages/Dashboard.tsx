@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { liveWorkflow } from "../data/liveWorkflow";
 import { Link } from "react-router-dom";
 import {
   Area,
@@ -95,11 +96,24 @@ export default function Dashboard() {
   const data = (history.data ?? []).map(row=>({label:row.month,revenue:row.net/100}));
   const paths: {name:string;value:number;color:string;percentage:number}[] = [];
   const activeCourses = null;
-  const internshipApplications = null;
+
+  const internshipStats = useFinancialData(
+    signal => liveWorkflow.applications(
+      "students", 1, "", "", signal
+    ),
+    "dashboard-internship-applications"
+  );
+
+  const internshipApplications =
+    internshipStats.data?.count ?? null;
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
       <LiveNotice {...learners} note="Learner account directory." />
+      {internshipStats.error && (
+        <LiveNotice {...internshipStats}
+          note="Internship application statistics." />
+      )}
       {(history.loading || history.error) && <LiveNotice {...history} note="Test revenue history." />}
       {(clients.loading || clients.error) && <LiveNotice {...clients} note="Client accounts." />}
 
@@ -127,7 +141,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard label="Total learners" value={learners.data?.count ?? null} caption="Student accounts" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
         <StatCard label="Active courses" value={activeCourses} caption="Published course total unavailable" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
-        <StatCard label="Internship applications" value={internshipApplications} caption="Count endpoint not yet verified" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
+        <StatCard label="Internship applications" value={internshipApplications} caption={internshipStats.loading ? "Loading applications…" : internshipStats.error ? "Application count unavailable" : "Total internship applications"} Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
