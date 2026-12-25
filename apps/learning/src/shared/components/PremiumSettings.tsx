@@ -1,3 +1,4 @@
+import { LearningSupport } from "./LearningSupport";
 import { AppearanceSettings } from "./AppearanceSettings";
 import { Palette } from "lucide-react";
 import {
@@ -560,10 +561,7 @@ function SettingsContent({
                     </p>
                     <ActionLink to="/forgot-password">Recover account access</ActionLink>
                   </Panel>
-                  <Panel title="Help centre"
-                    description="Direct support tickets and account deletion requests are not yet available in this workspace.">
-                    <span className="aps-neutral">Support integration pending</span>
-                  </Panel>
+                  <LearningSupport />
                 </>
               )}
             </>
