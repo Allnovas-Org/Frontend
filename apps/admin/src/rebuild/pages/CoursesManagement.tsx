@@ -229,6 +229,47 @@ export default function CoursesManagement() {
 
   function saveCourse(_course: Course) { setNotice("Course creation and editing are not supported by the admin API."); }
   function requestCourseStatus(_course: Course, _status: CourseStatus, _title: string, _actionLabel: string, _danger = false) { setNotice("Publication decisions require the complete curriculum and media review workflow."); }
+
+  const [documentBusy, setDocumentBusy] = useState(false);
+
+  async function downloadTutorEvidence(
+    applicationId: number,
+    documentId: number
+  ) {
+    if(documentBusy)return;
+
+    setDocumentBusy(true);
+
+    try {
+      const blob = await adminLearningApi.tutorDocument(
+        applicationId,
+        documentId
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `tutor-document-${documentId}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(
+        () => URL.revokeObjectURL(url),
+        60000
+      );
+    } catch(e) {
+      setNotice(
+        e instanceof Error
+          ? e.message
+          : "Unable to retrieve supporting document."
+      );
+    } finally {
+      setDocumentBusy(false);
+    }
+  }
+
   function requestTutorDecision(_tutor: Tutor, _status: TutorStatus) { setNotice("Tutor decisions require evidence review and verification."); }
   function moderateReview(_review: CourseReview, _status: ReviewStatus) { setNotice("Admin review moderation is not connected."); }
   function addCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setNotice("Category management is not connected."); }
@@ -439,7 +480,7 @@ export default function CoursesManagement() {
 
       {selectedTutor && (
         <PreviewDrawer title="Tutor profile" onClose={() => setSelectedTutor(null)}>
-          <LiveNotice loading={tutorDetail.loading} error={tutorDetail.error} retry={tutorDetail.retry} note="Application details loaded; document verification remains pending integration." />
+          <LiveNotice loading={tutorDetail.loading} error={tutorDetail.error} retry={tutorDetail.retry} note="Review the supporting documents before making a verification decision." />
           <div className="flex items-center gap-3"><Avatar name={selectedTutor.name} /><div><h3 className="font-semibold">{selectedTutor.name}</h3><p className="text-xs text-gray-500">{selectedTutor.email}</p></div><div className="ml-auto"><Badge value={selectedTutor.status} /></div></div>
           <div className="mt-6 rounded-lg border border-gray-200 p-4">
             <p className="text-xs text-gray-500">Specialty</p><p className="mt-1 font-medium">{selectedTutor.specialty}</p>
@@ -447,6 +488,67 @@ export default function CoursesManagement() {
             <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4"><div><p className="text-xs text-gray-500">Courses</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Learners</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Account</p><p className="mt-1 font-semibold">{"Not available"}</p></div></div>
           </div>
           <p className="mt-5 text-xs text-gray-500">Approval requires document inspection and verification; decisions are not connected yet.</p>
+
+          <section className="mt-5 rounded-lg border border-gray-200 p-4">
+            <h4 className="text-sm font-semibold">
+              Supporting documents
+            </h4>
+
+            <p className="mt-1 text-xs text-gray-500">
+              Confidential verification evidence.
+              Download only when required for official review.
+            </p>
+
+            <div className="mt-3 space-y-2">
+              {Array.isArray(tutorDetail.data?.documents) &&
+                tutorDetail.data.documents.map(
+                  (doc: Record<string, unknown>, index: number) => (
+                    <div
+                      key={String(doc.id ?? index)}
+                      className="flex items-center justify-between gap-3 rounded-md border border-gray-100 p-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-medium">
+                          {String(
+                            doc.document_type ??
+                            doc.kind ??
+                            `Document ${index + 1}`
+                          )}
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {String(doc.status ?? "")}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={
+                          documentBusy ||
+                          !Number.isSafeInteger(Number(doc.id)) ||
+                          Number(doc.id) <= 0
+                        }
+                        onClick={() => void downloadTutorEvidence(
+                          Number(selectedTutor.id),
+                          Number(doc.id)
+                        )}
+                        className="rounded-md border border-purple-200 px-3 py-2 text-xs font-medium text-purple-700 disabled:opacity-40"
+                      >
+                        Download
+                      </button>
+                    </div>
+                  )
+                )
+              }
+
+              {Array.isArray(tutorDetail.data?.documents) &&
+                tutorDetail.data.documents.length === 0 &&
+                <p className="py-3 text-xs text-gray-500">
+                  No supporting documents available.
+                </p>
+              }
+            </div>
+          </section>
+
           {selectedTutor.status === "Pending" && <div className="mt-4 flex gap-2"><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Verified")} className="rounded-md bg-green-700 px-4 py-2 text-sm text-white">Approve tutor</button><button type="button" disabled title="Evidence review required" onClick={() => requestTutorDecision(selectedTutor, "Rejected")} className="rounded-md border border-rose-200 px-4 py-2 text-sm text-rose-700">Reject</button></div>}
         </PreviewDrawer>
       )}
