@@ -1,4 +1,5 @@
 export type PreviewMessage = {
+  files?: {id: string; original_name: string}[];
   id: string;
   text: string;
   outgoing: boolean;

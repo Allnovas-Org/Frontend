@@ -4,7 +4,7 @@ import {
   Camera, Mail, Phone, MapPin, User,
   ShieldCheck, Pencil, CalendarDays, Settings
 } from "lucide-react";
-import { currentUser } from "../data/liveAccount";
+import { currentUser, updateAdminProfile } from "../data/liveAccount";
 import { PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
 
@@ -17,6 +17,9 @@ const primary =
 const initialProfile={firstName:"",lastName:"",email:"",phone:"",location:"",title:"",bio:"",username:"",createdAt:"",role:""};
 
 export default function Profile() {
+
+  const [profileSaving, setProfileSaving] = useState(false);
+
   const [profile,setProfile]=useState(initialProfile);
   const [draft,setDraft]=useState(initialProfile);
   const [editing,setEditing]=useState(false);
@@ -40,6 +43,48 @@ export default function Profile() {
     {label:"Username",value:profile.username||"Unavailable",Icon:Phone},
     {label:"Location",value:"Not returned by account API",Icon:MapPin},
   ];
+
+
+  async function editAdministratorName() {
+    if (profileSaving) return;
+
+    const first = window.prompt("First name:", profile.firstName);
+    if (first === null) return;
+
+    const last = window.prompt("Last name:", profile.lastName);
+    if (last === null) return;
+
+    if (!first.trim() || !last.trim()) {
+      setNotice("First and last names are required.");
+      return;
+    }
+
+    setProfileSaving(true);
+    setNotice("");
+
+    try {
+      const user = await updateAdminProfile({
+        first_name: first.trim(),
+        last_name: last.trim()
+      });
+
+      setProfile(previous => ({
+        ...previous,
+        firstName: user.first_name,
+        lastName: user.last_name
+      }));
+
+      setNotice("Profile updated successfully.");
+    } catch (e) {
+      setNotice(
+        e instanceof Error
+          ? e.message
+          : "Unable to update profile."
+      );
+    } finally {
+      setProfileSaving(false);
+    }
+  }
 
   return <section className="space-y-6 text-sm text-[#160b21]">
 
@@ -84,7 +129,7 @@ export default function Profile() {
 
           </div>
 
-          <button type="button" disabled title="Administrator profile editing is unavailable"
+          <button type="button" disabled={profileSaving} onClick={() => void editAdministratorName()} title="Edit administrator name"
             className={`${primary} flex items-center gap-2`}>
             <Pencil size={15}/>Edit Profile
           </button>
@@ -120,7 +165,7 @@ export default function Profile() {
 
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Personal Information</h2>
-        <button type="button" disabled title="Administrator profile editing is unavailable"
+        <button type="button" disabled={profileSaving} onClick={() => void editAdministratorName()} title="Edit administrator name"
           className="text-xs text-purple-700">Edit</button>
       </div>
 

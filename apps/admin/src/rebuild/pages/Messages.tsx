@@ -5,7 +5,7 @@ import {
   Search, Send, Smile, SquarePen, X
 } from "lucide-react";
 
-import { request, currentUser, type ApiMessage, type ApiConversation, type Page } from "../data/liveAccount";
+import { request, currentUser, type ApiMessage, type ApiConversation, type Page, downloadMessageAttachment } from "../data/liveAccount";
 import { Avatar, PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
 
@@ -48,7 +48,7 @@ export default function Messages(){
   const filtered=conversations;
   const base="/api/v1/messages/conversations/";
   function mapMessage(m:ApiMessage,other:string):PreviewMessage {
-    return {id:m.id,text:m.body,outgoing:m.sender_id!==other,time:new Date(m.created_at).toLocaleString(),attachment:m.attachments.map(a=>a.original_name).join(", ")||undefined};
+    return {id:m.id,text:m.body,outgoing:m.sender_id!==other,time:new Date(m.created_at).toLocaleString(),attachment:m.attachments.map(a=>a.original_name).join(", ")||undefined,files:m.attachments};
   }
   useEffect(()=>{
     const controller=new AbortController();
@@ -81,6 +81,33 @@ export default function Messages(){
     bottom.current?.scrollIntoView({block:"end"});
   },[selectedId,selected?.messages.length]);
 
+
+
+  async function downloadAttachment(
+    conversationId: string,
+    file: {id: string; original_name: string}
+  ) {
+    if (busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await downloadMessageAttachment(
+        base + encodeURIComponent(conversationId) +
+        "/attachments/" + encodeURIComponent(file.id) + "/download/",
+        file.original_name
+      );
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Attachment download failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function changeReadState(
     id: string,
@@ -341,7 +368,25 @@ export default function Messages(){
                       <div className="mt-2 flex items-center gap-2 rounded-lg bg-white/15 p-2">
                         <FileText size={20}/>
                         <span className="break-all text-xs">
-                          {message.attachment}
+
+  {message.attachment}
+  <span className="mt-2 block space-y-1">
+    {message.files?.map(file => (
+      <button
+        key={file.id}
+        type="button"
+        disabled={busy}
+        onClick={() => void downloadAttachment(
+          selected.id,
+          file
+        )}
+        className="block max-w-full break-all text-left text-xs underline disabled:opacity-40"
+      >
+        Download {file.original_name}
+      </button>
+    ))}
+  </span>
+
                         </span>
                       </div>
                     }
@@ -442,7 +487,7 @@ export default function Messages(){
             </form>
 
             <p className="mt-2 text-[10px] text-gray-400">
-              Messages and attachments are sent to the selected participant. Conversation read status can be managed from the header. Attachment downloads are not yet connected.
+              Messages and attachments are sent to the selected participant. Conversation read status can be managed from the header. Attachments can be downloaded by conversation participants.
             </p>
 
           </footer>
