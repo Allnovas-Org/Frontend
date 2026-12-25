@@ -394,6 +394,166 @@ export default function CoursesManagement() {
     }
   }
 
+
+  const [publicationBusy, setPublicationBusy] = useState(false);
+  const publicationLock = useRef(false);
+
+  const mediaReview = useFinancialData(
+    signal => selectedCourse
+      ? adminLearningApi.publicationMedia(selectedCourse.id, signal)
+      : Promise.resolve(null),
+    selectedCourse?.id ?? "none"
+  );
+
+  const [confirmedMedia, setConfirmedMedia] =
+    useState<Record<string, boolean>>({});
+
+  const [retrievedMedia, setRetrievedMedia] =
+    useState<Record<string, boolean>>({});
+
+  async function reviewLessonMedia(
+    lessonId: string,
+    media: Record<string, unknown>
+  ) {
+    if (!selectedCourse || publicationLock.current) return;
+
+    const courseId = selectedCourse.id;
+    const key = `${courseId}:${lessonId}`;
+
+    publicationLock.current = true;
+    setPublicationBusy(true);
+
+    try {
+      const contentType = String(media.content_type ?? "");
+      const size = Number(media.size ?? media.size_bytes ?? 0);
+
+      const blob = await adminLearningApi.publicationMediaFile(
+        courseId,
+        lessonId,
+        contentType,
+        size
+      );
+
+      const extension = contentType === "application/pdf"
+        ? "pdf"
+        : contentType === "video/webm" ? "webm" : "mp4";
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `lesson-review-${lessonId}.${extension}`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(
+        () => URL.revokeObjectURL(url),
+        60000
+      );
+
+      setRetrievedMedia(previous => ({
+        ...previous,
+        [key]: true
+      }));
+
+      setNotice("Media retrieved. Inspect the file before confirming review.");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Media retrieval failed.");
+    } finally {
+      publicationLock.current = false;
+      setPublicationBusy(false);
+    }
+  }
+
+  async function confirmLessonReview(lessonId: string) {
+    if (!selectedCourse || publicationLock.current) return;
+
+    const courseId = selectedCourse.id;
+    const key = `${courseId}:${lessonId}`;
+
+    if (!retrievedMedia[key]) return;
+
+    if (!window.confirm(
+      "Confirm that you personally inspected this lesson file and completed its review?"
+    )) return;
+
+    publicationLock.current = true;
+    setPublicationBusy(true);
+
+    try {
+      await adminLearningApi.confirmPublicationMedia(
+        courseId,
+        lessonId
+      );
+
+      setConfirmedMedia(previous => ({
+        ...previous,
+        [key]: true
+      }));
+
+      setNotice("Lesson media review confirmed.");
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Confirmation failed.");
+    } finally {
+      publicationLock.current = false;
+      setPublicationBusy(false);
+    }
+  }
+
+  async function submitPublicationDecision(
+    decision: "published" | "rejected" | "corrections_required"
+  ) {
+    if (!selectedCourse || publicationLock.current) return;
+
+    if (courseDetail.data?.item?.status !== "under_review") {
+      setNotice("This course is not awaiting review.");
+      return;
+    }
+
+    const feedback = window.prompt(
+      "Enter your official curriculum review feedback:"
+    );
+
+    if (!feedback?.trim()) return;
+
+    if (!window.confirm(
+      decision === "published"
+        ? "Confirm that you have reviewed the curriculum, assessments and required media, and wish to publish this course?"
+        : `Confirm course decision: ${decision.replaceAll("_", " ")}?`
+    )) return;
+
+    publicationLock.current = true;
+    setPublicationBusy(true);
+
+    try {
+      await adminLearningApi.reviewPublication(
+        "courses",
+        selectedCourse.id,
+        decision,
+        feedback.trim()
+      );
+
+      setNotice("Publication decision recorded successfully.");
+      setSelectedCourse(null);
+
+      window.setTimeout(
+        () => window.location.reload(),
+        1000
+      );
+    } catch (e) {
+      setNotice(
+        e instanceof Error
+          ? e.message
+          : "Publication requirements are incomplete."
+      );
+    } finally {
+      publicationLock.current = false;
+      setPublicationBusy(false);
+    }
+  }
+
   function requestTutorDecision(_tutor: Tutor, _status: TutorStatus) { setNotice("Tutor decisions require evidence review and verification."); }
   function moderateReview(_review: CourseReview, _status: ReviewStatus) { setNotice("Admin review moderation is not connected."); }
   function addCategory(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setNotice("Category management is not connected."); }
@@ -576,7 +736,7 @@ export default function CoursesManagement() {
 
       {selectedCourse && (
         <PreviewDrawer title="Course details" onClose={() => setSelectedCourse(null)}>
-          <LiveNotice loading={courseDetail.loading} error={courseDetail.error} retry={courseDetail.retry} note="Publication details loaded; review actions remain disabled." />
+          <LiveNotice loading={courseDetail.loading} error={courseDetail.error} retry={courseDetail.retry} note="Review the submitted curriculum and media before making a publication decision." />
           <div className="flex items-start gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700"><BookOpen size={22} /></span>
             <div className="min-w-0"><Badge value={selectedCourse.status} /><h3 className="mt-2 text-lg font-semibold">{selectedCourse.name}</h3><p className="mt-1 text-sm text-gray-500">{selectedCourse.category} · {selectedCourse.duration}</p></div>
@@ -592,10 +752,159 @@ export default function CoursesManagement() {
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" disabled title="Admin course editing unavailable" onClick={() => { setEditingCourse(selectedCourse); setSelectedCourse(null); }} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Pencil size={15} /> Edit</button>
             {selectedCourse.status === "Draft" && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Pending Review", "Submit course for review", "Submit in preview")} className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-3 py-2 text-sm text-white">Submit for review</button>}
-            {selectedCourse.status === "Pending Review" && <>
-              <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Published", "Publish course", "Publish in preview")} className="inline-flex items-center gap-2 rounded-md bg-green-700 px-3 py-2 text-sm text-white"><Check size={15} /> Publish</button>
-              <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Rejected", "Reject course", "Reject in preview", true)} className="rounded-md border border-rose-200 px-3 py-2 text-sm text-rose-700">Reject</button>
-            </>}
+
+            {selectedCourse.status === "Pending Review" && (
+              <section className="w-full space-y-4">
+
+                <div className="rounded-lg border border-gray-200 p-4">
+                  <h4 className="text-sm font-semibold">
+                    Curriculum and assessments
+                  </h4>
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    Review the submitted curriculum and assessment
+                    information before publication.
+                  </p>
+
+                  {courseDetail.data && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer text-sm font-medium text-purple-700">
+                        View submitted curriculum and assessments
+                      </summary>
+
+                      <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded bg-gray-50 p-3 text-xs">
+                        {JSON.stringify(
+                          Object.fromEntries(
+                            Object.entries(courseDetail.data)
+                              .filter(([key]) => key !== "item")
+                          ),
+                          null,
+                          2
+                        )}
+                      </pre>
+                    </details>
+                  )}
+                </div>
+
+                <div className="rounded-lg border border-gray-200 p-4">
+                  <h4 className="text-sm font-semibold">
+                    Lesson media review
+                  </h4>
+
+                  <LiveNotice
+                    loading={mediaReview.loading}
+                    error={mediaReview.error}
+                    retry={mediaReview.retry}
+                  />
+
+                  <div className="mt-3 space-y-3">
+                    {Array.isArray(mediaReview.data?.results) &&
+                      mediaReview.data.results.map(
+                        (lesson: Record<string, unknown>) => {
+                          const id = String(lesson.lesson_id);
+                          const key = `${selectedCourse.id}:${id}`;
+                          const media = lesson.media as
+                            Record<string, unknown> | null;
+
+                          return (
+                            <div
+                              key={id}
+                              className="rounded-md border border-gray-100 p-3"
+                            >
+                              <p className="text-sm font-medium">
+                                {String(lesson.lesson_title)}
+                              </p>
+
+                              <p className="mt-1 text-xs text-gray-500">
+                                {String(lesson.lesson_kind)}
+                                {" · "}
+                                {confirmedMedia[key]
+                                  ? "Review confirmed"
+                                  : media
+                                    ? "Review required"
+                                    : "Media unavailable"}
+                              </p>
+
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  disabled={publicationBusy || !media}
+                                  onClick={() => {
+                                    if (media) void reviewLessonMedia(id, media);
+                                  }}
+                                  className="rounded border border-purple-200 px-3 py-2 text-xs text-purple-700 disabled:opacity-40"
+                                >
+                                  Download for review
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={
+                                    publicationBusy ||
+                                    !retrievedMedia[key] ||
+                                    confirmedMedia[key]
+                                  }
+                                  onClick={() => void confirmLessonReview(id)}
+                                  className="rounded border border-green-200 px-3 py-2 text-xs text-green-700 disabled:opacity-40"
+                                >
+                                  Confirm review
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        }
+                      )
+                    }
+
+                    {Array.isArray(mediaReview.data?.results) &&
+                      mediaReview.data.results.length === 0 && (
+                        <p className="text-xs text-gray-500">
+                          No video or PDF lessons require media review.
+                        </p>
+                      )
+                    }
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      publicationBusy ||
+                      courseDetail.loading ||
+                      mediaReview.loading ||
+                      !!courseDetail.error ||
+                      !!mediaReview.error ||
+                      courseDetail.data?.item?.status !== "under_review" ||
+                      !Array.isArray(mediaReview.data?.results)
+                    }
+                    onClick={() => void submitPublicationDecision("published")}
+                    className="rounded-md bg-green-700 px-4 py-2 text-sm text-white disabled:opacity-40"
+                  >
+                    Publish course
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={publicationBusy || courseDetail.data?.item?.status !== "under_review"}
+                    onClick={() => void submitPublicationDecision("corrections_required")}
+                    className="rounded-md border border-amber-200 px-3 py-2 text-sm text-amber-700 disabled:opacity-40"
+                  >
+                    Request corrections
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={publicationBusy || courseDetail.data?.item?.status !== "under_review"}
+                    onClick={() => void submitPublicationDecision("rejected")}
+                    className="rounded-md border border-rose-200 px-3 py-2 text-sm text-rose-700 disabled:opacity-40"
+                  >
+                    Reject course
+                  </button>
+                </div>
+              </section>
+            )}
+
             {selectedCourse.status === "Published" && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Archived", "Archive course", "Archive in preview", true)} className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm"><Archive size={15} /> Archive</button>}
             {(selectedCourse.status === "Rejected" || selectedCourse.status === "Archived") && <button type="button" disabled title="Full curriculum and media review required" onClick={() => requestCourseStatus(selectedCourse, "Draft", "Return course to draft", "Return to draft")} className="rounded-md border border-gray-300 px-3 py-2 text-sm">Return to draft</button>}
           </div>
