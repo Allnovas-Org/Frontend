@@ -1,3 +1,4 @@
+import AchievementOperations from "../components/AchievementOperations";
 import StudentProfileDetails from "../components/StudentProfileDetails";
 import PreviewPagination from "../components/PreviewPagination";
 import { useState } from "react";
@@ -57,6 +58,7 @@ export default function Students() {
         {!live.loading && !live.error && visible.length === 0 && <p className="p-6 text-center text-gray-500">No students match your search.</p>}
       </div>
       <PreviewPagination page={currentPage} total={visible.length} size={pageSize} onChange={setPage} />
+      <AchievementOperations />
       {selected && <PreviewDialog title={`Student: ${selected.name}`} onClose={() => setSelectedId(null)}>
         <dl className="grid grid-cols-2 gap-4 text-sm">
           <div><dt className="text-gray-500">Email</dt><dd>{selected.email}</dd></div>

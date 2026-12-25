@@ -1,3 +1,5 @@
+import WithdrawalOperations from "../components/WithdrawalOperations";
+import PaymentOperations from "../components/PaymentOperations";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownLeft, ArrowUpRight, CalendarDays,
@@ -801,6 +803,12 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
 
     {mode==="learning" && <TutorWithdrawals/>}
 
+    {enabled && (
+      <>
+        <PaymentOperations />
+        <WithdrawalOperations />
+      </>
+    )}
     {enabled&&selected&&payments.data?.some(row=>row.id===selected.id)&&
       <PaymentDetails key={selected.id}
         record={selected}

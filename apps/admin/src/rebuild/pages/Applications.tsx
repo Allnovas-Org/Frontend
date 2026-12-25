@@ -1,3 +1,4 @@
+import InternshipOperations from "../components/InternshipOperations";
 import {useEffect,useRef,useState} from "react";
 import {Users,ClipboardList,ChartNoAxesColumn,Star,Search,X} from "lucide-react";
 import {Avatar} from "../components/PeoplePreview";
@@ -143,6 +144,7 @@ export default function Applications(){
 
     </div>
 
+    {kind === "Student" && <InternshipOperations />}
     {selectedId&&<Details key={selectedId} id={selectedId} kind={kind} onClose={()=>setSelectedId(null)}/>}
   </section>;
 }
