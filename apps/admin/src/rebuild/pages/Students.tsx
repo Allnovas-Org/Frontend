@@ -1,3 +1,4 @@
+import StudentProfileDetails from "../components/StudentProfileDetails";
 import PreviewPagination from "../components/PreviewPagination";
 import { useState } from "react";
 import { useLiveStudents } from "../data/liveDirectories";
@@ -64,6 +65,7 @@ export default function Students() {
           <div className="text-right"><dt className="text-gray-500">Lesson completion</dt><dd>{selected.progress === null ? "—" : `${selected.progress}%`}</dd></div>
           <div><dt className="text-gray-500">Joined</dt><dd>{selected.joined}</dd></div>
         </dl>
+        <StudentProfileDetails key={selected.id} userId={selected.id} />
         <div className="mt-5 flex flex-wrap justify-between gap-2">
           <button type="button" disabled title="Messaging requires backend integration" className="rounded bg-gray-100 px-4 py-2 text-gray-500">Contact student</button>
           <button type="button" disabled title="Status mutation endpoint not verified" className="rounded bg-purple-700 px-4 py-2 text-white disabled:opacity-50">{selected.status === "Active" ? "Deactivate" : "Activate"}</button>

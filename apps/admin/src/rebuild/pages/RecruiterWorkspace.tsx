@@ -1,3 +1,4 @@
+import ClientActivityDetails from "../components/ClientActivityDetails";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -181,7 +182,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
   }[mode];
 
   return <section className="space-y-5 text-sm text-[#160b21]">
-    <LiveNotice {...clients} note="Client accounts; verification, performance and hiring metrics are unavailable." />
+    <LiveNotice {...clients} note="Client accounts with project and hiring history in the detail view. Verification and directory-wide performance metrics remain unavailable." />
     <LiveNotice {...jobs} note="Job listings; employment type and location are unavailable." />
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-xl font-semibold">{heading}</h1>
@@ -256,7 +257,7 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
       </div>
     </>}
 
-    {selectedCompany&&<PreviewDialog title="Company details" onClose={()=>setSelectedCompany(null)}>
+    {selectedCompany&&<PreviewDialog title="Client details" onClose={()=>setSelectedCompany(null)}>
       <div className="mb-5 flex items-center gap-3">
         <Avatar name={selectedCompany.name}/>
         <div><h3 className="font-semibold">{selectedCompany.name}</h3><Badge value={selectedCompany.status}/></div>
@@ -272,6 +273,10 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
           ["Skills",selectedCompany.skills.join(", ") || "—"]
         ].map(([label,value])=><div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="mt-1 break-words">{value ?? "—"}</dd></div>)}
       </dl>
+      <ClientActivityDetails
+        key={selectedCompany.id}
+        userId={String(selectedCompany.id)}
+      />
       <button type="button" onClick={()=>setSelectedCompany(null)} className={`${button} mt-6 w-full`}>Close</button>
     </PreviewDialog>}
 

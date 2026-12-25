@@ -1,3 +1,4 @@
+import PersonRecordDetails from "../components/PersonRecordDetails";
 import PreviewPagination from "../components/PreviewPagination";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -70,6 +71,19 @@ export default function Freelancers() {
       <PreviewPagination page={currentPage} total={visible.length} size={pageSize} onChange={setPage} />
       {selected && <PreviewDialog title={`Freelancer: ${selected.name}`} onClose={() => setSelectedId(null)}>
         <dl className="grid grid-cols-2 gap-4"><div><dt className="text-gray-500">Email</dt><dd className="break-all">{selected.email}</dd></div><div><dt className="text-gray-500">Status</dt><dd><Status value={selected.status} /></dd></div><div><dt className="text-gray-500">Skill</dt><dd>{selected.skill}</dd></div><div><dt className="text-gray-500">Projects</dt><dd>{selected.projects === null ? "—" : `${selected.projects} completed`}</dd></div>{selected.location && <div><dt className="text-gray-500">Location</dt><dd>{selected.location}</dd></div>}{selected.availability && <div><dt className="text-gray-500">Availability</dt><dd>{selected.availability}</dd></div>}{selected.hourlyRate !== undefined && <div><dt className="text-gray-500">Hourly rate</dt><dd>${selected.hourlyRate}</dd></div>}{selected.skills?.length ? <div><dt className="text-gray-500">Skills</dt><dd>{selected.skills.join(", ")}</dd></div> : null}{selected.bio && <div className="col-span-2"><dt className="text-gray-500">Bio</dt><dd>{selected.bio}</dd></div>}</dl>
+
+        <PersonRecordDetails
+          key={selected.id}
+          userId={selected.id}
+          endpoint="/api/v1/admin/people/freelancers/"
+          tabs={[
+            { key: "education", label: "Education" },
+            { key: "portfolio", label: "Portfolio" },
+            { key: "services", label: "Services" },
+            { key: "contracts", label: "Contracts" },
+            { key: "reviews", label: "Reviews" },
+          ]}
+        />
       </PreviewDialog>}
     </section>
   );

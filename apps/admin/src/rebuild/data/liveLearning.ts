@@ -59,7 +59,7 @@ export async function loadTutors(signal:AbortSignal):Promise<Tutor[]> {
     const records=await collect(page=>adminLearningApi.tutorApplications(status,page,signal));
     for(const row of records) {
       if(row.status!==status) throw new Error("Tutor queue changed. Retry.");
-      rows.push({id:String(row.id),name:[row.first_name,row.last_name].filter(v=>typeof v==="string"&&v.trim()).join(" ")||"Unnamed applicant",email:"Not available",specialty:text(row.professional_title),courses:null,students:null,status:status==="approved"?"Approved":status==="submitted"?"Pending":status==="rejected"?"Rejected":"Corrections required",active:null,bio:"Not available in application summary"});
+      rows.push({id:String(row.id),name:[row.first_name,row.last_name].filter(v=>typeof v==="string"&&v.trim()).join(" ")||"Unnamed applicant",email:"Not available",specialty:text(row.professional_title),courses:typeof row.published_courses==="number"?row.published_courses:null,students:typeof row.unique_learners==="number"?row.unique_learners:null,status:status==="approved"?"Approved":status==="submitted"?"Pending":status==="rejected"?"Rejected":"Corrections required",active:typeof row.account_active==="boolean"?row.account_active:null,bio:typeof row.biography==="string"&&row.biography.trim()?row.biography:"Not provided"});
     }
   }
   if(new Set(rows.map(r=>r.id)).size!==rows.length) throw new Error("Tutor queue changed. Retry.");
