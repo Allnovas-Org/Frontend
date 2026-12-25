@@ -81,6 +81,35 @@ export default function Messages(){
     bottom.current?.scrollIntoView({block:"end"});
   },[selectedId,selected?.messages.length]);
 
+
+  async function changeReadState(
+    id: string,
+    unread: boolean
+  ) {
+    if (busy) return;
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await request(
+        base + encodeURIComponent(id) +
+        (unread ? "/unread/" : "/read/"),
+        {method: "POST"}
+      );
+
+      setRevision(r => r + 1);
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Unable to update conversation."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function update(id:string,patch:Partial<Conversation>){
     if(busy)return;
     setBusy(true);setError("");
@@ -239,7 +268,32 @@ export default function Messages(){
 
             <div className="flex items-center gap-3">
 
-              <button type="button"
+
+              <button
+                type="button"
+                disabled={busy}
+                aria-label={
+                  selected.unread > 0
+                    ? "Mark conversation as read"
+                    : "Mark conversation as unread"
+                }
+                title={
+                  selected.unread > 0
+                    ? "Mark as read"
+                    : "Mark as unread"
+                }
+                onClick={() => void changeReadState(
+                  selected.id,
+                  selected.unread === 0
+                )}
+                className="rounded-md border border-gray-200 px-2 py-1 text-xs text-gray-600 hover:bg-purple-50 disabled:opacity-40"
+              >
+                {selected.unread > 0
+                  ? "Mark read"
+                  : "Mark unread"}
+              </button>
+
+<button type="button"
                 aria-label={selected.pinned?"Unpin conversation":"Pin conversation"}
                 onClick={()=>update(selected.id,{pinned:!selected.pinned})}
                 className={selected.pinned?"text-purple-700":"text-gray-400"}>
@@ -388,7 +442,7 @@ export default function Messages(){
             </form>
 
             <p className="mt-2 text-[10px] text-gray-400">
-              Messages and attachments are sent to the selected participant. Attachment downloads and read receipts are not yet connected.
+              Messages and attachments are sent to the selected participant. Conversation read status can be managed from the header. Attachment downloads are not yet connected.
             </p>
 
           </footer>
