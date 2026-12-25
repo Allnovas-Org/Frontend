@@ -21,7 +21,7 @@ export default function Students() {
 
   return (
     <section className="text-sm text-[#160b21]">
-      <LiveNotice {...live} note="Account directory; learning progress and account status changes are not yet available." />
+      <LiveNotice {...live} note="Student profiles and course lesson completion." />
       <div className="mb-6">
         <h1 className="text-xl font-semibold">User Management</h1>
         <p className="mt-2 text-gray-500">Manage students and monitor learning progress.</p>
@@ -42,7 +42,7 @@ export default function Students() {
       </div>
       <div className="overflow-x-auto border border-gray-200 bg-white">
         <table className="w-full min-w-[700px] text-left">
-          <thead className="bg-[#faf6fc] text-gray-900"><tr>{["Learner", "Learning Path", "Progress", "Status", "Action"].map((heading) => <th key={heading} scope="col" className="px-4 py-4 font-medium">{heading}</th>)}</tr></thead>
+          <thead className="bg-[#faf6fc] text-gray-900"><tr>{["Learner", "Learning Path", "Lesson Progress", "Status", "Action"].map((heading) => <th key={heading} scope="col" className="px-4 py-4 font-medium">{heading}</th>)}</tr></thead>
           <tbody>{rows.map((student) => (
             <tr key={student.id} className="border-t border-gray-200">
               <td className="px-4 py-3"><span className="flex items-center gap-2"><Avatar name={student.name} />{student.name}</span></td>
@@ -61,11 +61,11 @@ export default function Students() {
           <div><dt className="text-gray-500">Email</dt><dd>{selected.email}</dd></div>
           <div className="text-right"><dt className="text-gray-500">Status</dt><dd>{selected.status}</dd></div>
           <div><dt className="text-gray-500">Path</dt><dd>{selected.path}</dd></div>
-          <div className="text-right"><dt className="text-gray-500">Progress</dt><dd>{selected.progress === null ? "—" : `${selected.progress}%`}</dd></div>
+          <div className="text-right"><dt className="text-gray-500">Lesson completion</dt><dd>{selected.progress === null ? "—" : `${selected.progress}%`}</dd></div>
           <div><dt className="text-gray-500">Joined</dt><dd>{selected.joined}</dd></div>
         </dl>
         <div className="mt-5 flex flex-wrap justify-between gap-2">
-          <button type="button" disabled title="Messaging requires backend integration" className="rounded bg-gray-100 px-4 py-2 text-gray-500">Message unavailable</button>
+          <button type="button" disabled title="Messaging requires backend integration" className="rounded bg-gray-100 px-4 py-2 text-gray-500">Contact student</button>
           <button type="button" disabled title="Status mutation endpoint not verified" className="rounded bg-purple-700 px-4 py-2 text-white disabled:opacity-50">{selected.status === "Active" ? "Deactivate" : "Activate"}</button>
         </div>
       </PreviewDialog>}

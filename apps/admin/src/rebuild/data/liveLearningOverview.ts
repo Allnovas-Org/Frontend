@@ -79,7 +79,7 @@ export function learningStudentRecord(
     email: row.email,
     path: row.learning_paths === null
       ? "Not available"
-      : row.learning_paths.join(", ") || "Not enrolled",
+      : row.learning_paths.join(", ") || "No learning path",
     progress: row.lesson_progress,
     status: row.is_active ? "Active" : "Inactive",
     joined: new Date(row.created_at)

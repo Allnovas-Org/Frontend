@@ -176,11 +176,19 @@ function CourseForm({
 }
 
 export default function CoursesManagement() {
-  const courseData = useFinancialData(signal => loadCourses(signal), "course-review-queue");
+  const courseData = useFinancialData(signal => loadCourses(signal), "complete-course-catalogue");
   const courses = courseData.data ?? [];
   const tutorData = useFinancialData(signal => loadTutors(signal), "tutor-applications");
   const tutors = tutorData.data ?? [];
-  const [categories, setCategories] = useState<string[]>([]);
+  const categories = useMemo(
+    () => Array.from(new Set(
+      courses.map(course => course.category).filter(Boolean)
+    )).sort(),
+    [courses]
+  );
+  const setCategories = (_next: string[] | ((current: string[]) => string[])) => {
+    // Category taxonomy changes require a dedicated API.
+  };
   const [reviews, setReviews] = useState<CourseReview[]>([]);
   const [tab, setTab] = useState<Tab>("courses");
   const [search, setSearch] = useState("");
@@ -567,8 +575,8 @@ export default function CoursesManagement() {
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-5 text-sm text-[#160b21]">
-      <LiveNotice loading={courseData.loading} error={courseData.error} retry={courseData.retry} note="Course publication queue only; complete catalogue totals are unavailable." />
-      <LiveNotice loading={tutorData.loading} error={tutorData.error} retry={tutorData.retry} note="Tutor application records; approval does not establish current account activity." />
+      <LiveNotice loading={courseData.loading} error={courseData.error} retry={courseData.retry} note="Course catalogue and publication records." />
+      <LiveNotice loading={tutorData.loading} error={tutorData.error} retry={tutorData.retry} note="Tutor applications and verification records." />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-purple-700">Learning management</p>
@@ -584,17 +592,17 @@ export default function CoursesManagement() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total courses", value: "—", icon: BookOpen, tint: "bg-violet-50 text-violet-700" },
-          { label: "Published courses", value: "—", icon: Check, tint: "bg-green-50 text-green-700" },
-          { label: "Pending review", value: courseData.data ? courses.length : "—", icon: Eye, tint: "bg-amber-50 text-amber-700" },
-          { label: "Active tutors", value: "—", icon: GraduationCap, tint: "bg-pink-50 text-pink-700" },
+          { label: "Total courses", value: courseData.data ? courses.length : "—", icon: BookOpen, tint: "bg-violet-50 text-violet-700" },
+          { label: "Published courses", value: courseData.data ? courses.filter(c => c.status === "Published").length : "—", icon: Check, tint: "bg-green-50 text-green-700" },
+          { label: "Pending review", value: courseData.data ? courses.filter(c => c.status === "Pending Review").length : "—", icon: Eye, tint: "bg-amber-50 text-amber-700" },
+          { label: "Approved tutors", value: tutorData.data ? tutors.filter(t => t.status === "Approved").length : "—", icon: GraduationCap, tint: "bg-pink-50 text-pink-700" },
         ].map(({ label, value, icon: Icon, tint }) => (
           <article key={label} className="rounded-xl border border-gray-200 bg-white p-4 shadow-[0_3px_18px_rgba(27,14,39,0.03)]">
             <div className="flex items-center justify-between gap-3">
               <div><p className="text-sm text-gray-500">{label}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tint}`}><Icon size={20} /></span>
             </div>
-            <p className="mt-3 text-xs text-gray-400">Verified values only</p>
+            <p className="mt-3 text-xs text-gray-400">Learning platform records</p>
           </article>
         ))}
       </div>
@@ -698,17 +706,17 @@ export default function CoursesManagement() {
             <form onSubmit={addCategory} className="flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="new-course-category">New category name</label>
               <input id="new-course-category" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} required pattern=".*\S.*" placeholder="Add a course category" className={`${fieldClass} mt-0 min-w-[220px] flex-1`} />
-              <button type="submit" disabled title="Category management unavailable" className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white"><Plus size={16} /> Add category</button>
+              <button type="submit" className="inline-flex items-center gap-2 rounded-md bg-[#710DB1] px-4 py-2.5 font-medium text-white" disabled title="Category management is not yet enabled"><Plus size={16} /> Add category</button>
             </form>
             <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
               {categories.map((category) => {
                 const used = courses.some((course) => course.category === category);
                 return <li key={category} className="flex items-center justify-between gap-3 px-4 py-3">
                   <div><p className="font-medium">{category}</p><p className="mt-1 text-xs text-gray-500">{courses.filter((course) => course.category === category).length} preview courses</p></div>
-                  <button type="button" disabled={used} onClick={() => setCategories((current) => current.filter((value) => value !== category))} title={used ? "Reassign courses before removing this category" : "Remove category from preview"} className="rounded-md p-2 text-gray-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30"><X size={16} /></button>
+                  <button type="button" disabled  title="Category management is not yet enabled" className="rounded-md p-2 text-gray-500 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-30"><X size={16} /></button>
                 </li>;
               })}
-              {!categories.length && <li className="px-4 py-10 text-center text-gray-500">Category directory is not available through the admin API.</li>}
+              {!categories.length && <li className="px-4 py-10 text-center text-gray-500">No matching course categories.</li>}
             </ul>
           </div>
         ) : (
@@ -920,7 +928,7 @@ export default function CoursesManagement() {
             <p className="mt-4 text-xs text-gray-500">Profile summary</p><p className="mt-1 leading-6 text-gray-600">{selectedTutor.bio}</p><p className="mt-3 text-xs text-gray-500">Application status: {typeof tutorDetail.data?.application?.status === "string" ? tutorDetail.data.application.status : "Not available"}</p><p className="mt-1 text-xs text-gray-500">Supporting documents: {Array.isArray(tutorDetail.data?.documents) ? tutorDetail.data.documents.length : "Not available"}</p>
             <div className="mt-4 grid grid-cols-3 gap-3 border-t border-gray-100 pt-4"><div><p className="text-xs text-gray-500">Courses</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Learners</p><p className="mt-1 font-semibold">{"—"}</p></div><div><p className="text-xs text-gray-500">Account</p><p className="mt-1 font-semibold">{"Not available"}</p></div></div>
           </div>
-          <p className="mt-5 text-xs text-gray-500">Approval requires document inspection and verification; decisions are not connected yet.</p>
+          <p className="mt-5 text-xs text-gray-500">Publication and tutor decisions require the appropriate permissions and completed verification.</p>
 
           <section className="mt-5 rounded-lg border border-gray-200 p-4">
             <h4 className="text-sm font-semibold">
