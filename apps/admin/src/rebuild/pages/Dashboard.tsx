@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { liveWorkflow } from "../data/liveWorkflow";
+import {
+  learningOverview,
+  learningStudentRecord
+} from "../data/liveLearningOverview";
 import { Link } from "react-router-dom";
 import {
   Area,
@@ -85,34 +88,54 @@ function currency(value: number) {
 }
 
 export default function Dashboard() {
-  const learners = useFinancialData(signal=>fetchAdminUsers({search:"",role:"Student",page:1,signal}), "dashboard-learners");
+  const learners = useFinancialData(signal=>learningOverview.students(1,signal), "dashboard-learners");
   const clients = useFinancialData(signal=>fetchAdminClients({search:"",page:1,signal}), "dashboard-clients");
-  const students = (learners.data?.results ?? []).map(studentRecord).slice(0,7);
+  const students = (learners.data?.results ?? []).map(learningStudentRecord).slice(0,7);
   const companies = (clients.data?.results ?? []).filter(u=>u.client_type==="Company_Client").map(companyRecord);
   const [period, setPeriod] = useState<DashboardRevenuePeriod>("Month");
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [selectedLearner, setSelectedLearner] = useState<Student | null>(null);
   const history = useFinancialData(loadHistory, "dashboard-test-history");
   const data = (history.data ?? []).map(row=>({label:row.month,revenue:row.net/100}));
-  const paths: {name:string;value:number;color:string;percentage:number}[] = [];
-  const activeCourses = null;
 
-  const internshipStats = useFinancialData(
-    signal => liveWorkflow.applications(
-      "students", 1, "", "", signal
-    ),
-    "dashboard-internship-applications"
+  const overview = useFinancialData(
+    signal => learningOverview.statistics(signal),
+    "dashboard-learning-overview"
   );
 
+  const activeCourses =
+    overview.data?.active_courses ?? null;
+
   const internshipApplications =
-    internshipStats.data?.count ?? null;
+    overview.data?.internship_applications ?? null;
+
+  const pathRows = overview.data?.learning_paths ?? [];
+
+  const totalPathEnrollments = pathRows.reduce(
+    (sum, row) => sum + row.count, 0
+  );
+
+  const colors = [
+    "#8700D4", "#14B8A6", "#F59E0B",
+    "#6366F1", "#EC4899", "#64748B"
+  ];
+
+  const paths = pathRows.map((row, index) => ({
+    name: row.path__name,
+    value: row.count,
+    color: colors[index % colors.length],
+    percentage: totalPathEnrollments
+      ? row.count * 100 / totalPathEnrollments
+      : 0,
+  }));
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 text-[#160b21]">
       <LiveNotice {...learners} note="Learner account directory." />
-      {internshipStats.error && (
-        <LiveNotice {...internshipStats}
-          note="Internship application statistics." />
+
+      {overview.error && (
+        <LiveNotice {...overview}
+          note="Learning statistics." />
       )}
       {(history.loading || history.error) && <LiveNotice {...history} note="Test revenue history." />}
       {(clients.loading || clients.error) && <LiveNotice {...clients} note="Client accounts." />}
@@ -139,9 +162,9 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Total learners" value={learners.data?.count ?? null} caption="Student accounts" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
-        <StatCard label="Active courses" value={activeCourses} caption="Published course total unavailable" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
-        <StatCard label="Internship applications" value={internshipApplications} caption={internshipStats.loading ? "Loading applications…" : internshipStats.error ? "Application count unavailable" : "Total internship applications"} Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
+        <StatCard label="Total learners" value={overview.data?.total_learners ?? null} caption="Registered student profiles" Icon={GraduationCap} iconClass="bg-violet-50 text-violet-700" to="/admin/students" />
+        <StatCard label="Active courses" value={activeCourses} caption="Published courses" Icon={BookOpen} iconClass="bg-pink-50 text-pink-600" to="/admin/courses" />
+        <StatCard label="Internship applications" value={internshipApplications} caption="Total internship applications" Icon={BriefcaseBusiness} iconClass="bg-green-50 text-green-700" to="/admin/applications" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -214,7 +237,7 @@ export default function Dashboard() {
       <article className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
         <div>
           <h2 className="font-semibold">Learning Path Distribution</h2>
-          <p className="mt-1 text-xs text-gray-500">Learner enrollment by path · source not yet connected</p>
+          <p className="mt-1 text-xs text-gray-500">Student enrollments by learning path</p>
         </div>
         {paths.length ? (
           <div className="grid items-center gap-3 md:grid-cols-[minmax(230px,1fr)_minmax(240px,0.85fr)]">
@@ -241,7 +264,7 @@ export default function Dashboard() {
             </ul>
           </div>
         ) : (
-          <p className="py-12 text-center text-sm text-gray-500">Learning path statistics are not yet available.</p>
+          <p className="py-12 text-center text-sm text-gray-500">{overview.loading ? "Loading learning paths…" : overview.error || overview.data?.learning_paths == null ? "Learning path statistics unavailable." : "No learning path enrollments yet."}</p>
         )}
       </article>
 

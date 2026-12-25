@@ -1,3 +1,7 @@
+import {
+  learningOverview,
+  collectLearningRows
+} from "./liveLearningOverview";
 import { adminLearningApi } from "../../services/adminLearningApi";
 import type { Course, Tutor } from "../mocks/courses";
 type Row = Record<string, unknown>;
@@ -18,13 +22,36 @@ async function collect(load: (page:number)=>Promise<unknown>):Promise<Row[]> {
   }
   throw new Error("Review queue exceeds retrieval limit.");
 }
-export async function loadCourses(signal:AbortSignal):Promise<Course[]> {
-  const rows=await collect(page=>adminLearningApi.publications("courses","under_review",page,signal));
-  return rows.map(row=>{
-    if(row.status!=="under_review") throw new Error("Unexpected course status.");
-    return {id:String(row.id),name:text(row.title),tutorId:"",category:"Not available",enrollments:null,price:null,status:"Pending Review",updated:text(row.submitted_at).slice(0,10),description:"Not available in queue summary",duration:"Not available"};
-  });
+
+export async function loadCourses(
+  signal: AbortSignal
+): Promise<Course[]> {
+  const rows = await collectLearningRows(
+    page => learningOverview.courses(page, signal)
+  );
+
+  return rows.map(row => ({
+    id: String(row.id),
+    name: row.title,
+    tutorId: String(row.tutor),
+    category: row.category || "Uncategorized",
+    enrollments: row.enrollment_count,
+    price: row.is_free ? 0 :
+      row.price === null ? null : Number(row.price),
+    status: (
+      row.status === "published" ? "Published" :
+      row.status === "under_review" ? "Pending Review" :
+      row.status === "draft" ? "Draft" :
+      row.status === "rejected" ? "Rejected" :
+      row.status === "corrections_required" ? "Corrections required" :
+      row.status
+    ) as Course["status"],
+    updated: row.updated_at.slice(0, 10),
+    description: row.short_description,
+    duration: `${row.duration_hours} hours`,
+  }));
 }
+
 export async function loadTutors(signal:AbortSignal):Promise<Tutor[]> {
   const statuses=["submitted","approved","rejected","corrections_required"] as const;
   const rows:Tutor[]=[];

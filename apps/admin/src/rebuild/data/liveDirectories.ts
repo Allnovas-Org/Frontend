@@ -1,3 +1,8 @@
+import {
+  learningOverview,
+  learningStudentRecord,
+  collectLearningRows
+} from "./liveLearningOverview";
 import { useFinancialData } from "../../services/useFinancialData";
 import { fetchAdminUsers, type AdminUser } from "../../services/adminUsersApi";
 import { fetchAdminClients, type AdminClient } from "../../services/adminClientsApi";
@@ -54,7 +59,7 @@ export function vacancyRecord(j: AdminJob): Vacancy {
   };
 }
 export function useLiveStudents() {
-  return useFinancialData(signal=>collect(page=>fetchAdminUsers({search:"",role:"Student",page,signal})).then(rows=>rows.map(studentRecord)), "students-live");
+  return useFinancialData(signal=>collectLearningRows(page=>learningOverview.students(page,signal)).then(rows=>rows.map(learningStudentRecord)), "students-live");
 }
 export function useLiveFreelancers() {
   return useFinancialData(signal=>collect(page=>fetchAdminFreelancers({search:"",active:"",page,signal})).then(rows=>rows.map(freelancerRecord)), "freelancers-live");
