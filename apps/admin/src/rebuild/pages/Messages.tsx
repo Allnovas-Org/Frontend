@@ -5,11 +5,11 @@ import {
   Search, Send, Smile, SquarePen, X
 } from "lucide-react";
 
+import { request, currentUser, type ApiMessage, type ApiConversation, type Page } from "../data/liveAccount";
 import { Avatar, PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
 
 import {
-  initialConversations,
   type Conversation,
   type PreviewMessage
 } from "../mocks/messages";
@@ -20,30 +20,60 @@ type Tab=typeof tabs[number];
 
 export default function Messages(){
 
-  const [conversations,setConversations]=useState(initialConversations);
-  const [selectedId,setSelectedId]=useState(initialConversations[0].id);
+  const [conversations,setConversations]=useState<Conversation[]>([]);
+  const [selectedId,setSelectedId]=useState("");
   const [tab,setTab]=useState<Tab>("All");
   const [query,setQuery]=useState("");
   const [draft,setDraft]=useState("");
-  const [attachment,setAttachment]=useState("");
+  const [attachment,setAttachment]=useState<File|null>(null);
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [revision,setRevision]=useState(0);
+  const [history,setHistory]=useState<PreviewMessage[]>([]);
+  const [more,setMore]=useState(false);
+  const [page,setPage]=useState(1);
+  const [listMore,setListMore]=useState(false);
   const [mobileChat,setMobileChat]=useState(false);
   const [contactOpen,setContactOpen]=useState(false);
-  const [compose,setCompose]=useState(false);
+
   const [emojiOpen,setEmojiOpen]=useState(false);
 
   const bottom=useRef<HTMLDivElement>(null);
   const fileInput=useRef<HTMLInputElement>(null);
 
   const selected=conversations.find(c=>c.id===selectedId);
+  const [historyId,setHistoryId]=useState("");
+  const visibleHistory=historyId===selectedId?history:[];
 
-  const filtered=conversations.filter(c=>
-    (tab==="Archived"?c.archived:!c.archived)&&
-    (tab!=="Unread"||c.unread>0)&&
-    (tab!=="Pinned"||c.pinned)&&
-    `${c.name} ${c.profession}`.toLowerCase()
-      .includes(query.trim().toLowerCase())
-  );
-
+  const filtered=conversations;
+  const base="/api/v1/messages/conversations/";
+  function mapMessage(m:ApiMessage,other:string):PreviewMessage {
+    return {id:m.id,text:m.body,outgoing:m.sender_id!==other,time:new Date(m.created_at).toLocaleString(),attachment:m.attachments.map(a=>a.original_name).join(", ")||undefined};
+  }
+  useEffect(()=>{
+    const controller=new AbortController();
+    setConversations([]);
+    request<Page<ApiConversation>>(base+`?tab=${tab.toLowerCase()}&search=${encodeURIComponent(query)}&page=${page}`,{signal:controller.signal}).then(data=>{
+      setListMore(Boolean(data.next));
+      setConversations(data.results.map(c=>({id:c.id,name:[c.other_user.first_name,c.other_user.last_name].filter(Boolean).join(" ")||c.other_user.username,profession:c.job_title||"Contact",pinned:c.is_pinned,archived:c.is_archived,unread:c.unread_count,messages:c.latest_message?[mapMessage(c.latest_message,c.other_user.id)]:[]})));
+    }).catch(e=>{if(!controller.signal.aborted)setError(String(e.message||e))});
+    return ()=>controller.abort();
+  },[tab,query,page,revision]);
+  useEffect(()=>{
+    if(!selectedId)return;
+    const controller=new AbortController();
+    setHistoryId("");setHistory([]);setMore(false);
+    Promise.all([currentUser(controller.signal),request<Page<ApiMessage>>(base+selectedId+"/messages/?order=latest",{signal:controller.signal})]).then(([user,data])=>{
+      if(controller.signal.aborted)return;
+      setHistory(data.results.map(m=>({...mapMessage(m,""),outgoing:m.sender_id===user.id})).reverse());setHistoryId(selectedId);setMore(Boolean(data.next));
+    }).catch(e=>{if(!controller.signal.aborted)setError(String(e.message||e))});
+    return ()=>controller.abort();
+  },[selectedId,revision]);
+  async function older(){
+    if(!selectedId||!visibleHistory.length||busy)return;
+    setBusy(true);setError("");
+    try{const [user,data]=await Promise.all([currentUser(),request<Page<ApiMessage>>(base+selectedId+"/messages/?order=latest&before="+encodeURIComponent(visibleHistory[0].id))]);setHistory(h=>[...data.results.map(m=>({...mapMessage(m,""),outgoing:m.sender_id===user.id})).reverse(),...h]);setMore(Boolean(data.next));}catch(e){setError(String(e))}finally{setBusy(false)}
+  }
   const pinned=filtered.filter(c=>c.pinned);
   const unpinned=filtered.filter(c=>!c.pinned);
 
@@ -51,42 +81,20 @@ export default function Messages(){
     bottom.current?.scrollIntoView({block:"end"});
   },[selectedId,selected?.messages.length]);
 
-  function update(id:string,patch:Partial<Conversation>){
-    setConversations(current=>
-      current.map(c=>c.id===id?{...c,...patch}:c)
-    );
+  async function update(id:string,patch:Partial<Conversation>){
+    if(busy)return;
+    setBusy(true);setError("");
+    try{await request(base+id+"/preferences/",{method:"POST",body:JSON.stringify({is_pinned:patch.pinned,is_archived:patch.archived})});setRevision(r=>r+1);}catch(e){setError(String(e))}finally{setBusy(false)}
   }
-
   function select(c:Conversation){
-    setSelectedId(c.id);
-    setDraft("");
-    setAttachment("");
-    setMobileChat(true);
-    update(c.id,{unread:0});
+    if(busy)return;
+    setSelectedId(c.id);setDraft("");setAttachment(null);setMobileChat(true);setError("");
   }
-
-  function send(){
-    if(!selected||(!draft.trim()&&!attachment))return;
-
-    const message:PreviewMessage={
-      id:crypto.randomUUID(),
-      text:draft.trim(),
-      outgoing:true,
-      time:new Date().toLocaleTimeString("en-NG",{
-        hour:"numeric",minute:"2-digit"
-      }),
-      attachment:attachment||undefined
-    };
-
-    update(selected.id,{
-      messages:[...selected.messages,message]
-    });
-
-    setDraft("");
-    setAttachment("");
-    setEmojiOpen(false);
+  async function send(){
+    if(!selected||busy||(!draft.trim()&&!attachment))return;
+    setBusy(true);setError("");
+    try{const body=new FormData();body.append("body",draft.trim());body.append("client_message_id",crypto.randomUUID());if(attachment)body.append("attachments",attachment);await request(base+selected.id+"/messages/",{method:"POST",body});setDraft("");setAttachment(null);setEmojiOpen(false);setRevision(r=>r+1);}catch(e){setError(String(e))}finally{setBusy(false)}
   }
-
   function renderConversation(c:Conversation){
     const last=c.messages.at(-1);
 
@@ -124,7 +132,7 @@ export default function Messages(){
 
   return <section className="text-sm text-[#160b21]">
 
-    <PreviewNotice/>
+    <p className="mb-3 text-xs text-gray-500">Your own conversations only. <button onClick={()=>setRevision(r=>r+1)} className="text-purple-700">Refresh</button></p>{error&&<p role="alert" className="mb-3 text-red-700">{error}</p>}
 
     <h1 className="mb-5 text-xl font-semibold">Messages</h1>
 
@@ -136,7 +144,7 @@ export default function Messages(){
 
           {tabs.map(value=>
             <button key={value} type="button"
-              onClick={()=>setTab(value)}
+              onClick={()=>{if(!busy){setTab(value);setPage(1);setSelectedId("");setMobileChat(false)}}}
               aria-pressed={value===tab}
               className={`flex-1 border-b-2 px-2 py-4 text-xs ${
                 value===tab
@@ -157,14 +165,14 @@ export default function Messages(){
 
             <input aria-label="Search conversations"
               value={query}
-              onChange={e=>setQuery(e.target.value)}
+              onChange={e=>{setQuery(e.target.value);setPage(1)}}
               placeholder="Search"
               className="w-full rounded-md border border-gray-200 py-2.5 pl-9 pr-2 text-xs"/>
           </div>
 
           <button type="button"
             aria-label="New conversation"
-            onClick={()=>setCompose(true)}
+            disabled title="New administrator conversations are not supported"
             className="rounded border border-gray-200 px-3 text-gray-600">
             <SquarePen size={17}/>
           </button>
@@ -187,7 +195,7 @@ export default function Messages(){
             </div>
           }
 
-          {unpinned.map(renderConversation)}
+          {unpinned.map(renderConversation)}<div className="flex justify-between p-3"><button disabled={page===1||busy} onClick={()=>setPage(p=>p-1)}>Previous</button><button disabled={!listMore||busy} onClick={()=>setPage(p=>p+1)}>Next</button></div>
 
           {!filtered.length&&
             <p className="p-10 text-center text-xs text-gray-500">
@@ -253,11 +261,11 @@ export default function Messages(){
 
             <div className="text-center">
               <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-500">
-                Preview conversation
+                Conversation history
               </span>
             </div>
 
-            {selected.messages.map(message=>
+            {more&&<button disabled={busy} onClick={older}>Load older messages</button>}{visibleHistory.map(message=>
               <div key={message.id}
                 className={`flex items-end gap-2 ${
                   message.outgoing?"justify-end":"justify-start"
@@ -290,12 +298,12 @@ export default function Messages(){
                     message.outgoing?"justify-end":"justify-start"
                   }`}>
                     {message.time}
-                    {message.outgoing&&<CheckCheck size={13} className="text-teal-500"/>}
+
                   </div>
 
                 </div>
 
-                {message.outgoing&&<Avatar name="Preview Admin"/>}
+                {message.outgoing&&<Avatar name="Administrator"/>}
 
               </div>
             )}
@@ -309,9 +317,9 @@ export default function Messages(){
             {attachment&&
               <div className="mb-2 flex items-center gap-2 rounded bg-purple-50 p-2 text-xs text-purple-700">
                 <FileText size={16}/>
-                <span className="min-w-0 flex-1 truncate">{attachment}</span>
+                <span className="min-w-0 flex-1 truncate">{attachment.name}</span>
                 <button type="button" aria-label="Remove attachment"
-                  onClick={()=>setAttachment("")}>
+                  onClick={()=>setAttachment(null)}>
                   <X size={15}/>
                 </button>
               </div>
@@ -336,12 +344,12 @@ export default function Messages(){
                 <input ref={fileInput} type="file"
                   className="hidden"
                   onChange={e=>{
-                    setAttachment(e.target.files?.[0]?.name||"");
+                    setAttachment(e.target.files?.[0]||null);
                     e.target.value="";
                   }}/>
 
                 <button type="button"
-                  aria-label="Attach local file"
+                  aria-label="Attach file"
                   onClick={()=>fileInput.current?.click()}
                   className="text-gray-500">
                   <Paperclip size={18}/>
@@ -371,8 +379,8 @@ export default function Messages(){
               </div>
 
               <button type="submit"
-                disabled={!draft.trim()&&!attachment}
-                aria-label="Add preview message"
+                disabled={busy||(!draft.trim()&&!attachment)}
+                aria-label="Send message"
                 className="rounded-lg bg-[#710DB1] p-3 text-white disabled:opacity-40">
                 <Send size={18}/>
               </button>
@@ -380,7 +388,7 @@ export default function Messages(){
             </form>
 
             <p className="mt-2 text-[10px] text-gray-400">
-              Local preview only. Messages and attachments are not transmitted.
+              Messages and attachments are sent to the selected participant. Attachment downloads and read receipts are not yet connected.
             </p>
 
           </footer>
@@ -412,26 +420,6 @@ export default function Messages(){
           className="mt-6 w-full rounded bg-purple-700 py-2 text-white">
           Close
         </button>
-
-      </PreviewDialog>
-    }
-
-    {compose&&
-      <PreviewDialog title="New conversation"
-        onClose={()=>setCompose(false)}>
-
-        <p className="mb-4 text-xs text-gray-500">
-          Select a fictional preview contact.
-        </p>
-
-        {conversations.map(c=>
-          <button key={c.id} type="button"
-            onClick={()=>{select(c);setCompose(false)}}
-            className="flex w-full items-center gap-3 border-b border-gray-100 py-3 text-left">
-            <Avatar name={c.name}/>
-            {c.name}
-          </button>
-        )}
 
       </PreviewDialog>
     }

@@ -4,6 +4,7 @@ import {
   Camera, Mail, Phone, MapPin, User,
   ShieldCheck, Pencil, CalendarDays, Settings
 } from "lucide-react";
+import { currentUser } from "../data/liveAccount";
 import { PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";
 
@@ -13,15 +14,7 @@ const field =
 const primary =
   "rounded-md bg-[#710DB1] px-4 py-2.5 text-sm font-medium text-white";
 
-const initialProfile = {
-  firstName: "Preview",
-  lastName: "Administrator",
-  email: "admin@example.test",
-  phone: "",
-  location: "Lagos, Nigeria",
-  title: "Administrator",
-  bio: "Managing the Allnova platform and supporting its community.",
-};
+const initialProfile={firstName:"",lastName:"",email:"",phone:"",location:"",title:"",bio:"",username:"",createdAt:"",role:""};
 
 export default function Profile() {
   const [profile,setProfile]=useState(initialProfile);
@@ -32,19 +25,11 @@ export default function Profile() {
   const [notice,setNotice]=useState("");
 
   useEffect(()=>{
-    if(!photo){
-      setPhotoUrl("");
-      return;
-    }
-    const url=URL.createObjectURL(photo);
-    setPhotoUrl(url);
-    return ()=>URL.revokeObjectURL(url);
-  },[photo]);
-
-  function openEditor(){
-    setDraft({...profile});
-    setEditing(true);
-  }
+    const controller=new AbortController();
+    currentUser(controller.signal).then(u=>setProfile({...initialProfile,firstName:u.first_name,lastName:u.last_name,email:u.email,username:u.username,createdAt:u.created_at,role:u.user_role,title:"Administrator"})).catch(e=>{if(!controller.signal.aborted)setNotice(String(e.message||e))});
+    return ()=>controller.abort();
+  },[]);
+  function openEditor(){}
 
   const initials=
     `${profile.firstName[0]||""}${profile.lastName[0]||""}`.toUpperCase();
@@ -52,13 +37,13 @@ export default function Profile() {
   const information=[
     {label:"Full name",value:`${profile.firstName} ${profile.lastName}`,Icon:User},
     {label:"Email address",value:profile.email,Icon:Mail},
-    {label:"Phone number",value:profile.phone||"Not provided",Icon:Phone},
-    {label:"Location",value:profile.location||"Not provided",Icon:MapPin},
+    {label:"Username",value:profile.username||"Unavailable",Icon:Phone},
+    {label:"Location",value:"Not returned by account API",Icon:MapPin},
   ];
 
   return <section className="space-y-6 text-sm text-[#160b21]">
 
-    <PreviewNotice/>
+    <p className="text-xs text-gray-500">Live account information. Editing and photo uploads are not available yet.</p>
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -91,41 +76,15 @@ export default function Profile() {
 
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-purple-100 text-2xl font-semibold text-purple-700">
 
-              {photoUrl?
-                <img src={photoUrl} alt="Local profile preview"
-                  className="h-full w-full object-cover"/>
-                :initials}
+              {initials}
 
             </div>
 
-            <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-purple-700 text-white focus-within:outline-2 focus-within:outline-purple-700">
 
-              <Camera size={15}/>
-
-              <input type="file"
-                accept="image/png,image/jpeg,image/webp"
-                aria-label="Select preview profile photo"
-                className="sr-only"
-                onChange={event=>{
-                  const file=event.target.files?.[0];
-                  if(!file)return;
-
-                  if(!["image/png","image/jpeg","image/webp"].includes(file.type)
-                    ||file.size>5*1024*1024){
-                    setNotice("Choose a PNG, JPEG or WebP image under 5 MB.");
-                  }else{
-                    setPhoto(file);
-                    setNotice("Profile photo updated locally. Nothing was uploaded.");
-                  }
-
-                  event.target.value="";
-                }}/>
-
-            </label>
 
           </div>
 
-          <button type="button" onClick={openEditor}
+          <button type="button" disabled title="Administrator profile editing is unavailable"
             className={`${primary} flex items-center gap-2`}>
             <Pencil size={15}/>Edit Profile
           </button>
@@ -146,16 +105,12 @@ export default function Profile() {
 
           <span className="flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-purple-700"/>
-            Administrator preview
+            {profile.role||"Account role unavailable"}
           </span>
 
         </div>
 
-        {photo&&<button type="button"
-          onClick={()=>setPhoto(null)}
-          className="mt-3 text-xs text-purple-700">
-          Remove preview photo
-        </button>}
+
 
       </div>
 
@@ -165,7 +120,7 @@ export default function Profile() {
 
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Personal Information</h2>
-        <button type="button" onClick={openEditor}
+        <button type="button" disabled title="Administrator profile editing is unavailable"
           className="text-xs text-purple-700">Edit</button>
       </div>
 
@@ -205,7 +160,7 @@ export default function Profile() {
           <ShieldCheck size={20} className="text-purple-700"/>
           <div>
             <p className="text-xs text-gray-500">Account role</p>
-            <p className="mt-1 font-medium">Administrator</p>
+            <p className="mt-1 font-medium">{profile.role||"Unavailable"}</p>
           </div>
         </div>
 
@@ -213,82 +168,17 @@ export default function Profile() {
           <CalendarDays size={20} className="text-gray-500"/>
           <div>
             <p className="text-xs text-gray-500">Account details</p>
-            <p className="mt-1">Awaiting backend integration</p>
+            <p className="mt-1">{profile.createdAt?new Date(profile.createdAt).toLocaleDateString():"Unavailable"}</p>
           </div>
         </div>
 
       </div>
 
       <p className="mt-5 text-xs leading-5 text-gray-500">
-        This preview does not modify your real administrator account.
+        Account information is retrieved from your authenticated session.
       </p>
 
     </article>
-
-    {editing&&<PreviewDialog title="Edit Profile"
-      onClose={()=>setEditing(false)}>
-
-      <form className="max-h-[70vh] space-y-4 overflow-y-auto"
-        onSubmit={event=>{
-          event.preventDefault();
-          if(!draft.firstName.trim()||!draft.lastName.trim())return;
-          setProfile({...draft});
-          setEditing(false);
-          setNotice("Profile changes saved for this preview only.");
-        }}>
-
-        {([
-          ["firstName","First name"],
-          ["lastName","Last name"],
-          ["email","Email address"],
-          ["phone","Phone number"],
-          ["location","Location"],
-          ["title","Professional title"]
-        ] as const).map(([key,label])=>
-          <label key={key} className="block text-xs font-medium">
-
-            {label}
-
-            <input
-              required={["firstName","lastName","email"].includes(key)}
-              type={key==="email"?"email":key==="phone"?"tel":"text"}
-              maxLength={150}
-              value={draft[key]}
-              onChange={event=>setDraft(current=>({
-                ...current,[key]:event.target.value
-              }))}
-              className={field}/>
-
-          </label>
-        )}
-
-        <label className="block text-xs font-medium">
-          Bio
-          <textarea rows={4} maxLength={1000}
-            value={draft.bio}
-            onChange={event=>setDraft(current=>({
-              ...current,bio:event.target.value
-            }))}
-            className={field}/>
-        </label>
-
-        <div className="flex justify-end gap-3">
-
-          <button type="button"
-            onClick={()=>setEditing(false)}
-            className="rounded-md border border-gray-300 px-4 py-2">
-            Cancel
-          </button>
-
-          <button type="submit" className={primary}>
-            Save Changes
-          </button>
-
-        </div>
-
-      </form>
-
-    </PreviewDialog>}
 
   </section>;
 }

@@ -103,7 +103,7 @@ function Toggle({
     role="switch"
     aria-label={label}
     aria-checked={checked}
-    onClick={()=>onChange(!checked)}
+    disabled
     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 ${
       checked?"bg-[#8700D4]":"bg-gray-300"
     }`}>
@@ -126,7 +126,7 @@ export default function Settings(){
   const [tab,setTab]=useState<Tab>("General");
 
   const [appearance,setAppearance]=useState<Appearance>(
-    ()=>document.documentElement.dataset.adminAppearance==="dark"?"dark":"light"
+    ()=>{try{const v=localStorage.getItem("allnova-admin-appearance");return v==="dark"||v==="system"?v:"light"}catch{return "light"}}
   );
 
   const [notifications,setNotifications]=useState(initialNotifications);
@@ -151,6 +151,7 @@ export default function Settings(){
     }
 
     apply();
+    try{localStorage.setItem("allnova-admin-appearance",appearance)}catch{}
 
     if(appearance==="system")
       media.addEventListener("change",apply);
@@ -160,7 +161,7 @@ export default function Settings(){
   },[appearance]);
 
   function save(){
-    setNotice("Preferences updated for this preview. No account changes were sent.");
+    setNotice("Appearance applies to this browser only. No account changes were sent.");
   }
 
   function reset(){
@@ -170,7 +171,7 @@ export default function Settings(){
     setDateFormat("DD/MM/YYYY");
     setAppearance("light");
     setResetOpen(false);
-    setNotice("Preview preferences restored to defaults.");
+    setNotice("Browser appearance restored to default.");
   }
 
   function unavailable(label:string){
@@ -183,7 +184,7 @@ export default function Settings(){
 
   return <section className="space-y-6 text-sm text-[#160b21]">
 
-    <PreviewNotice/>
+    <p className="text-xs text-gray-500">Appearance is a browser-only preference. Account and notification settings are not connected.</p>
 
     <div className="flex flex-wrap items-center justify-between gap-3">
 
@@ -236,7 +237,7 @@ export default function Settings(){
 
           <Link to="/admin/profile"
             className="flex items-center gap-2 text-xs text-purple-700">
-            Edit Profile<ChevronRight size={16}/>
+            View Profile<ChevronRight size={16}/>
           </Link>
 
         </Row>
@@ -244,7 +245,7 @@ export default function Settings(){
         <Row title="Language"
           description="Choose your preferred language.">
 
-          <select aria-label="Language"
+          <select disabled aria-label="Language"
             value={language}
             onChange={e=>setLanguage(e.target.value)}
             className={field}>
@@ -260,7 +261,7 @@ export default function Settings(){
         <Row title="Time Zone"
           description="Select your preferred time zone.">
 
-          <select aria-label="Time zone"
+          <select disabled aria-label="Time zone"
             value={timezone}
             onChange={e=>setTimezone(e.target.value)}
             className={field}>
@@ -276,7 +277,7 @@ export default function Settings(){
         <Row title="Date Format"
           description="Select your preferred date format.">
 
-          <select aria-label="Date format"
+          <select disabled aria-label="Date format"
             value={dateFormat}
             onChange={e=>setDateFormat(e.target.value)}
             className={field}>
@@ -290,7 +291,7 @@ export default function Settings(){
         </Row>
 
         <p className="mt-4 text-xs text-gray-500">
-          Language, time zone and date format selections are demonstrations only.
+          Language, time zone and date format are unavailable until backend support is added.
         </p>
 
       </Panel>
@@ -324,7 +325,7 @@ export default function Settings(){
 
             <Toggle
               label={item.title}
-              checked={notifications[item.key]}
+              checked={false}
               onChange={value=>setNotifications(current=>({
                 ...current,[item.key]:value
               }))}/>
@@ -335,7 +336,7 @@ export default function Settings(){
       </Panel>
 
       <p className="text-xs text-gray-500">
-        No emails, push notifications or messages are sent by this preview.
+        Notification preferences are unavailable; switch positions do not represent saved settings.
       </p>
 
     </>}
@@ -416,7 +417,7 @@ export default function Settings(){
         </div>
 
         <p className="mt-5 text-xs text-gray-500">
-          Theme changes apply to the current preview. Full dark-mode
+          Theme changes apply to this browser. Full dark-mode
           visual verification remains pending.
         </p>
 
