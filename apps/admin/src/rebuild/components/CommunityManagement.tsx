@@ -165,7 +165,10 @@ export default function CommunityManagement() {
 
   const requiresReason = [
     "learning-events", "mentor-offerings",
-  ].includes(kind);
+  ].includes(kind) || (
+    ["freelance-posts", "learning-posts"].includes(kind) &&
+    ["pin", "unpin", "lock", "unlock"].includes(decision?.action || "")
+  );
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -719,6 +722,8 @@ export default function CommunityManagement() {
                           {humanize(item.Category || label)}
                         </span>
                         <Status item={item} />
+                        {item.Pinned === true && <span className="text-xs font-medium text-purple-700">Pinned</span>}
+                        {item.Locked === true && <span className="text-xs font-medium text-amber-700">Locked</span>}
                       </div>
 
                       <button
