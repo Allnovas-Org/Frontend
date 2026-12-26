@@ -1,3 +1,4 @@
+import CommunityNotices from "../components/CommunityNotices";
 import React, { useState } from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import CommunitySidebar from "../components/CommunitySidebar";
@@ -91,7 +92,8 @@ const CommunityLayout = () => {
 				{/* Main Content - Render nested routes */}
 				<main className="flex-1 lg:ml-64 p-6 lg:p-8">
 					<div className="max-w-7xl mx-auto">
-						<Outlet />
+						<CommunityNotices />
+                                                <Outlet />
 					</div>
 				</main>
 			</div>

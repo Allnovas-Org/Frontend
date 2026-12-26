@@ -1,6 +1,8 @@
 import { api } from "../lib/axios";
 
 export interface CommunityPost {
+  pinned?: boolean;
+  locked?: boolean;
   id: string;
   author_id: string;
   author_name: string;

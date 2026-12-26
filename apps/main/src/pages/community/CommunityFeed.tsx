@@ -193,7 +193,20 @@ function PostCard({ post }: { post: CommunityPost }) {
         </Menu>
       </div>
     </div>
-    <div className="px-4 sm:px-5 pb-4"><span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
+    <div className="px-4 sm:px-5 pb-4">{(post.pinned || post.locked) && (
+      <div className="mb-3 flex flex-wrap gap-2">
+        {post.pinned && (
+          <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+            Pinned discussion
+          </span>
+        )}
+        {post.locked && (
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            Locked · New replies disabled
+          </span>
+        )}
+      </div>
+    )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}
     <div className="flex justify-between items-center px-4 sm:px-5 pb-3 text-xs text-gray-500"><span className="flex items-center gap-1.5"><Heart size={14} className="text-red-500" fill={post.likes ? "currentColor" : "none"} />{post.likes} {post.likes === 1 ? "like" : "likes"}</span><button onClick={() => setComments(!comments)}>{post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}</button></div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mx-4 sm:mx-5 py-2 border-t border-gray-100">
