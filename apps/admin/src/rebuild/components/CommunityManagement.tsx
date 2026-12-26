@@ -28,6 +28,7 @@ const sections = {
     ["mentorship-activities", "Workspace activity"],
     ["learning-opportunities", "Opportunities"],
     ["learning-audit", "Moderation history"],
+    ["network-audit", "Network moderation"],
   ],
 } as const;
 
@@ -44,9 +45,16 @@ type Page = {
   next: string | null;
   previous: string | null;
   results: Entry[];
+  filters?: {
+    statuses: string[];
+    categories: { value: string; label: string }[];
+  };
 };
 
 const BASE = "/api/v1/admin/community/";
+
+const NETWORK_AUDIT =
+  "/api/v1/admin/network-moderation-history/";
 
 const searchableKinds = [
   "freelance-posts", "freelance-comments",
@@ -54,7 +62,7 @@ const searchableKinds = [
   "learning-posts", "learning-comments",
   "learning-reports", "learning-audit",
   "learning-events", "mentor-offerings",
-  "learning-opportunities",
+  "learning-opportunities", "network-audit",
 ];
 
 function display(value: unknown): string {
@@ -146,11 +154,18 @@ export default function CommunityManagement() {
   const [selected, setSelected] = useState<Entry | null>(null);
   const [checked, setChecked] = useState<string[]>([]);
   const [filter, setFilter] = useState("All");
+  const [category, setCategory] = useState("");
+  const [filterOptions, setFilterOptions] = useState<Page["filters"]>();
   const [decision, setDecision] = useState<{
     action: string;
     ids: string[];
   } | null>(null);
+  const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+
+  const requiresReason = [
+    "learning-events", "mentor-offerings",
+  ].includes(kind);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -166,7 +181,6 @@ export default function CommunityManagement() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearch(query.trim());
-      setPage(1);
     }, 300);
 
     return () => window.clearTimeout(timer);
@@ -219,8 +233,16 @@ export default function CommunityManagement() {
     if (searchable && search)
       params.set("search", search);
 
+    if (filter !== "All")
+      params.set("status", filter.toLowerCase());
+
+    if (category)
+      params.set("category", category);
+
     request<Page>(
-      `${BASE}${kind}/?${params}`,
+      kind === "network-audit"
+        ? `${NETWORK_AUDIT}?${params}`
+        : `${BASE}${kind}/?${params}`,
       { signal: controller.signal }
     ).then(result => {
       if (controller.signal.aborted) return;
@@ -231,6 +253,7 @@ export default function CommunityManagement() {
       ) throw new Error("Invalid response");
 
       setData(result);
+      setFilterOptions(result.filters);
     }).catch(() => {
       if (!controller.signal.aborted)
         setError("Unable to load records. Check your permissions or refresh.");
@@ -240,7 +263,7 @@ export default function CommunityManagement() {
     });
 
     return () => controller.abort();
-  }, [kind, page, search, searchable, revision]);
+  }, [kind, page, search, searchable, revision, filter, category]);
 
   useEffect(() => {
     function close(event: KeyboardEvent) {
@@ -260,6 +283,8 @@ export default function CommunityManagement() {
     setSearch("");
     setPage(1);
     setFilter("All");
+    setCategory("");
+    setFilterOptions(undefined);
     setSelected(null);
     setChecked([]);
     setDecision(null);
@@ -267,13 +292,18 @@ export default function CommunityManagement() {
     setError("");
   }
 
+  useEffect(() => {
+    setReason("");
+  }, [decision]);
+
   const records = data?.results || [];
 
   const visible = records.filter(item =>
-    filter === "All" || statusOf(item) === filter
+    !!filterOptions || filter === "All" || statusOf(item) === filter
   );
 
-  const statuses = Array.from(new Set(records.map(statusOf)));
+  const statuses = filterOptions?.statuses.map(humanize)
+    || Array.from(new Set(records.map(statusOf)));
 
   const selectedRecords = records.filter(
     item => checked.includes(item.id)
@@ -287,6 +317,7 @@ export default function CommunityManagement() {
 
   async function submitDecision() {
     if (!decision || busy) return;
+    if (requiresReason && !reason.trim()) return;
 
     setBusy(true);
     setError("");
@@ -302,7 +333,12 @@ export default function CommunityManagement() {
             `${BASE}${kind}/${encodeURIComponent(id)}/decision/`,
             {
               method: "POST",
-              body: JSON.stringify({ action: decision.action }),
+              body: JSON.stringify({
+                action: decision.action,
+                ...(requiresReason
+                  ? { reason: reason.trim() }
+                  : {}),
+              }),
             }
           );
           succeeded++;
@@ -312,6 +348,7 @@ export default function CommunityManagement() {
       }
     } finally {
       setBusy(false);
+      setReason("");
       setDecision(null);
       setSelected(null);
       setChecked([]);
@@ -497,6 +534,7 @@ export default function CommunityManagement() {
                     placeholder={`Search ${label.toLowerCase()}...`}
                     onChange={event => {
                       setQuery(event.target.value);
+                      setPage(1);
                       setSelected(null);
                       setChecked([]);
                     }}
@@ -506,11 +544,13 @@ export default function CommunityManagement() {
               )}
 
               <select
-                aria-label="Filter current page by status"
+                aria-label="Filter community records by status"
                 disabled={busy}
                 value={filter}
                 onChange={event => {
                   setFilter(event.target.value);
+                  setPage(1);
+                  setSelected(null);
                   setChecked([]);
                 }}
                 className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
@@ -520,12 +560,36 @@ export default function CommunityManagement() {
                   <option key={status}>{status}</option>
                 ))}
               </select>
+
+              {!!filterOptions?.categories.length && (
+                <select
+                  aria-label="Filter by category"
+                  disabled={busy}
+                  value={category}
+                  onChange={event => {
+                    setCategory(event.target.value);
+                    setPage(1);
+                    setSelected(null);
+                    setChecked([]);
+                  }}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                >
+                  <option value="">All categories</option>
+                  {filterOptions.categories.map(item => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 
           {filter !== "All" && (
             <p className="text-xs text-slate-500">
-              Status filter applies to the current page.
+              {filterOptions
+                ? "Filtering across the entire community directory."
+                : "Filtering the current page."}
             </p>
           )}
 
@@ -676,10 +740,19 @@ export default function CommunityManagement() {
                           <Clock size={13} />
                           {readableDate(item["Created at"])}
                         </span>
-                        {item["Author id"] != null && (
-                          <span>Author reference: {display(item["Author id"]).slice(0, 8)}</span>
+                        {!!(item["Author name"] || item["Reporter name"]) && (
+                          <span className="font-medium text-slate-700">
+                            {item["Reporter name"] ? "Reported by " : "By "}
+                            {display(item["Author name"] || item["Reporter name"])}
+                          </span>
                         )}
                       </div>
+
+                      {!!item.Discussion && (
+                        <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                          Discussion: {display(item.Discussion)}
+                        </div>
+                      )}
 
                       <div className="mt-4 flex flex-wrap items-center gap-2">
                         <button
@@ -720,7 +793,6 @@ export default function CommunityManagement() {
                   aria-label="Previous page"
                   disabled={busy || page <= 1}
                   onClick={() => {
-                    setFilter("All");
                     setPage(value => value - 1);
                   }}
                   className="rounded-lg border border-slate-200 p-2 disabled:opacity-30"
@@ -736,7 +808,6 @@ export default function CommunityManagement() {
                   aria-label="Next page"
                   disabled={busy || !data.next}
                   onClick={() => {
-                    setFilter("All");
                     setPage(value => value + 1);
                   }}
                   className="rounded-lg border border-slate-200 p-2 disabled:opacity-30"
@@ -907,6 +978,25 @@ export default function CommunityManagement() {
               </p>
             )}
 
+            {requiresReason && (
+              <label className="mt-5 block">
+                <span className="text-sm font-medium">
+                  Moderation reason
+                </span>
+                <textarea
+                  value={reason}
+                  maxLength={1000}
+                  disabled={busy}
+                  onChange={event => setReason(event.target.value)}
+                  placeholder="Explain why this action is necessary..."
+                  className="mt-2 min-h-28 w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-purple-500"
+                />
+                <span className="mt-1 block text-xs text-slate-500">
+                  Required · {reason.length}/1000
+                </span>
+              </label>
+            )}
+
             <div className="mt-6 flex justify-end gap-3">
               <button
                 autoFocus
@@ -918,7 +1008,7 @@ export default function CommunityManagement() {
               </button>
 
               <button
-                disabled={busy}
+                disabled={busy || (requiresReason && !reason.trim())}
                 onClick={() => void submitDecision()}
                 className="rounded-xl bg-purple-700 px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
