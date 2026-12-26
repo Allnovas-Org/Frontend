@@ -168,3 +168,136 @@
   outline: 2px solid #8700d4;
   outline-offset: 2px;
 }
+
+/* Independent workspace dialog */
+.nova-workspace-switcher .nws-trigger {
+  transition: background .18s ease;
+}
+.nova-workspace-switcher .nws-trigger:hover {
+  background: #eee2fa;
+}
+dialog.nws-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #eee5f5;
+  border-radius: 24px;
+  background: #fff;
+  color: #21162b;
+  box-shadow: 0 24px 90px rgba(32, 12, 49, .24);
+  font-family: inherit;
+}
+dialog.nws-dialog::backdrop {
+  background: rgba(23, 13, 33, .46);
+  backdrop-filter: blur(4px);
+}
+.nws-dialog .nova-workspace-switcher {
+  padding: 24px;
+}
+.nws-dialog .nws-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  max-height: none;
+  overflow: visible;
+}
+.nws-dialog .nws-heading {
+  padding: 0 0 20px;
+  align-items: center;
+}
+.nws-dialog .nws-heading strong {
+  font-size: 23px;
+  line-height: 1.3;
+  letter-spacing: -.6px;
+}
+.nws-dialog .nws-heading small {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.nws-dialog .nws-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #f5f1f8;
+}
+.nws-dialog .nws-group {
+  padding: 15px 0 8px;
+}
+.nws-dialog .nws-group h4 {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.nws-dialog .nws-role {
+  min-height: 68px;
+  gap: 12px;
+  padding: 10px;
+  margin-bottom: 6px;
+}
+.nws-dialog .nws-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+.nws-dialog .nws-description strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.nws-dialog .nws-description small {
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+.nws-dialog .nws-status {
+  font-size: 12px;
+}
+.nws-dialog .nws-confirm {
+  padding: 16px;
+  font-size: 13px;
+}
+.nws-dialog .nws-primary {
+  padding: 12px;
+  font-size: 13px;
+}
+.nws-dialog .nws-footer {
+  border-top: 1px solid #eee8f3;
+  margin-top: 12px;
+  padding-top: 16px;
+  text-align: center;
+  color: #857b90;
+  font-size: 12px;
+}
+.nws-dialog[open] {
+  animation: nws-enter .2s ease-out;
+}
+@keyframes nws-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 600px) {
+  dialog.nws-dialog {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+  }
+  .nws-dialog .nova-workspace-switcher {
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  .nws-dialog .nws-role {
+    gap: 10px;
+    padding: 10px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nws-dialog[open] { animation: none; }
+}

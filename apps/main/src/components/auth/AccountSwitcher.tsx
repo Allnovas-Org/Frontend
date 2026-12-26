@@ -2,7 +2,8 @@ import * as React from "react";
 import { api } from "../../lib/axios";
 import { useAuthStore } from "../../store/useAuthStore";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   BriefcaseBusiness, Building2, GraduationCap,
   Presentation, CheckCircle2, RefreshCw, X
@@ -43,6 +44,23 @@ export default function AccountSwitcher() {
   const { user, token, fetchUser } = useAuthStore();
     const currentRole = user?.userType;
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    if (!dialog.open) dialog.showModal();
+
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
   const [membership, setMembership] = useState<Membership | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -122,17 +140,35 @@ export default function AccountSwitcher() {
         <span>Switch Accounts</span>
       </button>
 
-      {open && (
-        <section className="nws-panel"
-          aria-label="Choose your Allnova workspace">
+      {open && createPortal(
+        <dialog
+          ref={dialogRef}
+          className="nws-dialog"
+          aria-label="Switch Allnova account"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (!busy) setOpen(false);
+          }}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (event.target === event.currentTarget && !busy) {
+              setOpen(false);
+            }
+          }}
+        >
+          <div className="nova-workspace-switcher">
+            <section className="nws-panel"
+              aria-label="Choose your Allnova workspace">
           <div className="nws-heading">
             <div>
-              <strong>Switch workspace</strong>
-              <small>One account. More possibilities.</small>
+              <strong>Switch account</strong>
+              <small>Choose your Allnova workspace.</small>
             </div>
             <button type="button"
               className="nws-close"
               aria-label="Close workspace selector"
+              disabled={busy}
               onClick={() => setOpen(false)}>
               <X size={16} />
             </button>
@@ -210,7 +246,13 @@ export default function AccountSwitcher() {
               </button>
             </div>
           )}
-        </section>
+          <div className="nws-footer">
+            One identity. Four workspaces.
+          </div>
+            </section>
+          </div>
+        </dialog>,
+        document.body
       )}
     </div>
   );
