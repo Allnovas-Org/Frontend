@@ -97,7 +97,7 @@ export function SignInPage() {
 					Sign In to Allnova
 				</h2>
 				<p className="mt-2 text-sm text-slate-400">
-					Continue your learning journey
+					Use your existing Allnova account or start your learning journey.
 				</p>
 			</div>
 

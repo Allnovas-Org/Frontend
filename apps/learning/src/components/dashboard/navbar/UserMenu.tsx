@@ -1,3 +1,4 @@
+import AccountSwitcher from "../../../shared/components/AccountSwitcher";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
@@ -98,6 +99,8 @@ export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
             <Link to="/dashboard/settings" onClick={() => setOpen(false)}>
               Account settings
             </Link>
+
+            <AccountSwitcher />
 
             <Link to="/logout" onClick={() => setOpen(false)}>
               Sign out

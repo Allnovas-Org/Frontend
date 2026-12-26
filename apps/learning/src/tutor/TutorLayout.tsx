@@ -1,3 +1,4 @@
+import AccountSwitcher from "../shared/components/AccountSwitcher";
 import { NotificationCenter } from '../shared/components/NotificationCenter'
 import { useTutorPhoto } from './components/useTutorPhoto'
 import { useTutorIdentity } from './components/useTutorIdentity'
@@ -111,6 +112,7 @@ export function TutorLayout() {
               <NavLink to="/tutor/profile" onClick={() => setProfileOpen(false)}>My profile</NavLink>
               <NavLink to="/tutor/settings" onClick={() => setProfileOpen(false)}>Account settings</NavLink>
               <NavLink to="/tutor/onboarding" onClick={() => setProfileOpen(false)}>Verification</NavLink>
+              <AccountSwitcher />
               <NavLink to="/logout" onClick={() => setProfileOpen(false)}>Sign out</NavLink>
             </div>
           )}

@@ -71,6 +71,23 @@ export const authApi = {
     )
   },
 
+  async switchRole(
+    role: RegistrationRole,
+    activate = false,
+  ) {
+    const csrfToken = await authApi.csrfToken()
+
+    return apiRequest<CookieSessionResponse>(
+      `${SESSION}switch-role/`,
+      {
+        method: 'POST',
+        includeCookies: true,
+        csrfToken,
+        body: { role, activate },
+      },
+    )
+  },
+
   currentSession(signal?: AbortSignal) {
     return apiRequest<CookieSessionResponse>(
       `${SESSION}current/`,
