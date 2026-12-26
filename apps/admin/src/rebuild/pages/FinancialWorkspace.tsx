@@ -1,3 +1,4 @@
+import OperationsDirectory from "../components/OperationsDirectory";
 import WithdrawalOperations from "../components/WithdrawalOperations";
 import PaymentOperations from "../components/PaymentOperations";
 import { useEffect, useRef, useState } from "react";
@@ -801,7 +802,19 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
 
     </div>
 
-    {mode==="learning" && <TutorWithdrawals/>}
+    {mode==="freelancers" && <OperationsDirectory
+      title="Contract milestone amounts"
+      description="Agreed contract amounts, not payments or available earnings. Completion does not establish settlement. Currency is inherited from the project."
+      endpoint="/api/v1/admin/finance/contract-milestones/"
+      columns={[
+        {key:"project",label:"Project"},
+        {key:"description",label:"Milestone"},
+        {key:"contract_amount",label:"Contract amount"},
+        {key:"status",label:"Work status"},
+        {key:"due_date",label:"Due date",format:"date"},
+        {key:"contract_id",label:"Contract reference"},
+      ]}
+    />}
 
     {enabled && (
       <>
