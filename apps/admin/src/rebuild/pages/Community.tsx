@@ -1,22 +1,30 @@
+import CommunityAnnouncements from "../components/CommunityAnnouncements";
 import { useState } from "react";
 import CommunityMemberManagement from "../components/CommunityMemberManagement";
 import CommunityManagement from "../components/CommunityManagement";
 
 export default function Community() {
-  const [members, setMembers] = useState(false);
+  const [section, setSection] = useState("operations");
   return <div className="space-y-6">
       <div className="flex flex-wrap gap-3">
-        <button onClick={() => setMembers(false)}
+        <button onClick={() => setSection("operations")}
           className={"rounded-xl px-5 py-3 text-sm font-semibold " +
-            (!members ? "bg-[#8700D4] text-white" : "border")}>
+            (section === "operations" ? "bg-[#8700D4] text-white" : "border")}>
           Community Operations
         </button>
-        <button onClick={() => setMembers(true)}
+        <button onClick={() => setSection("members")}
           className={"rounded-xl px-5 py-3 text-sm font-semibold " +
-            (members ? "bg-[#8700D4] text-white" : "border")}>
+            (section === "members" ? "bg-[#8700D4] text-white" : "border")}>
           Member Management
         </button>
+        <button onClick={() => setSection("announcements")}
+          className={"rounded-xl px-5 py-3 text-sm font-semibold " +
+            (section === "announcements" ? "bg-[#8700D4] text-white" : "border")}>
+          Announcements
+        </button>
       </div>
-      {members ? <CommunityMemberManagement /> : <CommunityManagement />}
+      {section === "announcements" ? <CommunityAnnouncements /> :
+        section === "members" ? <CommunityMemberManagement /> :
+        <CommunityManagement />}
     </div>;
 }
