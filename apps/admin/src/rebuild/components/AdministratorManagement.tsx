@@ -1,3 +1,4 @@
+import SecurityHistory from "./SecurityHistory";
 import AccountStatusManagement from "./AccountStatusManagement";
 import { useEffect, useState } from "react";
 import { request } from "../data/liveAccount";
@@ -42,7 +43,7 @@ interface Page<T> {
 const readable = (value: string) =>
   value.replace(/_/g, " ");
 
-export default function AdministratorManagement() {
+function ExistingAdministratorManagement() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [administrators, setAdministrators] =
     useState<Page<Administrator> | null>(null);
@@ -373,5 +374,15 @@ export default function AdministratorManagement() {
         Support activity includes customer and administrator actions.
       </p>
     </section>
+  );
+}
+
+
+export default function AdministratorManagement() {
+  return (
+    <div className="space-y-6">
+      <ExistingAdministratorManagement />
+      <SecurityHistory />
+    </div>
   );
 }

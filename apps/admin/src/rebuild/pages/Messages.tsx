@@ -1,3 +1,4 @@
+import MessagingActivity from "../components/MessagingActivity";
 import { useEffect, useRef, useState } from "react";
 import {
   Archive, ArrowLeft, CheckCheck, FileText,
@@ -18,7 +19,7 @@ const tabs=["All","Unread","Pinned","Archived"] as const;
 
 type Tab=typeof tabs[number];
 
-export default function Messages(){
+function ExistingMessages(){
 
   const [conversations,setConversations]=useState<Conversation[]>([]);
   const [selectedId,setSelectedId]=useState("");
@@ -524,4 +525,14 @@ export default function Messages(){
     }
 
   </section>;
+}
+
+
+export default function Messages() {
+  return (
+    <div className="space-y-6">
+      <MessagingActivity />
+      <ExistingMessages />
+    </div>
+  );
 }
