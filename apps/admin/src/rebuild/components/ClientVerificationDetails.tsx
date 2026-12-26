@@ -10,6 +10,9 @@ interface Verification {
   has_government_id: boolean;
   has_address_document: boolean;
   identity_verification_status: string;
+  revision: string;
+  can_decide: boolean;
+  history: {status: string; reason: string; created_at: string; administrator_snapshot: string}[];
 }
 
 type DocumentKind = "government-id" | "address";
@@ -22,6 +25,18 @@ export default function ClientVerificationDetails({
   const [data, setData] = useState<Verification | null>(null);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [decisionError, setDecisionError] = useState("");
+  async function decide(status: string) {
+    if (!data || busy || !reason.trim() || !window.confirm(`Record ${status} decision?`)) return;
+    setBusy(true); setDecisionError("");
+    try {
+      await request(`/api/v1/admin/clients/${encodeURIComponent(userId)}/verification/`, {method: "POST", body: JSON.stringify({status, reason: reason.trim(), revision: data.revision})});
+      setReason(""); setRevision(v => v + 1);
+    } catch { setDecisionError("Decision failed. Refresh and review the documents again."); }
+    finally { setBusy(false); }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -102,7 +117,7 @@ export default function ClientVerificationDetails({
         <p className="font-medium text-amber-800">
           {data.identity_verification_status === "not_verified"
             ? "Identity not verified"
-            : "Verification status requires confirmation"}
+            : data.identity_verification_status === "verified" ? "Identity verified by administrator" : "Identity rejected"}
         </p>
         <p className="mt-1 text-xs text-amber-700">
           Submitted documents do not constitute identity approval.
@@ -147,6 +162,15 @@ export default function ClientVerificationDetails({
         </div>
       ))}
 
+      {data.can_decide && <div className="space-y-3 rounded-xl border p-4">
+        <h4 className="font-semibold">Review decision</h4>
+        <label className="block text-sm">Reason<textarea className="mt-1 w-full rounded-lg border p-2" maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
+        <div className="flex flex-wrap gap-2">
+          {[["verified", "Approve"], ["rejected", "Reject"], ["not_verified", "Reset review"]].map(([status, label]) => <button key={status} type="button" className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" disabled={busy || !reason.trim() || (status === "verified" && (!data.has_government_id || !data.has_address_document))} onClick={() => decide(status)}>{label}</button>)}
+        </div>
+        {decisionError && <p role="alert" className="text-red-600 text-sm">{decisionError}</p>}
+      </div>}
+      {!!data.history?.length && <details><summary className="cursor-pointer font-medium">Decision history</summary>{data.history.map((item, index) => <div key={index} className="border-b py-2 text-sm"><strong>{item.status}</strong> · {new Date(item.created_at).toLocaleString()}<p>{item.reason}</p><p className="text-xs text-gray-500">Administrator: {item.administrator_snapshot}</p></div>)}</details>}
       <p className="text-xs text-gray-500">
         Documents are confidential and must only be accessed
         for authorized verification purposes.
