@@ -1,5 +1,7 @@
+import CustomerSupportTickets from "./CustomerSupportTickets";
 import React, { useState, useCallback } from "react";
 import { ArrowRight } from "lucide-react";
+import { api, apiBaseURL } from "../../lib/axios";
 
 interface ContactFormData {
   username: string;
@@ -13,9 +15,7 @@ interface HelpContactSectionProps {
   onEmailClick?: () => void;
 }
 
-const HelpContactSection: React.FC<HelpContactSectionProps> = ({
-  onEmailClick,
-}) => {
+const HelpContactSection: React.FC<HelpContactSectionProps> = () => {
   const [formData, setFormData] = useState<ContactFormData>({
     username: "",
     email: "",
@@ -26,6 +26,10 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
 
   const [messageLength, setMessageLength] = useState(0);
   const MAX_MESSAGE_LENGTH = 2000;
+  const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const [ticketReference, setTicketReference] = useState("");
+
 
   const handleInputChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -48,30 +52,82 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
   );
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent<HTMLFormElement>) => {
+    async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      console.log("Form Submitted:", formData);
-      // Add API logic here
-      // Reset form on success
-      setFormData({
-        username: "",
-        email: "",
-        mobile: "",
-        company: "",
-        message: "",
-      });
-      setMessageLength(0);
-    },
-    [formData],
-  );
 
-  const handleEmailClick = useCallback(() => {
-    if (onEmailClick) {
-      onEmailClick();
-    }
-    // You could also open email directly
-    // window.location.href = 'mailto:support@allnovas.com';
-  }, [onEmailClick]);
+      if (submitting) return;
+
+      setSubmissionError("");
+      setTicketReference("");
+
+      if (!localStorage.getItem("auth-token")) {
+        setSubmissionError(
+          "Please sign in to your Allnova account before submitting a support request."
+        );
+        return;
+      }
+
+      if (!formData.message.trim()) {
+        setSubmissionError("Please enter your message.");
+        return;
+      }
+
+      setSubmitting(true);
+
+      try {
+        if (!apiBaseURL) {
+          throw new Error("Support service unavailable.");
+        }
+
+        const endpoint = new URL(
+          "/api/v1/support/tickets/",
+          new URL(apiBaseURL, window.location.origin)
+        ).toString();
+
+        const response = await api.post(endpoint, {
+          platform: "freelance",
+          subject: "Freelance support request",
+          message: formData.message.trim(),
+          mobile: formData.mobile.trim(),
+          company: formData.company.trim(),
+        });
+
+        if (typeof response.data?.id !== "string") {
+          throw new Error("Ticket confirmation unavailable.");
+        }
+
+        setTicketReference(response.data.id);
+
+        setFormData({
+          username: "",
+          email: "",
+          mobile: "",
+          company: "",
+          message: "",
+        });
+
+        setMessageLength(0);
+      } catch (error: unknown) {
+        const status =
+          typeof error === "object" && error !== null && "status" in error
+            ? Number(error.status)
+            : 0;
+
+        setSubmissionError(
+          status === 401 || status === 403
+            ? "Please sign in again before submitting your request."
+            : status === 429
+              ? "Too many support requests. Please try again later."
+              : status === 400
+                ? "Please check your contact information and message."
+                : "We could not confirm your request. Your message has been preserved."
+        );
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [formData, submitting],
+  );
 
   return (
     <section className='w-full py-12 md:py-16 lg:py-20 px-4 md:px-6 bg-white'>
@@ -82,14 +138,8 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
             Get in Touch with Us
           </h2>
           <p className='text-sm md:text-base text-gray-dark'>
-            Get custom help in minutes or{" "}
-            <button
-              onClick={handleEmailClick}
-              className='text-primary cursor-pointer font-medium hover:text-primary hover:underline transition-colors'
-              aria-label='Email support'
-            >
-              Email us
-            </button>
+            Need assistance?{" "}
+
           </p>
         </div>
 
@@ -117,45 +167,16 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
                 Need More Help?
               </h3>
               <p className='text-xs md:text-sm text-gray-dark mb-8 leading-relaxed'>
-                Complete the form below to send us a message. Our support team
-                will promptly respond to your request.
+                Sign in and complete the form below to create a support request.
               </p>
 
               <form onSubmit={handleSubmit} className='space-y-4'>
-                {/* Username Field */}
-                <div>
-                  <label className='block text-xs font-bold text-gray-dark uppercase mb-2'>
-                    * Username
-                  </label>
-                  <input
-                    type='text'
-                    name='username'
-                    placeholder='olatanji9'
-                    value={formData.username}
-                    onChange={handleInputChange}
-                    className='w-full p-3 rounded-lg border border-input bg-gray-50 focus:bg-white focus:ring-2 focus:ring-primary outline-none text-sm transition-all'
-                    required
-                    aria-label='Username'
-                  />
+                <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+                  Your support request will use the identity and email address
+                  associated with your signed-in Allnova account.
                 </div>
 
-                {/* Email Field */}
-                <div>
-                  <label className='block text-xs font-bold text-gray-700 uppercase mb-2'>
-                    * Email
-                  </label>
-                  <input
-                    type='email'
-                    name='email'
-                    placeholder='olatanjisamuel@gmail.com'
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className='w-full p-3 rounded-lg border border-input bg-gray-50 focus:bg-white focus:ring-2 focus:ring-primary outline-none text-sm transition-all'
-                    required
-                    aria-label='Email address'
-                  />
-                </div>
-
+                <fieldset disabled={submitting} className="space-y-4">
                 {/* Mobile and Company Fields */}
                 <div className='grid grid-cols-2 gap-4'>
                   <div>
@@ -165,6 +186,7 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
                     <input
                       type='tel'
                       name='mobile'
+                    maxLength={40}
                       placeholder='+234...'
                       value={formData.mobile}
                       onChange={handleInputChange}
@@ -179,6 +201,7 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
                     <input
                       type='text'
                       name='company'
+                    maxLength={150}
                       placeholder='Orlando'
                       value={formData.company}
                       onChange={handleInputChange}
@@ -209,19 +232,42 @@ const HelpContactSection: React.FC<HelpContactSectionProps> = ({
                   </div>
                 </div>
 
+                </fieldset>
+
+                {submissionError && (
+                  <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    {submissionError}
+                  </div>
+                )}
+
+                {ticketReference && (
+                  <div role="status" className="rounded-lg bg-green-50 p-4 text-sm text-green-800">
+                    <p className="font-semibold">Support request received.</p>
+                    <p className="mt-2 break-all">
+                      Reference: {ticketReference}
+                    </p>
+                    <p className="mt-2">
+                      Please keep this reference for your records.
+                    </p>
+                  </div>
+                )}
+
                 {/* Submit Button */}
                 <button
                   type='submit'
+                  disabled={submitting}
+                  aria-busy={submitting}
                   className='w-full bg-primary hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg flex items-center justify-center gap-2 transition-colors group mt-6'
                   aria-label='Send message'
                 >
-                  Send Message
+                  {submitting ? "Sending..." : "Send Message"}
                   <ArrowRight className='w-5 h-5 group-hover:translate-x-1 transition-transform' />
                 </button>
               </form>
             </div>
           </div>
         </div>
+        <CustomerSupportTickets refreshKey={ticketReference} />
       </div>
     </section>
   );

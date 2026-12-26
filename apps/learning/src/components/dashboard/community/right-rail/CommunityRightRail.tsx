@@ -17,7 +17,7 @@ interface CommunityRightRailProps {
 
 export function CommunityRightRail({ events, topics, connections, jobs }: CommunityRightRailProps) {
   return (
-    <aside className="hidden w-80 flex-shrink-0 flex-col gap-4 lg:flex">
+    <aside className="hidden w-56 flex-shrink-0 flex-col gap-3 xl:flex">
       <UpcomingEventCard events={events} />
       <TrendingTopicsCard topics={topics} />
       <SuggestedConnectionsCard connections={connections} />

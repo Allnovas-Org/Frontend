@@ -7,6 +7,8 @@ export interface CommunityNavItem {
 }
 
 export interface PostAuthor {
+  id?: string;
+  accountRole?: "student" | "tutor";
   name: string;
   role: string;
   avatarInitials: string;
@@ -23,6 +25,7 @@ export interface Post {
   likeCount: number;
   commentCount: number;
   repostCount: number;
+  categories?: string[];
 }
 
 export interface UpcomingEventSummary {

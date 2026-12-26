@@ -4,9 +4,10 @@ import type { CommunityEvent } from "../../../../shared/types/community";
 interface EventCardProps {
   event: CommunityEvent;
   isVirtual?: boolean;
+  onAction: () => void;
 }
 
-export function EventCard({ event, isVirtual }: EventCardProps) {
+export function EventCard({ event, isVirtual, onAction }: EventCardProps) {
   const {
     title,
     category,
@@ -26,8 +27,8 @@ export function EventCard({ event, isVirtual }: EventCardProps) {
   } = event;
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)] sm:flex-row sm:p-5">
-      <div className={`flex w-full flex-shrink-0 flex-col items-center justify-center rounded-lg py-3 sm:w-20 ${dateColorClass}`}>
+    <div className="flex gap-4 rounded-lg border border-gray-200 bg-white p-4">
+      <div className={`flex h-fit w-16 flex-shrink-0 flex-col items-center justify-center rounded-lg py-3 ${dateColorClass}`}>
         <span className="text-[10px] font-semibold uppercase">{dateMonth}</span>
         <span className="text-2xl font-bold">{dateDay}</span>
         <span className="text-[10px]">{dateWeekday}</span>
@@ -66,6 +67,7 @@ export function EventCard({ event, isVirtual }: EventCardProps) {
           </div>
           <button
             type="button"
+            onClick={onAction}
             className="rounded-full bg-[#F1EFFF] px-4 py-1.5 text-xs font-medium text-[#7800B3] hover:bg-[#E6D2FF]"
           >
             {ctaLabel}

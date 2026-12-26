@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import PlatformRegistration from "./components/auth/PlatformRegistration";
 
 import MainLayout from "./layout/MainLayout";
 import ApplicantsLayout from "./layout/ApplicantsLayout";
@@ -153,7 +154,15 @@ function App() {
 						</ProtectedRoute>
 					}
 				/>
-				<Route path="find-jobs" element={<FindJobs />} />
+				<Route
+                                        path="join-freelance"
+                                        element={
+                                                <ProtectedRoute isReady={authReady}>
+                                                        <PlatformRegistration />
+                                                </ProtectedRoute>
+                                        }
+                                />
+                                <Route path="find-jobs" element={<FindJobs />} />
 				<Route
 					path="profile"
 					element={

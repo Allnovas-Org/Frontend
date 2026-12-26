@@ -1,16 +1,80 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { EyeOff, Eye } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
+import { passwordRecovery } from '../shared/api/passwordRecovery'
+
+import { registrationService } from '../shared/api/registration'
 
 export function CreatePasswordPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const isRegistration =
+    location.state?.flow === 'registration'
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(
+    typeof location.state?.passwordError === 'string'
+      ? location.state.passwordError
+      : '',
+  )
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    navigate('/signin')
+
+    if (busy) return
+
+    const formData = new FormData(event.currentTarget)
+    const password = String(formData.get('password') || '')
+    const confirmPassword = String(formData.get('confirmPassword') || '')
+
+    setBusy(true)
+    setError('')
+
+    try {
+      if (isRegistration) {
+        await registrationService.complete(
+          password,
+          confirmPassword,
+        )
+      } else {
+        await passwordRecovery.reset(
+          password,
+          confirmPassword,
+        )
+      }
+
+      navigate('/signin', {
+        replace: true,
+        state: isRegistration
+          ? { registrationCompleted: true }
+          : { passwordResetCompleted: true },
+      })
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reset your password.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (isRegistration && !registrationService.canComplete()) {
+    return (
+      <Navigate
+        to="/email-sent"
+        replace
+        state={{ flow: 'registration' }}
+      />
+    )
+  }
+
+  if (!isRegistration && !passwordRecovery.canReset()) {
+    return <Navigate to="/forgot-password" replace />
   }
 
   return (
@@ -25,6 +89,9 @@ export function CreatePasswordPage() {
           <label className="block text-sm font-medium text-slate-700">Password</label>
           <div className="relative">
             <input
+              name="password"
+              autoComplete="new-password"
+              disabled={busy}
               type={showPassword ? 'text' : 'password'}
               required
               placeholder="Enter your Password"
@@ -45,6 +112,9 @@ export function CreatePasswordPage() {
           <label className="block text-sm font-medium text-slate-700">Confirm Password</label>
           <div className="relative">
             <input
+              name="confirmPassword"
+              autoComplete="new-password"
+              disabled={busy}
               type={showConfirmPassword ? 'text' : 'password'}
               required
               placeholder="Re-enter your Password"
@@ -61,11 +131,18 @@ export function CreatePasswordPage() {
           </div>
         </div>
 
+        {error && (
+          <p role="alert" className="text-sm text-rose-600">
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
+          disabled={busy}
           className="mt-4 w-full rounded-xl bg-[#6B11B0] py-4 text-sm font-bold text-white transition-all hover:bg-[#5a0e94] active:scale-[0.98]"
         >
-          Continue
+          {busy ? 'Updating password...' : 'Continue'}
         </button>
       </form>
     </AuthLayout>

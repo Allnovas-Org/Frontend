@@ -13,9 +13,10 @@ export function FilterPills({ options, activeOption, onSelect }: FilterPillsProp
         <button
           key={option}
           type="button"
+          aria-pressed={option === activeOption}
           onClick={() => onSelect(option)}
           className={cn(
-            "flex-shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors",
+            "flex-shrink-0 whitespace-nowrap rounded-md border px-3 py-1.5 text-xs transition-colors",
             option === activeOption
               ? "border-[#7800B3] bg-[#F1EFFF] font-medium text-[#7800B3]"
               : "border-gray-200 text-gray-600 hover:bg-gray-50"

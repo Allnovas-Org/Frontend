@@ -1,15 +1,93 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { EyeOff, Eye } from 'lucide-react'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
+import { useAuthSession } from '../shared/hooks/useAuthSession'
+import { useSessionRole } from '../shared/hooks/useSessionRole'
+
+import { ApiError } from '../shared/api/client'
 
 export function SignInPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const successMessage = location.state?.signedOutAll
+    ? 'All your active Learning sessions have been revoked.'
+    : location.state?.registrationCompleted
+    ? 'Your account has been created successfully. Please sign in.'
+    : location.state?.passwordResetCompleted
+      ? 'Your password has been updated successfully. Please sign in.'
+      : location.state?.signedOut
+        ? 'You have been signed out.'
+        : ''
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const { signIn } = useAuthSession()
+  const { setRegistrationRole } = useSessionRole()
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    navigate('/dashboard')
+
+    if (submitting) return
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') || '')
+    const password = String(formData.get('password') || '')
+
+    setSubmitting(true)
+    setError('')
+
+    try {
+      const profile = await signIn(
+        email,
+        password,
+        formData.has('rememberMe'),
+      )
+
+      setRegistrationRole(profile.role)
+
+      navigate(
+        profile.role === 'tutor'
+          ? '/tutor/dashboard'
+          : '/dashboard',
+        { replace: true },
+      )
+    } catch (err) {
+      if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        (
+          (
+            typeof err.data === 'object' &&
+            err.data !== null &&
+            'code' in err.data &&
+            err.data.code === 'learning_role_required'
+          ) ||
+          err.message.trim() ===
+            'Select Student or Tutor to activate Learning.'
+        )
+      ) {
+        navigate('/signup', {
+          replace: true,
+          state: {
+            activateLearning: true,
+            email,
+            rememberMe: formData.has('rememberMe'),
+          },
+        })
+        return
+      }
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign in. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -19,7 +97,7 @@ export function SignInPage() {
 					Sign In to Allnova
 				</h2>
 				<p className="mt-2 text-sm text-slate-400">
-					Continue your learning journey
+					Use your existing Allnova account or start your learning journey.
 				</p>
 			</div>
 
@@ -50,12 +128,24 @@ export function SignInPage() {
 			</div>
 
 			<form className="space-y-5" onSubmit={handleSubmit}>
+        {successMessage && (
+          <p role="status" className="text-sm text-emerald-700">
+            {successMessage}
+          </p>
+        )}
+
+        {location.state?.logoutUnconfirmed && (
+          <p role="alert" className="text-sm text-amber-700">
+            You have been signed out locally, but server logout
+            could not be confirmed.
+          </p>
+        )}
 				<div className="space-y-2">
 					<label className="block text-sm font-medium text-slate-700">
 						Email
 					</label>
 					<input
-						type="email"
+						type="email" name="email" autoComplete="email"
 						required
 						placeholder="Adeyemoaduke@gmail.com"
 						className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
@@ -68,7 +158,7 @@ export function SignInPage() {
 					</label>
 					<div className="relative">
 						<input
-							type={showPassword ? "text" : "password"}
+							type={showPassword ? "text" : "password"} name="password" autoComplete="current-password"
 							required
 							placeholder="Enter your password"
 							className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none transition-all focus:border focus:ring-1 focus:ring-primary"
@@ -87,7 +177,7 @@ export function SignInPage() {
 				<div className="flex items-center justify-between py-1">
 					<label className="flex cursor-pointer items-center gap-2">
 						<input
-							type="checkbox"
+							type="checkbox" name="rememberMe"
 							className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
 						/>
 						<span className="text-xs font-medium text-slate-600">
@@ -102,12 +192,19 @@ export function SignInPage() {
 					</Link>
 				</div>
 
-				<button
-					type="submit"
+				{error && (
+        <p role="alert" className="text-sm text-rose-600">
+          {error}
+        </p>
+      )}
+
+      <button
+        type="submit"
+        disabled={submitting}
 					className="w-full rounded-xl bg-primary py-4 text-sm font-bold text-white transition-all hover:bg-primary active:scale-[0.98]"
 				>
-					Continue
-				</button>
+{submitting ? 'Signing in...' : 'Continue'}
+</button>
 			</form>
 
 			<p className="mt-8 text-center text-sm text-slate-600">

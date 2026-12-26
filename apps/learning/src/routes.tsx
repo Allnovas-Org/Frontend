@@ -1,12 +1,46 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { StudentProfileGuard } from './shared/components/StudentProfileGuard'
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 import { DashboardLayout } from './layout/DashboardLayout.tsx'
 import { PublicLayout } from './layout/PublicLayout.tsx'
+import { TutorLayout } from './tutor/TutorLayout'
+import { TutorRouteGuard } from './tutor/TutorRouteGuard'
+import { TutorOnboardingGuard } from './tutor/TutorOnboardingGuard'
+import { communityRoute } from './communityRoutes'
+import { LearningRouteGuard } from './shared/components/LearningRouteGuard'
+import { StudentAssessmentGuard } from './shared/components/StudentAssessmentGuard'
 
 export const appRouter = createBrowserRouter([
+  {
+    path: '/payment/callback',
+    element: (
+      <LearningRouteGuard role="student">
+        <Outlet />
+      </LearningRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (
+            await import('./pages/PaymentCallbackPage')
+          ).PaymentCallbackPage,
+        }),
+      },
+    ],
+  },
+
   {
     path: '/',
     element: <PublicLayout />,
     children: [
+      {
+        path: 'verify/:verificationId',
+        lazy: async () => ({
+          Component: (
+            await import('./pages/CertificateVerificationPage')
+          ).CertificateVerificationPage,
+        }),
+      },
       {
         index: true,
         lazy: async () => ({
@@ -41,6 +75,13 @@ export const appRouter = createBrowserRouter([
     ],
   },
   {
+    path: '/logout',
+    lazy: async () => {
+      const { LogoutPage } = await import('./pages/LogoutPage')
+      return { Component: LogoutPage }
+    },
+  },
+  {
     path: '/signin',
     lazy: async () => ({
       Component: (await import('./pages/SignInPage.tsx')).SignInPage,
@@ -71,8 +112,56 @@ export const appRouter = createBrowserRouter([
     }),
   },
   {
+    path: '/dashboard/profile-setup',
+    element: (
+      <LearningRouteGuard role="student">
+        <StudentProfileGuard setupPage>
+          <Outlet />
+        </StudentProfileGuard>
+      </LearningRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (
+            await import('./pages/onboarding/StudentProfileSetupPage')
+          ).StudentProfileSetupPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: '/dashboard/onboarding',
+    element: (
+      <LearningRouteGuard role="student">
+        <StudentProfileGuard>
+          <Outlet />
+        </StudentProfileGuard>
+      </LearningRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (
+            await import('./pages/onboarding/StudentOnboardingPage')
+          ).StudentOnboardingPage,
+        }),
+      },
+    ],
+  },
+  {
     path: '/dashboard',
-    element: <DashboardLayout />,
+    element: (
+      <LearningRouteGuard role="student">
+        <StudentProfileGuard>
+          <StudentAssessmentGuard>
+            <DashboardLayout />
+          </StudentAssessmentGuard>
+        </StudentProfileGuard>
+      </LearningRouteGuard>
+    ),
     children: [
       {
         index: true,
@@ -102,70 +191,19 @@ export const appRouter = createBrowserRouter([
             .BookmarkPage,
         }),
       },
-      {
-        path: 'community',
-        lazy: async () => ({
-          Component: (await import('./pages/dashboard/community/CommunityLayout.tsx'))
-            .CommunityLayout,
-        }),
-        children: [
-          { index: true, element: <Navigate to="feed" replace /> },
-          {
-            path: 'feed',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/feed/index.tsx'))
-                .CommunityFeedPage,
-            }),
-          },
-          {
-            path: 'trending',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/trending/index.tsx'))
-                .CommunityTrendingPage,
-            }),
-          },
-          {
-            path: 'opportunities',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/opportunities/index.tsx'))
-                .CommunityOpportunitiesPage,
-            }),
-          },
-          {
-            path: 'showcase',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/showcase/index.tsx'))
-                .CommunityShowcasePage,
-            }),
-          },
-          {
-            path: 'saved',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/saved/index.tsx'))
-                .CommunitySavedPage,
-            }),
-          },
-          {
-            path: 'events',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/events/index.tsx'))
-                .CommunityEventsPage,
-            }),
-          },
-          {
-            path: 'mentorship',
-            lazy: async () => ({
-              Component: (await import('./pages/dashboard/community/mentorship/index.tsx'))
-                .CommunityMentorshipPage,
-            }),
-          },
-        ],
-      },
+      communityRoute('student'),
       {
         path: 'internship',
         lazy: async () => ({
           Component: (await import('./pages/dashboard/internship/index.tsx'))
             .InternshipPage,
+        }),
+      },
+      {
+        path: 'internship/all',
+        lazy: async () => ({
+          Component: (await import('./pages/dashboard/internship/all/index.tsx'))
+            .AllInternshipsPage,
         }),
       },
       {
@@ -194,6 +232,149 @@ export const appRouter = createBrowserRouter([
         lazy: async () => ({
           Component: (await import('./pages/dashboard/settings/index.tsx'))
             .SettingsPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: '/tutor/onboarding',
+    element: (
+      <TutorRouteGuard>
+        <Outlet />
+      </TutorRouteGuard>
+    ),
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorOnboardingPage'))
+            .TutorOnboardingPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: '/tutor',
+    element: (
+      <TutorRouteGuard>
+        <TutorOnboardingGuard>
+          <TutorLayout />
+        </TutorOnboardingGuard>
+      </TutorRouteGuard>
+    ),
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      {
+        path: 'dashboard',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorDashboardPage,
+        }),
+      },
+      {
+        path: 'courses',
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('./tutor/TutorPages')).TutorCoursesPage,
+            }),
+          },
+          {
+            path: 'new',
+            lazy: async () => ({
+              Component: (await import('./tutor/CourseBuilderPage')).CourseBuilderPage,
+            }),
+          },
+          {
+            path: ':courseId/edit',
+            lazy: async () => ({
+              Component: (await import('./tutor/CourseBuilderPage')).CourseBuilderPage,
+            }),
+          },
+        ],
+      },
+      {
+        path: 'paths',
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('./tutor/TutorPages')).TutorLearningPathsPage,
+            }),
+          },
+          {
+            path: 'new',
+            lazy: async () => ({
+              Component: (await import('./tutor/LearningPathBuilderPage')).LearningPathBuilderPage,
+            }),
+          },
+        ],
+      },
+      {
+        path: 'students',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorStudentsPage,
+        }),
+      },
+      {
+        path: 'assessments',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorAssessmentsPage,
+        }),
+      },
+      {
+        path: 'submissions',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSubmissionsPage,
+        }),
+      },
+      {
+        path: 'submissions/:submissionId',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSubmissionDetailPage,
+        }),
+      },
+      {
+        path: 'messages',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorMessagesPage,
+        }),
+      },
+      communityRoute('tutor'),
+      {
+        path: 'reviews',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorReviewsPage,
+        }),
+      },
+      {
+        path: 'earnings',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorEarningsPage,
+        }),
+      },
+      {
+        path: 'withdrawals',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorWithdrawalsPage,
+        }),
+      },
+      {
+        path: 'profile',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorProfilePage,
+        }),
+      },
+      {
+        path: 'settings',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorSettingsPage,
+        }),
+      },
+      {
+        path: '*',
+        lazy: async () => ({
+          Component: (await import('./tutor/TutorPages')).TutorNotFoundPage,
         }),
       },
     ],

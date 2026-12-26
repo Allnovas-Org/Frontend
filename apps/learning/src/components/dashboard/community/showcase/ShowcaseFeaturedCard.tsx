@@ -9,7 +9,7 @@ export function ShowcaseFeaturedCard({ item }: ShowcaseFeaturedCardProps) {
   const { title, description, category, imageUrl, authorName, authorInitials, authorColorClass, likeCount, viewCount } = item;
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-[4px_4px_14px_-2px_rgba(0,0,0,0.06)]">
+    <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
       <div className="relative">
         <img src={imageUrl} alt={title} className="h-56 w-full object-cover sm:h-96" />
         {category && (

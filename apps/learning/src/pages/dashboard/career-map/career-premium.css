@@ -1,0 +1,137 @@
+.cm-workspace {
+  animation: cm-enter .45s ease-out both;
+}
+
+.cm-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg,#210c35,#501078 65%,#8618bb);
+  border-radius: 24px;
+}
+
+.cm-hero::before,
+.cm-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 340px;
+  height: 340px;
+  right: -50px;
+  top: -100px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+  animation: cm-float 8s ease-in-out infinite;
+}
+
+.cm-hero::after {
+  width: 250px;
+  height: 250px;
+  right: 20px;
+  top: -55px;
+  animation-delay: -4s;
+}
+
+.cm-roadmap {
+  animation: cm-float 6s ease-in-out infinite;
+}
+
+.cm-card {
+  transition: transform .22s, box-shadow .22s, border-color .22s;
+}
+
+.cm-card:hover {
+  transform: translateY(-3px);
+  border-color: #d8b4fe;
+  box-shadow: 0 14px 35px rgba(70,20,100,.08);
+}
+
+.cm-progress {
+  transition: width .7s ease;
+  background: linear-gradient(90deg,#7800b3,#c084fc);
+}
+
+.cm-stage {
+  transition: background .2s, border-color .2s;
+}
+
+.cm-stage[aria-expanded="true"] {
+  background: #f5edff;
+  border-left: 3px solid #7800b3;
+}
+
+@keyframes cm-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cm-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-workspace, .cm-roadmap,
+  .cm-hero::before, .cm-hero::after {
+    animation: none;
+  }
+
+  .cm-card, .cm-progress, .cm-stage {
+    transition: none;
+  }
+}
+
+/* Authenticated learning path discovery */
+.cm-discovery {
+  min-width: 0;
+  padding: 12px 0 24px;
+}
+
+.cm-discovery article {
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.cm-discovery article:hover {
+  transform: translateY(-2px);
+}
+
+html[data-learning-theme="dark"] .cm-discovery article,
+html[data-learning-theme="dark"] .cm-discovery .bg-white {
+  background: #191522;
+  border-color: #342a40;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .text-neutral-900,
+  .text-neutral-800,
+  .text-neutral-700
+) {
+  color: #f1eaf8;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .text-neutral-500,
+  .text-neutral-400,
+  .text-secondary
+) {
+  color: #b4a9c3;
+}
+
+html[data-learning-theme="dark"] .cm-discovery :is(
+  .border-neutral-100,
+  .border-neutral-200,
+  .border-neutral-300
+) {
+  border-color: #342a40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-discovery article {
+    transition: none;
+  }
+
+  .cm-discovery article:hover {
+    transform: none;
+  }
+}

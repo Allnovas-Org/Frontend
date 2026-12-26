@@ -60,7 +60,9 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 			const dashboardRoute =
 				authenticatedUser.userType === "Freelancer"
 					? "/applicants"
-					: "/clients";
+					: authenticatedUser.userType === "Client"
+						? "/clients"
+						: "/join-freelance";
 			navigate(communityPostReturnPath(location.state) || dashboardRoute);
 		} catch (err) {
 			setError(

@@ -123,6 +123,7 @@ function Comments({ post }: { post: CommunityPost }) {
   });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (post.locked) return;
     try { await mutation.mutateAsync(() => addCommunityComment(post.id, body, parent)); setBody(""); setParent(null); }
     catch { /* Mutation error is rendered below. */ }
   };
@@ -132,15 +133,15 @@ function Comments({ post }: { post: CommunityPost }) {
     {query.data?.results.map((comment) => <div key={comment.id} className={`text-sm rounded-xl bg-white border border-gray-100 p-3 ${comment.parent ? "ml-6" : ""}`}>
       <strong>{comment.author_name}</strong>{comment.parent && <span className="text-gray-400"> / Reply</span>}
       {editing === comment.id ? <div className="space-y-2"><textarea className={inputClass} value={editBody} onChange={(e) => setEditBody(e.target.value)} maxLength={3000} /><button onClick={async () => { try { await mutation.mutateAsync(() => editCommunityComment(comment.id, editBody)); setEditing(null); } catch { /* Error is rendered below. */ } }} className="text-purple-600">Save</button> <button onClick={() => setEditing(null)}>Cancel</button></div> : <p className="whitespace-pre-wrap text-gray-600">{comment.body}</p>}
-      <button onClick={() => setParent(comment.id)} className="text-purple-600 mr-3">Reply</button>
+      <button disabled={post.locked} onClick={() => setParent(comment.id)} className="text-purple-600 mr-3">Reply</button>
       {comment.author_id === userId && <><button onClick={() => { setEditing(comment.id); setEditBody(comment.body); }} className="text-gray-500 mr-3">Edit</button><button onClick={() => { if (window.confirm("Delete this comment and its replies?")) mutation.mutate(() => deleteCommunityComment(comment.id)); }} className="text-gray-500">Delete</button></>}
     </div>)}
     <div className="flex gap-3 text-sm"><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.previous} onClick={() => setPage((p) => p - 1)}>Previous</button><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.next} onClick={() => setPage((p) => p + 1)}>Next</button></div>
-    <form onSubmit={submit} className="space-y-2">
+    {post.locked ? <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">This discussion is locked. New comments and replies are unavailable.</p> : <form onSubmit={submit} className="space-y-2">
       {parent && <p className="text-xs text-gray-500">Replying to a comment <button type="button" onClick={() => setParent(null)}>Cancel</button></p>}
       <label className="block text-sm">Comment<textarea className={inputClass} value={body} onChange={(e) => setBody(e.target.value)} maxLength={3000} required /></label>
       <button disabled={mutation.isPending} className="bg-purple-700 text-white rounded-lg px-4 py-2 text-sm disabled:opacity-50">Post comment</button>
-    </form>
+    </form>}
     {mutation.isError && <p role="alert" className="text-sm text-red-600">{errorText(mutation.error)}</p>}
   </div>;
 }
@@ -193,7 +194,20 @@ function PostCard({ post }: { post: CommunityPost }) {
         </Menu>
       </div>
     </div>
-    <div className="px-4 sm:px-5 pb-4"><span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
+    <div className="px-4 sm:px-5 pb-4">{(post.pinned || post.locked) && (
+      <div className="mb-3 flex flex-wrap gap-2">
+        {post.pinned && (
+          <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+            Pinned discussion
+          </span>
+        )}
+        {post.locked && (
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            Locked · New replies disabled
+          </span>
+        )}
+      </div>
+    )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}
     <div className="flex justify-between items-center px-4 sm:px-5 pb-3 text-xs text-gray-500"><span className="flex items-center gap-1.5"><Heart size={14} className="text-red-500" fill={post.likes ? "currentColor" : "none"} />{post.likes} {post.likes === 1 ? "like" : "likes"}</span><button onClick={() => setComments(!comments)}>{post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}</button></div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mx-4 sm:mx-5 py-2 border-t border-gray-100">

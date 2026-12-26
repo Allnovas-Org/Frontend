@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { FiArrowRight } from 'react-icons/fi'
+import './landing-premium-motion.css'
 import { BsDot } from 'react-icons/bs'
 import overlayImage from '../assets/overlay.png'
 import { Button } from '../shared/ui/index.ts'
@@ -61,8 +61,7 @@ export function HomeHeroSection({
 				label: 'Explorer Path',
 				onClick: onOpenDashboard,
 				variant: 'secondary',
-				endIcon: <FiArrowRight />,
-				className: 'rounded-none',
+								className: 'rounded-none',
 			}
 			: null,
 	]
@@ -71,10 +70,10 @@ export function HomeHeroSection({
 		actions ?? defaultActions.filter((action): action is HomeHeroAction => action !== null)
 
   return (
-		<section className="flex flex-col items-center text-center justify-center p-6">
+		<section className="an-premium-hero flex flex-col items-center text-center justify-center p-6">
 			<p
 				className={cn(
-					' mb-4 flex items-center gap-1 rounded-4xl border border-secondary bg-white px-5 text-sm tracking-[0.08em] text-neutral-975',
+					'an-hero-badge mb-4 flex items-center gap-1 rounded-4xl border border-secondary bg-white px-5 text-sm tracking-[0.08em] text-neutral-975',
 					badgeClassName,
 				)}
 			>
@@ -84,18 +83,18 @@ export function HomeHeroSection({
 
 			<h1
 				className={cn(
-					'mb-3 mt-2 font-display text-5xl font-bold tracking-[-0.02em]',
+					'an-hero-title mb-3 mt-2 font-display text-5xl font-bold tracking-[-0.02em]',
 					titleClassName,
 				)}
 			>
 				{title}
 			</h1>
-			<p className={cn('m-0 max-w-[68ch] text-xl text-secondary', descriptionClassName)}>
+			<p className={cn('an-hero-description m-0 max-w-[68ch] text-xl text-secondary', descriptionClassName)}>
 				{description}
 			</p>
 
 			{actionItems.length > 0 ? (
-				<div className="my-5 flex flex-wrap gap-3">
+				<div className="an-hero-actions my-5 flex flex-wrap gap-3">
 					{actionItems.map((action) => (
 						<Button
 							key={action.label}
@@ -115,7 +114,7 @@ export function HomeHeroSection({
 			{showPreview ? (
 				<div
 					className={cn(
-						'mx-auto max-w-6xl overflow-hidden rounded-2xl p-8 shadow-soft',
+						'an-hero-preview mx-auto max-w-6xl overflow-hidden rounded-2xl p-8 shadow-soft',
 						previewClassName,
 					)}
 					style={{ backgroundImage: `url(${overlayImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }}

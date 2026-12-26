@@ -1,13 +1,42 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
+import { passwordRecovery } from '../shared/api/passwordRecovery'
+import { registrationService } from '../shared/api/registration'
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    navigate('/email-sent')
+
+    if (busy) return
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') || '')
+
+    setBusy(true)
+    setError('')
+
+    try {
+      registrationService.clear()
+      await passwordRecovery.start(email)
+
+      navigate('/email-sent', {
+        state: { flow: 'recovery' },
+      })
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to request password recovery.',
+      )
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -20,14 +49,19 @@ export function ForgotPasswordPage() {
         <div>
           <label className="mb-2 block text-sm font-medium">Email</label>
           <input
-            type="email"
+            type="email" name="email" autoComplete="email" disabled={busy}
             required
             placeholder="Adeyemoaduke@gmail.com"
             className="w-full rounded-lg border border-slate-200 px-4 py-3 outline-none ring-1 ring-slate-200 focus:ring-1 focus:border-primary"
           />
         </div>
-        <button type="submit" className="w-full rounded-lg bg-[#6B11B0] py-3.5 font-bold text-white">
-          Continue
+        {error && (
+          <p role="alert" className="text-sm text-rose-600">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={busy} className="w-full rounded-lg bg-[#6B11B0] py-3.5 font-bold text-white">
+          {busy ? 'Please wait...' : 'Continue'}
         </button>
       </form>
     </AuthLayout>

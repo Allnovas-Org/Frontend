@@ -1,5 +1,5 @@
-import { ComingSoonPage } from "../../../components/dashboard/shared/ComingSoonPage";
+import { LearningMessaging } from "../../../shared/components/LearningMessaging";
 
 export function MessagePage() {
-  return <ComingSoonPage sectionName="Message" />;
+  return <LearningMessaging role="student" />;
 }
