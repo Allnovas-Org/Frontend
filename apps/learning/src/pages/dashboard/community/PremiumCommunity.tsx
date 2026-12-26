@@ -1,3 +1,4 @@
+import CommunityNotices from "./CommunityNotices";
 import {
   CommunityGallery,
   GalleryPicture,
@@ -151,6 +152,21 @@ function PostCard({
       {categories.find(item => item.value === post.category)?.label || post.category}
     </span>
 
+
+    {(post.pinned || post.locked) && (
+      <div className="mb-3 flex flex-wrap gap-2">
+        {post.pinned && (
+          <span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700">
+            Pinned discussion
+          </span>
+        )}
+        {post.locked && (
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+            Locked · New replies disabled
+          </span>
+        )}
+      </div>
+    )}
     {post.title && <h3>{post.title}</h3>}
     <p className="lc-post-body">{post.body}</p>
     <CommunityGallery post={post} />
@@ -255,7 +271,7 @@ export function PremiumCommunity({ role }: { role: Role }) {
   />;
 }
 
-function PremiumCommunityContent({ role }: { role: Role }) {
+function PremiumCommunityContentInner({ role }: { role: Role }) {
   const base = role === 'tutor' ? '/tutor/community' : '/dashboard/community';
   const location = useLocation();
   const [params, setParams] = useSearchParams();
@@ -765,4 +781,14 @@ function PremiumCommunityContent({ role }: { role: Role }) {
       </section>
     </div>}
   </div>;
+}
+
+
+function PremiumCommunityContent({ role }: { role: Role }) {
+  return (
+    <>
+      <CommunityNotices key={role} />
+      <PremiumCommunityContentInner role={role} />
+    </>
+  );
 }

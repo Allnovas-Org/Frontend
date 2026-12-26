@@ -16,6 +16,8 @@ export interface Member {
 }
 
 export interface CommunityPost {
+  pinned?: boolean;
+  locked?: boolean;
   id: string;
   author: Member;
   title: string;
