@@ -63,7 +63,17 @@ const SignInStepTwo: React.FC<LoginStepTwoProps> = ({
 					: authenticatedUser.userType === "Client"
 						? "/clients"
 						: "/join-freelance";
-			navigate(communityPostReturnPath(location.state) || dashboardRoute);
+			const requested = new URLSearchParams(window.location.search).get("workspace");
+
+            if (requested === "Freelancer" || requested === "Client") {
+                navigate(
+                    "/join-freelance?workspace=" + requested,
+                    { replace: true }
+                );
+                return;
+            }
+
+            navigate(communityPostReturnPath(location.state) || dashboardRoute);
 		} catch (err) {
 			setError(
 				getGenericAuthErrorMessage(

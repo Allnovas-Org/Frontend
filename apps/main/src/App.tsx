@@ -196,8 +196,12 @@ function App() {
 			</Route>
 
 			{/* ================= APPLICANTS DASHBOARD ================= */}
-			<Route path="applicants" element={<ApplicantsLayout />}>
-				<Route element={<ProtectedRoute isReady={authReady} allowedRole="Freelancer" requireProfileCompletion />}>
+			<Route path="applicants" element={
+        <ProtectedRoute isReady={authReady} allowedRole="Freelancer" requireProfileCompletion>
+            <ApplicantsLayout />
+        </ProtectedRoute>
+    }>
+				<Route element={<Outlet />}>
 					<Route index element={<FindJobs />} />
 					<Route path="find-jobs" element={<Navigate to="/applicants" replace />} />
 					<Route path="saved-jobs" element={<SavedJobs />} />
@@ -230,8 +234,12 @@ function App() {
 				/>
 			</Route>
 			{/* ================= CLIENTS DASHBOARD ================= */}
-			<Route path="clients" element={<ClientsLayout />}>
-				<Route element={<ProtectedRoute isReady={authReady} allowedRole="Client" />}>
+			<Route path="clients" element={
+        <ProtectedRoute isReady={authReady} allowedRole="Client">
+            <ClientsLayout />
+        </ProtectedRoute>
+    }>
+				<Route element={<Outlet />}>
 					<Route index element={<SpotlightTalents />} />
 					<Route path="profile" element={<ClientPersonalInformation />} />
 					<Route path="notifications" element={<Notifications />} />

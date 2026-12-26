@@ -34,7 +34,13 @@ const ExistingProtectedRoute: React.FC<ProtectedRouteProps> = ({
 		return <Navigate to="/" replace state={{ from: location }} />;
 	}
 
-	if (allowedRole && user.userType !== allowedRole) {
+	if (allowedRole &&
+        user.userType !== "Freelancer" &&
+        user.userType !== "Client") {
+        return <Navigate to="/join-freelance" replace />;
+    }
+
+    if (allowedRole && user.userType !== allowedRole) {
 		return (
 			<Navigate
 				to={user.userType === "Freelancer" ? "/applicants" : "/clients"}

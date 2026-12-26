@@ -13,6 +13,26 @@ import "@fontsource/mali/600.css"; // optional extra weights
 
 const rootElement = document.getElementById('root');
 
+import { api } from "./lib/axios";
+import { getCurrentUser, toAuthUser } from "./services/auth.service";
+import { useAuthStore } from "./store/useAuthStore";
+
+async function bootstrap() {
+  const code = new URLSearchParams(window.location.hash.slice(1)).get("workspace-transfer");
+  if (code) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (rootElement) rootElement.textContent = "Opening your Allnova workspace…";
+    try {
+      const { data } = await api.post("/auth/workspace-transfer/redeem/", { code }, { headers: { Authorization: "" } });
+      const user = await getCurrentUser(data.token);
+      useAuthStore.getState().setAuth(toAuthUser(user), data.token, data.expires_at);
+      window.location.replace(data.destination);
+      return;
+    } catch (error) {
+      if (rootElement) rootElement.textContent = (error as {message?: string}).message || "Workspace transfer failed. Return to Learning and try again.";
+      return;
+    }
+  }
 if (rootElement) {
   createRoot(rootElement).render(
     <React.StrictMode>
@@ -33,3 +53,5 @@ if (rootElement) {
 } else {
   console.error("Root element not found");
 }
+}
+void bootstrap();

@@ -9,7 +9,11 @@ type Role = "Freelancer" | "Client";
 export default function PlatformRegistration() {
   const navigate = useNavigate();
   const { user, token, fetchUser, logout } = useAuthStore();
-  const [role, setRole] = useState<Role | null>(null);
+  const [role, setRole] = useState<Role | null>(() => {
+    const requested = new URLSearchParams(window.location.search).get("workspace");
+    return requested === "Freelancer" || requested === "Client"
+      ? requested : null;
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -20,7 +24,7 @@ export default function PlatformRegistration() {
     setError("");
 
     try {
-      await api.post("/auth/platforms/freelance/activate/", {
+      const response = await api.post("/auth/platforms/freelance/activate/", {
         role,
       });
 
@@ -35,7 +39,12 @@ export default function PlatformRegistration() {
         throw new Error("Please sign in again to continue.");
       }
 
-      navigate("/profile-completion", { replace: true });
+      navigate(
+        response.data.freelance.status === "active"
+          ? role === "Freelancer" ? "/applicants" : "/clients"
+          : "/profile-completion",
+        { replace: true }
+      );
     } catch (failure) {
       const message = (failure as { message?: string })?.message;
 

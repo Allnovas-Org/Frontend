@@ -1,0 +1,170 @@
+.nova-workspace-switcher {
+  padding: 6px 10px;
+  font-family: inherit;
+  color: #21162b;
+}
+.nova-workspace-switcher .nws-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #f7f1fc;
+  color: #7116ad;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nova-workspace-switcher .nws-panel {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #eee5f5;
+  border-radius: 18px;
+  background: #fff;
+  max-height: min(490px, 65vh);
+  overflow-y: auto;
+}
+.nws-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 5px 2px 14px;
+}
+.nws-heading strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+.nws-heading small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #857b90;
+}
+.nova-workspace-switcher .nws-close {
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  color: #81748c;
+  cursor: pointer;
+}
+.nws-group {
+  border-top: 1px solid #f0eaf4;
+  padding: 10px 0 4px;
+}
+.nws-group h4 {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8b8096;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.nova-workspace-switcher .nws-role {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 5px;
+  padding: 10px 7px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  color: #21162b;
+  text-align: left;
+  cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+.nova-workspace-switcher .nws-role:hover,
+.nova-workspace-switcher .nws-current {
+  background: #f7efff;
+  border-color: #e7d5f6;
+}
+.nws-icon {
+  display: flex;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #7919b6;
+  background: #f0e5fa;
+}
+.nws-description {
+  flex: 1;
+  min-width: 0;
+}
+.nws-description strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+}
+.nws-description small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.4;
+  color: #807588;
+}
+.nws-status {
+  flex-shrink: 0;
+  color: #7919b6;
+  font-size: 10px;
+  font-weight: 600;
+}
+.nws-role:disabled {
+  cursor: default;
+}
+.nws-confirm {
+  margin-top: 10px;
+  padding: 12px;
+  background: #f7f0fd;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.nws-confirm p {
+  margin: 7px 0 12px;
+  line-height: 1.5;
+}
+.nova-workspace-switcher .nws-primary {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  background: #7414b5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nova-workspace-switcher .nws-cancel {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: transparent;
+  border: 0;
+  color: #6f627a;
+  font-size: 12px;
+}
+.nws-message, .nws-error {
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.nws-error {
+  color: #b42318;
+  background: #fff4f2;
+  border-radius: 10px;
+}
+.nws-error button {
+  display: block;
+  margin-top: 6px;
+  text-decoration: underline;
+}
+.nova-workspace-switcher button:focus-visible {
+  outline: 2px solid #8700d4;
+  outline-offset: 2px;
+}

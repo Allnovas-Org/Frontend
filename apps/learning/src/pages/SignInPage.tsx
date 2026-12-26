@@ -10,6 +10,10 @@ import { ApiError } from '../shared/api/client'
 export function SignInPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const requestedWorkspace = new URLSearchParams(location.search).get('workspace')
+  const requestedRole = requestedWorkspace === 'student' || requestedWorkspace === 'tutor'
+    ? requestedWorkspace
+    : undefined
 
   const successMessage = location.state?.signedOutAll
     ? 'All your active Learning sessions have been revoked.'
@@ -44,6 +48,7 @@ export function SignInPage() {
         email,
         password,
         formData.has('rememberMe'),
+        requestedRole,
       )
 
       setRegistrationRole(profile.role)
@@ -94,7 +99,9 @@ export function SignInPage() {
 		<AuthLayout>
 			<div className="text-center">
 				<h2 className="text-2xl font-bold text-slate-900">
-					Sign In to Allnova
+					{requestedRole
+                                          ? `Continue as ${requestedRole === 'student' ? 'Student' : 'Tutor'}`
+                                          : 'Sign In to Allnova'}
 				</h2>
 				<p className="mt-2 text-sm text-slate-400">
 					Use your existing Allnova account or start your learning journey.

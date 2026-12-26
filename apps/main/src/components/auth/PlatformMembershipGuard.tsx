@@ -30,7 +30,6 @@ export default function PlatformMembershipGuard({
     user?.id,
     user?.userType,
     user?.profileCompleted,
-    location.pathname,
     revision,
   ].join(":");
 
@@ -44,7 +43,7 @@ export default function PlatformMembershipGuard({
     }).then(({ data }) => {
       if (controller.signal.aborted) return;
 
-      if (data.account_id !== user?.id) {
+      if (String(data.account_id) !== String(user?.id)) {
         throw new Error("Account verification failed.");
       }
 
@@ -130,6 +129,15 @@ export default function PlatformMembershipGuard({
         </button>
       </div>
     );
+  }
+
+  const requested = new URLSearchParams(location.search).get("workspace");
+
+  if (
+    path === "/join-freelance" &&
+    (requested === "Freelancer" || requested === "Client")
+  ) {
+    return <>{children}</>;
   }
 
   if (membership.status === "onboarding_required") {

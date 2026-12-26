@@ -1,62 +1,95 @@
-import { useEffect, useState } from "react";
 import { api } from "../../lib/axios";
 import { useAuthStore } from "../../store/useAuthStore";
 
-type Role = "Freelancer" | "Client";
+import { useEffect, useState } from "react";
+import {
+  BriefcaseBusiness, Building2, GraduationCap,
+  Presentation, CheckCircle2, RefreshCw, X
+} from "lucide-react";
+import "./workspace-switcher.css";
+
+type Role = "Freelancer" | "Client" | "student" | "tutor";
 type Membership = {
-  roles: Record<string, { status: string }>;
+  roles: Record<Role, { status: string }>;
 };
+
+const groups = [
+  {
+    title: "Allnova Freelance",
+    roles: [
+      { role: "Freelancer", name: "Freelancer",
+        description: "Find work and grow your career",
+        Icon: BriefcaseBusiness },
+      { role: "Client", name: "Client",
+        description: "Hire talent and manage projects",
+        Icon: Building2 },
+    ],
+  },
+  {
+    title: "Allnova Learning",
+    roles: [
+      { role: "student", name: "Student",
+        description: "Learn and build your skills",
+        Icon: GraduationCap },
+      { role: "tutor", name: "Tutor",
+        description: "Teach and inspire learners",
+        Icon: Presentation },
+    ],
+  },
+] as const;
 
 export default function AccountSwitcher() {
   const { user, token, fetchUser } = useAuthStore();
-  const [membership, setMembership] = useState<Membership | null>(null);
+    const currentRole = user?.userType;
   const [open, setOpen] = useState(false);
+  const [membership, setMembership] = useState<Membership | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [selected, setSelected] = useState<Role | null>(null);
 
   useEffect(() => {
     if (!open) return;
     let active = true;
-
     setMembership(null);
     setError("");
 
-    api.get("/auth/platforms/")
-      .then(response => {
-        if (active) setMembership(response.data);
+    api.get<Membership>("/auth/platforms/").then(response => response.data)
+      .then(data => {
+        if (active) setMembership(data);
       })
       .catch(() => {
-        if (active) setError("Unable to load your accounts.");
+        if (active) setError("Unable to load your workspaces.");
       });
 
     return () => { active = false; };
-  }, [open, token]);
+  }, [open, retry]);
 
   async function select(role: Role) {
-    if (busy || !membership || role === user?.userType) return;
-
-    const status = membership.roles[role]?.status;
-
-    if (status === "not_registered" &&
-        !window.confirm(`Set up your ${role} account? Your existing profiles will be preserved.`)) {
-      return;
-    }
+    if (!membership || busy || role === currentRole) return;
 
     setBusy(true);
     setError("");
 
     try {
+
+      if (role === "student" || role === "tutor") {
+        const { data } = await api.post("/auth/workspace-transfer/start/", { role });
+        window.location.assign("https://learn.allnovas.com/#workspace-transfer=" + encodeURIComponent(data.code));
+        return;
+      }
+
       const response = await api.post(
-        "/auth/platforms/freelance/activate/",
-        { role }
+        "/auth/platforms/freelance/activate/", { role }
       );
 
       await fetchUser();
 
       const current = useAuthStore.getState();
 
-      if (current.token !== token || current.user?.userType !== role) {
-        throw new Error("Please sign in again to continue.");
+      if (current.token !== token ||
+          current.user?.userType !== role) {
+        throw new Error("Unable to establish the selected workspace.");
       }
 
       window.location.assign(
@@ -64,10 +97,11 @@ export default function AccountSwitcher() {
           ? "/profile-completion"
           : role === "Freelancer" ? "/applicants" : "/clients"
       );
+
     } catch (failure) {
       setError(
         (failure as { message?: string })?.message ||
-        "Unable to switch accounts."
+        "Unable to switch workspace. Please try again."
       );
     } finally {
       setBusy(false);
@@ -75,48 +109,107 @@ export default function AccountSwitcher() {
   }
 
   return (
-    <div className="px-3 py-2">
+    <div className="nova-workspace-switcher">
       <button type="button"
+        className="nws-trigger"
         aria-expanded={open}
-        onClick={() => setOpen(value => !value)}
-        className="flex w-full items-center justify-between py-2 text-sm font-medium text-gray-700">
-        Switch Accounts
-        <span>{open ? "−" : "+"}</span>
+        onClick={() => {
+          setOpen(value => !value);
+          setSelected(null);
+        }}>
+        <RefreshCw size={17} />
+        <span>Switch Accounts</span>
       </button>
 
       {open && (
-        <div className="space-y-2 rounded-xl border border-purple-100 bg-purple-50/40 p-3">
-          <p className="text-[10px] font-semibold tracking-wider text-gray-500">
-            ALLNOVA FREELANCE
-          </p>
-
-          {(["Freelancer", "Client"] as const).map(role => (
-            <button key={role} type="button"
-              disabled={busy || !membership || role === user?.userType}
-              onClick={() => void select(role)}
-              className="flex w-full items-center justify-between rounded-lg bg-white px-3 py-2 text-left text-sm disabled:opacity-60">
-              <span>{role}</span>
-              <span className="text-xs text-purple-700">
-                {role === user?.userType ? "Current"
-                  : !membership ? "Loading"
-                  : membership.roles[role]?.status === "active"
-                    ? "Switch" : "Set up"}
-              </span>
+        <section className="nws-panel"
+          aria-label="Choose your Allnova workspace">
+          <div className="nws-heading">
+            <div>
+              <strong>Switch workspace</strong>
+              <small>One account. More possibilities.</small>
+            </div>
+            <button type="button"
+              className="nws-close"
+              aria-label="Close workspace selector"
+              onClick={() => setOpen(false)}>
+              <X size={16} />
             </button>
+          </div>
+
+          {!membership && !error && (
+            <p role="status" className="nws-message">
+              Loading your workspaces...
+            </p>
+          )}
+
+          {membership && groups.map(group => (
+            <div className="nws-group" key={group.title}>
+              <h4>{group.title}</h4>
+              {group.roles.map(({ role, name, description, Icon }) => {
+                const current = currentRole === role;
+                const status = membership.roles[role]?.status;
+                return (
+                  <button type="button"
+                    key={role}
+                    disabled={busy || current || !status}
+                    className={"nws-role" + (current ? " nws-current" : "")}
+                    onClick={() => {
+                      if (status === "active") void select(role);
+                      else setSelected(role);
+                    }}>
+                    <span className="nws-icon"><Icon size={20} /></span>
+                    <span className="nws-description">
+                      <strong>{name}</strong>
+                      <small>{description}</small>
+                    </span>
+                    <span className="nws-status">
+                      {current ? <CheckCircle2 size={18} /> :
+                        status === "active" ? "Switch" :
+                        status === "onboarding_required" ? "Continue" :
+                        "Set up"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           ))}
 
-          <p className="pt-2 text-[10px] font-semibold tracking-wider text-gray-500">
-            ALLNOVA LEARNING
-          </p>
+          {selected && (
+            <div className="nws-confirm">
+              <strong>
+                Set up your {selected} workspace
+              </strong>
+              <p>Your existing profiles and data will remain unchanged.</p>
+              <button type="button"
+                disabled={busy}
+                className="nws-primary"
+                onClick={() => void select(selected)}>
+                Continue registration
+              </button>
+              <button type="button"
+                disabled={busy}
+                className="nws-cancel"
+                onClick={() => setSelected(null)}>
+                Cancel
+              </button>
+            </div>
+          )}
 
-          <a href="https://learn.allnovas.com/"
-            className="block rounded-lg bg-white px-3 py-2 text-sm text-purple-700">
-            Student / Tutor ↗
-          </a>
+          {busy && <p role="status" className="nws-message">
+            Preparing your workspace...
+          </p>}
 
-          {busy && <p role="status" className="text-xs">Switching account...</p>}
-          {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
-        </div>
+          {error && (
+            <div role="alert" className="nws-error">
+              {error}
+              <button type="button"
+                onClick={() => setRetry(value => value + 1)}>
+                Try again
+              </button>
+            </div>
+          )}
+        </section>
       )}
     </div>
   );
