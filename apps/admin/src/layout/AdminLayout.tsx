@@ -26,6 +26,9 @@ const AdminLayout = () => {
     ["Transactions", "/admin/transactions"],
     ["Messages", "/admin/messages"],
     ["Certificates", "/admin/certificates"],
+    ["Community", "/admin/community"],
+    ["Support Tickets", "/admin/support"],
+    ["Administration", "/admin/administration"],
     ["Profile", "/admin/profile"],
     ["Settings", "/admin/settings"],
   ];

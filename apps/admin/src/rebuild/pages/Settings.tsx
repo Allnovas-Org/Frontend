@@ -1,6 +1,3 @@
-import AdministratorManagement from "../components/AdministratorManagement";
-import SupportManagement from "../components/SupportManagement";
-import CommunityManagement from "../components/CommunityManagement";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -299,8 +296,6 @@ export default function Settings(){
 
       </Panel>
 
-      <CommunityManagement />
-      <SupportManagement />
 
       <Panel title="Help & Support">
 
@@ -432,7 +427,6 @@ export default function Settings(){
     </>}
 
     {tab==="Security"&&<>
-      <AdministratorManagement />
 
       <Panel title="Password & Authentication"
         description="Manage how your administrator account is protected.">
@@ -467,7 +461,7 @@ export default function Settings(){
       </Panel>
 
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-800">
-        Password and session controls below remain unavailable.
+        Password and session controls remain unavailable.
         Existing authentication and logout behavior remain unchanged.
       </div>
 
@@ -559,8 +553,7 @@ export default function Settings(){
       <HelpCircle size={32} className="mx-auto text-purple-700"/>
 
       <p className="mt-4 text-center text-sm leading-6 text-gray-600">
-        The support interface is currently a frontend preview.
-        Live support requests will be connected later.
+        Customer support requests are managed through the Support Tickets workspace in the sidebar.
       </p>
 
       <button type="button"

@@ -51,7 +51,7 @@ interface Page {
 const label = (value: string) => value.replace(/_/g, " ");
 
 export default function SupportManagement() {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [data, setData] = useState<Page | null>(null);
   const [selected, setSelected] = useState<Ticket | null>(null);
   const [platform, setPlatform] = useState("");

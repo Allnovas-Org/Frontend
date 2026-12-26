@@ -49,6 +49,9 @@ const CoursesManagement = lazy(() => import("./rebuild/pages/CoursesManagement")
 const Profile = lazy(() => import("./rebuild/pages/Profile"));
 
 const Settings = lazy(() => import("./rebuild/pages/Settings"));
+const Community = lazy(() => import("./rebuild/pages/Community"));
+const SupportTickets = lazy(() => import("./rebuild/pages/SupportTickets"));
+const Administration = lazy(() => import("./rebuild/pages/Administration"));
 
 function App() {
   return (
@@ -104,6 +107,9 @@ function App() {
 <Route path="transactions" element={<FinancialWorkspace key="transactions" mode="transactions" />} />
 <Route path="messages" element={<Messages />} />
 <Route path="certificates" element={<Certificates />} />
+<Route path="community" element={<Community />} />
+<Route path="support" element={<SupportTickets />} />
+<Route path="administration" element={<Administration />} />
 <Route path="settings" element={<Settings />} />
 
         </Route>

@@ -14,6 +14,9 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Award,
+  UsersRound,
+  Headset,
+  ShieldCheck,
 } from "lucide-react";
 
 const menuItems = [
@@ -32,6 +35,9 @@ const menuItems = [
   { name: "Transactions", path: "/admin/transactions", icon: ArrowLeftRight },
   { name: "Messages", path: "/admin/messages", icon: MessageSquare },
   { name: "Certificates", path: "/admin/certificates", icon: Award },
+  { name: "Community", path: "/admin/community", icon: UsersRound },
+  { name: "Support Tickets", path: "/admin/support", icon: Headset },
+  { name: "Administration", path: "/admin/administration", icon: ShieldCheck },
 ];
 
 const AdminNavbar = () => {
@@ -53,8 +59,8 @@ const AdminNavbar = () => {
               }`
             }
           >
-  {item.icon && <item.icon size={18} />}
-  <span className="min-w-0 flex-1 truncate">{item.name}</span>
+  {item.icon && <item.icon size={18} className="shrink-0" />}
+  <span className="min-w-0 flex-1 leading-5">{item.name}</span>
 </NavLink>
         ))}
       </nav>

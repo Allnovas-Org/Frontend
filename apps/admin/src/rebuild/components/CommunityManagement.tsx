@@ -57,7 +57,7 @@ function display(value: unknown): string {
 }
 
 export default function CommunityManagement() {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [platform, setPlatform] = useState<Platform>("Freelance");
   const [kind, setKind] = useState<string>("freelance-posts");
   const [query, setQuery] = useState("");
