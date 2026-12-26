@@ -60,7 +60,8 @@ export default function SecurityHistory() {
       <div className="flex flex-wrap items-center gap-3">
         {[
           ["accounts", "Account decisions"],
-          ["verification", "Identity verification"]
+          ["verification", "Identity verification"],
+          ["permissions", "Permission changes"]
         ].map(([value, label]) => (
           <button
             key={value}

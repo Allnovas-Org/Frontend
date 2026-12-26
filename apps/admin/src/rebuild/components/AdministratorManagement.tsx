@@ -1,3 +1,4 @@
+import AdministratorPermissionEditor from "./AdministratorPermissionEditor";
 import SecurityHistory from "./SecurityHistory";
 import AccountStatusManagement from "./AccountStatusManagement";
 import { useEffect, useState } from "react";
@@ -307,9 +308,18 @@ function ExistingAdministratorManagement() {
             ))}
           </div>
 
-          <p className="text-xs opacity-60">
-            Permission changes are restricted to existing administration tools.
-          </p>
+          {selected.is_active && selected.is_staff &&
+            !selected.is_superuser &&
+            selected.role?.toLowerCase() === "admin" ? (
+              <AdministratorPermissionEditor
+                key={selected.id}
+                administratorId={selected.id}
+              />
+            ) : (
+              <p className="text-xs opacity-60">
+                This account is protected from permission changes.
+              </p>
+            )}
         </div>
       )}
 
