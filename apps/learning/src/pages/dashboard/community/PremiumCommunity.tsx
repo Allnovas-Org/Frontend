@@ -212,7 +212,7 @@ function PostCard({
             <strong><MemberLink member={comment.author} /></strong>
             <p>{comment.body}</p>
             <div className="lc-comment-actions">
-              {!comment.parent && <button onClick={() => setReply(comment)}>Reply</button>}
+              {!post.locked && !comment.parent && <button onClick={() => setReply(comment)}>Reply</button>}
               {comment.is_owner && <button disabled={busy} onClick={() => run(async () => {
                 await communityApi.removeComment(post.id, comment.id);
                 await loadComments();
@@ -234,10 +234,10 @@ function PostCard({
         <button onClick={() => setReply(null)} aria-label="Cancel reply"><X size={15} /></button>
       </div>}
 
-      <form className="lc-comment-form" onSubmit={event => {
+      {post.locked ? <p>This discussion is locked. New comments and replies are unavailable.</p> : <form className="lc-comment-form" onSubmit={event => {
         event.preventDefault();
         void run(async () => {
-          if (!draft.trim()) return;
+          if (post.locked || !draft.trim()) return;
           await communityApi.comment(post.id, draft.trim(), reply?.id);
           setDraft('');
           setReply(null);
@@ -251,7 +251,7 @@ function PostCard({
         <button className="lc-primary" disabled={busy || !draft.trim()} aria-label="Send comment">
           <Send size={17} />
         </button>
-      </form>
+      </form>}
     </div>}
   </article>;
 }
