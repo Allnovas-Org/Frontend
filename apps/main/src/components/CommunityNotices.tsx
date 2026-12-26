@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useEffect, useState } from "react";
 import { Megaphone, ShieldAlert, Clock, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 

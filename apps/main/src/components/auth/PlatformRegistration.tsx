@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useState } from "react";
 import { BriefcaseBusiness, Users, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
