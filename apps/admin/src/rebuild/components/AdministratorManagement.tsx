@@ -1,3 +1,4 @@
+import AccountStatusManagement from "./AccountStatusManagement";
 import { useEffect, useState } from "react";
 import { request } from "../data/liveAccount";
 
@@ -141,6 +142,7 @@ export default function AdministratorManagement() {
 
   return (
     <section className="my-6 space-y-5 rounded-xl border p-5">
+      <AccountStatusManagement />
       <div>
         <h2 className="font-semibold">Administrator & Account Security</h2>
         <p className="mt-1 text-sm opacity-60">

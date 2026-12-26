@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Search, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import { request } from "../data/liveAccount";
 import { PreviewDialog } from "./PreviewDialog";
+import PathPublicationReview from "./PathPublicationReview";
 import AcademicOperations from "./AcademicOperations";
 
 interface PathRecord {
@@ -203,6 +204,7 @@ export default function LearningPathCatalogue() {
         <PreviewDialog
           title={selected.name || "Learning path details"}
           onClose={() => setSelected(null)}>
+          <PathPublicationReview key={selected.id} id={selected.id} onDone={()=>{setSelected(null);setRevision(v=>v+1)}} />
           <AcademicOperations
             kind="paths"
             id={selected.id}

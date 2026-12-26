@@ -753,6 +753,7 @@ export default function CommunityManagement() {
                         )}
                       </div>
 
+                      {!!item["Reply context"] && <p className="mt-2 text-xs text-slate-600">Reply context: {display(item["Reply context"])}</p>}
                       {!!item.Discussion && (
                         <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
                           Discussion: {display(item.Discussion)}
