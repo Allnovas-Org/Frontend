@@ -1,6 +1,7 @@
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuthStore, type User } from "../../store/useAuthStore";
+import PlatformMembershipGuard from "./PlatformMembershipGuard";
 
 interface ProtectedRouteProps {
 	isReady: boolean;
@@ -9,7 +10,7 @@ interface ProtectedRouteProps {
 	children?: React.ReactNode;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+const ExistingProtectedRoute: React.FC<ProtectedRouteProps> = ({
 	isReady,
 	allowedRole,
 	requireProfileCompletion = false,
@@ -51,6 +52,21 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 	}
 
 	return children ? <>{children}</> : <Outlet />;
+};
+
+
+const ProtectedRoute: React.FC<ProtectedRouteProps> = (props) => {
+    const { user, isAuthenticated, isLoading } = useAuthStore();
+
+    if (!props.isReady || isLoading || !isAuthenticated || !user) {
+        return <ExistingProtectedRoute {...props} />;
+    }
+
+    return (
+        <PlatformMembershipGuard>
+            <ExistingProtectedRoute {...props} />
+        </PlatformMembershipGuard>
+    );
 };
 
 export default ProtectedRoute;

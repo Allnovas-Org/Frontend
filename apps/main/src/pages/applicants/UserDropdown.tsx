@@ -1,3 +1,4 @@
+import AccountSwitcher from "../../components/auth/AccountSwitcher";
 import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -141,10 +142,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 			key: "links2",
 			content: (
 				<div className="flex flex-col border-b border-input">
-					<DropdownButton
-						icon={<UsersRound className="w-5 h-5 text-gray-dark" />}
-						label="Switch Accounts"
-					/>
+					<AccountSwitcher />
 					<DropdownButton
 						icon={<Settings className="w-5 h-5 text-gray-dark" />}
 						label="Account Settings"
