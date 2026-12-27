@@ -1,3 +1,4 @@
+import { useCommunityProfilePhoto } from "./useCommunityProfilePhoto";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import { updateCommunityVisibility } from "../../services/community.service";
 import React, { useEffect, useState, type FormEvent } from "react";
@@ -19,7 +20,7 @@ const errorText = (error: unknown) =>
     ? error.message : "The request could not be completed. Please try again.";
 const inputClass = "w-full rounded-lg border border-gray-300 p-2 text-sm";
 
-function PostEditor({ post, onClose, groupId, defaultTopic }: { post?: CommunityPost; onClose: () => void; groupId?: string; defaultTopic?: string }) {
+function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, focusImage }: { post?: CommunityPost; onClose: () => void; groupId?: string; defaultTopic?: string; defaultCategory?: string; focusImage?: boolean }) {
   const [audience, setAudience] = useState<
     "public" | "members" | "private"
   >(post?.visibility ?? (groupId ? "members" : "public"));
@@ -27,13 +28,22 @@ function PostEditor({ post, onClose, groupId, defaultTopic }: { post?: Community
   const [topic, setTopic] = useState(post?.topic ?? defaultTopic ?? "");
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(post?.body ?? "");
-  const [category, setCategory] = useState(post?.category ?? "Discussion");
+  const [category, setCategory] = useState(post?.category ?? defaultCategory ?? "Discussion");
   const [image, setImage] = useState<File | null>(null);
   const [clearImage, setClearImage] = useState(false);
   const [preview, setPreview] = useState<string>();
   const [fileError, setFileError] = useState("");
   const [dragging, setDragging] = useState(false);
   const fileInput = React.useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusImage) {
+      fileInput.current?.parentElement?.scrollIntoView({
+        block: "center",
+        behavior: "auto",
+      });
+    }
+  }, [focusImage]);
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: () => {
@@ -185,6 +195,23 @@ function Comments({ post }: { post: CommunityPost }) {
   </div>;
 }
 
+function OwnPostAvatar({ name }: { name: string }) {
+  const user = useAuthStore(state => state.user);
+  const photo = useCommunityProfilePhoto();
+
+  return <Avatar
+    src={photo || user?.avatar}
+    alt={name}
+    sx={{
+      width: 44,
+      height: 44,
+      bgcolor: "#f3e8ff",
+      color: "#650b83",
+    }}>
+    {name[0] || "M"}
+  </Avatar>;
+}
+
 function PostCard({ post }: { post: CommunityPost }) {
   const user = useAuthStore((state) => state.user);
   const userId = user?.id;
@@ -229,7 +256,14 @@ function PostCard({ post }: { post: CommunityPost }) {
   if (editing) return <PostEditor post={post} onClose={() => setEditing(false)} />;
   return <article className="bg-white border border-gray-200 rounded-2xl mb-5 shadow-sm min-w-0">
     <div className="flex items-start justify-between gap-3 px-4 sm:px-5 pt-5 pb-3">
-      <div className="flex items-center gap-3 min-w-0"><Avatar sx={{ width: 44, height: 44, bgcolor: "#f3e8ff", color: "#6A0DAD", fontWeight: 500 }}>{post.author_name[0]}</Avatar><div className="min-w-0"><Link to={memberPath} className="text-sm font-medium text-gray-900 hover:underline break-words">{post.author_name}</Link><p className="text-xs text-gray-500 mt-1">{new Date(post.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div></div>
+      <div className="flex items-center gap-3 min-w-0">{post.author_id === userId
+        ? <OwnPostAvatar name={post.author_name}/>
+        : <Avatar sx={{
+            width: 44,
+            height: 44,
+            bgcolor: "#f3e8ff",
+            color: "#650b83",
+          }}>{post.author_name[0] || "M"}</Avatar>}<div className="min-w-0"><Link to={memberPath} className="text-sm font-medium text-gray-900 hover:underline break-words">{post.author_name}</Link><p className="text-xs text-gray-500 mt-1">{new Date(post.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></div></div>
       <div className="flex items-center gap-1 shrink-0">
         {post.author_id !== userId && <button disabled={mutation.isPending} onClick={() => mutation.mutate(() => toggleCommunityAction(post.id, "follow", post.following))} className="flex items-center gap-1 text-xs text-purple-700 font-medium rounded-lg bg-purple-50 px-3 py-2"><UserPlus size={14} /> {post.following ? "Following" : "Follow"}</button>}
         <IconButton aria-label="Post options" aria-haspopup="menu" aria-expanded={Boolean(menu)} onClick={(event) => setMenu(event.currentTarget)}><MoreHorizontal size={20} /></IconButton>
@@ -303,14 +337,26 @@ function PostCard({ post }: { post: CommunityPost }) {
   </article>;
 }
 
-export default function CommunityFeed({ search, category, composing, onClose, postId, authorId, initialSaved = false, groupSlug, groupId, groupCategory, groupOnly = false, sort, topic }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending"; topic?: string }) {
+export default function CommunityFeed({ search, category, composing, onClose, postId, authorId, initialSaved = false, groupSlug, groupId, groupCategory, groupOnly = false, sort, topic,
+    scope, homeFeed = false, composerMode = "discussion" }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending"; topic?: string;
+    scope?: "all" | "following" | "joined";
+    homeFeed?: boolean;
+    composerMode?: "discussion" | "photo" | "showcase";
+  }) {
   const userId = useAuthStore((state) => state.user?.id);
   const [page, setPage] = useState(1);
   const [saved, setSaved] = useState(initialSaved);
   const [mine, setMine] = useState(false);
   useEffect(() => { setSaved(initialSaved); }, [initialSaved]);
-  useEffect(() => { setPage(1); }, [search, category, saved, mine, authorId, groupSlug, groupCategory, groupOnly, sort, topic]);
-  const query = useQuery({ queryKey: ["community", userId, "posts", page, search, category, saved, authorId, mine, ...(groupSlug || groupCategory || groupOnly || sort ? [groupSlug, groupCategory, groupOnly, sort] : []), ...(topic ? [topic] : [])], queryFn: () => topic
+  useEffect(() => { setPage(1); }, [search, category, saved, mine, authorId, groupSlug, groupCategory, groupOnly, sort, topic, scope]);
+  const query = useQuery({ queryKey: ["community", userId, "posts", page, search, category, saved, authorId, mine, ...(groupSlug || groupCategory || groupOnly || sort ? [groupSlug, groupCategory, groupOnly, sort] : []), ...(topic ? [topic] : []),
+    ...(scope ? [scope] : [])], queryFn: () => scope
+    ? getCommunityPosts(
+        page, search, category, saved,
+        authorId, mine, groupSlug, groupCategory,
+        groupOnly, sort, topic, scope
+      )
+    : topic
     ? getCommunityPosts(page, search, category, saved, authorId, mine, groupSlug, groupCategory, groupOnly, sort, topic)
     : getCommunityPosts(page, search, category, saved, authorId, mine, groupSlug, groupCategory, groupOnly, sort), enabled: Boolean(userId && !postId), retry: false });
   const detail = useQuery({ queryKey: ["community", userId, "post", postId], queryFn: () => {
@@ -318,12 +364,35 @@ export default function CommunityFeed({ search, category, composing, onClose, po
     return getCommunityPost(postId);
   }, enabled: Boolean(userId && postId), retry: false });
   return <>
-    {composing && <PostEditor onClose={onClose} groupId={groupId} defaultTopic={topic} />}
-    {!postId && !authorId && <div className="flex gap-4"><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setSaved(!saved)}>{saved ? "Show all discussions" : "Saved posts"}</button><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setMine(!mine)}>{mine ? "Show everyone's posts" : "My posts"}</button></div>}
+    {composing && <PostEditor
+      onClose={onClose}
+      groupId={groupId}
+      defaultTopic={topic}
+      defaultCategory={
+        composerMode === "showcase"
+          ? "Showcases" : "Discussion"
+      }
+      focusImage={composerMode === "photo"}
+    />}
+    {!homeFeed && !postId && !authorId && <div className="flex gap-4"><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setSaved(!saved)}>{saved ? "Show all discussions" : "Saved posts"}</button><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setMine(!mine)}>{mine ? "Show everyone's posts" : "My posts"}</button></div>}
     {(postId ? detail.isLoading : query.isLoading) && <ContentSkeleton variant="feed" label="Loading discussions..."/>}
     {(postId ? detail.isError : query.isError) && <p role="alert" className="text-sm text-red-600">{postId && (detail.error as { status?: number })?.status === 404 ? "This discussion is no longer available." : errorText(postId ? detail.error : query.error)}</p>}
     {postId ? detail.data && <PostCard key={detail.data.id} post={detail.data} /> : <>
-      {query.data?.results.length === 0 && <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500"><MessageCircle size={28} className="mx-auto mb-3 text-purple-400" /><p className="font-medium text-gray-700">Great ideas start with a conversation.</p><p className="mt-1 text-sm">Share your experience, ask a question or discover new perspectives.</p></div>}
+      {query.data?.results.length === 0 && <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500"><MessageCircle size={28} className="mx-auto mb-3 text-purple-400" /><p className="font-medium text-gray-700">{homeFeed
+        ? search.trim()
+          ? "No matching discussions"
+          : scope === "following"
+            ? "No discussions from people you follow yet"
+            : scope === "joined"
+              ? "No discussions in your communities yet"
+              : "Start the conversation"
+        : "Great ideas start with a conversation."}</p><p className="mt-1 text-sm">{homeFeed && search.trim()
+        ? "Try a different search."
+        : homeFeed && scope === "following"
+          ? "Follow professionals through My Network."
+          : homeFeed && scope === "joined"
+            ? "Explore communities and participate in discussions."
+            : "Share your experience, ask a question or discover new perspectives."}</p></div>}
       {query.data?.results.map((post) => <PostCard key={post.id} post={post} />)}
       {(page > 1 || query.data?.next) && <div className="flex items-center justify-center gap-4 mt-4 text-sm"><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.previous} onClick={() => setPage((p) => p - 1)}>Previous</button><span>Page {page}</span><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.next} onClick={() => setPage((p) => p + 1)}>Next</button></div>}
     </>}

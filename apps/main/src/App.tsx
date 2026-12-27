@@ -1,3 +1,4 @@
+import CommunityHome from "./pages/community/CommunityHome";
 import CommunityNetwork from "./pages/community/CommunityNetwork";
 import PublicCommunity from "./pages/public-community/PublicCommunity";
 import React, { useEffect, useState } from "react";
@@ -259,7 +260,7 @@ function App() {
 							allowedRole="Freelancer"
 							requireProfileCompletion
 						>
-							<CommunityPage />
+							<CommunityHome />
 						</ProtectedRoute>
 					}
 				/>
@@ -277,7 +278,7 @@ function App() {
 					<Route path="saved-talents" element={<SavedTalents />} />
 					<Route path="catalogue" element={<ServiceCatalogue />} />
 					<Route path="messages/*" element={<Messages />} />
-					<Route path="community" element={<CommunityPage />} />
+					<Route path="community" element={<CommunityHome />} />
 					<Route path="community/posts/:postId" element={<CommunityPage />} />
 					<Route path="community/members/:memberId" element={<CommunityMember />} />
 					<Route path="community/saved-posts" element={<CommunityPage initialSaved />} />

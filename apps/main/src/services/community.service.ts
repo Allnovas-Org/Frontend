@@ -88,8 +88,8 @@ export const toggleGroupMembership = async (slug: string, joined: boolean) =>
 export const getCommunityCategoryStats = async () =>
   (await api.get<CommunityCategoryStats[]>("/community/groups/category-stats/")).data;
 
-export const getCommunityPosts = async (page: number, search: string, category: string, saved = false, author?: string, mine = false, group?: string, groupCategory?: string, groupOnly = false, sort?: "recent" | "trending", topic?: string) =>
-  (await api.get<CommunityPage<CommunityPost>>("/community/posts/", { params: { page, search, category, ...(saved ? { saved: "true" } : {}), ...(author ? { author } : {}), ...(mine ? { mine: "true" } : {}), ...(group ? { group } : {}), ...(groupCategory ? { group_category: groupCategory } : {}), ...(groupOnly ? { group_only: "true" } : {}), ...(sort ? { sort } : {}), ...(topic ? { topic } : {}) } })).data;
+export const getCommunityPosts = async (page: number, search: string, category: string, saved = false, author?: string, mine = false, group?: string, groupCategory?: string, groupOnly = false, sort?: "recent" | "trending", topic?: string, scope?: "all" | "following" | "joined") =>
+  (await api.get<CommunityPage<CommunityPost>>("/community/posts/", { params: { page, search, category, ...(saved ? { saved: "true" } : {}), ...(author ? { author } : {}), ...(mine ? { mine: "true" } : {}), ...(group ? { group } : {}), ...(groupCategory ? { group_category: groupCategory } : {}), ...(groupOnly ? { group_only: "true" } : {}), ...(sort ? { sort } : {}), ...(topic ? { topic } : {}), ...(scope ? { scope } : {}) } })).data;
 
 export const getCommunityPost = async (id: string) => (await api.get<CommunityPost>(`/community/posts/${encodeURIComponent(id)}/`)).data;
 export const getCommunityMember = async (id: string) => (await api.get<CommunityMember>(`/community/members/${encodeURIComponent(id)}/`)).data;
