@@ -56,7 +56,25 @@ export default function AccountSwitcher() {
 
     if (!dialog.open) dialog.showModal();
 
+    const protectModal = (event: Event) => {
+      if (event.target instanceof Node &&
+          dialog.contains(event.target)) {
+        event.stopPropagation();
+      }
+    };
+
+    const protectedEvents = [
+      "mousedown", "mouseup", "touchstart", "touchend"
+    ];
+
+    protectedEvents.forEach(type =>
+      dialog.addEventListener(type, protectModal)
+    );
+
     return () => {
+      protectedEvents.forEach(type =>
+        dialog.removeEventListener(type, protectModal)
+      );
       if (dialog.open) dialog.close();
       document.body.style.overflow = previousOverflow;
     };
@@ -68,7 +86,6 @@ export default function AccountSwitcher() {
   const [selected, setSelected] = useState<Role | null>(null);
 
   useEffect(() => {
-    if (!open) return;
     let active = true;
     setMembership(null);
     setError("");
@@ -82,7 +99,7 @@ export default function AccountSwitcher() {
       });
 
     return () => { active = false; };
-  }, [open, retry]);
+  }, [token, currentRole, retry]);
 
   async function select(role: Role) {
     if (!membership || busy || role === currentRole) return;
@@ -126,6 +143,20 @@ export default function AccountSwitcher() {
       setBusy(false);
     }
   }
+
+  const availableGroups = groups.map(group => ({
+    ...group,
+    roles: group.roles.filter(({ role }) =>
+      membership?.roles[role]?.status === "active" ||
+      role === currentRole
+    ),
+  })).filter(group => group.roles.length > 0);
+
+  const availableCount = availableGroups.reduce(
+    (count, group) => count + group.roles.length, 0
+  );
+
+  if (!membership || availableCount < 2) return null;
 
   return (
     <div className="nova-workspace-switcher">
@@ -180,7 +211,7 @@ export default function AccountSwitcher() {
             </p>
           )}
 
-          {membership && groups.map(group => (
+          {membership && availableGroups.map(group => (
             <div className="nws-group" key={group.title}>
               <h4>{group.title}</h4>
               {group.roles.map(({ role, name, description, Icon }) => {
@@ -192,11 +223,7 @@ export default function AccountSwitcher() {
                     disabled={busy || current || !status}
                     className={"nws-role" + (current ? " nws-current" : "")}
                     onClick={() => {
-                      if (
-                        status === "active" ||
-                        status === "onboarding_required"
-                      ) void select(role);
-                      else setSelected(role);
+                      if (status === "active") void select(role);
                     }}>
                     <span className="nws-icon"><Icon size={20} /></span>
                     <span className="nws-description">
@@ -250,7 +277,7 @@ export default function AccountSwitcher() {
             </div>
           )}
           <div className="nws-footer">
-            One identity. Four workspaces.
+            One identity. Connected workspaces.
           </div>
             </section>
           </div>
