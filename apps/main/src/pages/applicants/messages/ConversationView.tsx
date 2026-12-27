@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -142,7 +143,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
   };
 
   if (conversation.isPending || history.isPending) {
-    return <div role="status" className="flex-1 flex items-center justify-center bg-white text-sm text-gray-500">Loading conversation...</div>;
+    return <ContentSkeleton variant="messages" label="Loading conversation..."/>;
   }
   if (conversation.isError || !conversation.data || (!history.data && history.isError)) {
     return <div role="alert" className="flex-1 flex flex-col gap-3 items-center justify-center bg-white text-sm text-red-600">

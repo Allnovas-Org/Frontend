@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Pencil, MoveUpRight } from "lucide-react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -141,7 +142,7 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ showEdit, userId }) =
         <span className='sr-only'>Edit Projects</span><Pencil className='w-4 h-4 text-gray-600' />
       </button>}
     </div>
-    {projects.isPending && <p role='status'>Loading projects...</p>}
+    {projects.isPending && <ContentSkeleton variant="form" label="Loading projects..."/>}
     {projects.isError && <p role='alert'>Could not load projects. <button className='underline' onClick={() => void projects.refetch()}>Retry</button></p>}
     {!projects.isPending && !projects.isError && projects.data?.length === 0 && <p className='text-sm text-gray-500'>No portfolio projects yet.</p>}
     {error && !open && <p role='alert' className='text-sm text-red-600'>{error}</p>}

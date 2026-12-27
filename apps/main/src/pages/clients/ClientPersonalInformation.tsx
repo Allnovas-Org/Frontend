@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Briefcase, Star, User as UserIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -508,9 +509,7 @@ const ClientPersonalInformation: React.FC = () => {
 					</div>
 
 					{isLoading && (
-						<p className='text-sm text-gray-600' role='status'>
-							Loading your profile...
-						</p>
+						<ContentSkeleton variant="list" label="Loading your profile..."/>
 					)}
 					{error && (
 						<div
@@ -587,7 +586,7 @@ const ClientPersonalInformation: React.FC = () => {
 											</div>
 											<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
 												{recentJobsQuery.isPending ? (
-													<p role='status' className='text-sm text-gray-500'>Loading recent jobs...</p>
+													<ContentSkeleton variant="list" label="Loading recent jobs..."/>
 												) : recentJobsQuery.isError ? (
 													<p className='text-sm text-gray-500'>Could not load recent jobs.</p>
 												) : recentJobsQuery.data.length === 0 ? (

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -182,11 +183,7 @@ export default function CommunityNetwork() {
           </p>
         </div>
 
-        {people.isPending && <div
-          role="status"
-          className="rounded-2xl bg-white p-6 text-sm text-gray-500">
-          Loading professionals...
-        </div>}
+        {people.isPending && <ContentSkeleton variant="cards" label="Loading professionals..."/>}
 
         {people.isError && <div
           role="alert"

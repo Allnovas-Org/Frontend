@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { Pencil } from "lucide-react";
 import WorkExperienceModal from "./WorkExperienceModal";
@@ -65,7 +66,7 @@ const WorkExperienceSection: React.FC<WorkExperienceSectionProps> = ({
           </button>
         )}
       </div>
-      {query.isPending && <p role='status' className='text-sm text-gray-500'>Loading work experience...</p>}
+      {query.isPending && <ContentSkeleton variant="form" label="Loading work experience..."/>}
       {query.isError && <p role='alert' className='text-sm text-red-600'>Could not load work experience. <button className='underline' type='button' onClick={() => void query.refetch()}>Retry</button></p>}
       {query.data && !experiences.length && <p className='text-sm text-gray-500'>No work experience added yet. Add your previous roles to showcase your professional journey.</p>}
       {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}

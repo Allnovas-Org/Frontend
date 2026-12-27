@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { FrontArrowIcon } from "../../assets/applicants/customIcons";
 import { useTaxonomy } from "../../hooks/useTaxonomy";
@@ -141,7 +142,7 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
           <option value=''>All categories</option>
           {taxonomy.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
         </select>
-        {taxonomy.isPending && <p role='status' className='text-xs'>Loading categories...</p>}
+        {taxonomy.isPending && <ContentSkeleton variant="list" label="Loading categories..."/>}
         {taxonomy.isError && <p role='alert' className='text-xs text-red-600'>Could not load categories. <button type='button' className='underline' onClick={() => void taxonomy.refetch()}>Retry</button></p>}
         {professionalCategory && <label className='block mt-2 text-sm'>Subcategory
           <select className='mt-1 w-full rounded border border-input px-2 py-2 text-sm' value={professionalSubcategory ?? ""} onChange={(event) => setProfessionalSubcategory(event.target.value ? Number(event.target.value) : undefined)}>

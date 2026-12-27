@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React from "react";
 import DeliverableHistory from "../../../components/DeliverableHistory";
 import { Link, useParams } from "react-router-dom";
@@ -49,7 +50,7 @@ const WorkHistoryDetails: React.FC = () => {
         <ArrowLeft className="w-4 h-4" /><span className="text-sm">Back to work history</span>
       </Link>
       {!userId || !id ? <p role="alert">Sign in to view this engagement.</p> :
-        query.isPending ? <p role="status">Loading engagement...</p> :
+        query.isPending ? <ContentSkeleton variant="list" label="Loading engagement..."/> :
           query.isError ? <p role="alert">Could not load this engagement. <button className="underline" onClick={() => void query.refetch()}>Retry</button></p> :
             <div className="max-w-6xl mx-auto space-y-6">
               <div className="bg-white border border-gray-200 rounded-2xl p-5 md:p-7">

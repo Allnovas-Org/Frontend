@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState, lazy, Suspense } from "react";
 const ReviewSection = lazy(() => import("./Review/ReviewSection"));
 import TabNav from "./TabNav";
@@ -107,7 +108,7 @@ const EditProfile: React.FC = () => {
 
 	const queries = [profile, skills, tools, languages, education, rate, verification];
 	if (!user?.id) return <p role="alert" className="p-6">Sign in to view your profile.</p>;
-	if (queries.some((query) => query.isPending)) return <p role="status" className="p-6">Loading profile...</p>;
+	if (queries.some((query) => query.isPending)) return <ContentSkeleton variant="form" label="Loading profile..."/>;
 	if (queries.some((query) => query.isError) || !profile.data || !skills.data || !tools.data || !languages.data || !education.data || !rate.data || !verification.data) {
 		return <div className="p-6"><p role="alert">Could not load your profile.</p><button className="underline" onClick={() => queries.forEach((query) => { if (query.isError) void query.refetch(); })}>Retry</button></div>;
 	}

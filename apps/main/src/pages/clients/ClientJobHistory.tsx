@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -83,7 +84,7 @@ const ClientJobHistory: React.FC<{ userId: string }> = ({ userId }) => {
 				</label>
 			</div>
 			{jobs.isPending ? (
-				<p role='status' className='text-sm text-gray-500'>Loading your job history...</p>
+				<ContentSkeleton variant="list" label="Loading your job history..."/>
 			) : jobs.isError ? (
 				<div role='alert' className='rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700'>
 					{errorMessage}

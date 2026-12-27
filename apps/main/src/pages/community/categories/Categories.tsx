@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -150,7 +151,7 @@ export default function Categories() {
       </div>
     </section>
 
-    {groups.isPending && <p role="status">Loading communities...</p>}
+    {groups.isPending && <ContentSkeleton variant="cards" label="Loading communities..."/>}
 
     {groups.isError && <div role="alert" className="rounded-xl border border-gray-200 bg-white p-5">
       Could not load communities.

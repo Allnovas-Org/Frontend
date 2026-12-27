@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { Download, FileText, CalendarDays } from "lucide-react";
 import DeliverableHistory from "../../../components/DeliverableHistory";
@@ -93,7 +94,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
     {mutation.isError && <p role="alert" className="text-sm text-red-600">{getApiErrorMessage(mutation.error, "Could not update this engagement.")}</p>}
     {mutation.isSuccess && <p role="status" className="text-sm text-green-700">Changes saved.</p>}
     {attachmentError && <p role="alert" className="text-sm text-red-600">{attachmentError}</p>}
-    {query.isPending ? <p role="status">Loading...</p> : query.isError ? <p role="alert">Could not load records. <button className="underline" onClick={() => void query.refetch()}>Retry</button></p> : <>
+    {query.isPending ? <ContentSkeleton variant="list" label="Loading..."/> : query.isError ? <p role="alert">Could not load records. <button className="underline" onClick={() => void query.refetch()}>Retry</button></p> : <>
       {query.data.count === 0 && <p className="text-sm text-gray-500">No {tab === "applications" ? "applications" : "engagements"} yet.</p>}
       {tab === "applications" && proposals.data?.results.map((proposal) => <div key={proposal.id} className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4 shadow-sm">
         <div className="flex justify-between gap-4"><div><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{proposal.status}</p></div>

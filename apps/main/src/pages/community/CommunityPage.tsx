@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import CommunitySidebar from "./CommunitySidebar";
 import React, { useState } from "react";
 import {
@@ -134,7 +135,7 @@ function SkillCommunities({ onSelect }: { onSelect: (value: string) => void }) {
 					</button>
 				))}
 			</div>
-			{taxonomy.isPending && <p role="status" className="text-sm text-gray-500">Loading categories...</p>}
+			{taxonomy.isPending && <ContentSkeleton variant="feed" label="Loading categories..."/>}
 			{taxonomy.isError && <p role="alert" className="text-sm text-red-600">Could not load categories. <button onClick={() => void taxonomy.refetch()} className="underline">Retry</button></p>}
 		</div>
 	);

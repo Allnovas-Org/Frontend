@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useMemo } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
@@ -74,7 +75,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ onClose }) => {
         </button>
       </div>
       {conversation.isPending ? (
-        <p role="status" className="p-6 text-sm text-gray-500">Loading profile...</p>
+        <ContentSkeleton variant="messages" label="Loading profile..."/>
       ) : conversation.isError || !conversation.data ? (
         <p role="alert" className="p-6 text-sm text-red-700">Could not load profile. <button type="button" className="underline" onClick={() => void conversation.refetch()}>Retry</button></p>
       ) : (
@@ -94,7 +95,7 @@ const ProfilePanel: React.FC<ProfilePanelProps> = ({ onClose }) => {
             const items = attachments.filter((attachment) => section.kinds.includes(attachment.kind));
             return <section key={section.title} className="p-4 border-b border-gray-200">
               <h3 className="text-sm font-semibold text-gray-900 mb-3">{section.title}</h3>
-              {media.isPending ? <p className="text-sm text-gray-500">Loading...</p>
+              {media.isPending ? <ContentSkeleton variant="messages" label="Loading..."/>
                 : media.isError && !media.data ? <p role="alert" className="text-sm text-red-700">Could not load attachments. <button type="button" className="underline" onClick={() => void media.refetch()}>Retry</button></p>
                 : items.length ? items.map((attachment) => <AttachmentItem key={attachment.id} conversationId={id} attachment={attachment} />)
                 : <p className="text-sm text-gray-500">{media.hasNextPage ? 'None in loaded attachments.' : 'Nothing shared yet.'}</p>}

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { clientTimezones, getClientSettings, updateClientSettings, getFreelancerSettings, updateFreelancerSettings } from "../../services/client-settings.service";
@@ -102,7 +103,7 @@ const PreferencesSettings: React.FC = () => {
 		setSaved(false);
 	};
 
-	if (settings.isPending) return <p role="status">Loading preferences...</p>;
+	if (settings.isPending) return <ContentSkeleton variant="form" label="Loading preferences..."/>;
 	if (settings.isError) return <p role="alert">Could not load preferences. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
 		<div className="w-full">

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Heart, Sparkles, ArrowLeft, UsersRound } from "lucide-react";
 import "./talents-premium.css";
@@ -91,7 +92,7 @@ const SavedTalents = () => {
 						</Select>
 					</FormControl>
 				</div>
-				{taxonomy.isPending && <p role="status" className="text-sm text-gray-500">Loading categories...</p>}
+				{taxonomy.isPending && <ContentSkeleton variant="cards" label="Loading categories..."/>}
 				{taxonomy.isError && <p role="alert" className="text-sm text-red-600">Could not load categories. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></p>}
 				{saved.isError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
 				{query.isLoading && (

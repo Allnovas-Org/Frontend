@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useMemo, useState } from "react";
 import { FormikErrors, useFormik } from "formik";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -213,9 +214,7 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
 
   if (proposalQuery.isLoading) {
     return (
-      <div className='min-h-screen flex items-center justify-center text-gray-500' role='status'>
-        Loading your proposal...
-      </div>
+      <ContentSkeleton variant="list" label="Loading your proposal..."/>
     );
   }
 

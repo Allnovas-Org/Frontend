@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	CreditCard,
@@ -213,9 +214,7 @@ const FreelancerProfileCompletion = () => {
 				)}
 
 				{!isReady ? (
-					<div role="status" className="py-12 text-center text-sm text-gray-600">
-						Loading your saved onboarding progress...
-					</div>
+					<ContentSkeleton variant="profile" label="Loading your saved onboarding progress..."/>
 				) : (
 					<>
 						<div className="mb-8">

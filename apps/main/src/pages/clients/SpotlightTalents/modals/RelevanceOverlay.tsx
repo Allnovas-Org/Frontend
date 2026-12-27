@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React, { useState } from "react";
 import { Dialog, Checkbox, FormControlLabel } from "@mui/material";
 import { TuneOutlined } from "@mui/icons-material";
@@ -63,7 +64,7 @@ const RelevanceOverlay: React.FC<RelevanceOverlayProps> = ({
 				</div>
 
 				<div className="space-y-2 max-h-96 overflow-y-auto">
-					{taxonomy.isPending && <p role="status">Loading specializations...</p>}
+					{taxonomy.isPending && <ContentSkeleton variant="cards" label="Loading specializations..."/>}
 					{taxonomy.isError && <p role="alert" className="text-red-600">Could not load specializations. <button className="underline" onClick={() => void taxonomy.refetch()}>Retry</button></p>}
 					{relevanceOptions.map((option) => (
 						<FormControlLabel

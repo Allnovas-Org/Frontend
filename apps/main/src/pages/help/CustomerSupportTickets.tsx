@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { api, apiBaseURL } from "../../lib/axios";
@@ -189,9 +190,7 @@ export default function CustomerSupportTickets({
           )}
 
           {loading && (
-            <p role="status" className="text-sm text-gray-500">
-              Loading your requests...
-            </p>
+            <ContentSkeleton variant="list" label="Loading your requests..."/>
           )}
 
           {data?.count === 0 && (

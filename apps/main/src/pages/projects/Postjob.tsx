@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik, yupToFormErrors } from "formik";
 import { ValidationError } from "yup";
@@ -160,7 +161,7 @@ const PostJob = () => {
     }
   };
 
-  if (sourceId && source.isPending) return <p role='status' className='p-8 text-sm text-gray-600'>Loading your job...</p>;
+  if (sourceId && source.isPending) return <ContentSkeleton variant="list" label="Loading your job..."/>;
   if (sourceId && source.isError) return <div role='alert' className='p-8 text-sm text-red-700'>{getJobErrorMessage(source.error, "Could not load your job.")} <Link className='underline' to='/clients/projects'>My Projects</Link></div>;
   const editingOpen = Boolean(jobId && source.data?.status === "open");
   const currencyLabel = !source.data || source.data.currency === "USD" ? "$" : source.data.currency;
@@ -275,7 +276,7 @@ const PostJob = () => {
                   {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
                 </select>
 
-                {taxonomy.isPending && <p role='status' className='text-xs text-gray-500'>Loading categories...</p>}
+                {taxonomy.isPending && <ContentSkeleton variant="list" label="Loading categories..."/>}
                 {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
                 <FieldError
                   error={

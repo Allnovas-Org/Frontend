@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Apps, Search } from "@mui/icons-material";
 import { InputAdornment, TextField } from "@mui/material";
@@ -40,7 +41,7 @@ const NotificationFeed = ({ compact = false, active = true, onNavigate }: { comp
       <div className='flex gap-2'>{(["all", "unread", "archived"] as const).map((value) => <button key={value} type='button' onClick={() => { setFilter(value); setPage(1); }} className={`px-6 py-2.5 rounded-lg font-medium transition-all flex items-center gap-2 ${filter === value ? value === "all" ? "bg-red-500 text-white" : "bg-gray-900 text-white" : "bg-white text-gray-700 border-2 border-gray-200 hover:border-gray-300"}`}>{value === "all" && <Apps sx={{ fontSize: 20 }} />}{value[0].toUpperCase() + value.slice(1)}</button>)}</div>
     </div>}
     <div className='flex justify-end mb-3'><button type='button' className='text-sm text-red-500 hover:underline disabled:opacity-50' disabled={mutation.isPending} onClick={() => mutation.mutate({ action: "read-all" })}>Mark all as read</button></div>
-    {query.isPending && <p role='status' className='text-center py-8 text-gray-500'>Loading notifications...</p>}
+    {query.isPending && <ContentSkeleton variant="list" label="Loading notifications..."/>}
     {query.isError && <p role='alert' className='text-red-600'>Could not load notifications. <button className='underline' onClick={() => void query.refetch()}>Retry</button></p>}
     {mutation.isError && <p role='alert' className='text-red-600'>{getApiErrorMessage(mutation.error, "Could not update notification.")}</p>}
     {query.data?.results.length === 0 && <p className='text-center py-12 text-gray-500'>No notifications found.</p>}

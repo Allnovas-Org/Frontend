@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import "./marketplace-future.css";
 import { motion, useReducedMotion } from "framer-motion";
 
@@ -316,9 +317,7 @@ const FindJobs: React.FC = () => {
               Sign in to browse open jobs.
             </div>
           ) : jobsQuery.isLoading ? (
-            <div className='py-12 text-center text-gray-500' role='status'>
-              Loading open jobs…
-            </div>
+            <ContentSkeleton variant="cards" label="Loading open jobs…"/>
           ) : jobs.length === 0 ? (
             <div className='text-center text-lg text-gray-500 py-12'>
               {jobsQuery.isError

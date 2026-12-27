@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import { updateCommunityVisibility } from "../../services/community.service";
 import React, { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -166,7 +167,7 @@ function Comments({ post }: { post: CommunityPost }) {
     catch { /* Mutation error is rendered below. */ }
   };
   return <div className="px-5 py-4 bg-gray-50 rounded-b-2xl border-t border-gray-100 space-y-3">
-    {query.isLoading && <p className="text-sm text-gray-500">Loading comments...</p>}
+    {query.isLoading && <ContentSkeleton variant="feed" label="Loading comments..."/>}
     {query.isError && <p role="alert" className="text-sm text-red-600">{errorText(query.error)}</p>}
     {query.data?.results.map((comment) => <div key={comment.id} className={`text-sm rounded-xl bg-white border border-gray-100 p-3 ${comment.parent ? "ml-6" : ""}`}>
       <strong>{comment.author_name}</strong>{comment.parent && <span className="text-gray-400"> / Reply</span>}
@@ -319,7 +320,7 @@ export default function CommunityFeed({ search, category, composing, onClose, po
   return <>
     {composing && <PostEditor onClose={onClose} groupId={groupId} defaultTopic={topic} />}
     {!postId && !authorId && <div className="flex gap-4"><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setSaved(!saved)}>{saved ? "Show all discussions" : "Saved posts"}</button><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setMine(!mine)}>{mine ? "Show everyone's posts" : "My posts"}</button></div>}
-    {(postId ? detail.isLoading : query.isLoading) && <p className="text-sm text-gray-500">Loading discussions...</p>}
+    {(postId ? detail.isLoading : query.isLoading) && <ContentSkeleton variant="feed" label="Loading discussions..."/>}
     {(postId ? detail.isError : query.isError) && <p role="alert" className="text-sm text-red-600">{postId && (detail.error as { status?: number })?.status === 404 ? "This discussion is no longer available." : errorText(postId ? detail.error : query.error)}</p>}
     {postId ? detail.data && <PostCard key={detail.data.id} post={detail.data} /> : <>
       {query.data?.results.length === 0 && <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500"><MessageCircle size={28} className="mx-auto mb-3 text-purple-400" /><p className="font-medium text-gray-700">Great ideas start with a conversation.</p><p className="mt-1 text-sm">Share your experience, ask a question or discover new perspectives.</p></div>}

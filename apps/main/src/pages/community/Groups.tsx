@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import CommunitySidebar from "./CommunitySidebar";
 import ProfessionalCommunity from "./ProfessionalCommunity";
 import { NavLink } from "react-router-dom";
@@ -45,7 +46,7 @@ export function GroupsList({ category, joined = false }: { category?: string; jo
 
       <TextField placeholder="Search communities" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} size="small" fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 20 }} /></InputAdornment> }} />
     </div>
-    {groups.isPending && <p role="status">Loading communities...</p>}
+    {groups.isPending && <ContentSkeleton variant="cards" label="Loading communities..."/>}
     {groups.isError && <p role="alert" className="text-red-600">Could not load communities. <button className="underline" onClick={() => void groups.refetch()}>Retry</button></p>}
     {groups.data?.results.length === 0 && <p className="rounded-xl border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">{joined ? "Your communities will appear here once you join them. Explore a professional space to get started." : "No groups match your search yet. Try another specialty or check back as the community grows."}</p>}
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

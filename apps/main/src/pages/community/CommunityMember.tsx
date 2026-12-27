@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
@@ -241,9 +242,7 @@ export default function CommunityMember() {
       </header>
 
       {profile.isPending &&
-        <p role="status" className="rounded-2xl bg-white p-6 text-sm text-gray-500">
-          Loading profile...
-        </p>}
+        <ContentSkeleton variant="profile" label="Loading profile..."/>}
 
       {profile.isError &&
         <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-6">
@@ -464,9 +463,7 @@ export default function CommunityMember() {
               placeholder={`Search ${tab}...`}/>
 
             {connections.isPending &&
-              <p role="status" className="text-sm text-gray-500">
-                Loading connections...
-              </p>}
+              <ContentSkeleton variant="profile" label="Loading connections..."/>}
 
             {connections.isError &&
               <p role="alert" className="text-sm text-red-600">

@@ -1,3 +1,4 @@
+import { InlineLoader, ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -118,10 +119,10 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, showEdit, clien
     {clientView && <div className='flex flex-wrap gap-3 mb-4'>
       <select aria-label='Filter services by category' disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
       {category && <select aria-label='Filter services by subcategory' value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
-      {taxonomy.isPending && <span role='status'>Loading categories...</span>}
+      {taxonomy.isPending && <InlineLoader label="Loading categories..."/>}
       {taxonomy.isError && <span role='alert' className='text-red-600'>Could not load categories. <button className='underline' onClick={() => void taxonomy.refetch()}>Retry</button></span>}
     </div>}
-    {query.isPending && <p role='status'>Loading catalogues...</p>}
+    {query.isPending && <ContentSkeleton variant="form" label="Loading catalogues..."/>}
     {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}
     {query.isError && <p role='alert'>Could not load catalogues. <button className='underline' onClick={() => void query.refetch()}>Retry</button></p>}
     {!query.isPending && !query.isError && !query.data?.length && <p className='text-sm text-gray-500'>{clientView ? "No published services yet." : "No catalogues yet."}</p>}

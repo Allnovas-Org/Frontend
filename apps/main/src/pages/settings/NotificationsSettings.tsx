@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { Switch } from "@mui/material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -184,7 +185,7 @@ const NotificationsSettings: React.FC = () => {
 		},
 	];
 
-	if (settings.isPending) return <p role="status">Loading notification settings...</p>;
+	if (settings.isPending) return <ContentSkeleton variant="form" label="Loading notification settings..."/>;
 	if (settings.isError) return <p role="alert">Could not load notification settings. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
 		<div className="w-full">

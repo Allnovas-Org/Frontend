@@ -9,9 +9,159 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/allnova-icon-32-v1.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/allnova-icon-192-v1.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/allnova-icon-180-v1.png" />
+
+    <style>
+      .allnova-initial-loader {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        background: #fff;
+        font-family: Arial, sans-serif;
+      }
+
+      .allnova-initial-orbit {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        display: grid;
+        place-items: center;
+      }
+
+      .allnova-initial-orbit::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid #f0e5f5;
+        border-top-color: #650b83;
+        border-right-color: #ed3868;
+        animation: allnova-initial-spin 1.15s linear infinite;
+      }
+
+      .allnova-initial-orbit img {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+      }
+
+      .allnova-initial-wordmark {
+        width: 132px;
+        max-height: 44px;
+        object-fit: contain;
+      }
+
+      .allnova-initial-track {
+        width: 112px;
+        height: 3px;
+        overflow: hidden;
+        background: #f2e8f6;
+        border-radius: 999px;
+      }
+
+      .allnova-initial-track span {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #650b83, #ed3868);
+        animation: allnova-initial-progress 1.5s ease-in-out infinite;
+      }
+
+      @keyframes allnova-initial-spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes allnova-initial-progress {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(350%); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .allnova-initial-orbit::before,
+        .allnova-initial-track span {
+          animation: none;
+        }
+      }
+    </style>
+
   </head>
   <body>
-    <div id="root"></div>
+
+    <div id="root">
+      <div class="allnova-initial-loader"
+           role="status"
+           aria-label="Loading Allnova"
+           aria-busy="true">
+
+        <div class="allnova-initial-orbit">
+          <img src="/allnova-icon-192-v1.png" alt="">
+        </div>
+
+        <img class="allnova-initial-wordmark"
+             src="/images/allnova.png"
+             alt="Allnova">
+
+        <div class="allnova-initial-track" aria-hidden="true">
+          <span></span>
+        </div>
+
+      </div>
+    </div>
+
+    <noscript>
+      Please enable JavaScript to use Allnova.
+    </noscript>
+
+    <script>
+      (function () {
+        function showStartupError() {
+          var loader = document.querySelector(
+            ".allnova-initial-loader"
+          );
+
+          if (!loader) return;
+
+          loader.setAttribute("role", "alert");
+          loader.removeAttribute("aria-busy");
+          loader.removeAttribute("aria-label");
+
+          var heading = document.createElement("h2");
+          heading.textContent = "Allnova could not start";
+
+          var description = document.createElement("p");
+          description.textContent =
+            "Please check your connection and refresh.";
+
+          var button = document.createElement("button");
+          button.textContent = "Refresh page";
+          button.style.cssText =
+            "background:#650b83;color:white;border:0;" +
+            "border-radius:10px;padding:12px 20px;cursor:pointer";
+
+          button.addEventListener("click", function () {
+            window.location.reload();
+          });
+
+          loader.replaceChildren(
+            heading, description, button
+          );
+        }
+
+        window.addEventListener("error", function (event) {
+          if (
+            event.target instanceof HTMLScriptElement &&
+            event.target.type === "module"
+          ) {
+            showStartupError();
+          }
+        }, true);
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

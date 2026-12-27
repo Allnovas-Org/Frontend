@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../components/loading/Loading";
 import { api } from "../../../../lib/axios";
 import React, { useEffect, useState } from "react";
 import { Dialog, IconButton } from "@mui/material";
@@ -274,7 +275,7 @@ const FreelancerInformationOverlay: React.FC<
                 </div>
 
                 <div className="mb-8 max-h-96 overflow-y-auto">
-                    {detail.isPending && <p role="status">Loading profile...</p>}
+                    {detail.isPending && <ContentSkeleton variant="cards" label="Loading profile..."/>}
                     {detail.isError && <p role="alert">Could not load this profile. <button className="underline" onClick={() => void detail.refetch()}>Retry</button></p>}
                     {detail.isSuccess && activeTab === "about" && (
                         <div>

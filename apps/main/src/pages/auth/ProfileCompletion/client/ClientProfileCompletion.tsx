@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -474,14 +475,10 @@ const ClientProfileCompletion = () => {
           </div>
         )}
         {currentStep === 3 && isLoadingLanguages && (
-          <p className="mb-6 text-sm text-gray-600" role="status">
-            Loading saved language preferences...
-          </p>
+          <ContentSkeleton variant="profile" label="Loading saved language preferences..."/>
         )}
         {currentStep === 4 && isLoadingVerification && (
-          <p className="mb-6 text-sm text-gray-600" role="status">
-            Loading existing verification information...
-          </p>
+          <ContentSkeleton variant="profile" label="Loading existing verification information..."/>
         )}
 
         {/* Step Content */}

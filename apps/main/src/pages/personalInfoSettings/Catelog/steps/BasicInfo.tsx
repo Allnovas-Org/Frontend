@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React from "react";
 import { useFormikContext, Field, ErrorMessage } from "formik";
 import type { CatalogueFormValues } from "../CreateCatalogue";
@@ -47,7 +48,7 @@ const BasicInfo: React.FC = () => {
             {values.category && !taxonomy.data?.some((item) => item.name === values.category) && <option value={values.category}>{values.category} (existing)</option>}
             {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
           </select>
-          {taxonomy.isPending && <p role='status' className='text-xs text-gray-500'>Loading categories...</p>}
+          {taxonomy.isPending && <ContentSkeleton variant="form" label="Loading categories..."/>}
           {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
           <ErrorMessage name='category'>
             {(msg) => <div className='text-xs text-red-500'>{msg}</div>}

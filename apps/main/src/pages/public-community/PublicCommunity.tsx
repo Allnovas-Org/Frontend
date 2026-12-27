@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import officialLogo from "../../assets/allnova-logo-black.png";
 import SignInModal from "../auth/SignInFlow/SignInModal";
 import SignupModal from "../auth/SignupFlow/SignupModal";
@@ -312,9 +313,7 @@ export default function PublicCommunity() {
             )}
 
             {loading && (
-              <div role="status" className="apc-state">
-                Loading community…
-              </div>
+              <ContentSkeleton variant="list" label="Loading community…"/>
             )}
 
             {!loading && error && (

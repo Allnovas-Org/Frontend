@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../../../components/loading/Loading";
 import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import {
@@ -165,7 +166,7 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
         }} placeholder="Type a specialization and press Enter" className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-lg" /><button type="button" className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg" onClick={() => { const item = specializationInput.trim(); if (item && !selectedSpecializations.some(value => value.toLowerCase() === item.toLowerCase())) { setSelectedSpecializations([...selectedSpecializations, item]); setSpecializationInput(""); } }}>+</button></div>
 			</div>
 			<div className="mt-8">
-				{classificationQuery.isPending && <p role="status">Loading professional categories...</p>}
+				{classificationQuery.isPending && <ContentSkeleton variant="profile" label="Loading professional categories..."/>}
 				{classificationQuery.isError && <p role="alert" className="text-red-600">Could not load your saved categories. <button type="button" className="underline" onClick={() => void classificationQuery.refetch()}>Retry</button></p>}
 				{classificationQuery.isSuccess && <ClassificationFields dropdown value={classifications} onChange={setClassifications} />}
 			</div>

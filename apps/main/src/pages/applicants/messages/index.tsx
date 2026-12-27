@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useLayoutEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Routes, Route, useParams } from 'react-router-dom';
@@ -90,7 +91,7 @@ const MessagesContent: React.FC = () => {
       ) : (
         <div className="hidden md:flex flex-1 min-w-0">
           {inbox.isPending ? (
-            <div className="flex-1 flex items-center justify-center bg-white text-gray-500" role="status">Loading conversations...</div>
+            <ContentSkeleton variant="messages" label="Loading conversations..."/>
           ) : inbox.isError ? (
             <div className="flex-1 flex items-center justify-center bg-white text-red-700" role="alert">Could not load conversations.</div>
           ) : (

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { TextField } from "@mui/material";
@@ -21,7 +22,7 @@ const CategoryDetail = () => {
   const category = taxonomy.data?.find((item) => item.slug === slug);
   const counts = stats.data?.find((item) => item.category_id === category?.id);
 
-  if (taxonomy.isPending || stats.isPending) return <p role="status">Loading category...</p>;
+  if (taxonomy.isPending || stats.isPending) return <ContentSkeleton variant="cards" label="Loading category..."/>;
   if (taxonomy.isError || stats.isError) return <p role="alert" className="text-red-600">Could not load this category. <button className="underline" onClick={() => { void taxonomy.refetch(); void stats.refetch(); }}>Retry</button></p>;
   if (!category) return <p role="alert">This category is unavailable.</p>;
 

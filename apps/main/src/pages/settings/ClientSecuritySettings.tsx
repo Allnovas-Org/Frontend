@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -79,7 +80,7 @@ const ClientSecuritySettings: React.FC = () => {
 			<div className="mb-8">
 				<h3 className="text-base font-semibold text-gray-900 mb-4">Active Sessions</h3>
 				{sessions.isPending ? (
-					<p role="status" className="text-sm text-gray-500">Loading active sessions...</p>
+					<ContentSkeleton variant="form" label="Loading active sessions..."/>
 				) : sessions.isError ? (
 					<p role="alert" className="text-sm text-red-700">
 						{getApiErrorMessage(sessions.error, "Could not load active sessions.")}{" "}

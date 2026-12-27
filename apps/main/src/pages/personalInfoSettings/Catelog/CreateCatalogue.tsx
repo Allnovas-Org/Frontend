@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";
 import PricingTable from "./steps/PricingTable";
@@ -282,7 +283,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
   }, [initialService]);
 
   if (loadError) return <p role='alert'>{loadError} <button type='button' onClick={onClose}>Back</button></p>;
-  if (!existingImages) return <p role='status'>Loading catalogue...</p>;
+  if (!existingImages) return <ContentSkeleton variant="form" label="Loading catalogue..."/>;
 
   const formInitial = initialService ? {
     title: initialService.title,

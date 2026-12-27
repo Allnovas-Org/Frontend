@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Search } from "@mui/icons-material";
 import { UsersRound, Sparkles, Heart, ArrowUpRight, Search as SearchIcon } from "lucide-react";
@@ -184,9 +185,7 @@ const SpotlightTalents = () => {
 </div>
 
 {taxonomy.isPending && (
-    <p role="status" className="text-sm text-gray-500 mb-4">
-        Loading categories...
-    </p>
+    <ContentSkeleton variant="cards" label="Loading categories..."/>
 )}
 
 {taxonomy.isError && (

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -117,7 +118,7 @@ function Management({ group }: { group: CommunityGroup }) {
     {group.visibility === "restricted" &&
       <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
         <h2 className="text-lg font-semibold">Membership requests</h2>
-        {requests.isPending && <p className="text-sm text-gray-500">Loading requests...</p>}
+        {requests.isPending && <ContentSkeleton variant="list" label="Loading requests..."/>}
         {requests.isError && <p role="alert">Could not load requests.</p>}
         {requests.data?.results.length === 0 && <p className="text-sm text-gray-500">No pending requests.</p>}
         {requests.data?.results.map(item =>
@@ -143,7 +144,7 @@ function Management({ group }: { group: CommunityGroup }) {
 
     <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-3">
       <h2 className="text-lg font-semibold">Manage members</h2>
-      {members.isPending && <p className="text-sm">Loading members...</p>}
+      {members.isPending && <ContentSkeleton variant="list" label="Loading members..."/>}
       {members.isError && <p role="alert">Could not load members.</p>}
       {members.data?.results.map(item =>
         <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-3">
@@ -207,7 +208,7 @@ function Members({ group }: { group: CommunityGroup }) {
 
   return <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
     <h2 className="font-semibold">Community members</h2>
-    {members.isPending && <p role="status">Loading members...</p>}
+    {members.isPending && <ContentSkeleton variant="list" label="Loading members..."/>}
     {members.isError && <p role="alert">Could not load members.</p>}
     {members.data?.results.length === 0 && <p className="text-sm text-gray-500">No discoverable members yet.</p>}
     {members.data?.results.map(member =>
@@ -281,7 +282,7 @@ export default function ProfessionalCommunity() {
     onSuccess: () => { setReporting(false); setReason(""); },
   });
 
-  if (query.isPending) return <p role="status">Loading community...</p>;
+  if (query.isPending) return <ContentSkeleton variant="list" label="Loading community..."/>;
 
   if (!group || query.isError) return <div className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-6">
     <p role="alert">This community is unavailable.</p>

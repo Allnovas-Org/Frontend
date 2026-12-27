@@ -1,3 +1,4 @@
+import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CircleX, PencilLine, Plus, Undo2 } from "lucide-react";
@@ -33,7 +34,7 @@ const ProjectDetailsPage = () => {
   const limit = useJobRateLimit([job]);
   const failure = job.error && typeof job.error === "object" && "status" in job.error ? job.error.status : undefined;
 
-  if (job.isPending) return <div role='status' className='mx-auto max-w-6xl px-4 py-20 text-sm text-gray-600'>Loading project details...</div>;
+  if (job.isPending) return <ContentSkeleton variant="list" label="Loading project details..."/>;
   if (job.isError) return <div role='alert' className='mx-auto max-w-6xl px-4 py-20 text-sm text-red-700'>
     {failure === 404 ? "This job was not found or is not available to your account." : getApiErrorMessage(job.error, "Could not load this job.")}
     {failure !== 401 && failure !== 403 && failure !== 404 && <button type='button' className='ml-2 underline' disabled={limit.blocked || job.isFetching} onClick={() => void job.refetch()}>{limit.remaining > 0 ? `Retry in ${limit.remaining}s` : limit.unavailable ? "Retry unavailable" : "Retry"}</button>}

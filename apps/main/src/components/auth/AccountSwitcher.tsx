@@ -1,3 +1,4 @@
+import { InlineLoader } from "../loading/Loading";
 import * as React from "react";
 import { api } from "../../lib/axios";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -276,9 +277,7 @@ export default function AccountSwitcher() {
           </div>
 
           {!membership && !error && (
-            <p role="status" className="nws-message">
-              Loading your workspaces...
-            </p>
+            <InlineLoader label="Loading your workspaces..."/>
           )}
 
           {membership && visibleGroups.map(group => (
