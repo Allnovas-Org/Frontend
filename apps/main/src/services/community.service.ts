@@ -190,3 +190,14 @@ export const updateGroupSettings = async (
 
 export const archiveCommunity = async (slug: string) =>
   api.post(`${groupPath(slug)}archive/`);
+
+
+export const discoverCommunityMembers = async (
+  page = 1,
+  search = ""
+) => (
+  await api.get<CommunityPage<CommunityMember>>(
+    "/community/members/",
+    { params: { page, search } }
+  )
+).data;

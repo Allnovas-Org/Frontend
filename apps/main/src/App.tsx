@@ -1,3 +1,4 @@
+import CommunityNetwork from "./pages/community/CommunityNetwork";
 import PublicCommunity from "./pages/public-community/PublicCommunity";
 import React, { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
@@ -243,7 +244,7 @@ function App() {
 					<Route path="community/posts/:postId" element={<CommunityPage />} />
 					<Route path="community/members/:memberId" element={<CommunityMember />} />
 					<Route path="community/saved-posts" element={<CommunityPage initialSaved />} />
-					<Route path="community/followers" element={<CommunityMember />} />
+					<Route path="community/followers" element={<CommunityNetwork />} />
 					<Route path="community/dashboard" element={<CommunitySubpage><CommunityDashboard /></CommunitySubpage>} />
 					<Route path="community/hub" element={<CommunitySubpage><CommunityHub /></CommunitySubpage>} />
 					<Route path="community/categories" element={<CommunitySubpage><CommunityCategories /></CommunitySubpage>} />
@@ -280,7 +281,7 @@ function App() {
 					<Route path="community/posts/:postId" element={<CommunityPage />} />
 					<Route path="community/members/:memberId" element={<CommunityMember />} />
 					<Route path="community/saved-posts" element={<CommunityPage initialSaved />} />
-					<Route path="community/followers" element={<CommunityMember />} />
+					<Route path="community/followers" element={<CommunityNetwork />} />
 					<Route path="community/dashboard" element={<CommunitySubpage><CommunityDashboard /></CommunitySubpage>} />
 					<Route path="community/hub" element={<CommunitySubpage><CommunityHub /></CommunitySubpage>} />
 					<Route path="community/categories" element={<CommunitySubpage><CommunityCategories /></CommunitySubpage>} />

@@ -1,85 +1,368 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowBack, Search, PeopleOutline, PersonAddOutlined, ArticleOutlined } from "@mui/icons-material";
-import { Avatar } from "@mui/material";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import {
+  UsersRound, UserPlus, Check, MapPin,
+  Share2, Grid2X2, MessageSquare, ArrowRight,
+  BriefcaseBusiness
+} from "lucide-react";
+
 import { useAuthStore } from "../../store/useAuthStore";
-import { getCommunityConnections, getCommunityMember, toggleCommunityFollow } from "../../services/community.service";
+import { useCommunityBase } from "./useCommunityBase";
+
+import {
+  getCommunityConnections,
+  getCommunityMember,
+  getCommunityGroups,
+  toggleCommunityFollow,
+} from "../../services/community.service";
+
 import CommunityFeed from "./CommunityFeed";
+import { CommunitySubpage, GroupsList } from "./Groups";
+
+import {
+  MemberAvatar,
+  PersonCard,
+  PeopleSearch,
+  PeopleEmpty,
+  PeoplePagination,
+} from "./CommunityPeople";
+
+type Tab = "activity" | "communities" | "followers" | "following";
 
 export default function CommunityMember() {
-  const params = useParams<{ memberId: string }>();
-  const user = useAuthStore((state) => state.user);
-  const memberId = params.memberId || user?.id;
-  const location = useLocation();
+  const { memberId: routeId } = useParams<{ memberId: string }>();
+  const user = useAuthStore(state => state.user);
+  const userId = user?.id ?? "";
+  const memberId = routeId ?? userId;
+  const own = Boolean(userId && userId === memberId);
+
+  const base = useCommunityBase();
   const client = useQueryClient();
-  const [tab, setTab] = useState<"posts" | "followers" | "following">(location.pathname.endsWith("/followers") ? "followers" : "posts");
+
+  const [tab, setTab] = useState<Tab>("activity");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const base = `/${user?.userType === "Client" ? "clients" : "applicants"}/community`;
-  useEffect(() => { setTab(location.pathname.endsWith("/followers") ? "followers" : "posts"); }, [location.pathname]);
-  useEffect(() => { setPage(1); }, [tab, search, memberId]);
+  const [composing, setComposing] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
+
+  useEffect(() => {
+    setTab("activity");
+    setPage(1);
+    setSearch("");
+    setComposing(false);
+    setShareStatus("");
+  }, [memberId]);
+
   const profile = useQuery({
-    queryKey: ["community", user?.id, "member", memberId],
-    queryFn: () => { if (!memberId) throw new Error("A member ID is required."); return getCommunityMember(memberId); },
-    enabled: Boolean(user?.id && memberId), retry: false,
+    queryKey: ["community", userId, "member", memberId],
+    queryFn: () => getCommunityMember(memberId),
+    enabled: Boolean(userId && memberId),
+    retry: false,
   });
+
+  const joined = useQuery({
+    queryKey: ["community", userId, "profile-joined"],
+    queryFn: () => getCommunityGroups(1, "", "", true),
+    enabled: own,
+    retry: false,
+  });
+
   const connections = useQuery({
-    queryKey: ["community", user?.id, "connections", memberId, tab, page, search],
-    queryFn: () => {
-      if (!memberId || tab === "posts") throw new Error("A member and connection type are required.");
-      return getCommunityConnections(memberId, tab, page, search);
-    },
-    enabled: Boolean(user?.id && memberId && tab !== "posts"), retry: false,
+    queryKey: [
+      "community", userId, "connections",
+      memberId, tab, page, search
+    ],
+    queryFn: () => getCommunityConnections(
+      memberId,
+      tab === "following" ? "following" : "followers",
+      page,
+      search
+    ),
+    enabled: Boolean(
+      userId && memberId &&
+      (tab === "followers" || tab === "following")
+    ),
+    retry: false,
   });
+
   const follow = useMutation({
-    mutationFn: ({ id, following }: { id: string; following: boolean }) => toggleCommunityFollow(id, following),
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ["community", user?.id] }); },
+    mutationFn: () => {
+      if (!profile.data) throw new Error("Profile unavailable");
+      return toggleCommunityFollow(
+        memberId, profile.data.following
+      );
+    },
+    onSuccess: async () => {
+      await client.invalidateQueries({
+        queryKey: ["community", userId],
+      });
+    },
   });
-  const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
-  const followStyle = "shrink-0 rounded-xl border border-purple-200 px-4 py-2 text-sm font-medium text-[#6A0DAD] hover:bg-purple-50 transition-colors disabled:opacity-50";
-  return <div className="min-h-screen bg-gray-50 px-4 sm:px-6 py-8 mt-16">
-    <div className="max-w-5xl mx-auto space-y-5">
-      <Link to={base} className="inline-flex items-center gap-2 text-sm font-medium text-purple-700 hover:text-purple-900"><ArrowBack fontSize="small" /> Back to Community</Link>
-      {profile.isLoading && <p role="status" className="rounded-xl bg-white p-6 text-gray-500">Loading community profile...</p>}
-      {profile.isError && <p role="alert" className="rounded-xl bg-white p-6 text-red-600">This community profile is unavailable or could not be loaded.</p>}
+
+  const chooseTab = (value: Tab) => {
+    setTab(value);
+    setPage(1);
+    setSearch("");
+    setComposing(false);
+  };
+
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareStatus("Profile link copied.");
+    } catch {
+      setShareStatus("Copy the profile URL from your address bar.");
+    }
+  };
+
+  const ownName = [user?.firstName, user?.lastName]
+    .filter(Boolean).join(" ").trim();
+
+  const name = own
+    ? ownName || (
+        profile.data?.name !== "Member"
+          ? profile.data?.name : ""
+      ) || user?.username || "Member"
+    : profile.data?.name ?? "Member";
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "activity", label: "Activity" },
+    ...(own
+      ? [{ id: "communities" as const, label: "Communities" }]
+      : []),
+    { id: "followers", label: "Followers" },
+    { id: "following", label: "Following" },
+  ];
+
+  return <CommunitySubpage>
+    <div className="min-w-0 space-y-5">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+          {own ? "My Profile" : "Member profile"}
+        </h1>
+        <Link
+          to={`${base}/followers`}
+          className="flex items-center gap-2 text-sm font-medium text-purple-700">
+          My Network <ArrowRight size={16}/>
+        </Link>
+      </header>
+
+      {profile.isPending &&
+        <p role="status" className="rounded-2xl bg-white p-6 text-sm text-gray-500">
+          Loading profile...
+        </p>}
+
+      {profile.isError &&
+        <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-6">
+          <p className="text-sm text-gray-600">
+            This community profile is unavailable.
+          </p>
+          <Link to={`${base}/followers`}
+            className="mt-4 inline-block text-sm font-medium text-purple-700">
+            Explore your network
+          </Link>
+        </div>}
+
       {profile.data && <>
-        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-          <div className="relative overflow-hidden bg-gradient-to-r from-[#370b55] via-[#7919b4] to-[#a855d5] px-6 sm:px-8 pt-8 pb-16 text-white">
-            <div aria-hidden="true" className="absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/20" />
-            <div aria-hidden="true" className="absolute right-8 -top-16 h-64 w-64 rounded-full border border-white/20" />
-            <p className="relative text-xs font-medium tracking-widest uppercase">Allnova Community</p>
-            <p className="relative mt-2 text-xl font-medium">Connect. Collaborate. Grow.</p>
+        <section className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#351044] via-[#650b83] to-[#a855c7] sm:h-36">
+            <div className="absolute -right-16 -top-32 h-96 w-96 rounded-full border border-white/15"/>
+            <div className="absolute -right-4 -top-20 h-72 w-72 rounded-full border border-white/15"/>
+            <div className="absolute right-12 -top-8 h-48 w-48 rounded-full border border-white/15"/>
           </div>
-          <div className="relative px-6 sm:px-8 pb-6">
-            <div className="-mt-10 mb-3"><Avatar sx={{ width: 80, height: 80, bgcolor: "#f3e8ff", color: "#6A0DAD", border: "4px solid white", fontSize: 26 }}>{initials(profile.data.name)}</Avatar></div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="min-w-0"><h1 className="text-2xl font-semibold text-gray-900 break-words">{profile.data.name}</h1><p className="mt-1 text-sm text-gray-500">Community profile</p></div>
-              {profile.data.id !== user?.id && <button type="button" className={followStyle} disabled={follow.isPending} onClick={() => follow.mutate({ id: profile.data.id, following: profile.data.following })}>{profile.data.following ? "Unfollow" : "Follow"}</button>}
+
+          <div className="px-5 pb-6 sm:px-7">
+            <div className="relative -mt-11 flex flex-wrap items-end justify-between gap-4">
+              <div className="rounded-full bg-white p-1.5 shadow-sm">
+                <MemberAvatar
+                  name={name}
+                  photo={own ? user?.avatar : undefined}
+                  size={86}/>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {!own && <button
+                  disabled={follow.isPending}
+                  onClick={() => follow.mutate()}
+                  className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${
+                    profile.data.following
+                      ? "border border-purple-200 bg-purple-50 text-purple-700"
+                      : "bg-[#650b83] text-white"
+                  }`}>
+                  {profile.data.following
+                    ? <Check size={17}/>
+                    : <UserPlus size={17}/>}
+                  {profile.data.following ? "Following" : "Follow"}
+                </button>}
+
+                <button
+                  aria-label="Share profile"
+                  onClick={() => void share()}
+                  className="rounded-xl border border-gray-200 bg-white p-2.5 text-gray-600 hover:bg-purple-50">
+                  <Share2 size={19}/>
+                </button>
+              </div>
             </div>
-            <div className="mt-5 flex gap-8">
-              <button type="button" onClick={() => setTab("followers")} className="text-left hover:text-purple-700"><span className="block text-xl font-semibold">{profile.data.followers}</span><span className="text-sm text-gray-500">Followers</span></button>
-              <button type="button" onClick={() => setTab("following")} className="text-left hover:text-purple-700"><span className="block text-xl font-semibold">{profile.data.following_count}</span><span className="text-sm text-gray-500">Following</span></button>
+
+            <div className="mt-4">
+              <h2 className="break-words text-2xl font-semibold tracking-tight text-gray-900">
+                {name}
+              </h2>
+
+              {own && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+                <span className="flex items-center gap-1.5">
+                  <BriefcaseBusiness size={16}/>
+                  {user?.userType === "Client"
+                    ? "Client" : "Freelancer"}
+                </span>
+
+                {user?.country && <span className="flex items-center gap-1.5">
+                  <MapPin size={16}/>
+                  {user.country}
+                </span>}
+              </div>}
             </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <button onClick={() => chooseTab("followers")}
+                className="text-left hover:text-purple-700">
+                <span className="block text-xl font-semibold">
+                  {profile.data.followers}
+                </span>
+                <span className="text-xs text-gray-500">Followers</span>
+              </button>
+
+              <button onClick={() => chooseTab("following")}
+                className="text-left hover:text-purple-700">
+                <span className="block text-xl font-semibold">
+                  {profile.data.following_count}
+                </span>
+                <span className="text-xs text-gray-500">Following</span>
+              </button>
+
+              {own && <button
+                onClick={() => chooseTab("communities")}
+                className="text-left hover:text-purple-700">
+                <span className="block text-xl font-semibold">
+                  {joined.data?.count ?? "—"}
+                </span>
+                <span className="text-xs text-gray-500">Communities</span>
+              </button>}
+            </div>
+
+            {shareStatus && <p role="status"
+              className="mt-3 text-xs text-purple-700">
+              {shareStatus}
+            </p>}
+
+            {follow.isError && <p role="alert"
+              className="mt-3 text-xs text-red-600">
+              Could not update connection.
+            </p>}
           </div>
         </section>
-        <nav aria-label="Profile sections" className="grid grid-cols-3 gap-2 rounded-2xl border border-gray-200 bg-white p-2">
-          {(["posts", "followers", "following"] as const).map((value) => { const Icon = value === "posts" ? ArticleOutlined : value === "followers" ? PeopleOutline : PersonAddOutlined; return <button type="button" key={value} aria-pressed={tab === value} onClick={() => setTab(value)} className={`flex flex-wrap items-center justify-center gap-2 rounded-xl px-2 py-3 text-sm font-medium transition-colors ${tab === value ? "bg-[#6A0DAD] text-white" : "text-gray-600 hover:bg-purple-50 hover:text-purple-700"}`}><Icon fontSize="small" />{value[0].toUpperCase() + value.slice(1)}</button>; })}
+
+        <nav
+          aria-label="Profile sections"
+          className="flex flex-wrap gap-1 rounded-2xl border border-gray-200 bg-white p-2">
+          {tabs.map(item =>
+            <button
+              key={item.id}
+              aria-pressed={tab === item.id}
+              onClick={() => chooseTab(item.id)}
+              className={`rounded-xl px-4 py-2.5 text-sm font-medium ${
+                tab === item.id
+                  ? "bg-purple-50 text-[#650b83]"
+                  : "text-gray-600 hover:bg-gray-50"
+              }`}>
+              {item.label}
+            </button>
+          )}
         </nav>
-        {follow.isError && <p role="alert" className="text-red-600 text-sm">Could not update the follow. Please try again.</p>}
-        {tab === "posts" ? <CommunityFeed search="" category="" composing={false} onClose={() => {}} authorId={profile.data.id} /> : <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm space-y-5">
-          <h2 className="text-lg font-semibold text-gray-900">{tab === "followers" ? "Followers" : "Following"}</h2>
-          <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 focus-within:border-purple-500"><Search fontSize="small" sx={{ color: "#9ca3af" }} /><input aria-label="Search connections" placeholder={`Search ${tab}...`} className="min-w-0 w-full bg-transparent text-sm outline-none" value={search} maxLength={200} onChange={(event) => setSearch(event.target.value)} /></label>
-          {connections.isLoading && <p role="status" className="text-sm text-gray-500">Loading connections...</p>}
-          {connections.isError && <p role="alert" className="text-red-600">Could not load connections.</p>}
-          {connections.data?.results.length === 0 && <div className="rounded-xl border border-dashed border-gray-200 py-12 px-4 text-center"><div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-purple-50 text-purple-700"><PeopleOutline fontSize="large" /></div><h3 className="font-medium text-gray-900">{search.trim() ? "No matching connections" : tab === "followers" ? "No followers yet" : "Not following anyone yet"}</h3><p className="mt-2 text-sm text-gray-500">{search.trim() ? "Try a different search." : "Community connections will appear here as this network grows."}</p><Link to={base} className="mt-5 inline-block rounded-lg bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700">Explore Community</Link></div>}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{connections.data?.results.map((person) => <div key={person.id} className="rounded-xl p-4 border border-gray-200 flex flex-wrap items-center justify-between gap-3 hover:border-purple-200 transition-colors">
-            <Link to={`${base}/members/${encodeURIComponent(person.id)}`} className="flex min-w-0 items-center gap-3"><Avatar sx={{ width: 44, height: 44, bgcolor: "#f3e8ff", color: "#6A0DAD" }}>{initials(person.name)}</Avatar><span className="font-medium text-gray-900 break-words min-w-0">{person.name}</span></Link>
-            {person.id !== user?.id && <button type="button" disabled={follow.isPending} onClick={() => follow.mutate({ id: person.id, following: person.following })} className={followStyle}>{person.following ? "Unfollow" : "Follow"}</button>}
-          </div>)}</div>
-          {connections.data && (connections.data.previous || connections.data.next || page > 1) && <div className="flex items-center justify-center gap-4 text-sm"><button type="button" className={followStyle} disabled={!connections.data.previous} onClick={() => setPage((value) => value - 1)}>Previous</button><span>Page {page}</span><button type="button" className={followStyle} disabled={!connections.data.next} onClick={() => setPage((value) => value + 1)}>Next</button></div>}
+
+        {tab === "activity" && <section className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-semibold text-gray-900">
+              {own ? "Your activity" : "Recent activity"}
+            </h3>
+
+            {own && !composing &&
+              <button
+                onClick={() => setComposing(true)}
+                className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white">
+                <MessageSquare size={16}/> Create post
+              </button>}
+          </div>
+
+          <CommunityFeed
+            key={memberId}
+            search=""
+            category=""
+            composing={own && composing}
+            onClose={() => setComposing(false)}
+            authorId={memberId}/>
         </section>}
+
+        {tab === "communities" && own &&
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-2 text-lg font-semibold">
+                <Grid2X2 size={20} className="text-purple-700"/>
+                Your communities
+              </h3>
+              <Link to={`${base}/categories`}
+                className="text-sm font-medium text-purple-700">
+                Explore
+              </Link>
+            </div>
+            <GroupsList joined/>
+          </section>}
+
+        {(tab === "followers" || tab === "following") &&
+          <section className="space-y-4">
+            <h3 className="flex items-center gap-2 text-lg font-semibold">
+              <UsersRound size={20} className="text-purple-700"/>
+              {tab === "followers" ? "Followers" : "Following"}
+            </h3>
+
+            <PeopleSearch
+              value={search}
+              onChange={value => {
+                setSearch(value);
+                setPage(1);
+              }}
+              placeholder={`Search ${tab}...`}/>
+
+            {connections.isPending &&
+              <p role="status" className="text-sm text-gray-500">
+                Loading connections...
+              </p>}
+
+            {connections.isError &&
+              <p role="alert" className="text-sm text-red-600">
+                Could not load connections.
+              </p>}
+
+            {connections.isSuccess &&
+              connections.data.results.length === 0 &&
+                <PeopleEmpty
+                  title={search ? "No matching connections" : "No connections yet"}
+                  description="Professional connections will appear here as this network grows."/>}
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {connections.data?.results.map(person =>
+                <PersonCard key={person.id} person={person}/>
+              )}
+            </div>
+
+            <PeoplePagination
+              page={page}
+              previous={connections.data?.previous}
+              next={connections.data?.next}
+              onChange={setPage}/>
+          </section>}
       </>}
     </div>
-  </div>;
+  </CommunitySubpage>;
 }
