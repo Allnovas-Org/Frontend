@@ -10,6 +10,7 @@ export interface CommunityPost {
   title: string;
   body: string;
   category: string;
+  topic?: string;
   group?: string | null;
   has_image: boolean;
   likes: number;
@@ -51,7 +52,13 @@ export interface CommunityGroup {
   slug: string;
   name: string;
   description: string;
-  category: number;
+  category: number | null;
+  owner_id?: string | null;
+  is_official?: boolean;
+  interest?: string;
+  guidelines?: string;
+  my_role?: "owner" | "moderator" | "member" | null;
+  request_status?: "pending" | "approved" | "declined" | null;
   subcategory: number | null;
   visibility: "public" | "restricted";
   active: boolean;
@@ -67,8 +74,13 @@ export interface CommunityCategoryStats {
   discussions: number;
 }
 
-export const getCommunityGroups = async (page: number, search = "", category = "", joined = false) =>
-  (await api.get<CommunityPage<CommunityGroup>>("/community/groups/", { params: { page, search, category, ...(joined ? { joined: "true" } : {}) } })).data;
+export const getCommunityGroups = async (page: number, search = "", category = "", joined = false, kind = "", interest = "") =>
+  (await api.get<CommunityPage<CommunityGroup>>("/community/groups/", { params: {
+      page, search, category,
+      ...(joined ? { joined: "true" } : {}),
+      ...(kind ? { kind } : {}),
+      ...(interest ? { interest } : {})
+    } })).data;
 export const getCommunityGroup = async (slug: string) =>
   (await api.get<CommunityGroup>(`/community/groups/${encodeURIComponent(slug)}/`)).data;
 export const toggleGroupMembership = async (slug: string, joined: boolean) =>
@@ -76,8 +88,8 @@ export const toggleGroupMembership = async (slug: string, joined: boolean) =>
 export const getCommunityCategoryStats = async () =>
   (await api.get<CommunityCategoryStats[]>("/community/groups/category-stats/")).data;
 
-export const getCommunityPosts = async (page: number, search: string, category: string, saved = false, author?: string, mine = false, group?: string, groupCategory?: string, groupOnly = false, sort?: "recent" | "trending") =>
-  (await api.get<CommunityPage<CommunityPost>>("/community/posts/", { params: { page, search, category, ...(saved ? { saved: "true" } : {}), ...(author ? { author } : {}), ...(mine ? { mine: "true" } : {}), ...(group ? { group } : {}), ...(groupCategory ? { group_category: groupCategory } : {}), ...(groupOnly ? { group_only: "true" } : {}), ...(sort ? { sort } : {}) } })).data;
+export const getCommunityPosts = async (page: number, search: string, category: string, saved = false, author?: string, mine = false, group?: string, groupCategory?: string, groupOnly = false, sort?: "recent" | "trending", topic?: string) =>
+  (await api.get<CommunityPage<CommunityPost>>("/community/posts/", { params: { page, search, category, ...(saved ? { saved: "true" } : {}), ...(author ? { author } : {}), ...(mine ? { mine: "true" } : {}), ...(group ? { group } : {}), ...(groupCategory ? { group_category: groupCategory } : {}), ...(groupOnly ? { group_only: "true" } : {}), ...(sort ? { sort } : {}), ...(topic ? { topic } : {}) } })).data;
 
 export const getCommunityPost = async (id: string) => (await api.get<CommunityPost>(`/community/posts/${encodeURIComponent(id)}/`)).data;
 export const getCommunityMember = async (id: string) => (await api.get<CommunityMember>(`/community/members/${encodeURIComponent(id)}/`)).data;
@@ -113,3 +125,68 @@ export async function updateCommunityVisibility(
     { visibility }
   );
 }
+
+
+export interface CreateCommunityData {
+  name: string;
+  description: string;
+  interest: string;
+  guidelines: string;
+  visibility: "public" | "restricted";
+}
+
+export interface GroupMember {
+  id: string;
+  name: string;
+  role: "owner" | "moderator" | "member";
+}
+
+export interface GroupRequest {
+  id: number;
+  user_id: string;
+  name: string;
+  status: string;
+}
+
+const groupPath = (slug: string) =>
+  `/community/groups/${encodeURIComponent(slug)}/`;
+
+export const createCommunity = async (data: CreateCommunityData) =>
+  (await api.post<CommunityGroup>("/community/groups/", data)).data;
+
+export const requestCommunityMembership = async (slug: string) =>
+  api.post(`${groupPath(slug)}join-request/`);
+
+export const getGroupRequests = async (slug: string, page = 1) =>
+  (await api.get<CommunityPage<GroupRequest>>(
+    `${groupPath(slug)}join-requests/`, { params: { page } }
+  )).data;
+
+export const decideGroupRequest = async (
+  slug: string, request_id: number, decision: "approved" | "declined"
+) => api.post(`${groupPath(slug)}decide-request/`, { request_id, decision });
+
+export const reportCommunityGroup = async (slug: string, reason: string) =>
+  api.post(`${groupPath(slug)}report/`, { reason });
+
+export const getManagedGroupMembers = async (slug: string, page = 1) =>
+  (await api.get<CommunityPage<GroupMember>>(
+    `${groupPath(slug)}manage-members/`, { params: { page } }
+  )).data;
+
+export const getGroupMembers = async (slug: string, page = 1) =>
+  (await api.get<CommunityPage<CommunityMember>>(
+    `${groupPath(slug)}members/`, { params: { page } }
+  )).data;
+
+export const manageGroupMember = async (
+  slug: string, user_id: string,
+  operation: "promote" | "demote" | "remove"
+) => api.post(`${groupPath(slug)}manage-member/`, { user_id, operation });
+
+export const updateGroupSettings = async (
+  slug: string, description: string, guidelines: string
+) => api.patch(`${groupPath(slug)}settings/`, { description, guidelines });
+
+export const archiveCommunity = async (slug: string) =>
+  api.post(`${groupPath(slug)}archive/`);

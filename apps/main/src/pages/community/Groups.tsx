@@ -1,3 +1,4 @@
+import ProfessionalCommunity from "./ProfessionalCommunity";
 import { NavLink } from "react-router-dom";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,35 +52,8 @@ export function GroupsList({ category, joined = false }: { category?: string; jo
 
 export function GroupDetail() {
   const { slug = "" } = useParams();
-  const [search, setSearch] = useState("");
-  const [composing, setComposing] = useState(false);
-  const userId = useAuthStore((state) => state.user?.id);
-  const base = useCommunityBase();
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  const group = useQuery({ queryKey: ["community", userId, "group", slug], queryFn: () => getCommunityGroup(slug), enabled: Boolean(userId && slug), retry: false });
-  const membership = useMutation({ mutationFn: (joined: boolean) => toggleGroupMembership(slug, joined),
-    onSuccess: async (_result, wasJoined) => {
-      client.removeQueries({ queryKey: ["community", userId, "posts"] });
-      await client.invalidateQueries({ queryKey: ["community", userId] });
-      if (wasJoined && group.data?.visibility === "restricted") navigate(`${base}/hub`);
-    },
-  });
+
   return <CommunitySubpage>
-    {group.isPending && <p role="status">Loading community...</p>}
-    {group.isError && <p role="alert" className="text-red-600">This community is unavailable or could not be loaded. <button className="underline" onClick={() => void group.refetch()}>Retry</button></p>}
-    {group.data && <>
-      <div className="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-[#48115f] to-[#650b83] text-white mb-5">
-        <Link to={`${base}/hub`} className="inline-flex items-center gap-2 text-sm text-purple-100 mb-4"><ArrowLeft size={16}/> Back to My Communities</Link><div className="flex flex-wrap items-start justify-between gap-4 mb-4"><div className="flex-1 min-w-0"><CategoryIcon name={group.data.name} /><p className="text-xs font-medium text-purple-200 mt-3 mb-2">{group.data.visibility === "public" ? "Public community" : "Restricted community"} {group.data.joined ? " / Member" : ""}</p><h1 className="text-2xl sm:text-3xl font-semibold mb-2">{group.data.name}</h1><p className="text-purple-100 text-sm">{group.data.description}</p></div>
-          <button type="button" disabled={membership.isPending} onClick={() => membership.mutate(group.data.joined)} className="px-4 py-2 bg-white text-[#650b83] rounded-xl font-medium disabled:opacity-50">{group.data.joined ? "Leave" : "Join community"}</button></div>
-        {membership.isError && <p role="alert" className="text-red-600">Could not update membership. Please try again.</p>}
-        <div className="flex flex-wrap gap-5 mt-5 text-sm"><span className="flex items-center gap-2"><Users size={18}/>{group.data.member_count} members</span><span className="flex items-center gap-2"><MessageCircle size={18}/>{group.data.discussion_count} posts</span></div>
-      </div>
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_280px] gap-5 items-start"><div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap gap-3 justify-between items-center"><h2 className="font-semibold text-lg">Discussions</h2>{group.data.joined && <button className="inline-flex items-center gap-2 px-4 py-2 bg-[#650b83] text-white rounded-xl" onClick={() => setComposing(true)}><Plus size={16}/> Create a Post</button>}</div>
-        <TextField placeholder="Search Discussion, skills, topic...." value={search} onChange={(event) => setSearch(event.target.value)} size="small" fullWidth />
-        <CommunityFeed search={search} category="" composing={composing} onClose={() => setComposing(false)} groupSlug={slug} groupId={group.data.id} />
-      </div><aside className="space-y-6"><div className="bg-white rounded-xl p-5 border border-gray-200"><h3 className="font-semibold mb-4">About this community</h3><p className="text-sm text-gray-600">{group.data.description || "No description provided."}</p></div><div className="bg-white rounded-xl p-5 border border-gray-200"><h3 className="font-semibold mb-4">Members</h3><p className="text-sm text-gray-600">{group.data.member_count} {group.data.member_count === 1 ? "member" : "members"}</p></div></aside></div>
-    </>}
+    <ProfessionalCommunity key={slug}/>
   </CommunitySubpage>;
 }

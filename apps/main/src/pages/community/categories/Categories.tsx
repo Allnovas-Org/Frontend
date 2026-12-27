@@ -1,265 +1,304 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight, Search, Palette, Code2, Clapperboard,
-  Megaphone, PenLine, BriefcaseBusiness, Compass,
-  Users, ChevronDown, Sparkles, Layers
+  ArrowRight, Search, Plus, Users, Compass, Palette,
+  Code2, Clapperboard, Megaphone, PenLine, BriefcaseBusiness,
+  BadgeCheck, LockKeyhole, Globe2, X, Sparkles, Check
 } from "lucide-react";
-import { useTaxonomy } from "../../../hooks/useTaxonomy";
+import {
+  createCommunity, getCommunityGroups,
+  type CreateCommunityData
+} from "../../../services/community.service";
+import { useAuthStore } from "../../../store/useAuthStore";
 import { useCommunityBase } from "../useCommunityBase";
 
-const collections = [
-  {
-    id: "creative",
-    name: "Design & Creative",
-    description: "Create beautiful experiences, share your work and grow with fellow creatives.",
-    keywords: /design|illustration|branding|architecture|creative|art\b/i,
-    topics: ["Graphic design", "UI/UX", "Branding"],
-    gradient: "linear-gradient(120deg,#42105d,#872bb0,#b54b9c)",
-    Icon: Palette,
-  },
-  {
-    id: "technology",
-    name: "Technology & Development",
-    description: "Connect with builders, solve problems and explore the future of technology.",
-    keywords: /development|programming|tech|software|engineering|data|cyber|artificial intelligence|automation|blockchain/i,
-    topics: ["Web development", "Mobile", "AI"],
-    gradient: "linear-gradient(120deg,#172554,#3730a3,#6366f1)",
-    Icon: Code2,
-  },
-  {
-    id: "media",
-    name: "Media & Content Creation",
-    description: "Tell better stories and collaborate with talented digital creators.",
-    keywords: /video|animation|photography|audio|music|media|voice|content creation/i,
-    topics: ["Video", "Animation", "Photography"],
-    gradient: "linear-gradient(120deg,#831843,#be185d,#f97316)",
-    Icon: Clapperboard,
-  },
-  {
-    id: "marketing",
-    name: "Marketing & Growth",
-    description: "Exchange strategies, discover insights and build brands that matter.",
-    keywords: /marketing|advertising|sales|seo|social media|growth/i,
-    topics: ["Marketing", "SEO", "Strategy"],
-    gradient: "linear-gradient(120deg,#064e3b,#047857,#0d9488)",
-    Icon: Megaphone,
-  },
-  {
-    id: "writing",
-    name: "Writing & Communication",
-    description: "Find your voice and connect with professionals who turn ideas into words.",
-    keywords: /writing|translation|language|copywriting|communication|editing/i,
-    topics: ["Writing", "Translation", "Copywriting"],
-    gradient: "linear-gradient(120deg,#78350f,#b45309,#d97706)",
-    Icon: PenLine,
-  },
-  {
-    id: "business",
-    name: "Business & Entrepreneurship",
-    description: "Meet ambitious professionals, exchange ideas and build better businesses.",
-    keywords: /business|finance|account|consult|management|legal|admin|support/i,
-    topics: ["Business", "Consulting", "Finance"],
-    gradient: "linear-gradient(120deg,#312e81,#6d28d9,#9333ea)",
-    Icon: BriefcaseBusiness,
-  },
-  {
-    id: "other",
-    name: "More Professional Communities",
-    description: "Discover more specialties and connect with professionals across industries.",
-    keywords: /./,
-    topics: ["Specialized skills", "Professional networking"],
-    gradient: "linear-gradient(120deg,#334155,#475569,#64748b)",
-    Icon: Compass,
-  },
+export const interests = [
+  { id: "design", name: "Design & Creative", Icon: Palette, color: "#792596" },
+  { id: "technology", name: "Technology & Development", Icon: Code2, color: "#3730a3" },
+  { id: "media", name: "Media & Content Creation", Icon: Clapperboard, color: "#be185d" },
+  { id: "marketing", name: "Marketing & Growth", Icon: Megaphone, color: "#047857" },
+  { id: "writing", name: "Writing & Communication", Icon: PenLine, color: "#b45309" },
+  { id: "business", name: "Business & Entrepreneurship", Icon: BriefcaseBusiness, color: "#6d28d9" },
+  { id: "other", name: "Other professional interests", Icon: Compass, color: "#475569" },
 ];
+
+const emptyForm: CreateCommunityData = {
+  name: "",
+  description: "",
+  interest: "design",
+  guidelines: "",
+  visibility: "public",
+};
+
+const field = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-purple-600";
 
 export default function Categories() {
   const base = useCommunityBase();
-  const taxonomy = useTaxonomy();
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const userId = useAuthStore(state => state.user?.id);
+
   const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState<string[]>([]);
-  const query = search.trim().toLowerCase();
+  const [tab, setTab] = useState("discover");
+  const [page, setPage] = useState(1);
+  const [interest, setInterest] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [form, setForm] = useState<CreateCommunityData>(emptyForm);
 
-  const allCategories = taxonomy.data ?? [];
-
-  const spaces = collections.map(space => ({
-    ...space,
-    categories: allCategories.filter(category =>
-      collections.find(item =>
-        item.keywords.test(category.name)
-      )?.id === space.id
+  const groups = useQuery({
+    queryKey: ["community", userId, "discovery", page, search, tab, interest],
+    queryFn: () => getCommunityGroups(
+      page, search, "", tab === "joined",
+      tab === "official" || tab === "member" ? tab : "",
+      interest
     ),
-  })).filter(space => space.categories.length > 0)
-    .map(space => ({
-      ...space,
-      matching: space.categories.filter(category =>
-        !query ||
-        `${space.name} ${space.topics.join(" ")} ${category.name} ${category.subcategories.map(item => item.name).join(" ")}`.toLowerCase().includes(query)
-      ),
-    }))
-    .filter(space => space.matching.length > 0);
+    enabled: Boolean(userId),
+    retry: false,
+  });
 
-  const toggle = (id: string) => setExpanded(previous =>
-    previous.includes(id)
-      ? previous.filter(item => item !== id)
-      : [...previous, id]
-  );
+  const creation = useMutation({
+    mutationFn: () => createCommunity(form),
+    onSuccess: async group => {
+      await client.invalidateQueries({ queryKey: ["community", userId] });
+      setCreating(false);
+      setForm(emptyForm);
+      navigate(`${base}/groups/${encodeURIComponent(group.slug)}`);
+    }
+  });
 
-  return (
-    <div className="min-w-0 space-y-7 pb-8">
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-[#32103f] px-6 py-9 sm:px-10 sm:py-12 text-white">
-        <div aria-hidden="true" className="absolute -right-12 -top-24 h-80 w-80 rounded-full bg-fuchsia-500/25 blur-3xl" />
-        <div aria-hidden="true" className="absolute -bottom-32 right-24 h-72 w-72 rounded-full bg-orange-400/15 blur-3xl" />
-        <div aria-hidden="true" className="absolute right-10 top-12 hidden xl:block text-white/15">
-          <Users size={160} strokeWidth={0.65} />
+  const errorData = (creation.error as {
+    response?: { data?: unknown }
+  } | null)?.response?.data;
+
+  return <div className="min-w-0 space-y-7 pb-8">
+    <section className="relative isolate overflow-hidden rounded-[28px] bg-[#351044] p-7 text-white sm:p-10">
+      <div className="absolute -right-20 -top-32 h-96 w-96 rounded-full bg-fuchsia-500/30 blur-3xl" />
+      <Users size={220} strokeWidth={0.6} className="absolute -bottom-12 right-4 hidden text-white/10 md:block" />
+      <div className="relative max-w-xl">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs">
+          <Sparkles size={14}/> Your professional network
         </div>
-
-        <div className="relative max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium">
-            <Sparkles size={14} /> Your professional network
-          </span>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-5xl">
-            Find your people.<br />
-            Build your future.
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-purple-100 sm:text-base">
-            Discover communities that share your passion,
-            connect with professionals and grow together.
-          </p>
-          <Link to={`${base}/hub`} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#650b83] hover:bg-purple-50">
-            <Users size={17} /> My communities <ArrowRight size={16} />
+        <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-5xl">
+          Find your people.<br/>Create your space.
+        </h1>
+        <p className="mt-4 max-w-md text-sm leading-relaxed text-purple-100">
+          Join professional communities, exchange ideas and build meaningful connections.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button onClick={() => setCreating(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#650b83]">
+            <Plus size={18}/> Create community
+          </button>
+          <Link to={`${base}/hub`}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-medium">
+            My communities <ArrowRight size={16}/>
           </Link>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section>
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#650b83]">
-              Discover
-            </p>
-            <h2 className="text-2xl font-semibold tracking-tight text-gray-900">
-              Explore communities
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Find a professional space that matches your interests.
-            </p>
-          </div>
-        </div>
+    <section className="space-y-4">
+      <h2 className="text-2xl font-semibold text-gray-900">Explore communities</h2>
 
-        <label className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm focus-within:border-purple-400">
-          <Search size={20} className="shrink-0 text-gray-400" />
-          <input
-            type="search"
-            aria-label="Search communities and skills"
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-            placeholder="Search communities, skills or interests..."
-            className="w-full min-w-0 bg-transparent text-sm text-gray-800 outline-none"
-          />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <label className="flex flex-1 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
+          <Search size={20} className="text-gray-400"/>
+          <input type="search" value={search} maxLength={200}
+            aria-label="Search communities"
+            placeholder="Search communities or interests..."
+            onChange={e => { setSearch(e.target.value); setPage(1); }}
+            className="w-full min-w-0 bg-transparent text-sm outline-none"/>
         </label>
-      </section>
-
-      {taxonomy.isPending && (
-        <div role="status" className="grid gap-5 md:grid-cols-2">
-          {[1, 2, 3, 4].map(item =>
-            <div key={item} className="h-72 animate-pulse rounded-3xl bg-gray-200" />
-          )}
-          <span className="sr-only">Loading communities</span>
-        </div>
-      )}
-
-      {taxonomy.isError && (
-        <div role="alert" className="rounded-2xl border bg-white p-6 text-sm">
-          Communities could not be loaded.
-          <button onClick={() => void taxonomy.refetch()} className="ml-2 font-semibold text-purple-700">
-            Try again
-          </button>
-        </div>
-      )}
-
-      {taxonomy.isSuccess && spaces.length === 0 && (
-        <div className="rounded-3xl border border-dashed bg-white p-10 text-center">
-          <Compass className="mx-auto mb-4 text-purple-400" size={36} />
-          <h3 className="font-semibold text-gray-900">No matching communities</h3>
-          <p className="mt-2 text-sm text-gray-500">Try a different skill or interest.</p>
-          <button onClick={() => setSearch("")} className="mt-4 text-sm font-semibold text-purple-700">
-            Clear search
-          </button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3 md:grid-cols-2 items-start">
-        {spaces.map(space => {
-          const Icon = space.Icon;
-          const open = expanded.includes(space.id) || Boolean(query);
-
-          return (
-            <article key={space.id} className="group overflow-hidden rounded-[24px] border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
-              <div style={{ background: space.gradient }} className="relative isolate flex h-36 items-center overflow-hidden px-6">
-                <div aria-hidden="true" className="absolute -right-8 -top-10 h-48 w-48 rounded-full border border-white/15 bg-white/5" />
-                <div aria-hidden="true" className="absolute -bottom-16 right-6 h-48 w-48 rounded-full border border-white/10" />
-                <Icon aria-hidden="true" size={112} strokeWidth={0.8} className="absolute -right-1 bottom-0 rotate-[-12deg] text-white/20 transition-transform duration-300 group-hover:scale-110" />
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white shadow-lg backdrop-blur-sm">
-                  <Icon size={28} strokeWidth={1.6} />
-                </div>
-              </div>
-
-              <div className="p-5">
-                <div className="mb-3 flex items-center gap-1.5 text-xs font-medium text-gray-500">
-                  <Layers size={13} />
-                  {space.categories.length} {space.categories.length === 1 ? "specialty" : "specialties"}
-                </div>
-                <h3 className="text-lg font-semibold tracking-tight text-gray-900">
-                  {space.name}
-                </h3>
-                <p className="mt-2 min-h-[60px] text-sm leading-relaxed text-gray-500">
-                  {space.description}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {space.topics.map(topic =>
-                    <span key={topic} className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">{topic}</span>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => query ? setSearch("") : toggle(space.id)}
-                  className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#f7effb] px-4 py-3 text-sm font-semibold text-[#650b83] hover:bg-purple-100"
-                >
-                  {open ? "Hide specialties" : "Explore communities"}
-                  <ChevronDown size={17} className={`transition-transform ${open ? "rotate-180" : ""}`} />
-                </button>
-
-                {open && (
-                  <div className="mt-3 divide-y divide-gray-100">
-                    {space.matching.map(category =>
-                      <Link key={category.id}
-                        to={`${base}/categories/${encodeURIComponent(category.slug)}`}
-                        className="flex items-center justify-between gap-2 py-3 text-sm font-medium text-gray-700 hover:text-purple-700"
-                      >
-                        {category.name}<ArrowRight size={15} className="shrink-0" />
-                      </Link>
-                    )}
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        })}
+        <select aria-label="Professional interest"
+          value={interest}
+          onChange={e => { setInterest(e.target.value); setPage(1); }}
+          className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm">
+          <option value="">All interests</option>
+          {interests.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-purple-100 bg-white p-6">
-        <div>
-          <h3 className="font-semibold text-gray-900">The conversation starts with you.</h3>
-          <p className="mt-1 text-sm text-gray-500">Share ideas, ask questions and discover what others are working on.</p>
-        </div>
-        <Link to={base} className="inline-flex items-center gap-2 text-sm font-semibold text-purple-700">
-          Visit community feed <ArrowRight size={16} />
-        </Link>
-      </section>
+      <div className="flex flex-wrap gap-2">
+        {[
+          ["discover", "Discover"],
+          ["official", "Official"],
+          ["member", "Member-created"],
+          ["joined", "Joined"],
+        ].map(([id, label]) =>
+          <button key={id} aria-pressed={tab === id}
+            onClick={() => { setTab(id); setPage(1); }}
+            className={`rounded-full px-4 py-2.5 text-sm font-medium ${
+              tab === id
+              ? "bg-[#650b83] text-white"
+              : "border border-gray-200 bg-white text-gray-600 hover:bg-purple-50"
+            }`}>
+            {label}
+          </button>
+        )}
+      </div>
+    </section>
+
+    {groups.isPending && <p role="status">Loading communities...</p>}
+
+    {groups.isError && <div role="alert" className="rounded-xl border bg-white p-5">
+      Could not load communities.
+      <button onClick={() => void groups.refetch()} className="ml-2 text-purple-700 underline">Retry</button>
+    </div>}
+
+    {groups.isSuccess && groups.data.results.length === 0 &&
+      <div className="rounded-3xl border border-dashed bg-white p-10 text-center">
+        <Compass size={40} className="mx-auto mb-4 text-purple-400"/>
+        <h3 className="text-lg font-semibold">Find your next connection</h3>
+        <p className="mt-2 text-sm text-gray-500">
+          {tab === "joined"
+            ? "Join a community to see it here."
+            : "No communities match this view yet."}
+        </p>
+        <button onClick={() => { setTab("discover"); setInterest(""); setSearch(""); setPage(1); }}
+          className="mt-4 text-sm font-semibold text-purple-700">
+          Explore all communities
+        </button>
+      </div>
+    }
+
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      {groups.data?.results.map(group => {
+        const style = interests.find(item => item.id === group.interest) ?? interests[6];
+        const Icon = style.Icon;
+
+        return <Link key={group.id}
+          to={`${base}/groups/${encodeURIComponent(group.slug)}`}
+          className="group flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+          <div style={{ background: `linear-gradient(135deg, ${style.color}, #26113c)` }}
+            className="relative flex h-32 items-center overflow-hidden px-6 text-white">
+            <div className="absolute -right-8 -top-12 h-48 w-48 rounded-full border border-white/15 bg-white/5"/>
+            <Icon size={110} strokeWidth={0.7} className="absolute -right-2 bottom-0 text-white/20"/>
+            <div className="relative rounded-2xl border border-white/20 bg-white/15 p-3">
+              <Icon size={28}/>
+            </div>
+          </div>
+          <div className="flex flex-1 flex-col p-5">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+              {group.is_official
+                ? <span className="inline-flex items-center gap-1 font-medium text-purple-700"><BadgeCheck size={15}/> Official</span>
+                : <span>Member-created</span>}
+              <span>·</span>
+              {group.visibility === "restricted"
+                ? <LockKeyhole size={13}/>
+                : <Globe2 size={13}/>}
+              {group.visibility === "restricted" ? "Private" : "Public"}
+            </div>
+            <h3 className="text-lg font-semibold text-gray-900">{group.name}</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-gray-500 line-clamp-3">{group.description}</p>
+            <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+              <Users size={15}/>
+              {group.member_count > 0
+                ? `${group.member_count} ${group.member_count === 1 ? "member" : "members"}`
+                : "New community"}
+            </div>
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-purple-50 px-4 py-3 text-sm font-semibold text-[#650b83]">
+              <span className="flex items-center gap-2">
+                {group.joined && <Check size={15}/>}
+                {group.joined ? "Open community" : "Explore community"}
+              </span>
+              <ArrowRight size={17}/>
+            </div>
+          </div>
+        </Link>;
+      })}
     </div>
-  );
+
+    {(page > 1 || groups.data?.next) &&
+      <div className="flex items-center justify-center gap-4 text-sm">
+        <button disabled={!groups.data?.previous} onClick={() => setPage(v => v - 1)}
+          className="rounded-lg border bg-white px-4 py-2 disabled:opacity-40">Previous</button>
+        <span>Page {page}</span>
+        <button disabled={!groups.data?.next} onClick={() => setPage(v => v + 1)}
+          className="rounded-lg border bg-white px-4 py-2 disabled:opacity-40">Next</button>
+      </div>
+    }
+
+    {creating && <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+      <form role="dialog" aria-modal="true" aria-label="Create community"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+        onSubmit={event => { event.preventDefault(); if (!creation.isPending) creation.mutate(); }}>
+
+        <div className="mb-6 flex items-start justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold">Create your community</h2>
+            <p className="mt-1 text-sm text-gray-500">Bring professionals together.</p>
+          </div>
+          <button type="button" aria-label="Close" disabled={creation.isPending}
+            onClick={() => { setCreating(false); creation.reset(); }}>
+            <X size={22}/>
+          </button>
+        </div>
+
+        <fieldset disabled={creation.isPending} className="space-y-4">
+          <label className="block space-y-2 text-sm font-medium">
+            <span>Community name</span>
+            <input className={field} required minLength={3} maxLength={100}
+              placeholder="e.g. Lagos Designers Network"
+              value={form.name}
+              onChange={e => setForm(v => ({...v, name: e.target.value}))}/>
+          </label>
+
+          <label className="block space-y-2 text-sm font-medium">
+            <span>Description</span>
+            <textarea className={field} required minLength={10} maxLength={2000} rows={3}
+              placeholder="What is your community about?"
+              value={form.description}
+              onChange={e => setForm(v => ({...v, description: e.target.value}))}/>
+          </label>
+
+          <label className="block space-y-2 text-sm font-medium">
+            <span>Professional interest</span>
+            <select className={field} value={form.interest}
+              onChange={e => setForm(v => ({...v, interest: e.target.value}))}>
+              {interests.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>
+
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Community visibility</p>
+            {(["public", "restricted"] as const).map(value =>
+              <label key={value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${
+                form.visibility === value ? "border-purple-500 bg-purple-50" : "border-gray-200"
+              }`}>
+                {value === "public" ? <Globe2 size={22}/> : <LockKeyhole size={22}/>}
+                <span className="flex-1">
+                  <span className="block text-sm font-semibold">{value === "public" ? "Public" : "Private"}</span>
+                  <span className="block text-xs text-gray-500">
+                    {value === "public" ? "Members can join directly." : "Membership requires approval."}
+                  </span>
+                </span>
+                <input type="radio" name="visibility" checked={form.visibility === value}
+                  onChange={() => setForm(v => ({...v, visibility: value}))}/>
+              </label>
+            )}
+          </div>
+
+          <label className="block space-y-2 text-sm font-medium">
+            <span>Community guidelines (optional)</span>
+            <textarea className={field} rows={3} maxLength={5000}
+              placeholder="Set expectations for your members..."
+              value={form.guidelines}
+              onChange={e => setForm(v => ({...v, guidelines: e.target.value}))}/>
+          </label>
+
+          {creation.isError && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            {errorData && typeof errorData === "object"
+              ? Object.values(errorData).map(value => String(value)).join(" ")
+              : "Unable to create community. Check your details and try again."}
+          </div>}
+
+          <button type="submit"
+            className="w-full rounded-xl bg-[#650b83] px-5 py-3.5 text-sm font-semibold text-white disabled:opacity-50">
+            {creation.isPending ? "Creating..." : "Create community"}
+          </button>
+        </fieldset>
+      </form>
+    </div>}
+  </div>;
 }

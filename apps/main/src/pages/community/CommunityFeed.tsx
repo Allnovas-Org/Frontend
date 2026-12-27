@@ -18,11 +18,12 @@ const errorText = (error: unknown) =>
     ? error.message : "The request could not be completed. Please try again.";
 const inputClass = "w-full rounded-lg border border-gray-300 p-2 text-sm";
 
-function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose: () => void; groupId?: string }) {
+function PostEditor({ post, onClose, groupId, defaultTopic }: { post?: CommunityPost; onClose: () => void; groupId?: string; defaultTopic?: string }) {
   const [audience, setAudience] = useState<
     "public" | "members" | "private"
   >(post?.visibility ?? (groupId ? "members" : "public"));
 
+  const [topic, setTopic] = useState(post?.topic ?? defaultTopic ?? "");
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(post?.body ?? "");
   const [category, setCategory] = useState(post?.category ?? "Discussion");
@@ -40,6 +41,7 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
       data.append("title", title);
       data.append("body", body);
       data.append("category", category);
+      if (groupId || post?.group) data.append("topic", topic.trim());
       if (!post && groupId) data.append("group", groupId);
       if (image) data.append("image", image);
       if (clearImage && !image) data.append("clear_image", "true");
@@ -103,6 +105,12 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
             {categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-colors ${category === item ? "border-[#650b83] bg-purple-50 text-[#650b83]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}><Icon size={18} className="shrink-0"/><span className="flex-1">{item}</span>{category === item && <Check size={14} className="shrink-0"/>}</button>; })}
           </div>
         </div>
+        {(groupId || post?.group) && <label className="block space-y-2 text-sm font-medium text-gray-800">
+          <span>Discussion topic (optional)</span>
+          <input className={field} maxLength={100}
+            value={topic} onChange={e => setTopic(e.target.value)}
+            placeholder="e.g. UI/UX, Web development, Career advice"/>
+        </label>}
         <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Title <span className="text-xs font-normal text-gray-500">{title.length}/150</span></span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Give your discussion a title" required maxLength={150}/></label>
         <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Your discussion <span className="text-xs font-normal text-gray-500">{body.length}/10000</span></span><textarea className={`${field} min-h-[150px] resize-y`} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Share your thoughts, experience or questions..." required maxLength={10000}/></label>
         <div className="space-y-2"><p className="text-sm font-medium text-gray-800">Add an image <span className="font-normal text-gray-500">(optional)</span></p>
@@ -294,20 +302,22 @@ function PostCard({ post }: { post: CommunityPost }) {
   </article>;
 }
 
-export default function CommunityFeed({ search, category, composing, onClose, postId, authorId, initialSaved = false, groupSlug, groupId, groupCategory, groupOnly = false, sort }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending" }) {
+export default function CommunityFeed({ search, category, composing, onClose, postId, authorId, initialSaved = false, groupSlug, groupId, groupCategory, groupOnly = false, sort, topic }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending"; topic?: string }) {
   const userId = useAuthStore((state) => state.user?.id);
   const [page, setPage] = useState(1);
   const [saved, setSaved] = useState(initialSaved);
   const [mine, setMine] = useState(false);
   useEffect(() => { setSaved(initialSaved); }, [initialSaved]);
-  useEffect(() => { setPage(1); }, [search, category, saved, mine, authorId, groupSlug, groupCategory, groupOnly, sort]);
-  const query = useQuery({ queryKey: ["community", userId, "posts", page, search, category, saved, authorId, mine, ...(groupSlug || groupCategory || groupOnly || sort ? [groupSlug, groupCategory, groupOnly, sort] : [])], queryFn: () => getCommunityPosts(page, search, category, saved, authorId, mine, groupSlug, groupCategory, groupOnly, sort), enabled: Boolean(userId && !postId), retry: false });
+  useEffect(() => { setPage(1); }, [search, category, saved, mine, authorId, groupSlug, groupCategory, groupOnly, sort, topic]);
+  const query = useQuery({ queryKey: ["community", userId, "posts", page, search, category, saved, authorId, mine, ...(groupSlug || groupCategory || groupOnly || sort ? [groupSlug, groupCategory, groupOnly, sort] : []), ...(topic ? [topic] : [])], queryFn: () => topic
+    ? getCommunityPosts(page, search, category, saved, authorId, mine, groupSlug, groupCategory, groupOnly, sort, topic)
+    : getCommunityPosts(page, search, category, saved, authorId, mine, groupSlug, groupCategory, groupOnly, sort), enabled: Boolean(userId && !postId), retry: false });
   const detail = useQuery({ queryKey: ["community", userId, "post", postId], queryFn: () => {
     if (!postId) throw new Error("A discussion ID is required.");
     return getCommunityPost(postId);
   }, enabled: Boolean(userId && postId), retry: false });
   return <>
-    {composing && <PostEditor onClose={onClose} groupId={groupId} />}
+    {composing && <PostEditor onClose={onClose} groupId={groupId} defaultTopic={topic} />}
     {!postId && !authorId && <div className="flex gap-4"><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setSaved(!saved)}>{saved ? "Show all discussions" : "Saved posts"}</button><button className="mb-4 rounded-lg border border-purple-100 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700" onClick={() => setMine(!mine)}>{mine ? "Show everyone's posts" : "My posts"}</button></div>}
     {(postId ? detail.isLoading : query.isLoading) && <p className="text-sm text-gray-500">Loading discussions...</p>}
     {(postId ? detail.isError : query.isError) && <p role="alert" className="text-sm text-red-600">{postId && (detail.error as { status?: number })?.status === 404 ? "This discussion is no longer available." : errorText(postId ? detail.error : query.error)}</p>}
