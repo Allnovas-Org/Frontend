@@ -1,0 +1,221 @@
+/* Unified Allnova Community design system */
+
+.an-workspace-content {
+  --an-plum: #650b83;
+  --an-ink: #302139;
+  --an-muted: #776d80;
+  --an-border: #e9e2ee;
+
+  min-width: 0;
+  width: 100%;
+  color: var(--an-ink);
+  scroll-margin-top: 90px;
+}
+
+.an-workspace-content * {
+  box-sizing: border-box;
+}
+
+.an-workspace-content h1,
+.an-workspace-content h2,
+.an-workspace-content h3 {
+  scroll-margin-top: 100px;
+}
+
+.an-workspace-content h1 {
+  letter-spacing: -.8px;
+  line-height: 1.25;
+}
+
+.an-workspace-content h2 {
+  letter-spacing: -.4px;
+  line-height: 1.4;
+}
+
+.an-workspace-content h3 {
+  letter-spacing: -.15px;
+  line-height: 1.45;
+}
+
+.an-workspace-content a,
+.an-workspace-content button,
+.an-workspace-content input,
+.an-workspace-content textarea,
+.an-workspace-content select {
+  transition:
+    background-color .2s ease,
+    color .2s ease,
+    border-color .2s ease,
+    box-shadow .22s ease;
+}
+
+.an-workspace-content a:focus-visible,
+.an-workspace-content button:focus-visible {
+  outline: 2px solid #aa74c4;
+  outline-offset: 3px;
+}
+
+.an-workspace-content input[type="search"],
+.an-workspace-content input[placeholder*="Search"] {
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+
+.an-workspace-content
+input[placeholder*="Search"]::placeholder {
+  color: #948a9c;
+  font-weight: 400;
+}
+
+.an-workspace-content
+.MuiOutlinedInput-root {
+  border-radius: 13px;
+  background: #fff;
+}
+
+.an-workspace-content
+.MuiOutlinedInput-notchedOutline {
+  border-color: #e7dfed;
+}
+
+.an-workspace-content
+.MuiOutlinedInput-root:hover
+.MuiOutlinedInput-notchedOutline {
+  border-color: #d4b9e1;
+}
+
+.an-workspace-content
+.MuiOutlinedInput-root.Mui-focused
+.MuiOutlinedInput-notchedOutline {
+  border-color: #a45abd;
+  border-width: 1px;
+}
+
+.an-workspace-content
+.MuiInputBase-input {
+  font-size: 14px;
+}
+
+.an-workspace-content
+.MuiButton-root {
+  text-transform: none;
+  font-weight: 500;
+  border-radius: 11px;
+}
+
+.an-workspace-content
+.MuiChip-root {
+  border-radius: 9px;
+  font-weight: 500;
+}
+
+.an-workspace-content
+.MuiTabs-indicator {
+  height: 2px;
+  background-color: #650b83;
+}
+
+.an-workspace-content
+.MuiTab-root {
+  text-transform: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.an-workspace-content
+.MuiTab-root.Mui-selected {
+  color: #650b83;
+}
+
+/* Softer legacy Community cards */
+
+.an-workspace-content
+.an-workspace-card {
+  border: 1px solid #e9e2ee;
+  border-radius: 19px;
+  background-color: #fff;
+  box-shadow: 0 5px 20px #32104005;
+}
+
+.an-workspace-content
+.an-workspace-card h2 {
+  font-weight: 600;
+}
+
+.an-workspace-content
+.an-workspace-card h3 {
+  font-weight: 500;
+}
+
+.an-workspace-content
+.an-workspace-card .text-gray-500 {
+  color: #7c7185;
+}
+
+/* Joined and discoverable community cards */
+
+.an-workspace-content
+.an-group-card {
+  position: relative;
+  min-width: 0;
+  border: 1px solid #e9e2ee;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #32104004;
+  transition:
+    border-color .22s ease,
+    box-shadow .22s ease,
+    transform .22s ease;
+}
+
+.an-workspace-content
+.an-group-card:hover {
+  border-color: #d9c4e5;
+  box-shadow: 0 9px 24px #32104009;
+  transform: translateY(-2px);
+}
+
+.an-workspace-content
+.an-group-card h2,
+.an-workspace-content
+.an-group-card h3 {
+  font-weight: 500;
+  color: #382540;
+}
+
+.an-workspace-content
+.an-group-card p {
+  line-height: 1.65;
+}
+
+/* Responsive sizing */
+
+@media (max-width: 640px) {
+  .an-workspace-content h1 {
+    font-size: 24px;
+  }
+
+  .an-workspace-content h2 {
+    font-size: 18px;
+  }
+
+  .an-workspace-content
+  .an-workspace-card {
+    border-radius: 16px;
+  }
+
+  .an-workspace-content
+  .an-group-card {
+    border-radius: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an-workspace-content *,
+  .an-workspace-content *::before,
+  .an-workspace-content *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

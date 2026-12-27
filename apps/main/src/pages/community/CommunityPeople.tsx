@@ -70,7 +70,7 @@ export function PersonCard({
     },
   });
 
-  return <article className="rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-purple-200 hover:shadow-sm">
+  return <article className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-purple-200 hover:shadow-sm">
     <Link
       to={`${base}/members/${encodeURIComponent(person.id)}`}
       className="flex items-center gap-3">
@@ -151,7 +151,7 @@ export function PeopleEmpty({
   description: string;
   children?: React.ReactNode;
 }) {
-  return <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-5 py-12 text-center">
+  return <div className="an-workspace-card rounded-2xl border border-dashed border-gray-200 bg-white px-5 py-12 text-center">
     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-50 text-[#650b83]">
       <Users size={29}/>
     </div>

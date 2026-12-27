@@ -318,7 +318,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 					<span className="text-white text-sm font-bold">0</span>
 				</div>
 			</div>
-			<h3 className="text-xl font-bold text-gray-900 mb-2">
+			<h3 className="text-xl font-semibold text-gray-900 mb-2">
 				No saved posts yet
 			</h3>
 			<p className="text-gray-500 text-sm max-w-xs mb-6 leading-relaxed">
@@ -370,7 +370,7 @@ function PostDetail({
 			</button>
 
 			{/* Post card */}
-			<div className="border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
+			<div className="an-workspace-card border border-gray-200 rounded-2xl p-5 bg-white shadow-sm">
 				<div className="flex items-center gap-2 mb-1">
 					<Avatar
 						sx={{
@@ -390,7 +390,7 @@ function PostDetail({
 					<span className="text-gray-400 text-xs">Saved 5 days ago</span>
 				</div>
 
-				<h2 className="text-2xl font-bold text-gray-900 mt-3 mb-3">
+				<h2 className="text-2xl font-semibold text-gray-900 mt-3 mb-3">
 					{post.title}
 				</h2>
 				<p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">
@@ -509,7 +509,7 @@ function PostCard({
 	onBookmark: (id: number) => void;
 }) {
 	return (
-		<div className="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
+		<div className="an-workspace-card border border-gray-200 rounded-2xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow">
 			<div className="flex items-start justify-between gap-2">
 				<div className="flex items-center gap-2.5">
 					<Avatar
@@ -554,7 +554,7 @@ function PostCard({
 			</div>
 
 			<div className="mt-3 flex items-start justify-between gap-2">
-				<h3 className="font-bold text-gray-900 text-base leading-snug">
+				<h3 className="font-semibold text-gray-900 text-base leading-snug">
 					{post.title}
 				</h3>
 				<span
@@ -821,8 +821,8 @@ export default function SavedPost() {
 							</div>
 
 							{/* Suggested */}
-							<div className="rounded-2xl border border-gray-200 bg-white p-4">
-								<h4 className="font-bold text-gray-800 text-sm mb-3">
+							<div className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4">
+								<h4 className="font-semibold text-gray-800 text-sm mb-3">
 									Suggested Creators
 								</h4>
 								<div className="flex flex-col gap-3">

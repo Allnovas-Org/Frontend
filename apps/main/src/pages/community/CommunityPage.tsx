@@ -144,7 +144,7 @@ function SkillCommunities({ onSelect }: { onSelect: (value: string) => void }) {
 function TopDiscussions({ search, category, composing, onClose, postId, initialSaved }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; initialSaved: boolean }) {
 	return (
 		<div className="min-w-0">
-			<div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
+			<div className="an-workspace-card bg-white border border-gray-200 rounded-2xl p-4 sm:p-5">
 				<h3 className="text-base font-semibold text-gray-900 mb-4">
 					{postId ? "Discussion" : "Community Discussions"}
 				</h3>
@@ -161,7 +161,7 @@ function FreelancerSpotlight() {
 				Freelancer Spotlight
 			</h3>
 
-			<div className="bg-white border border-gray-100 rounded-2xl p-5 mb-4 shadow-sm">
+			<div className="an-workspace-card bg-white border border-gray-100 rounded-2xl p-5 mb-4 shadow-sm">
 				<p className="text-sm text-gray-500">No featured freelancer is available.</p>
 			</div>
 		</div>
@@ -180,7 +180,7 @@ function GuidesForFreelancer() {
 				{GUIDES.map((guide, i) => (
 					<div
 						key={i}
-						className="bg-white border border-gray-100 rounded-2xl p-4 flex flex-col gap-2.5 hover:shadow-md transition-shadow cursor-pointer"
+						className="an-workspace-card bg-white border border-gray-100 rounded-2xl p-4 flex flex-col gap-2.5 hover:shadow-md transition-shadow cursor-pointer"
 					>
 						<div className="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center">
 							<MonetizationOn sx={{ fontSize: 20, color: "#3B82F6" }} />
@@ -242,11 +242,11 @@ export default function CommunityPage({ initialSaved = false }: { initialSaved?:
 }}/>
 				<div className="min-w-0 space-y-4">
 					<WelcomeBanner onCreate={() => setComposing(true)} />
-					<div className="rounded-2xl border border-gray-200 bg-white overflow-hidden"><TopBar search={search} setSearch={(value) => selectFeed(activeTab, value)} /><NavTabs active={activeTab} setActive={(tab) => selectFeed(tab, search)} /></div>
+					<div className="an-workspace-card rounded-2xl border border-gray-200 bg-white overflow-hidden"><TopBar search={search} setSearch={(value) => selectFeed(activeTab, value)} /><NavTabs active={activeTab} setActive={(tab) => selectFeed(tab, search)} /></div>
 					<TopDiscussions search={search} category={activeTab === "All" ? "" : activeTab} composing={composing} onClose={() => setComposing(false)} postId={postId} initialSaved={initialSaved} />
 				</div>
 				<aside className="min-w-0 space-y-4 lg:col-start-2 xl:col-start-auto">
-					<section className="rounded-2xl border border-gray-200 bg-white p-4"><SkillCommunities onSelect={(slug) => navigate(`${communityPath}/categories/${encodeURIComponent(slug)}`)} /></section>
+					<section className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4"><SkillCommunities onSelect={(slug) => navigate(`${communityPath}/categories/${encodeURIComponent(slug)}`)} /></section>
 					<section className="rounded-2xl border border-purple-100 bg-purple-50 p-4"><h3 className="font-medium text-gray-900 mb-2">Find your community</h3><p className="text-sm text-gray-600 mb-4">Discover groups that match your interests.</p><Link to={communityPath + "/categories"} className="block rounded-lg bg-white border border-purple-200 px-4 py-2 text-center text-sm font-medium text-[#650b83]">Explore communities</Link></section>
 
 				</aside>

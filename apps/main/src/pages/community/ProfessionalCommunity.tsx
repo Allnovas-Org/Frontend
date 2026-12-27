@@ -116,7 +116,7 @@ function Management({ group }: { group: CommunityGroup }) {
     </form>}
 
     {group.visibility === "restricted" &&
-      <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
+      <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
         <h2 className="text-lg font-semibold">Membership requests</h2>
         {requests.isPending && <ContentSkeleton variant="list" label="Loading requests..."/>}
         {requests.isError && <p role="alert">Could not load requests.</p>}
@@ -142,7 +142,7 @@ function Management({ group }: { group: CommunityGroup }) {
       </section>
     }
 
-    <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-3">
+    <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-3">
       <h2 className="text-lg font-semibold">Manage members</h2>
       {members.isPending && <ContentSkeleton variant="list" label="Loading members..."/>}
       {members.isError && <p role="alert">Could not load members.</p>}
@@ -184,7 +184,7 @@ function Management({ group }: { group: CommunityGroup }) {
     </section>
 
     {owner && !group.is_official &&
-      <section className="rounded-2xl border border-red-100 bg-white p-5">
+      <section className="an-workspace-card rounded-2xl border border-red-100 bg-white p-5">
         <h3 className="font-semibold">Archive community</h3>
         <p className="my-2 text-sm text-gray-500">Hide this community without deleting its existing content.</p>
         <button disabled={archive.isPending}
@@ -206,7 +206,7 @@ function Members({ group }: { group: CommunityGroup }) {
     retry: false,
   });
 
-  return <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
+  return <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
     <h2 className="font-semibold">Community members</h2>
     {members.isPending && <ContentSkeleton variant="list" label="Loading members..."/>}
     {members.isError && <p role="alert">Could not load members.</p>}
@@ -284,7 +284,7 @@ export default function ProfessionalCommunity() {
 
   if (query.isPending) return <ContentSkeleton variant="list" label="Loading community..."/>;
 
-  if (!group || query.isError) return <div className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-6">
+  if (!group || query.isError) return <div className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-6">
     <p role="alert">This community is unavailable.</p>
     <Link to={`${base}/categories`} className="mt-4 inline-block text-purple-700">Explore communities</Link>
   </div>;
@@ -347,7 +347,7 @@ export default function ProfessionalCommunity() {
                     aria-label="Close membership menu"
                     className="fixed inset-0 z-20 cursor-default"
                     onClick={() => setMembershipMenu(false)}/>
-                  <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl">
+                  <div className="an-workspace-card absolute left-0 top-full z-30 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl">
                     <button
                       disabled={membership.isPending}
                       onClick={() => {
@@ -381,14 +381,14 @@ export default function ProfessionalCommunity() {
       </div>
     </section>
 
-    {!canView ? <section className="rounded-3xl border border-gray-200/80 bg-white shadow-sm p-10 text-center">
+    {!canView ? <section className="an-workspace-card rounded-3xl border border-gray-200/80 bg-white shadow-sm p-10 text-center">
       <LockKeyhole size={38} className="mx-auto mb-4 text-purple-600"/>
       <h2 className="font-semibold text-lg">This is a private community</h2>
       <p className="mt-2 text-sm text-gray-500">
         Join with approval to access discussions and members.
       </p>
     </section> : <>
-      <div className="flex flex-wrap gap-1 rounded-2xl border border-gray-200/80 bg-white p-2 shadow-sm">
+      <div className="an-workspace-card flex flex-wrap gap-1 rounded-2xl border border-gray-200/80 bg-white p-2 shadow-sm">
         {tabs.map(item =>
           <button key={item} aria-pressed={tab === item}
             onClick={() => { setTab(item); setTopic(""); setComposing(false); }}
@@ -405,7 +405,7 @@ export default function ProfessionalCommunity() {
         : <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
           <main className="min-w-0 space-y-4">
             {group.joined && !composing &&
-              <section className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
+              <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple-100 text-[#650b83]">
                     <MessageCircle size={22}/>
@@ -447,7 +447,7 @@ export default function ProfessionalCommunity() {
               </div>
             }
 
-            <section className="space-y-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
+            <section className="an-workspace-card space-y-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">{tab === "Discussions" ? "Community feed" : tab}</h2>
@@ -497,7 +497,7 @@ export default function ProfessionalCommunity() {
           </main>
 
           <aside className="space-y-4">
-            <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
+            <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
               <div className="mb-4 flex items-center gap-3">
                 <div className="rounded-xl bg-purple-50 p-2.5 text-[#650b83]"><Info size={19}/></div>
                 <h3 className="font-semibold text-gray-900">About this community</h3>
@@ -505,7 +505,7 @@ export default function ProfessionalCommunity() {
               <p className="mt-3 whitespace-pre-wrap text-sm text-gray-600">{group.description}</p>
             </section>
 
-            <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
+            <section className="an-workspace-card rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
               <div className="mb-4 flex items-center gap-3">
                 <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600"><ShieldCheck size={19}/></div>
                 <h3 className="font-semibold text-gray-900">Community guidelines</h3>

@@ -24,13 +24,13 @@ export default function CommunityHub() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-gray-200 bg-white p-5 sm:p-6">
+      <section className="an-workspace-card rounded-3xl border border-gray-200 bg-white p-5 sm:p-6">
         <h2 className="text-xl font-semibold text-gray-900">Joined communities</h2>
         <p className="mb-5 mt-1 text-sm text-gray-500">Your communities, all in one place.</p>
         <GroupsList joined />
       </section>
 
-      <section className="rounded-3xl border border-purple-100 bg-white p-6">
+      <section className="an-workspace-card rounded-3xl border border-purple-100 bg-white p-6">
         <Compass size={28} className="mb-3 text-purple-700" />
         <h2 className="text-lg font-semibold text-gray-900">Expand your network</h2>
         <p className="mb-4 mt-2 text-sm text-gray-500">Find more professional communities and discover new perspectives.</p>

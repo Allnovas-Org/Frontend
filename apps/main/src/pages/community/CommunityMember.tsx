@@ -245,7 +245,7 @@ export default function CommunityMember() {
         <ContentSkeleton variant="profile" label="Loading profile..."/>}
 
       {profile.isError &&
-        <div role="alert" className="rounded-2xl border border-gray-200 bg-white p-6">
+        <div role="alert" className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-6">
           <p className="text-sm text-gray-600">
             This community profile is unavailable.
           </p>
@@ -256,7 +256,7 @@ export default function CommunityMember() {
         </div>}
 
       {profile.data && <>
-        <section className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
+        <section className="an-workspace-card overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
           <div className="relative h-24 overflow-hidden bg-gradient-to-r from-[#351044] via-[#650b83] to-[#a855c7] sm:h-32">
             <div className="absolute -right-16 -top-32 h-96 w-96 rounded-full border border-white/15"/>
             <div className="absolute -right-4 -top-20 h-72 w-72 rounded-full border border-white/15"/>

@@ -35,8 +35,8 @@ const CategoryDetail = () => {
     </section>
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_280px] gap-5 items-start">
       <main className="min-w-0 space-y-5">
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"><h2 className="font-semibold text-lg mb-1">Communities</h2><p className="text-sm text-gray-500 mb-4">Find a group and connect with professionals.</p><GroupsList category={slug}/></section>
-        <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"><h2 className="font-semibold text-lg mb-4">Discussions</h2><TextField placeholder="Search discussions" value={search} onChange={(event) => setSearch(event.target.value)} size="small" fullWidth/><div className="mt-4"><CommunityFeed search={search} category="" composing={false} onClose={() => undefined} groupCategory={slug}/></div></section>
+        <section className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"><h2 className="font-semibold text-lg mb-1">Communities</h2><p className="text-sm text-gray-500 mb-4">Find a group and connect with professionals.</p><GroupsList category={slug}/></section>
+        <section className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4 sm:p-5"><h2 className="font-semibold text-lg mb-4">Discussions</h2><TextField placeholder="Search discussions" value={search} onChange={(event) => setSearch(event.target.value)} size="small" fullWidth/><div className="mt-4"><CommunityFeed search={search} category="" composing={false} onClose={() => undefined} groupCategory={slug}/></div></section>
       </main>
       <aside className="rounded-2xl border border-gray-200 bg-white p-5"><h2 className="font-semibold mb-2">About this community</h2><p className="text-sm text-gray-600 mb-5">Explore professional specializations and join groups to participate in discussions.</p><h3 className="text-sm font-semibold mb-3">Specializations</h3><div className="flex flex-wrap gap-2">{category.subcategories.map(item => <span key={item.id} className="rounded-lg bg-purple-50 px-3 py-2 text-xs text-[#650b83]">{item.name}</span>)}</div></aside>
     </div>

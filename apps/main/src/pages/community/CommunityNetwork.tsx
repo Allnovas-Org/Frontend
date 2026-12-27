@@ -134,7 +134,7 @@ export default function CommunityNetwork() {
         )}
       </div>
 
-      <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="an-workspace-card rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
         <nav aria-label="Network sections"
           className="flex flex-wrap gap-2 border-b border-gray-100 pb-4">
           {tabs.map(item =>
@@ -187,7 +187,7 @@ export default function CommunityNetwork() {
 
         {people.isError && <div
           role="alert"
-          className="rounded-xl border border-red-100 bg-white p-5 text-sm text-gray-600">
+          className="an-workspace-card rounded-xl border border-red-100 bg-white p-5 text-sm text-gray-600">
           Could not load members.
           <button onClick={() => void people.refetch()}
             className="ml-2 font-medium text-purple-700">

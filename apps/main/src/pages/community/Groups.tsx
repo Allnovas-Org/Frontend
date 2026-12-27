@@ -1,3 +1,4 @@
+import "./community-workspace.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import CommunitySidebar from "./CommunitySidebar";
 import ProfessionalCommunity from "./ProfessionalCommunity";
@@ -31,7 +32,7 @@ export function CommunityNavigation() {
 }
 
 export function CommunitySubpage({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-[#f7f7fa] pt-24 pb-8"><div className="mx-auto max-w-[1440px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] gap-5 items-start"><CommunityNavigation/><div className="min-w-0">{children}</div></div></div>;
+  return <div className="min-h-screen bg-[#f7f7fa] pt-24 pb-8"><div className="mx-auto max-w-[1440px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] gap-5 items-start"><CommunityNavigation/><div className="an-workspace-content min-w-0">{children}</div></div></div>;
 }
 
 export function GroupsList({ category, joined = false }: { category?: string; joined?: boolean }) {
@@ -53,7 +54,7 @@ export function GroupsList({ category, joined = false }: { category?: string; jo
       {groups.data?.results.map((group) => <Link key={group.id} to={`${base}/groups/${encodeURIComponent(group.slug)}`} className="flex flex-col bg-white rounded-xl p-4 border border-gray-200 hover:border-purple-300 hover:shadow-md transition-all">
         <div className="flex items-start gap-3 mb-4"><CategoryIcon name={group.name} /><h3 className="font-semibold text-gray-900 text-base">{group.name}</h3></div>
         <p className="text-sm text-gray-600 mb-4 flex-1">{group.description || "Community discussion group"}</p>
-        <div className="flex items-center justify-between text-xs text-gray-500"><span>{group.discussion_count > 0 ? `${group.discussion_count} discussions` : "Start a conversation"}</span><span>{group.member_count > 0 ? `${group.member_count} members` : "New community"}</span></div>
+        <div className="flex items-center justify-between text-xs text-gray-500"><span>{group.discussion_count > 0 ? `${group.discussion_count} discussions` : "Start a conversation"}</span><span>{group.member_count > 0 ? `${group.member_count} {group.member_count === 1 ? "member" : "members"}` : "New community"}</span></div>
         <span className="mt-4 flex items-center justify-between rounded-lg bg-purple-50 px-3 py-2 text-sm font-semibold text-purple-700">{group.joined ? "Open group" : "Explore community"}<ArrowRight size={16} /></span>
       </Link>)}
     </div>

@@ -153,13 +153,13 @@ export default function Categories() {
 
     {groups.isPending && <ContentSkeleton variant="cards" label="Loading communities..."/>}
 
-    {groups.isError && <div role="alert" className="rounded-xl border border-gray-200 bg-white p-5">
+    {groups.isError && <div role="alert" className="an-workspace-card rounded-xl border border-gray-200 bg-white p-5">
       Could not load communities.
       <button onClick={() => void groups.refetch()} className="ml-2 text-purple-700 underline">Retry</button>
     </div>}
 
     {groups.isSuccess && groups.data.results.length === 0 &&
-      <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-10 text-center">
+      <div className="an-workspace-card rounded-3xl border border-dashed border-gray-200 bg-white p-10 text-center">
         <Compass size={40} className="mx-auto mb-4 text-purple-400"/>
         <h3 className="text-lg font-semibold">Find your next connection</h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -186,7 +186,7 @@ export default function Categories() {
             className="relative flex h-32 items-center overflow-hidden px-6 text-white">
             <div className="absolute -right-8 -top-12 h-48 w-48 rounded-full border border-white/15 bg-white/5"/>
             <Icon size={110} strokeWidth={0.7} className="absolute -right-2 bottom-0 text-white/20"/>
-            <div className="relative rounded-2xl border border-white/20 bg-white/15 p-3">
+            <div className="an-workspace-card relative rounded-2xl border border-white/20 bg-white/15 p-3">
               <Icon size={28}/>
             </div>
           </div>
