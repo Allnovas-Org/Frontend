@@ -141,13 +141,13 @@ export default function Categories() {
 
     {groups.isPending && <p role="status">Loading communities...</p>}
 
-    {groups.isError && <div role="alert" className="rounded-xl border bg-white p-5">
+    {groups.isError && <div role="alert" className="rounded-xl border border-gray-200 bg-white p-5">
       Could not load communities.
       <button onClick={() => void groups.refetch()} className="ml-2 text-purple-700 underline">Retry</button>
     </div>}
 
     {groups.isSuccess && groups.data.results.length === 0 &&
-      <div className="rounded-3xl border border-dashed bg-white p-10 text-center">
+      <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-10 text-center">
         <Compass size={40} className="mx-auto mb-4 text-purple-400"/>
         <h3 className="text-lg font-semibold">Find your next connection</h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -212,10 +212,10 @@ export default function Categories() {
     {(page > 1 || groups.data?.next) &&
       <div className="flex items-center justify-center gap-4 text-sm">
         <button disabled={!groups.data?.previous} onClick={() => setPage(v => v - 1)}
-          className="rounded-lg border bg-white px-4 py-2 disabled:opacity-40">Previous</button>
+          className="rounded-lg border border-gray-200 bg-white px-4 py-2 disabled:opacity-40">Previous</button>
         <span>Page {page}</span>
         <button disabled={!groups.data?.next} onClick={() => setPage(v => v + 1)}
-          className="rounded-lg border bg-white px-4 py-2 disabled:opacity-40">Next</button>
+          className="rounded-lg border border-gray-200 bg-white px-4 py-2 disabled:opacity-40">Next</button>
       </div>
     }
 

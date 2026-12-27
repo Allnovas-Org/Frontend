@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft, Plus, Users, BadgeCheck, LockKeyhole,
-  Globe2, MessageCircle, Settings, Flag, Check
+  Globe2, MessageCircle, Settings, Flag, Check,
+  ChevronDown, LogOut, Image, Lightbulb, Search,
+  ShieldCheck, Info
 } from "lucide-react";
 import {
   getCommunityGroup, toggleGroupMembership,
@@ -95,7 +97,7 @@ function Management({ group }: { group: CommunityGroup }) {
         Could not complete this action. Please try again.
       </p>}
 
-    {owner && <form className="space-y-4 rounded-2xl border bg-white p-5"
+    {owner && <form className="space-y-4 rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5"
       onSubmit={e => { e.preventDefault(); settings.mutate(); }}>
       <h2 className="text-lg font-semibold">Community settings</h2>
       <label className="block space-y-2 text-sm">
@@ -113,13 +115,13 @@ function Management({ group }: { group: CommunityGroup }) {
     </form>}
 
     {group.visibility === "restricted" &&
-      <section className="rounded-2xl border bg-white p-5 space-y-4">
+      <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
         <h2 className="text-lg font-semibold">Membership requests</h2>
         {requests.isPending && <p className="text-sm text-gray-500">Loading requests...</p>}
         {requests.isError && <p role="alert">Could not load requests.</p>}
         {requests.data?.results.length === 0 && <p className="text-sm text-gray-500">No pending requests.</p>}
         {requests.data?.results.map(item =>
-          <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
+          <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-3">
             <span className="text-sm font-medium">{item.name || "Allnova member"}</span>
             <div className="flex gap-2">
               <button disabled={decision.isPending}
@@ -127,7 +129,7 @@ function Management({ group }: { group: CommunityGroup }) {
                 className={primary}>Approve</button>
               <button disabled={decision.isPending}
                 onClick={() => decision.mutate({id: item.id, value: "declined"})}
-                className="rounded-lg border px-3 py-2 text-sm">Decline</button>
+                className="rounded-lg border border-gray-200 px-3 py-2 text-sm">Decline</button>
             </div>
           </div>
         )}
@@ -139,12 +141,12 @@ function Management({ group }: { group: CommunityGroup }) {
       </section>
     }
 
-    <section className="rounded-2xl border bg-white p-5 space-y-3">
+    <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-3">
       <h2 className="text-lg font-semibold">Manage members</h2>
       {members.isPending && <p className="text-sm">Loading members...</p>}
       {members.isError && <p role="alert">Could not load members.</p>}
       {members.data?.results.map(item =>
-        <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3">
+        <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-3">
           <div>
             <p className="text-sm font-semibold">{item.name}</p>
             <p className="text-xs capitalize text-gray-500">{item.role}</p>
@@ -156,7 +158,7 @@ function Management({ group }: { group: CommunityGroup }) {
                   id: item.id,
                   operation: item.role === "moderator" ? "demote" : "promote"
                 })}
-                className="rounded-lg border px-3 py-2 text-xs">
+                className="rounded-lg border border-gray-200 px-3 py-2 text-xs">
                 {item.role === "moderator" ? "Remove moderator role" : "Make moderator"}
               </button>}
               {(owner || item.role !== "moderator") &&
@@ -203,14 +205,14 @@ function Members({ group }: { group: CommunityGroup }) {
     retry: false,
   });
 
-  return <section className="rounded-2xl border bg-white p-5 space-y-4">
+  return <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5 space-y-4">
     <h2 className="font-semibold">Community members</h2>
     {members.isPending && <p role="status">Loading members...</p>}
     {members.isError && <p role="alert">Could not load members.</p>}
     {members.data?.results.length === 0 && <p className="text-sm text-gray-500">No discoverable members yet.</p>}
     {members.data?.results.map(member =>
       <Link key={member.id} to={`${base}/members/${encodeURIComponent(member.id)}`}
-        className="flex items-center gap-3 rounded-xl border p-3 hover:bg-purple-50">
+        className="flex items-center gap-3 rounded-xl border border-gray-200 p-3 hover:bg-purple-50">
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-purple-700">
           {member.name.slice(0,1).toUpperCase()}
         </div>
@@ -236,6 +238,8 @@ export default function ProfessionalCommunity() {
   const [topic, setTopic] = useState("");
   const [search, setSearch] = useState("");
   const [composing, setComposing] = useState(false);
+  const [membershipMenu, setMembershipMenu] = useState(false);
+  const [sort, setSort] = useState<"recent" | "trending">("recent");
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState("");
 
@@ -262,6 +266,7 @@ export default function ProfessionalCommunity() {
       return toggleGroupMembership(slug, group.joined);
     },
     onSuccess: async () => {
+      setMembershipMenu(false);
       setComposing(false);
       setTab("Discussions");
       client.removeQueries({queryKey: ["community", userId, "posts"]});
@@ -278,7 +283,7 @@ export default function ProfessionalCommunity() {
 
   if (query.isPending) return <p role="status">Loading community...</p>;
 
-  if (!group || query.isError) return <div className="rounded-2xl border bg-white p-6">
+  if (!group || query.isError) return <div className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-6">
     <p role="alert">This community is unavailable.</p>
     <Link to={`${base}/categories`} className="mt-4 inline-block text-purple-700">Explore communities</Link>
   </div>;
@@ -304,8 +309,11 @@ export default function ProfessionalCommunity() {
     </Link>
 
     <section style={{background: `linear-gradient(135deg,${colors[group.interest ?? ""] ?? "#650b83"},#291135)`}}
-      className="relative overflow-hidden rounded-[28px] p-7 text-white sm:p-9">
-      <Users size={200} strokeWidth={0.6} className="absolute -bottom-12 right-0 text-white/10"/>
+      className="relative rounded-[28px] p-7 text-white shadow-sm sm:p-9">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
+        <Users size={200} strokeWidth={0.6} className="absolute -bottom-12 right-0 text-white/10"/>
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/5 blur-3xl"/>
+      </div>
       <div className="relative">
         <div className="flex flex-wrap gap-3 text-xs text-white/80">
           {group.is_official && <span className="flex items-center gap-1"><BadgeCheck size={16}/> Official Allnova community</span>}
@@ -319,11 +327,45 @@ export default function ProfessionalCommunity() {
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
           {group.my_role === "owner"
-            ? <span className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm"><Check size={17}/> Community owner</span>
-            : <button disabled={membership.isPending || (!group.joined && group.request_status === "pending")}
+            ? <span className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-3 text-sm">
+                <ShieldCheck size={17}/> Community owner
+              </span>
+            : group.joined
+            ? <div className="relative">
+                <button
+                  disabled={membership.isPending}
+                  aria-expanded={membershipMenu}
+                  onClick={() => setMembershipMenu(v => !v)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#650b83] shadow-sm hover:bg-purple-50">
+                  <Check size={18}/> Joined <ChevronDown size={15}/>
+                </button>
+
+                {membershipMenu && <>
+                  <button
+                    type="button"
+                    aria-label="Close membership menu"
+                    className="fixed inset-0 z-20 cursor-default"
+                    onClick={() => setMembershipMenu(false)}/>
+                  <div className="absolute left-0 top-full z-30 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-1.5 text-gray-900 shadow-xl">
+                    <button
+                      disabled={membership.isPending}
+                      onClick={() => {
+                        setMembershipMenu(false);
+                        if (window.confirm("Leave this community?"))
+                          membership.mutate();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm text-red-600 hover:bg-red-50">
+                      <LogOut size={17}/> Leave community
+                    </button>
+                  </div>
+                </>}
+              </div>
+            : <button
+                disabled={membership.isPending || group.request_status === "pending"}
                 onClick={() => membership.mutate()}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-purple-800 disabled:opacity-60">
-                {group.joined ? "Leave community" :
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#650b83] shadow-sm hover:bg-purple-50 disabled:opacity-60">
+                <Plus size={18}/>
+                {membership.isPending ? "Updating..." :
                   group.request_status === "pending" ? "Request pending" :
                   group.visibility === "restricted" ? "Request to join" : "Join community"}
               </button>
@@ -338,19 +380,19 @@ export default function ProfessionalCommunity() {
       </div>
     </section>
 
-    {!canView ? <section className="rounded-3xl border bg-white p-10 text-center">
+    {!canView ? <section className="rounded-3xl border border-gray-200/80 bg-white shadow-sm p-10 text-center">
       <LockKeyhole size={38} className="mx-auto mb-4 text-purple-600"/>
       <h2 className="font-semibold text-lg">This is a private community</h2>
       <p className="mt-2 text-sm text-gray-500">
         Join with approval to access discussions and members.
       </p>
     </section> : <>
-      <div className="flex flex-wrap gap-1 rounded-xl border bg-white p-1.5">
+      <div className="flex flex-wrap gap-1 rounded-2xl border border-gray-200/80 bg-white p-2 shadow-sm">
         {tabs.map(item =>
           <button key={item} aria-pressed={tab === item}
             onClick={() => { setTab(item); setTopic(""); setComposing(false); }}
             className={`rounded-lg px-4 py-3 text-sm font-medium ${
-              tab === item ? "bg-purple-50 text-purple-700" : "text-gray-600 hover:bg-gray-50"
+              tab === item ? "bg-purple-50 font-semibold text-[#650b83]" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
             }`}>{item}</button>
         )}
       </div>
@@ -361,73 +403,119 @@ export default function ProfessionalCommunity() {
         ? <Members key={slug} group={group}/>
         : <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_280px]">
           <main className="min-w-0 space-y-4">
-            <div className="rounded-2xl border bg-white p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">{tab}</h2>
-                {group.joined && <button onClick={() => setComposing(true)}
-                  className={`${primary} inline-flex items-center gap-2`}>
-                  <Plus size={18}/> Create post
-                </button>}
+            {group.joined && !composing &&
+              <section className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-purple-100 text-[#650b83]">
+                    <MessageCircle size={22}/>
+                  </div>
+                  <button
+                    onClick={() => setComposing(true)}
+                    className="flex-1 rounded-full bg-gray-50 px-5 py-3.5 text-left text-sm text-gray-500 transition hover:bg-purple-50">
+                    Share an idea, ask a question...
+                  </button>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
+                  <button onClick={() => setComposing(true)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-gray-600 hover:bg-purple-50">
+                    <Image size={19} className="text-[#650b83]"/> Photo
+                  </button>
+
+                  <button onClick={() => setComposing(true)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-gray-600 hover:bg-purple-50">
+                    <Lightbulb size={19} className="text-amber-500"/> Idea
+                  </button>
+
+                  <button onClick={() => setComposing(true)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-gray-600 hover:bg-purple-50">
+                    <MessageCircle size={19} className="text-blue-500"/> Discussion
+                  </button>
+
+                  <button onClick={() => setComposing(true)}
+                    className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                    <Plus size={17}/> Create post
+                  </button>
+                </div>
+              </section>
+            }
+
+            {!group.joined &&
+              <div className="rounded-xl border border-purple-100 bg-purple-50/60 p-4 text-sm text-purple-800">
+                Join this community to contribute to discussions and share your work.
               </div>
+            }
+
+            <section className="space-y-4 rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">{tab === "Discussions" ? "Community feed" : tab}</h2>
+                  <p className="mt-1 text-xs text-gray-500">Discover conversations that matter to you.</p>
+                </div>
+                <select
+                  aria-label="Sort discussions"
+                  value={sort}
+                  onChange={e => setSort(e.target.value as "recent" | "trending")}
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 outline-none">
+                  <option value="recent">Most recent</option>
+                  <option value="trending">Trending</option>
+                </select>
+              </div>
+
+              <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">
+                <Search size={18} className="shrink-0 text-gray-400"/>
+                <input type="search"
+                  className="w-full bg-transparent text-sm outline-none"
+                  value={search}
+                  maxLength={200}
+                  aria-label="Search discussions"
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search conversations..."/>
+              </label>
 
               <div className="flex flex-wrap gap-2">
                 {["", ...topics].map(item =>
                   <button key={item} aria-pressed={topic === item}
                     onClick={() => setTopic(item)}
-                    className={`rounded-full px-3 py-2 text-xs font-medium ${
-                      topic === item ? "bg-[#650b83] text-white" : "bg-gray-100 text-gray-600"
+                    className={`rounded-full px-3.5 py-2 text-xs font-medium transition ${
+                      topic === item
+                        ? "bg-[#650b83] text-white"
+                        : "bg-gray-100 text-gray-600 hover:bg-purple-50 hover:text-[#650b83]"
                     }`}>
                     {item || "All topics"}
                   </button>
                 )}
               </div>
-
-              <div className="grid gap-2 sm:grid-cols-2">
-                <input type="search" className={field} value={search}
-                  maxLength={200} aria-label="Search discussions"
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder="Search discussions..."/>
-                <input className={field} value={topic} maxLength={100}
-                  aria-label="Filter by topic"
-                  onChange={e => setTopic(e.target.value)}
-                  placeholder="Filter by topic..."/>
-              </div>
-
-              {group.joined && !composing &&
-                <button onClick={() => setComposing(true)}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-purple-100 bg-purple-50/50 p-4 text-left text-sm text-gray-500">
-                  <MessageCircle size={23} className="text-purple-700"/>
-                  Share something with your community...
-                </button>
-              }
-
-              {!group.joined && <p className="text-sm text-gray-500">
-                Join this community to publish your own posts.
-              </p>}
-            </div>
+            </section>
 
             <CommunityFeed key={`${slug}:${tab}`}
-              search={search} category={category} topic={topic}
+              search={search} category={category} topic={topic} sort={sort}
               composing={composing && group.joined}
               onClose={() => setComposing(false)}
               groupSlug={slug} groupId={group.id}/>
           </main>
 
           <aside className="space-y-4">
-            <section className="rounded-2xl border bg-white p-5">
-              <h3 className="font-semibold">About this community</h3>
+            <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="rounded-xl bg-purple-50 p-2.5 text-[#650b83]"><Info size={19}/></div>
+                <h3 className="font-semibold text-gray-900">About this community</h3>
+              </div>
               <p className="mt-3 whitespace-pre-wrap text-sm text-gray-600">{group.description}</p>
             </section>
 
-            <section className="rounded-2xl border bg-white p-5">
-              <h3 className="font-semibold">Community guidelines</h3>
+            <section className="rounded-2xl border border-gray-200/80 bg-white shadow-sm p-5">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600"><ShieldCheck size={19}/></div>
+                <h3 className="font-semibold text-gray-900">Community guidelines</h3>
+              </div>
               <p className="mt-3 whitespace-pre-wrap text-sm text-gray-600">
                 {group.guidelines || "Be respectful, share relevant content and support other members."}
               </p>
             </section>
 
             {canManage && <button onClick={() => setTab("Manage")}
-              className="flex w-full items-center gap-2 rounded-xl border bg-white p-4 text-sm font-medium text-purple-700">
+              className="flex w-full items-center gap-2 rounded-xl border border-gray-200/80 bg-white shadow-sm p-4 text-sm font-medium text-purple-700">
               <Settings size={18}/> Manage community
             </button>}
           </aside>
@@ -443,7 +531,7 @@ export default function ProfessionalCommunity() {
           <Flag size={14}/> Report community
         </button>
       }
-      {reporting && <form className="space-y-3 rounded-xl border bg-white p-4"
+      {reporting && <form className="space-y-3 rounded-xl border border-gray-200/80 bg-white shadow-sm p-4"
         onSubmit={e => {e.preventDefault(); report.mutate();}}>
         <label className="block text-sm font-medium">Reason for reporting</label>
         <textarea required minLength={5} maxLength={1000}
