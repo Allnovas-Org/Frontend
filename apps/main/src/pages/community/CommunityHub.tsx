@@ -15,7 +15,7 @@ export default function CommunityHub() {
           <p className="text-xs font-medium uppercase tracking-widest text-purple-200">
             Your professional spaces
           </p>
-          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">
+          <h1 className="an-joined-page-heading mt-3 text-3xl font-semibold sm:text-4xl">
             My communities
           </h1>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-purple-100">
@@ -25,14 +25,14 @@ export default function CommunityHub() {
       </section>
 
       <section className="an-workspace-card rounded-3xl border border-gray-200 bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-semibold text-gray-900">Joined communities</h2>
+        <h2 className="an-joined-section-heading text-xl font-semibold text-gray-900">Joined communities</h2>
         <p className="mb-5 mt-1 text-sm text-gray-500">Your communities, all in one place.</p>
         <GroupsList joined />
       </section>
 
       <section className="an-workspace-card rounded-3xl border border-purple-100 bg-white p-6">
         <Compass size={28} className="mb-3 text-purple-700" />
-        <h2 className="text-lg font-semibold text-gray-900">Expand your network</h2>
+        <h2 className="an-network-expand-heading text-lg font-semibold text-gray-900">Expand your network</h2>
         <p className="mb-4 mt-2 text-sm text-gray-500">Find more professional communities and discover new perspectives.</p>
         <Link to={`${base}/categories`} className="inline-flex items-center gap-2 rounded-xl bg-purple-50 px-4 py-3 text-sm font-semibold text-[#650b83]">
           Explore communities <ArrowRight size={16} />

@@ -219,3 +219,157 @@ input[placeholder*="Search"]::placeholder {
     transition: none !important;
   }
 }
+
+/* Compact My Communities workspace */
+
+.an-workspace-content .an-joined-page-heading {
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 600;
+  letter-spacing: -.85px;
+  line-height: 1.25;
+}
+
+.an-workspace-content .an-joined-section-heading {
+  font-size: 20px;
+  font-weight: 600;
+  color: #38243f;
+  letter-spacing: -.35px;
+}
+
+.an-workspace-content
+:where(section, article, div)[class*="bg-gradient"]
+:has(> .an-joined-page-heading),
+.an-workspace-content
+:where(section, article, div)[class*="bg-gradient"]
+:has(> div > .an-joined-page-heading) {
+  min-height: 0 !important;
+  padding: 24px !important;
+  border-radius: 19px;
+  box-shadow: 0 5px 18px #35104408;
+}
+
+/* Remove the oversized enclosing card */
+
+.an-workspace-content
+.an-workspace-card:has(> .an-joined-section-heading),
+.an-workspace-content
+.an-workspace-card:has(> div > .an-joined-section-heading) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 4px 0 !important;
+}
+
+/* Restore normal search-field dimensions */
+
+.an-workspace-content
+.MuiInputBase-root:has(input[placeholder*="Search communities"]) {
+  min-height: 46px;
+  border-radius: 13px;
+  background: white;
+}
+
+.an-workspace-content
+input[placeholder*="Search communities"] {
+  min-height: 0;
+  height: auto;
+  box-sizing: border-box;
+  padding-block: 12px;
+  color: #46374f;
+  font-size: 13px;
+}
+
+.an-workspace-content
+input[placeholder*="Search communities"]::placeholder {
+  color: #83788c;
+  opacity: 1;
+}
+
+/* Community grid */
+
+.an-workspace-content
+.an-group-card {
+  padding: 20px;
+  border-radius: 18px;
+  border-color: #e9e1ee;
+  box-shadow: 0 4px 18px #35104405;
+}
+
+.an-workspace-content
+.an-group-card h2,
+.an-workspace-content
+.an-group-card h3,
+.an-workspace-content
+.an-group-card h4 {
+  color: #392541;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -.15px;
+}
+
+.an-workspace-content
+.an-group-card p {
+  color: #74697d;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.an-workspace-content
+.an-group-card a {
+  font-weight: 500;
+}
+
+.an-workspace-content
+.grid:has(> .an-group-card) {
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
+/* Keep a single joined community compact */
+
+.an-workspace-content
+.grid:has(> .an-group-card:only-child) {
+  grid-template-columns:
+    minmax(0, 560px);
+}
+
+/* Compact discovery invitation */
+
+.an-workspace-content
+.an-workspace-card:has(.an-network-expand-heading) {
+  padding: 20px 22px !important;
+  background: linear-gradient(
+    120deg,
+    #f1e7f7,
+    #faf7fc
+  );
+  border: 1px solid #e9ddef;
+  box-shadow: none;
+  border-radius: 18px;
+}
+
+.an-workspace-content
+.an-network-expand-heading {
+  color: #482653;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -.2px;
+}
+
+@media (max-width: 640px) {
+  .an-workspace-content
+  .an-joined-page-heading {
+    font-size: 25px;
+  }
+
+  .an-workspace-content
+  .an-group-card {
+    padding: 16px;
+  }
+
+  .an-workspace-content
+  .an-workspace-card:has(.an-network-expand-heading) {
+    padding: 16px !important;
+  }
+}
