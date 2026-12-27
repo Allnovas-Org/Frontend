@@ -6,7 +6,6 @@ import {
     MessageCircle,
     BriefcaseBusiness,
     UsersRound,
-    Globe2,
     Plus,
     Menu,
     X,
@@ -21,12 +20,13 @@ import user from "../assets/applicants/user.png";
 import { useClientProfilePhoto } from "../hooks/useClientProfilePhoto";
 import { useNotificationCount } from "../hooks/useNotifications";
 import "./client-navigation-premium.css";
+import "./freelance-navigation.css";
 
 const clientHeaderLinks = [
     { title: "Messages", url: "/clients/messages", icon: MessageCircle },
     { title: "Projects", url: "/clients/projects", icon: BriefcaseBusiness },
     { title: "Spotlight Talents", url: "/clients", icon: UsersRound },
-    { title: "Community", url: "/clients/community", icon: Globe2 },
+    { title: "Community", url: "/clients/community", icon: UsersRound },
 ];
 
 const ClientNavbar: React.FC = () => {
@@ -178,7 +178,7 @@ const ClientNavbar: React.FC = () => {
     );
 
     return (
-        <header data-messaging-navbar className="nova-client-navbar">
+        <header data-messaging-navbar className="nova-client-navbar nova-freelance-navbar">
             <nav
                 className="nova-client-nav-desktop"
                 aria-label="Client navigation"
