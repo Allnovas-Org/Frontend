@@ -6,7 +6,7 @@ import { useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
   BriefcaseBusiness, Building2, GraduationCap,
-  Presentation, CheckCircle2, RefreshCw, X
+  Presentation, CheckCircle2, RefreshCw, X, PlusCircle
 } from "lucide-react";
 import "./workspace-switcher.css";
 
@@ -44,6 +44,7 @@ export default function AccountSwitcher() {
   const { session } = useAuthSession();
     const currentRole = session?.profile.role;
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"switch" | "add">("switch");
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -151,20 +152,53 @@ export default function AccountSwitcher() {
     (count, group) => count + group.roles.length, 0
   );
 
-  if (!membership || availableCount < 2) return null;
+  const registrationGroups = groups.map(group => ({
+    ...group,
+    roles: group.roles.filter(({ role }) =>
+      role !== currentRole &&
+      ["not_registered", "onboarding_required"].includes(
+        membership?.roles[role]?.status || ""
+      )
+    ),
+  })).filter(group => group.roles.length > 0);
+
+  const visibleGroups = mode === "switch"
+    ? availableGroups : registrationGroups;
+
+  if (!membership) return null;
+  if (availableCount < 2 && !registrationGroups.length) return null;
 
   return (
     <div className="nova-workspace-switcher">
-      <button type="button"
-        className="nws-trigger"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(value => !value);
-          setSelected(null);
-        }}>
-        <RefreshCw size={17} />
-        <span>Switch Accounts</span>
-      </button>
+      {availableCount >= 2 && (
+        <button type="button"
+          className="nws-trigger"
+          aria-expanded={open && mode === "switch"}
+          onClick={() => {
+            setMode("switch");
+            setSelected(null);
+            setError("");
+            setOpen(true);
+          }}>
+          <RefreshCw size={17} />
+          <span>Switch Accounts</span>
+        </button>
+      )}
+
+      {registrationGroups.length > 0 && (
+        <button type="button"
+          className="nws-trigger"
+          aria-expanded={open && mode === "add"}
+          onClick={() => {
+            setMode("add");
+            setSelected(null);
+            setError("");
+            setOpen(true);
+          }}>
+          <PlusCircle size={17} />
+          <span>Add workspace</span>
+        </button>
+      )}
 
       {open && createPortal(
         <dialog
@@ -188,8 +222,10 @@ export default function AccountSwitcher() {
               aria-label="Choose your Allnova workspace">
           <div className="nws-heading">
             <div>
-              <strong>Switch account</strong>
-              <small>Choose your Allnova workspace.</small>
+              <strong>{mode === "switch" ? "Switch account" : "Add workspace"}</strong>
+              <small>{mode === "switch"
+          ? "Choose your existing workspace."
+          : "Unlock more opportunities with your Allnova account."}</small>
             </div>
             <button type="button"
               className="nws-close"
@@ -206,7 +242,7 @@ export default function AccountSwitcher() {
             </p>
           )}
 
-          {membership && availableGroups.map(group => (
+          {membership && visibleGroups.map(group => (
             <div className="nws-group" key={group.title}>
               <h4>{group.title}</h4>
               {group.roles.map(({ role, name, description, Icon }) => {
@@ -218,7 +254,11 @@ export default function AccountSwitcher() {
                     disabled={busy || current || !status}
                     className={"nws-role" + (current ? " nws-current" : "")}
                     onClick={() => {
-                      if (status === "active") void select(role);
+                      if (status === "active" || status === "onboarding_required") {
+                        void select(role);
+                      } else if (status === "not_registered") {
+                        setSelected(role);
+                      }
                     }}>
                     <span className="nws-icon"><Icon size={20} /></span>
                     <span className="nws-description">
@@ -240,7 +280,7 @@ export default function AccountSwitcher() {
           {selected && (
             <div className="nws-confirm">
               <strong>
-                Set up your {selected} workspace
+                Set up your {selected === "student" ? "Student" : selected === "tutor" ? "Tutor" : selected} workspace
               </strong>
               <p>Your existing profiles and data will remain unchanged.</p>
               <button type="button"
