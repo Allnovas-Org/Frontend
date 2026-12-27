@@ -5,7 +5,7 @@ import {
   Home, Compass, UsersRound, Bookmark, UserRoundPlus,
   CircleUserRound, Plus, ChevronDown, ChevronRight,
   Palette, Code2, Clapperboard, Megaphone, PenLine,
-  BriefcaseBusiness, Sparkles, ArrowRight, Menu
+  BriefcaseBusiness, ArrowRight, Menu
 } from "lucide-react";
 
 import { useAuthStore } from "../../store/useAuthStore";
@@ -104,14 +104,14 @@ export default function CommunitySidebar({ links }: Props) {
       to={to}
       aria-current={active ? "page" : undefined}
       onClick={() => setMobileOpen(false)}
-      className={`group relative flex min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-colors ${
+      className={`group relative flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 text-[13px] transition-colors ${
         active
           ? "bg-purple-50 font-semibold text-[#650b83]"
           : "font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
       }`}>
       <Icon size={19} strokeWidth={1.8} className="shrink-0"/>
       <span className="min-w-0 flex-1">{label}</span>
-      {active && <span className="h-5 w-[3px] rounded-full bg-[#650b83]"/>}
+      {active && <span className="h-4 w-[3px] rounded-full bg-[#650b83]"/>}
     </Link>;
   };
 
@@ -119,10 +119,10 @@ export default function CommunitySidebar({ links }: Props) {
 
   return <nav
     aria-label="Community workspace"
-    className="min-w-0 rounded-2xl border border-gray-200/80 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+    className="min-w-0 rounded-2xl border border-gray-200/80 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#e9d5ef_transparent]">
 
     <div className="flex items-center gap-3 p-2">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#650b83] text-white shadow-sm">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#650b83] text-white shadow-sm">
         <UsersRound size={22} strokeWidth={1.8}/>
       </div>
 
@@ -130,9 +130,7 @@ export default function CommunitySidebar({ links }: Props) {
         <h2 className="text-base font-bold tracking-tight text-gray-900">
           Community
         </h2>
-        <p className="text-[11px] text-gray-500">
-          Your professional space
-        </p>
+
       </div>
 
       <button
@@ -149,7 +147,7 @@ export default function CommunitySidebar({ links }: Props) {
       <Link
         to={createPath}
         onClick={() => setMobileOpen(false)}
-        className="my-4 flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-3 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-800">
+        className="my-3 flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-800">
         <Plus size={17}/>
         Create community
       </Link>
@@ -162,7 +160,7 @@ export default function CommunitySidebar({ links }: Props) {
         {discover.map(renderLink)}
       </section>
 
-      <section className="mt-4 border-t border-gray-100 pt-4">
+      <section className="mt-3 border-t border-gray-100 pt-3">
         <div className="mb-2 flex items-center gap-1 px-3">
           <button
             onClick={() => setExpanded(v => !v)}
@@ -248,14 +246,14 @@ export default function CommunitySidebar({ links }: Props) {
 
           <Link
             to={links.joined}
-            className="flex items-center gap-2 px-3 py-2.5 text-xs font-medium text-purple-700 hover:text-purple-900">
+            className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-purple-700 hover:text-purple-900">
             View all communities <ArrowRight size={13}/>
           </Link>
 
         </div>}
       </section>
 
-      <section className="mt-3 space-y-1 border-t border-gray-100 pt-4">
+      <section className="mt-2 space-y-1 border-t border-gray-100 pt-3">
         <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
           Personal
         </p>
@@ -263,17 +261,7 @@ export default function CommunitySidebar({ links }: Props) {
         {personal.filter(item => Boolean(item.to)).map(renderLink)}
       </section>
 
-      <div className="mt-4 rounded-xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-3.5">
-        <Sparkles size={19} className="mb-2 text-purple-600"/>
 
-        <h3 className="text-xs font-semibold text-gray-900">
-          Better together.
-        </h3>
-
-        <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
-          Connect, collaborate and grow with other professionals.
-        </p>
-      </div>
 
     </div>
   </nav>;
