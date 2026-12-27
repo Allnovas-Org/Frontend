@@ -1,5 +1,6 @@
 import React from "react";
 import "./loading.css";
+import { AllnovaLoader } from "./AllnovaLoader";
 
 type LoadingProps = {
   label?: string;
@@ -9,41 +10,8 @@ export function PageLoader({
   label = "Loading Allnova",
 }: LoadingProps) {
   return (
-    <div
-      className="allnova-page-loader"
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-    >
-      <div className="allnova-loader-content">
-
-        <div className="allnova-orbit">
-          <div className="allnova-orbit-ring"/>
-          <div className="allnova-orbit-logo">
-            <img
-              src="/allnova-icon-192-v1.png"
-              alt=""
-              draggable={false}
-            />
-          </div>
-        </div>
-
-        <img
-          className="allnova-loading-wordmark"
-          src="/images/allnova.png"
-          alt="Allnova"
-          draggable={false}
-        />
-
-        <div className="allnova-loading-track">
-          <div/>
-        </div>
-
-        <span className="allnova-sr-only">
-          {label}
-        </span>
-
-      </div>
+    <div aria-label={label}>
+      <AllnovaLoader />
     </div>
   );
 }

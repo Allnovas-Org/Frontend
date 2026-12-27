@@ -11,157 +11,362 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/allnova-icon-180-v1.png" />
 
     <style>
-      .allnova-initial-loader {
-        min-height: 100vh;
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 22px;
-        background: #fff;
-        font-family: Arial, sans-serif;
-      }
+.an-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  box-sizing: border-box;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #fff0f5 0%,
+    #fcf7ff 28%,
+    #ffffff 72%
+  );
+}
 
-      .allnova-initial-orbit {
-        position: relative;
-        width: 88px;
-        height: 88px;
-        display: grid;
-        place-items: center;
-      }
+.an-full {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 24px;
+}
 
-      .allnova-initial-orbit::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        border: 2px solid #f0e5f5;
-        border-top-color: #650b83;
-        border-right-color: #ed3868;
-        animation: allnova-initial-spin 1.15s linear infinite;
-      }
+.an-inline {
+  min-height: 300px;
+  border-radius: 20px;
+  padding: 24px;
+}
 
-      .allnova-initial-orbit img {
-        width: 54px;
-        height: 54px;
-        object-fit: contain;
-      }
+.an-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  animation: an-enter .35s ease-out both;
+}
 
-      .allnova-initial-wordmark {
-        width: 132px;
-        max-height: 44px;
-        object-fit: contain;
-      }
+.an-stage {
+  position: relative;
+  width: min(290px, 100%);
+  height: 200px;
+  display: grid;
+  place-items: center;
+}
 
-      .allnova-initial-track {
-        width: 112px;
-        height: 3px;
-        overflow: hidden;
-        background: #f2e8f6;
-        border-radius: 999px;
-      }
+.an-logo {
+  position: relative;
+  z-index: 3;
+  width: 220px;
+  max-width: 82%;
+  height: auto;
+  object-fit: contain;
+  animation: an-float 3s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px #ed17671a);
+}
 
-      .allnova-initial-track span {
-        display: block;
-        width: 40%;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, #650b83, #ed3868);
-        animation: allnova-initial-progress 1.5s ease-in-out infinite;
-      }
+.an-glow {
+  position: absolute;
+  width: 230px;
+  max-width: 95%;
+  height: 145px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    #ed17671a,
+    #f65b5610,
+    transparent 72%
+  );
+  animation: an-breathe 3s ease-in-out infinite;
+}
 
-      @keyframes allnova-initial-spin {
-        to { transform: rotate(360deg); }
-      }
+.an-orbit {
+  position: absolute;
+  width: 178px;
+  height: 178px;
+  border-radius: 50%;
+  border: 1px solid #ed17671a;
+  pointer-events: none;
+}
 
-      @keyframes allnova-initial-progress {
-        from { transform: translateX(-100%); }
-        to { transform: translateX(350%); }
-      }
+.an-orbit::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
 
-      @media (prefers-reduced-motion: reduce) {
-        .allnova-initial-orbit::before,
-        .allnova-initial-track span {
-          animation: none;
-        }
-      }
-    </style>
+.an-orbit-one {
+  animation: an-spin 4s linear infinite;
+}
+
+.an-orbit-one::after {
+  width: 8px;
+  height: 8px;
+  top: 12px;
+  left: 35px;
+  background: #ed1767;
+  box-shadow: 0 0 15px #ed1767;
+}
+
+.an-orbit-two {
+  width: 198px;
+  height: 198px;
+  border-color: #f65b5612;
+  animation: an-spin 5s linear infinite reverse;
+}
+
+.an-orbit-two::after {
+  width: 6px;
+  height: 6px;
+  bottom: 18px;
+  right: 30px;
+  background: #f65b56;
+  box-shadow: 0 0 12px #f65b56;
+}
+
+.an-orbit-three {
+  width: 154px;
+  height: 154px;
+  border-style: dashed;
+  border-color: #7800b30d;
+  animation: an-spin 3.5s linear infinite reverse;
+}
+
+.an-orbit-three::after {
+  width: 4px;
+  height: 4px;
+  top: 9px;
+  right: 32px;
+  background: #ad64db;
+  box-shadow: 0 0 10px #ad64db;
+}
+
+.an-track {
+  width: 125px;
+  height: 3px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f3e5ec;
+  margin-top: 12px;
+}
+
+.an-track span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #ed1767,
+    #f65b56
+  );
+  animation: an-progress 1.6s ease-in-out infinite;
+}
+
+.an-message {
+  margin-top: 18px;
+  color: #796b82;
+  font-size: 12px;
+  letter-spacing: .25px;
+  line-height: 1.6;
+}
+
+.an-retry {
+  margin-top: 16px;
+  border: 1px solid #efd6e3;
+  border-radius: 10px;
+  background: white;
+  color: #b71959;
+  padding: 10px 22px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.an-retry:hover {
+  background: #fff0f5;
+}
+
+.an-retry:focus-visible {
+  outline: 2px solid #ed1767;
+  outline-offset: 4px;
+}
+
+.an-inline .an-stage {
+  transform: scale(.8);
+  margin: -20px 0;
+}
+
+@keyframes an-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes an-float {
+  50% {
+    transform: translateY(-5px) scale(1.025);
+  }
+}
+
+@keyframes an-breathe {
+  50% {
+    transform: scale(1.2);
+    opacity: .65;
+  }
+}
+
+@keyframes an-progress {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(330%); }
+}
+
+@keyframes an-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an-loader *,
+  .an-loader *::after {
+    animation: none !important;
+  }
+}
+
+
+.an-startup-error {
+  max-width: 360px;
+  padding: 24px;
+  text-align: center;
+}
+
+#root > .an-loader {
+  font-family: Arial, sans-serif;
+}
+
+body:has(#root > .an-loader) {
+  margin: 0;
+}
+</style>
 
   </head>
   <body>
 
     <div id="root">
-      <div class="allnova-initial-loader"
-           role="status"
-           aria-label="Loading Allnova"
-           aria-busy="true">
+  <div id="allnova-startup-loader" class="an-loader an-full">
+    <div class="an-content" role="status"
+         aria-live="polite" aria-busy="true">
 
-        <div class="allnova-initial-orbit">
-          <img src="/allnova-icon-192-v1.png" alt="">
-        </div>
+      <div class="an-stage">
+        <div class="an-glow" aria-hidden="true"></div>
+        <div class="an-orbit an-orbit-one" aria-hidden="true"></div>
+        <div class="an-orbit an-orbit-two" aria-hidden="true"></div>
+        <div class="an-orbit an-orbit-three" aria-hidden="true"></div>
 
-        <img class="allnova-initial-wordmark"
-             src="/images/allnova.png"
+        <img class="an-logo"
+             src="/allnova-loading-logo.png"
              alt="Allnova">
-
-        <div class="allnova-initial-track" aria-hidden="true">
-          <span></span>
-        </div>
-
       </div>
+
+      <div class="an-track" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <p class="an-message" id="an-startup-message">
+        Preparing your experience...
+      </p>
     </div>
 
-    <noscript>
-      Please enable JavaScript to use Allnova.
-    </noscript>
+    <button type="button"
+            class="an-retry"
+            id="an-startup-retry"
+            hidden
+            style="display:none">
+      Try again
+    </button>
+  </div>
+</div>
 
-    <script>
-      (function () {
-        function showStartupError() {
-          var loader = document.querySelector(
-            ".allnova-initial-loader"
-          );
+<noscript>
+  <style>
+    #allnova-startup-loader { display: none; }
+  </style>
+  Please enable JavaScript to use Allnova.
+</noscript>
 
-          if (!loader) return;
+<script>
+(function () {
+  var loader = document.getElementById(
+    "allnova-startup-loader"
+  );
 
-          loader.setAttribute("role", "alert");
-          loader.removeAttribute("aria-busy");
-          loader.removeAttribute("aria-label");
+  var message = document.getElementById(
+    "an-startup-message"
+  );
 
-          var heading = document.createElement("h2");
-          heading.textContent = "Allnova could not start";
+  var retry = document.getElementById(
+    "an-startup-retry"
+  );
 
-          var description = document.createElement("p");
-          description.textContent =
-            "Please check your connection and refresh.";
+  function isActive() {
+    return loader && loader.isConnected;
+  }
 
-          var button = document.createElement("button");
-          button.textContent = "Refresh page";
-          button.style.cssText =
-            "background:#650b83;color:white;border:0;" +
-            "border-radius:10px;padding:12px 20px;cursor:pointer";
+  function showRetry(text) {
+    if (!isActive()) return;
 
-          button.addEventListener("click", function () {
-            window.location.reload();
-          });
+    message.textContent = text;
+    retry.hidden = false;
+    retry.style.display = "";
+  }
 
-          loader.replaceChildren(
-            heading, description, button
-          );
-        }
+  retry.addEventListener("click", function () {
+    window.location.reload();
+  });
 
-        window.addEventListener("error", function (event) {
-          if (
-            event.target instanceof HTMLScriptElement &&
-            event.target.type === "module"
-          ) {
-            showStartupError();
-          }
-        }, true);
-      })();
-    </script>
+  var timer = window.setTimeout(function () {
+    showRetry(
+      "This is taking a little longer than expected."
+    );
+  }, 15000);
 
-    <script type="module" src="/src/main.tsx"></script>
+  function handleStartupError(event) {
+    if (
+      event.target instanceof HTMLScriptElement &&
+      event.target.type === "module"
+    ) {
+      window.clearTimeout(timer);
+
+      showRetry(
+        "Allnova could not start. Please check your connection."
+      );
+    }
+  }
+
+  window.addEventListener(
+    "error", handleStartupError, true
+  );
+
+  var observer = new MutationObserver(function () {
+    if (!isActive()) {
+      window.clearTimeout(timer);
+
+      window.removeEventListener(
+        "error", handleStartupError, true
+      );
+
+      observer.disconnect();
+    }
+  });
+
+  observer.observe(
+    document.getElementById("root"),
+    { childList: true }
+  );
+})();
+</script>
+
+<script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
