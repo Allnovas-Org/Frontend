@@ -187,7 +187,10 @@ export default function AccountSwitcher() {
                     disabled={busy || current || !status}
                     className={"nws-role" + (current ? " nws-current" : "")}
                     onClick={() => {
-                      if (status === "active") void select(role);
+                      if (
+                        status === "active" ||
+                        status === "onboarding_required"
+                      ) void select(role);
                       else setSelected(role);
                     }}>
                     <span className="nws-icon"><Icon size={20} /></span>

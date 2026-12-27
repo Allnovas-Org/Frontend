@@ -6,6 +6,7 @@ import { useAuthStore } from "../../store/useAuthStore";
 
 type Membership = {
   account_id: string;
+  roles: Record<string, { status: string }>;
   freelance: {
     role: "Freelancer" | "Client" | null;
     status: "active" | "not_registered" | "onboarding_required";
@@ -138,7 +139,41 @@ export default function PlatformMembershipGuard({
     path === "/join-freelance" &&
     (requested === "Freelancer" || requested === "Client")
   ) {
-    return <>{children}</>;
+    const target = result.data.roles?.[requested];
+
+    if (target?.status === "not_registered") {
+      return <>{children}</>;
+    }
+
+    if (requested === membership.role) {
+      return (
+        <Navigate
+          to={
+            membership.status === "onboarding_required"
+              ? "/profile-completion"
+              : requested === "Freelancer"
+                ? "/applicants"
+                : "/clients"
+          }
+          replace
+        />
+      );
+    }
+
+    // A different existing role must be activated before
+    // accessing its role-specific dashboard.
+    return (
+      <Navigate
+        to={
+          membership.status === "onboarding_required"
+            ? "/profile-completion"
+            : membership.role === "Freelancer"
+              ? "/applicants"
+              : "/clients"
+        }
+        replace
+      />
+    );
   }
 
   if (membership.status === "onboarding_required") {
