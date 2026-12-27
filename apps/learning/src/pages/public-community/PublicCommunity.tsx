@@ -1,3 +1,4 @@
+import officialLogo from "../../assets/allnova-logo.png";
 import { useAuthSession } from "../../shared/hooks/useAuthSession";
 import { useEffect, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
@@ -246,7 +247,7 @@ function PublicCommunityVisitor() {
       <header className="apc-header">
         <div className="apc-header-inner">
           <Link to="/" className="apc-brand">
-            allnova<span>.</span>
+            <img src={officialLogo} alt="Allnova" className="apc-official-logo" />
             <small>{PLATFORM}</small>
           </Link>
 
@@ -368,7 +369,12 @@ function PublicCommunityVisitor() {
                   </h3>
                 )}
 
-                <p className="apc-body">{post.body}</p>
+                <p className="apc-body">{post.body.split(/(\*\*[^*]+\*\*)/g).map(
+                  (part, index) =>
+                    part.startsWith("**") && part.endsWith("**")
+                      ? <strong key={index}>{part.slice(2, -2)}</strong>
+                      : part
+                )}</p>
 
                 {!postId && (
                   <Link className="apc-read-post" to={postPath(post.id)}>
