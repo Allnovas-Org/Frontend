@@ -53,6 +53,18 @@ export function SignInPage() {
 
       setRegistrationRole(profile.role)
 
+      const returnPath = location.state?.from?.pathname
+
+      if (
+        profile.onboarding_completed &&
+        typeof returnPath === 'string' &&
+        /^\/community\/posts\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(returnPath)
+      ) {
+        navigate(returnPath, { replace: true })
+        return
+      }
+
+
       navigate(
         profile.role === 'tutor'
           ? '/tutor/dashboard'

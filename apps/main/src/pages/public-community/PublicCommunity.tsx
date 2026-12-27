@@ -1,6 +1,8 @@
+import SignInModal from "../auth/SignInFlow/SignInModal";
+import SignupModal from "../auth/SignupFlow/SignupModal";
 import * as React from "react";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Globe, Heart,
   MessageCircle, Share2, Search, Users,
@@ -26,14 +28,25 @@ type PublicFeed = {
 
 const API = "https://backend.allnovas.com/api/v1/community/public/posts/";
 const PLATFORM = "Freelance";
-const SIGN_IN = "/signin";
-const SIGN_UP = "/signup";
+const SIGN_IN = "?auth=signin";
+const SIGN_UP = "?auth=signup";
 
 const postPath = (id: string) =>
   `/community/posts/${encodeURIComponent(id)}`;
 
 export default function PublicCommunity() {
   const { postId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const authMode = new URLSearchParams(location.search).get("auth");
+
+  function closeAuth() {
+    navigate(location.pathname, {
+      replace: true,
+      state: location.state,
+    });
+  }
+
   const [posts, setPosts] = useState<PublicPost[]>([]);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -185,6 +198,12 @@ export default function PublicCommunity() {
       }
     };
   }, [join]);
+
+  useEffect(() => {
+    if (authMode === "signin" || authMode === "signup") {
+      setJoin(false);
+    }
+  }, [authMode]);
 
   const authState = {
     from: {
@@ -348,6 +367,19 @@ export default function PublicCommunity() {
 
                 <p className="apc-body">{post.body}</p>
 
+                {!postId && (
+                  <Link className="apc-read-post" to={postPath(post.id)}>
+                    Open discussion <ArrowRight size={16} />
+                  </Link>
+                )}
+
+                {postId && (
+                  <p className="apc-muted">
+                    Sign in to view member discussions and attachments.
+                  </p>
+                )}
+
+
                 {post.locked && (
                   <p className="apc-muted">Replies are closed.</p>
                 )}
@@ -429,6 +461,20 @@ export default function PublicCommunity() {
       <footer className="apc-footer">
         Allnova {PLATFORM} · Learn. Connect. Grow.
       </footer>
+
+
+      <SignInModal
+        isOpen={authMode === "signin"}
+        onClose={closeAuth}
+        onSwitchToSignUp={() => navigate("?auth=signup", {
+          replace: true,
+          state: location.state,
+        })}
+      />
+      <SignupModal
+        isOpen={authMode === "signup"}
+        onClose={closeAuth}
+      />
 
       {join && (
         <div className="apc-overlay"

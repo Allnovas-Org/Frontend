@@ -1,5 +1,6 @@
+import { useAuthSession } from "../../shared/hooks/useAuthSession";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, Navigate } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Globe, Heart,
   MessageCircle, Share2, Search, Users,
@@ -32,6 +33,28 @@ const postPath = (id: string) =>
   `/community/posts/${encodeURIComponent(id)}`;
 
 export default function PublicCommunity() {
+  const { postId } = useParams();
+  const { session, restoring } = useAuthSession();
+
+  if (restoring) {
+    return <div className="apc-state">Opening community…</div>;
+  }
+
+  if (session?.profile.onboarding_completed && postId) {
+    const base = session.profile.role === "tutor"
+      ? "/tutor/community"
+      : "/dashboard/community";
+
+    return <Navigate
+      to={`${base}/feed?post=${encodeURIComponent(postId)}`}
+      replace
+    />;
+  }
+
+  return <PublicCommunityVisitor />;
+}
+
+function PublicCommunityVisitor() {
   const { postId } = useParams();
   const [posts, setPosts] = useState<PublicPost[]>([]);
   const [search, setSearch] = useState("");
@@ -346,6 +369,19 @@ export default function PublicCommunity() {
                 )}
 
                 <p className="apc-body">{post.body}</p>
+
+                {!postId && (
+                  <Link className="apc-read-post" to={postPath(post.id)}>
+                    Open discussion <ArrowRight size={16} />
+                  </Link>
+                )}
+
+                {postId && (
+                  <p className="apc-muted">
+                    Sign in to view member discussions and attachments.
+                  </p>
+                )}
+
 
                 {post.locked && (
                   <p className="apc-muted">Replies are closed.</p>
