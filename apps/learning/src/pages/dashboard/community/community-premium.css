@@ -324,3 +324,14 @@ button.lc-follow:focus-visible {
     transition: none;
   }
 }
+
+
+.lc-audience-description {
+    padding: 10px 12px;
+    margin: 0 0 14px;
+    border-radius: 10px;
+    background: #f7f2fc;
+    color: #665774;
+    font-size: 12px;
+    line-height: 1.6;
+}

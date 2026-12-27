@@ -132,53 +132,55 @@ function PostCard({
         </button>
         {menu && <div className="lc-menu">
           {post.is_owner ? <>
-            <button disabled={busy} onClick={() => run(async () => {
-              const next = visibility === 'public'
-                ? 'members' : 'public';
+            {(['public', 'members', 'private'] as const)
+              .filter(next => next !== visibility)
+              .map(next => (
+                <button
+                  key={next}
+                  disabled={busy}
+                  onClick={() => run(async () => {
+                    setMenu(false);
 
-              setMenu(false);
+                    if (!window.confirm(
+                      next === 'public'
+                        ? 'Make your post and pictures visible to everyone?'
+                        : next === 'private'
+                          ? 'Make this post visible only to you?'
+                          : 'Restrict this post to Allnova members?'
+                    )) return;
 
-              if (!window.confirm(
-                next === 'public'
-                  ? 'Make this discussion public? Anyone on the internet will be able to read your name and post content.'
-                  : 'Restrict this discussion to Allnova members?'
-              )) return;
+                    const { apiRequest } = await import(
+                      '../../../shared/api/client'
+                    );
 
-              const { apiRequest } = await import(
-                '../../../shared/api/client'
-              );
+                    const csrf = await apiRequest<{ csrf_token: string }>(
+                      '/api/v1/learning/session/csrf/',
+                      { includeCookies: true }
+                    );
 
-              const csrf = await apiRequest<{ csrf_token: string }>(
-                '/api/v1/learning/session/csrf/',
-                { includeCookies: true }
-              );
+                    if (!csrf.csrf_token) {
+                      throw new Error('Unable to verify your session.');
+                    }
 
-              if (!csrf.csrf_token) {
-                throw new Error('Unable to verify your session.');
-              }
+                    await apiRequest(
+                      `/api/v1/learning/community/posts/${post.id}/visibility/`,
+                      {
+                        method: 'PATCH',
+                        includeCookies: true,
+                        csrfToken: csrf.csrf_token,
+                        body: { visibility: next },
+                      }
+                    );
 
-              await apiRequest(
-                `/api/v1/learning/community/posts/${post.id}/visibility/`,
-                {
-                  method: 'PATCH',
-                  includeCookies: true,
-                  csrfToken: csrf.csrf_token,
-                  body: { visibility: next },
-                }
-              );
-
-              onChange(await communityApi.post(post.id));
-
-              onNotice(
-                next === 'public'
-                  ? 'Your discussion is now public.'
-                  : 'Your discussion is now members only.'
-              );
-            })}>
-              {visibility === 'public'
-                ? 'Restrict to members'
-                : 'Make public'}
-            </button>
+                    onChange(await communityApi.post(post.id));
+                    onNotice('Post audience updated.');
+                  })}
+                >
+                  {next === 'public' ? 'Make public'
+                    : next === 'private' ? 'Only me'
+                    : 'Restrict to members'}
+                </button>
+              ))}
             <button onClick={() => { setMenu(false); onEdit(); }}>Edit post</button>
             <button disabled={busy} onClick={() => run(async () => {
               if (!window.confirm('Delete this post?')) return;
@@ -202,7 +204,7 @@ function PostCard({
 
 
     <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
-      {visibility === 'public' ? 'Public' : 'Members only'}
+      {visibility === 'public' ? 'Public' : visibility === 'private' ? 'Only me' : 'Members only'}
     </span>
 
     {(post.pinned || post.locked) && (
@@ -451,8 +453,12 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
   function openComposer(category: CommunityCategory = 'discussion', post?: CommunityPost) {
     setEditing(post || null);
     setForm(post
-      ? { title: post.title, body: post.body, category: post.category }
-      : { title: '', body: '', category });
+      ? {
+          title: post.title, body: post.body,
+          category: post.category,
+          visibility: post.visibility ?? 'members',
+        }
+      : { title: '', body: '', category, visibility: 'public' });
     setImages([]);
     setRetained(post ? postImages(post).map(image => image.id) : []);
     setComposerError('');
@@ -738,6 +744,28 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
         </div>}
 
         <form onSubmit={event => { event.preventDefault(); void publish(); }}>
+          <label htmlFor="lc-post-audience">Who can see your post?</label>
+          <select
+            id="lc-post-audience"
+            value={form.visibility ?? 'members'}
+            disabled={publishing}
+            onChange={event => setForm({
+              ...form,
+              visibility: event.target.value as PostInput['visibility'],
+            })}
+          >
+            <option value="public">Public</option>
+            <option value="members">Allnova members</option>
+            <option value="private">Only me</option>
+          </select>
+          <div className="lc-audience-description">
+            {form.visibility === 'public'
+              ? 'Anyone on or outside Allnova can view your name, post and pictures.'
+              : form.visibility === 'private'
+                ? 'Only you can view this post.'
+                : 'Only eligible signed-in community members can view this post.'}
+          </div>
+
           <label>Post type</label>
           <select value={form.category} onChange={event => setForm({
             ...form, category: event.target.value as CommunityCategory,

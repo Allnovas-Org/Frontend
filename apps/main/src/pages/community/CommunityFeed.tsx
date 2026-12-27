@@ -19,6 +19,10 @@ const errorText = (error: unknown) =>
 const inputClass = "w-full rounded-lg border border-gray-300 p-2 text-sm";
 
 function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose: () => void; groupId?: string }) {
+  const [audience, setAudience] = useState<
+    "public" | "members" | "private"
+  >(post?.visibility ?? (groupId ? "members" : "public"));
+
   const [title, setTitle] = useState(post?.title ?? "");
   const [body, setBody] = useState(post?.body ?? "");
   const [category, setCategory] = useState(post?.category ?? "Discussion");
@@ -32,6 +36,7 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
   const mutation = useMutation({
     mutationFn: () => {
       const data = new FormData();
+      data.append("visibility", audience);
       data.append("title", title);
       data.append("body", body);
       data.append("category", category);
@@ -69,6 +74,30 @@ function PostEditor({ post, onClose, groupId }: { post?: CommunityPost; onClose:
         <button type="button" disabled={mutation.isPending} onClick={onClose} aria-label="Close discussion editor" className="rounded-lg p-2 text-gray-500 hover:bg-white"><X size={20}/></button>
       </div>
       <fieldset disabled={mutation.isPending} className="min-w-0 space-y-5 p-4 sm:p-5">
+        <label className="block space-y-2 rounded-xl border border-purple-100 bg-purple-50/50 p-4">
+          <span className="block text-sm font-semibold text-gray-900">
+            Who can see your post?
+          </span>
+          <select
+            className={field}
+            value={audience}
+            onChange={event => setAudience(
+              event.target.value as typeof audience
+            )}
+          >
+            <option value="public" disabled={Boolean(groupId || post?.group)}>Public</option>
+            <option value="members">Allnova members</option>
+            <option value="private" disabled={Boolean(groupId || post?.group)}>Only me</option>
+          </select>
+          <span className="block text-xs leading-relaxed text-gray-600">
+            {audience === "public"
+              ? "Anyone on or outside Allnova can view your name, post and pictures."
+              : audience === "private"
+                ? "Only you can view this post."
+                : "Only eligible signed-in community members can view this post."}
+          </span>
+        </label>
+
         <div><p className="mb-2 text-sm font-medium text-gray-800">Choose a category</p>
           <div role="group" aria-label="Discussion category" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-colors ${category === item ? "border-[#650b83] bg-purple-50 text-[#650b83]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}><Icon size={18} className="shrink-0"/><span className="flex-1">{item}</span>{category === item && <Check size={14} className="shrink-0"/>}</button>; })}
@@ -197,32 +226,38 @@ function PostCard({ post }: { post: CommunityPost }) {
         <IconButton aria-label="Post options" aria-haspopup="menu" aria-expanded={Boolean(menu)} onClick={(event) => setMenu(event.currentTarget)}><MoreHorizontal size={20} /></IconButton>
         <Menu anchorEl={menu} open={Boolean(menu)} onClose={() => setMenu(null)}>
           <MenuItem onClick={() => { setMenu(null); void copyLink(); }}>Copy link</MenuItem>
-          {post.author_id === userId ? [<MenuItem key="visibility"
-            disabled={mutation.isPending}
-            onClick={() => {
-              setMenu(null);
-              const next = visibility === "public"
-                ? "members" : "public";
+          {post.author_id === userId ? [...(
+            (["public", "members", "private"] as const)
+              .filter(next =>
+                next !== visibility &&
+                (!post.group || next === "members")
+              )
+              .map(next => (
+                <MenuItem
+                  key={`audience-${next}`}
+                  disabled={mutation.isPending}
+                  onClick={() => {
+                    setMenu(null);
+                    if (!window.confirm(
+                      next === "public"
+                        ? "Make your post and pictures visible to everyone?"
+                        : next === "private"
+                          ? "Make this post visible only to you?"
+                          : "Restrict this post to Allnova members?"
+                    )) return;
 
-              if (!window.confirm(
-                next === "public"
-                  ? "Make this discussion public? Anyone on the internet will be able to read your name and post content."
-                  : "Restrict this discussion to Allnova members?"
-              )) return;
-
-              mutation.mutate(async () => {
-                await updateCommunityVisibility(post.id, next);
-                setShareStatus(
-                  next === "public"
-                    ? "Your discussion is now public."
-                    : "Your discussion is now members only."
-                );
-              });
-            }}>
-            {visibility === "public"
-              ? "Restrict to members"
-              : "Make public"}
-          </MenuItem>, <MenuItem key="edit" onClick={() => { setMenu(null); setEditing(true); }}>Edit</MenuItem>, <MenuItem key="delete" disabled={mutation.isPending} onClick={() => { setMenu(null); if (window.confirm("Delete this post?")) mutation.mutate(() => deleteCommunityPost(post.id)); }} sx={{ color: "error.main" }}>Delete</MenuItem>] : <MenuItem onClick={() => { setMenu(null); setReporting(!reporting); }}>Report</MenuItem>}
+                    mutation.mutate(async () => {
+                      await updateCommunityVisibility(post.id, next);
+                      setShareStatus("Post audience updated.");
+                    });
+                  }}
+                >
+                  {next === "public" ? "Make public"
+                    : next === "private" ? "Only me"
+                    : "Restrict to members"}
+                </MenuItem>
+              ))
+          ), <MenuItem key="edit" onClick={() => { setMenu(null); setEditing(true); }}>Edit</MenuItem>, <MenuItem key="delete" disabled={mutation.isPending} onClick={() => { setMenu(null); if (window.confirm("Delete this post?")) mutation.mutate(() => deleteCommunityPost(post.id)); }} sx={{ color: "error.main" }}>Delete</MenuItem>] : <MenuItem onClick={() => { setMenu(null); setReporting(!reporting); }}>Report</MenuItem>}
         </Menu>
       </div>
     </div>
@@ -241,7 +276,7 @@ function PostCard({ post }: { post: CommunityPost }) {
       </div>
     )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span>
     <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
-      {visibility === "public" ? "Public" : "Members only"}
+      {visibility === "public" ? "Public" : visibility === "private" ? "Only me" : "Members only"}
     </span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}
     <div className="flex justify-between items-center px-4 sm:px-5 pb-3 text-xs text-gray-500"><span className="flex items-center gap-1.5"><Heart size={14} className="text-red-500" fill={post.likes ? "currentColor" : "none"} />{post.likes} {post.likes === 1 ? "like" : "likes"}</span><button onClick={() => setComments(!comments)}>{post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}</button></div>

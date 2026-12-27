@@ -16,7 +16,7 @@ export interface Member {
 }
 
 export interface CommunityPost {
-  visibility?: 'public' | 'members';
+  visibility?: 'public' | 'members' | 'private';
   pinned?: boolean;
   locked?: boolean;
   id: string;
@@ -54,6 +54,7 @@ export interface Page<T> {
 }
 
 export interface PostInput {
+  visibility?: 'public' | 'members' | 'private';
   title: string;
   body: string;
   category: CommunityCategory;
@@ -96,6 +97,7 @@ export const communityApi = {
     id?: string,
   ) => {
     const body = new FormData();
+    if (data.visibility) body.append('visibility', data.visibility);
     body.append('title', data.title);
     body.append('body', data.body);
     body.append('category', data.category);
