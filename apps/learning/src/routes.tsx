@@ -10,6 +10,19 @@ import { LearningRouteGuard } from './shared/components/LearningRouteGuard'
 import { StudentAssessmentGuard } from './shared/components/StudentAssessmentGuard'
 
 export const appRouter = createBrowserRouter([
+    {
+      path: "/community",
+      lazy: async () => ({
+        Component: (await import("./pages/public-community/PublicCommunity")).default,
+      }),
+    },
+    {
+      path: "/community/posts/:postId",
+      lazy: async () => ({
+        Component: (await import("./pages/public-community/PublicCommunity")).default,
+      }),
+    },
+
   {
     path: '/payment/callback',
     element: (

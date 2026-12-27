@@ -1,6 +1,7 @@
 import { api } from "../lib/axios";
 
 export interface CommunityPost {
+  visibility?: "public" | "members";
   pinned?: boolean;
   locked?: boolean;
   id: string;
@@ -101,3 +102,14 @@ export const addCommunityComment = async (id: string, body: string, parent: stri
   (await api.post<CommunityComment>(`/community/posts/${encodeURIComponent(id)}/comments/`, { body, parent })).data;
 export const editCommunityComment = async (id: string, body: string) => api.patch(`/community/comments/${encodeURIComponent(id)}/`, { body });
 export const deleteCommunityComment = async (id: string) => api.delete(`/community/comments/${encodeURIComponent(id)}/`);
+
+
+export async function updateCommunityVisibility(
+  postId: string,
+  visibility: "public" | "members"
+): Promise<void> {
+  await api.patch(
+    `/community/posts/${encodeURIComponent(postId)}/visibility/`,
+    { visibility }
+  );
+}

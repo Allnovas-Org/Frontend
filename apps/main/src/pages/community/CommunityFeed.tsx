@@ -1,3 +1,4 @@
+import { updateCommunityVisibility } from "../../services/community.service";
 import React, { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar, Dialog, Menu, MenuItem, IconButton } from "@mui/material";
@@ -157,13 +158,19 @@ function PostCard({ post }: { post: CommunityPost }) {
   const [reported, setReported] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
   const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const visibility = post.visibility ?? "members";
+
   const postPath = communityPostPath(post.id);
   const memberPath = `/${user?.userType === "Client" ? "clients" : "applicants"}/community/members/${encodeURIComponent(post.author_id)}`;
   const copyLink = async () => {
     try {
       if (!navigator.clipboard) throw new Error("Clipboard access is unavailable in this browser.");
       await navigator.clipboard.writeText(new URL(postPath, window.location.origin).href);
-      setShareStatus("Post link copied.");
+      setShareStatus(
+        visibility === "public"
+          ? "Public post link copied."
+          : "Members-only link copied. Visitors must sign in."
+      );
     } catch (error) {
       setShareStatus(errorText(error));
     }
@@ -190,7 +197,32 @@ function PostCard({ post }: { post: CommunityPost }) {
         <IconButton aria-label="Post options" aria-haspopup="menu" aria-expanded={Boolean(menu)} onClick={(event) => setMenu(event.currentTarget)}><MoreHorizontal size={20} /></IconButton>
         <Menu anchorEl={menu} open={Boolean(menu)} onClose={() => setMenu(null)}>
           <MenuItem onClick={() => { setMenu(null); void copyLink(); }}>Copy link</MenuItem>
-          {post.author_id === userId ? [<MenuItem key="edit" onClick={() => { setMenu(null); setEditing(true); }}>Edit</MenuItem>, <MenuItem key="delete" disabled={mutation.isPending} onClick={() => { setMenu(null); if (window.confirm("Delete this post?")) mutation.mutate(() => deleteCommunityPost(post.id)); }} sx={{ color: "error.main" }}>Delete</MenuItem>] : <MenuItem onClick={() => { setMenu(null); setReporting(!reporting); }}>Report</MenuItem>}
+          {post.author_id === userId ? [<MenuItem key="visibility"
+            disabled={mutation.isPending}
+            onClick={() => {
+              setMenu(null);
+              const next = visibility === "public"
+                ? "members" : "public";
+
+              if (!window.confirm(
+                next === "public"
+                  ? "Make this discussion public? Anyone on the internet will be able to read your name and post content."
+                  : "Restrict this discussion to Allnova members?"
+              )) return;
+
+              mutation.mutate(async () => {
+                await updateCommunityVisibility(post.id, next);
+                setShareStatus(
+                  next === "public"
+                    ? "Your discussion is now public."
+                    : "Your discussion is now members only."
+                );
+              });
+            }}>
+            {visibility === "public"
+              ? "Restrict to members"
+              : "Make public"}
+          </MenuItem>, <MenuItem key="edit" onClick={() => { setMenu(null); setEditing(true); }}>Edit</MenuItem>, <MenuItem key="delete" disabled={mutation.isPending} onClick={() => { setMenu(null); if (window.confirm("Delete this post?")) mutation.mutate(() => deleteCommunityPost(post.id)); }} sx={{ color: "error.main" }}>Delete</MenuItem>] : <MenuItem onClick={() => { setMenu(null); setReporting(!reporting); }}>Report</MenuItem>}
         </Menu>
       </div>
     </div>
@@ -207,7 +239,10 @@ function PostCard({ post }: { post: CommunityPost }) {
           </span>
         )}
       </div>
-    )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
+    )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span>
+    <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+      {visibility === "public" ? "Public" : "Members only"}
+    </span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}
     <div className="flex justify-between items-center px-4 sm:px-5 pb-3 text-xs text-gray-500"><span className="flex items-center gap-1.5"><Heart size={14} className="text-red-500" fill={post.likes ? "currentColor" : "none"} />{post.likes} {post.likes === 1 ? "like" : "likes"}</span><button onClick={() => setComments(!comments)}>{post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}</button></div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mx-4 sm:mx-5 py-2 border-t border-gray-100">

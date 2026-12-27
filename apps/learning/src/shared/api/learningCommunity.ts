@@ -16,6 +16,7 @@ export interface Member {
 }
 
 export interface CommunityPost {
+  visibility?: 'public' | 'members';
   pinned?: boolean;
   locked?: boolean;
   id: string;

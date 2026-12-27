@@ -1,3 +1,4 @@
+import PublicCommunity from "./pages/public-community/PublicCommunity";
 import React, { useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useAuthStore } from "./store/useAuthStore";
@@ -71,6 +72,32 @@ const SharedSettingsRoute: React.FC = () => {
 	return <Outlet />;
 };
 
+function CommunityPostEntry({
+  authReady,
+}: {
+  authReady: boolean;
+}) {
+  const user = useAuthStore(state => state.user);
+  const token = useAuthStore(state => state.token);
+
+  if (!authReady) {
+    return <div className="p-8 text-center">Opening discussion…</div>;
+  }
+
+  if (
+    token && user &&
+    (user.userType === "Client" || user.userType === "Freelancer")
+  ) {
+    return (
+      <ProtectedRoute isReady={authReady} requireProfileCompletion>
+        <SharedCommunityPost />
+      </ProtectedRoute>
+    );
+  }
+
+  return <PublicCommunity />;
+}
+
 const SharedCommunityPost: React.FC = () => {
 	const userType = useAuthStore((state) => state.user?.userType);
 	const { postId } = useParams<{ postId: string }>();
@@ -139,7 +166,10 @@ function App() {
 
 	return (
 		<Routes>
-			<Route path="community/posts/:postId" element={<ProtectedRoute isReady={authReady} requireProfileCompletion><SharedCommunityPost /></ProtectedRoute>} />
+			<Route path="community" element={<PublicCommunity />} />
+            <Route path="community/posts/:postId" element={
+              <CommunityPostEntry authReady={authReady} />
+            } />
 			{/* ================= PUBLIC WEBSITE ================= */}
 			<Route element={<MainLayout />}>
 				<Route index element={<Home />} />

@@ -79,6 +79,7 @@ function PostCard({
 }) {
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
+  const visibility = post.visibility ?? 'members';
   const [expanded, setExpanded] = useState(false);
   const [comments, setComments] = useState<CommunityComment[]>([]);
   const [commentCount, setCommentCount] = useState(0);
@@ -131,6 +132,53 @@ function PostCard({
         </button>
         {menu && <div className="lc-menu">
           {post.is_owner ? <>
+            <button disabled={busy} onClick={() => run(async () => {
+              const next = visibility === 'public'
+                ? 'members' : 'public';
+
+              setMenu(false);
+
+              if (!window.confirm(
+                next === 'public'
+                  ? 'Make this discussion public? Anyone on the internet will be able to read your name and post content.'
+                  : 'Restrict this discussion to Allnova members?'
+              )) return;
+
+              const { apiRequest } = await import(
+                '../../../shared/api/client'
+              );
+
+              const csrf = await apiRequest<{ csrf_token: string }>(
+                '/api/v1/learning/session/csrf/',
+                { includeCookies: true }
+              );
+
+              if (!csrf.csrf_token) {
+                throw new Error('Unable to verify your session.');
+              }
+
+              await apiRequest(
+                `/api/v1/learning/community/posts/${post.id}/visibility/`,
+                {
+                  method: 'PATCH',
+                  includeCookies: true,
+                  csrfToken: csrf.csrf_token,
+                  body: { visibility: next },
+                }
+              );
+
+              onChange(await communityApi.post(post.id));
+
+              onNotice(
+                next === 'public'
+                  ? 'Your discussion is now public.'
+                  : 'Your discussion is now members only.'
+              );
+            })}>
+              {visibility === 'public'
+                ? 'Restrict to members'
+                : 'Make public'}
+            </button>
             <button onClick={() => { setMenu(false); onEdit(); }}>Edit post</button>
             <button disabled={busy} onClick={() => run(async () => {
               if (!window.confirm('Delete this post?')) return;
@@ -152,6 +200,10 @@ function PostCard({
       {categories.find(item => item.value === post.category)?.label || post.category}
     </span>
 
+
+    <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+      {visibility === 'public' ? 'Public' : 'Members only'}
+    </span>
 
     {(post.pinned || post.locked) && (
       <div className="mb-3 flex flex-wrap gap-2">
@@ -187,9 +239,15 @@ function PostCard({
       </button>
       <button onClick={() => run(async () => {
         await navigator.clipboard.writeText(
-          `${window.location.origin}${base}/feed?post=${post.id}`
+          visibility === 'public'
+            ? `${window.location.origin}/community/posts/${encodeURIComponent(post.id)}`
+            : `${window.location.origin}${base}/feed?post=${encodeURIComponent(post.id)}`
         );
-        onNotice('Post link copied.');
+        onNotice(
+          visibility === 'public'
+            ? 'Public post link copied.'
+            : 'Members-only link copied. Visitors must sign in.'
+        );
       })}><Share2 size={18} /> Share</button>
       <button disabled={busy} className={`lc-save ${post.saved ? 'active' : ''}`}
         aria-label={post.saved ? 'Remove bookmark' : 'Save post'}
