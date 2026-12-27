@@ -1,3 +1,4 @@
+import CommunitySidebar from "./CommunitySidebar";
 import React, { useState } from "react";
 import {
 	Search,
@@ -224,23 +225,20 @@ export default function CommunityPage({ initialSaved = false }: { initialSaved?:
 		if (postId) navigate(communityPath, { state: { communityTab: tab, communitySearch: value } });
 	};
 
-	const navigation = [
-		["Home Feed", communityPath, "M3 10l9-7 9 7v10H3z M9 20v-7h6v7"],
-		["Explore Communities", `${communityPath}/categories`, "M3 6h18 M3 12h18 M3 18h18"],
-		["My Communities", `${communityPath}/hub`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4"],
-		["Saved Posts", `${communityPath}/saved-posts`, "M6 3h12v18l-6-4-6 4z"],
-		["My Network", `${communityPath}/followers`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M19 8v6 M16 11h6"],
-		...(user ? [["My Profile", `${communityPath}/members/${encodeURIComponent(user.id)}`, "M20 21v-2a7 7 0 0 0-14 0v2 M13 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"]] : []),
-	];
+
 	return (
 		<div className="w-full min-h-screen mt-16 bg-[#f7f7fa]">
-			<div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_290px] gap-5 items-start">
-				<nav aria-label="Community navigation" className="rounded-2xl border border-gray-200 bg-white p-3 lg:sticky lg:top-24">
-					<p className="px-3 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">Community workspace</p>
-					<div className="flex gap-1 overflow-x-auto lg:flex-col">
-						{navigation.map(([label, href, icon], index) => <Link key={href} to={href} aria-current={(initialSaved ? href.endsWith("/saved-posts") : index === 0) ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap ${(initialSaved ? href.endsWith("/saved-posts") : index === 0) ? "bg-purple-50 text-[#650b83] font-medium" : "text-gray-600 hover:bg-gray-50"}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon}/></svg>{label}</Link>)}
-					</div>
-				</nav>
+			<div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_290px] gap-5 items-start">
+				<CommunitySidebar links={{
+    home: communityPath,
+    explore: `${communityPath}/categories`,
+    joined: `${communityPath}/hub`,
+    saved: `${communityPath}/saved-posts`,
+    network: `${communityPath}/followers`,
+    profile: user
+      ? `${communityPath}/members/${encodeURIComponent(user.id)}`
+      : "",
+}}/>
 				<div className="min-w-0 space-y-4">
 					<WelcomeBanner onCreate={() => setComposing(true)} />
 					<div className="rounded-2xl border border-gray-200 bg-white overflow-hidden"><TopBar search={search} setSearch={(value) => selectFeed(activeTab, value)} /><NavTabs active={activeTab} setActive={(tab) => selectFeed(tab, search)} /></div>

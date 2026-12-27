@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight, Search, Plus, Users, Compass, Palette,
@@ -43,7 +43,18 @@ export default function Categories() {
   const [tab, setTab] = useState("discover");
   const [page, setPage] = useState(1);
   const [interest, setInterest] = useState("");
+  const [params, setParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    if (params.get("create") === "1") {
+      setCreating(true);
+
+      const next = new URLSearchParams(params);
+      next.delete("create");
+      setParams(next, { replace: true });
+    }
+  }, [params, setParams]);
   const [form, setForm] = useState<CreateCommunityData>(emptyForm);
 
   const groups = useQuery({

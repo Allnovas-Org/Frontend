@@ -1,3 +1,4 @@
+import CommunitySidebar from "./CommunitySidebar";
 import ProfessionalCommunity from "./ProfessionalCommunity";
 import { NavLink } from "react-router-dom";
 import React, { useState } from "react";
@@ -15,12 +16,21 @@ import { useCommunityBase } from "./useCommunityBase";
 export function CommunityNavigation() {
   const base = useCommunityBase();
   const userId = useAuthStore(state => state.user?.id);
-  const items = [{label:"Home Feed",path:base,Icon:Home},{label:"Explore Communities",path:`${base}/categories`,Icon:LayoutGrid},{label:"My Communities",path:`${base}/hub`,Icon:Users},{label:"Saved Posts",path:`${base}/saved-posts`,Icon:Bookmark},{label:"My Network",path:`${base}/followers`,Icon:UserPlus},...(userId ? [{label:"My Profile",path:`${base}/members/${encodeURIComponent(userId)}`,Icon:UserRound}] : [])];
-  return <nav aria-label="Community navigation" className="rounded-2xl border border-gray-200 bg-white p-3 lg:sticky lg:top-24"><p className="px-3 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Community workspace</p><div className="flex gap-1 overflow-x-auto lg:flex-col">{items.map(({label,path,Icon}) => <NavLink key={path} to={path} end={path === base} className={({isActive}) => `flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap ${isActive ? "bg-purple-50 text-[#650b83] font-medium" : "text-gray-600 hover:bg-gray-50"}`}><Icon size={19}/>{label}</NavLink>)}</div></nav>;
+
+  return <CommunitySidebar links={{
+    home: base,
+    explore: `${base}/categories`,
+    joined: `${base}/hub`,
+    saved: `${base}/saved-posts`,
+    network: `${base}/followers`,
+    profile: userId
+      ? `${base}/members/${encodeURIComponent(userId)}`
+      : "",
+  }}/>;
 }
 
 export function CommunitySubpage({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-[#f7f7fa] pt-24 pb-8"><div className="mx-auto max-w-[1440px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-5 items-start"><CommunityNavigation/><div className="min-w-0">{children}</div></div></div>;
+  return <div className="min-h-screen bg-[#f7f7fa] pt-24 pb-8"><div className="mx-auto max-w-[1440px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] gap-5 items-start"><CommunityNavigation/><div className="min-w-0">{children}</div></div></div>;
 }
 
 export function GroupsList({ category, joined = false }: { category?: string; joined?: boolean }) {
