@@ -301,3 +301,64 @@ dialog.nws-dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .nws-dialog[open] { animation: none; }
 }
+
+
+/* Refined workspace account-menu actions */
+.nova-workspace-switcher > .nws-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.nova-workspace-switcher > .nws-trigger svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    color: #6b7280;
+    stroke-width: 1.7;
+}
+
+.nova-workspace-switcher > .nws-trigger span {
+    flex: 1;
+}
+
+.nova-workspace-switcher > .nws-trigger::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    margin-right: 3px;
+    opacity: .55;
+}
+
+.nova-workspace-switcher > .nws-trigger:hover,
+.nova-workspace-switcher > .nws-trigger[aria-expanded="true"] {
+    background: #f8f3fc;
+    color: #8700d4;
+}
+
+.nova-workspace-switcher > .nws-trigger:hover svg {
+    color: #8700d4;
+}
+
+.nova-workspace-switcher > .nws-trigger:focus-visible {
+    outline: 2px solid #8700d4;
+    outline-offset: -2px;
+}
