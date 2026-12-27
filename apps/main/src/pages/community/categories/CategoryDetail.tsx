@@ -26,11 +26,11 @@ const CategoryDetail = () => {
   if (!category) return <p role="alert">This category is unavailable.</p>;
 
   return <div className="min-w-0 space-y-5">
-    <Link to={`${base}/categories`} className="inline-flex items-center gap-2 text-sm font-medium text-[#650b83]"><ArrowLeft size={16}/> All categories</Link>
+    <Link to={`${base}/categories`} className="inline-flex items-center gap-2 text-sm font-medium text-[#650b83]"><ArrowLeft size={16}/> Explore Communities</Link>
     <section className="rounded-2xl bg-gradient-to-br from-[#48115f] to-[#650b83] p-6 sm:p-8 text-white">
-      <div className="flex items-center gap-4"><CategoryIcon name={category.name}/><div className="min-w-0"><p className="text-xs tracking-wider uppercase text-purple-200">Skill community</p><h1 className="text-2xl sm:text-3xl font-semibold mt-1">{category.name}</h1></div></div>
+      <div className="flex items-center gap-4"><CategoryIcon name={category.name}/><div className="min-w-0"><p className="text-xs tracking-wider uppercase text-purple-200">Professional specialty</p><h1 className="text-2xl sm:text-3xl font-semibold mt-1">{category.name}</h1></div></div>
       <p className="mt-4 text-sm text-purple-100">Browse groups and discussions in {category.name}.</p>
-      <div className="mt-5 flex flex-wrap gap-5 text-sm"><span className="flex items-center gap-2"><Users size={18}/>{counts?.members ?? "—"} members</span><span className="flex items-center gap-2"><MessageCircle size={18}/>{counts?.discussions ?? "—"} posts</span><span className="flex items-center gap-2"><Layers size={18}/>{category.subcategories.length} specializations</span></div>
+      <div className="mt-5 flex flex-wrap gap-5 text-sm"><span className="flex items-center gap-2"><Users size={18}/>{counts?.members ? `${counts.members} members` : "Growing community"}</span><span className="flex items-center gap-2"><MessageCircle size={18}/>{counts?.discussions ? `${counts.discussions} discussions` : "Start a discussion"}</span><span className="flex items-center gap-2"><Layers size={18}/>{category.subcategories.length} specializations</span></div>
     </section>
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_280px] gap-5 items-start">
       <main className="min-w-0 space-y-5">

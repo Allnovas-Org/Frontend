@@ -225,13 +225,12 @@ export default function CommunityPage({ initialSaved = false }: { initialSaved?:
 	};
 
 	const navigation = [
-		["Community", communityPath, "M3 10l9-7 9 7v10H3z M9 20v-7h6v7"],
-		["Dashboard", `${communityPath}/dashboard`, "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
-		["Categories", `${communityPath}/categories`, "M3 6h18 M3 12h18 M3 18h18"],
-		["Community Hub", `${communityPath}/hub`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4"],
-		["Saved posts", `${communityPath}/saved-posts`, "M6 3h12v18l-6-4-6 4z"],
-		["Followers", `${communityPath}/followers`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M19 8v6 M16 11h6"],
-		...(user ? [["My community profile", `${communityPath}/members/${encodeURIComponent(user.id)}`, "M20 21v-2a7 7 0 0 0-14 0v2 M13 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"]] : []),
+		["Home Feed", communityPath, "M3 10l9-7 9 7v10H3z M9 20v-7h6v7"],
+		["Explore Communities", `${communityPath}/categories`, "M3 6h18 M3 12h18 M3 18h18"],
+		["My Communities", `${communityPath}/hub`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4"],
+		["Saved Posts", `${communityPath}/saved-posts`, "M6 3h12v18l-6-4-6 4z"],
+		["My Network", `${communityPath}/followers`, "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M19 8v6 M16 11h6"],
+		...(user ? [["My Profile", `${communityPath}/members/${encodeURIComponent(user.id)}`, "M20 21v-2a7 7 0 0 0-14 0v2 M13 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8"]] : []),
 	];
 	return (
 		<div className="w-full min-h-screen mt-16 bg-[#f7f7fa]">
@@ -239,7 +238,7 @@ export default function CommunityPage({ initialSaved = false }: { initialSaved?:
 				<nav aria-label="Community navigation" className="rounded-2xl border border-gray-200 bg-white p-3 lg:sticky lg:top-24">
 					<p className="px-3 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase">Community workspace</p>
 					<div className="flex gap-1 overflow-x-auto lg:flex-col">
-						{navigation.map(([label, href, icon], index) => <Link key={href} to={href} aria-current={index === 0 ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap ${index === 0 ? "bg-purple-50 text-[#650b83] font-medium" : "text-gray-600 hover:bg-gray-50"}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon}/></svg>{label}</Link>)}
+						{navigation.map(([label, href, icon], index) => <Link key={href} to={href} aria-current={(initialSaved ? href.endsWith("/saved-posts") : index === 0) ? "page" : undefined} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm whitespace-nowrap ${(initialSaved ? href.endsWith("/saved-posts") : index === 0) ? "bg-purple-50 text-[#650b83] font-medium" : "text-gray-600 hover:bg-gray-50"}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon}/></svg>{label}</Link>)}
 					</div>
 				</nav>
 				<div className="min-w-0 space-y-4">
@@ -249,8 +248,8 @@ export default function CommunityPage({ initialSaved = false }: { initialSaved?:
 				</div>
 				<aside className="min-w-0 space-y-4 lg:col-start-2 xl:col-start-auto">
 					<section className="rounded-2xl border border-gray-200 bg-white p-4"><SkillCommunities onSelect={(slug) => navigate(`${communityPath}/categories/${encodeURIComponent(slug)}`)} /></section>
-					<section className="rounded-2xl border border-purple-100 bg-purple-50 p-4"><h3 className="font-medium text-gray-900 mb-2">Find your community</h3><p className="text-sm text-gray-600 mb-4">Discover groups that match your interests.</p><Link to={communityPath + "/hub"} className="block rounded-lg bg-white border border-purple-200 px-4 py-2 text-center text-sm font-medium text-[#650b83]">Explore groups</Link></section>
-					<FreelancerSpotlight /><GuidesForFreelancer />
+					<section className="rounded-2xl border border-purple-100 bg-purple-50 p-4"><h3 className="font-medium text-gray-900 mb-2">Find your community</h3><p className="text-sm text-gray-600 mb-4">Discover groups that match your interests.</p><Link to={communityPath + "/categories"} className="block rounded-lg bg-white border border-purple-200 px-4 py-2 text-center text-sm font-medium text-[#650b83]">Explore communities</Link></section>
+
 				</aside>
 			</div>
 		</div>
