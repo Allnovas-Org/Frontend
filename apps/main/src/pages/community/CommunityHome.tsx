@@ -224,7 +224,7 @@ function CommunityDiscovery() {
     .slice(0, 3);
 
   return (
-    <aside className="an-community-enter min-w-0 w-full max-w-[760px] mx-auto space-y-5">
+    <aside className="an-community-main an-community-enter space-y-4">
 
       <Panel
         title="Discover communities"
@@ -434,9 +434,14 @@ export default function CommunityHome() {
         <main className="an-community-discovery space-y-3">
 
           <header className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="an-community-heading">
-              Home Feed
-            </h1>
+            <div className="an-community-hero flex-1">
+              <h1 className="an-community-heading">
+                Your Community
+              </h1>
+              <p className="an-community-hero-copy">
+                A space to connect, share knowledge and grow together.
+              </p>
+            </div>
 
             <Link
               to={`${base}/categories`}
@@ -457,7 +462,7 @@ export default function CommunityHome() {
               value={search}
               maxLength={200}
               onChange={event => setSearch(event.target.value)}
-              placeholder="Search your community..."
+              placeholder="Search discussions and topics..."
               className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
             />
           </label>
@@ -484,7 +489,7 @@ export default function CommunityHome() {
                   onClick={() => openComposer("discussion")}
                   className="an-community-compose-input"
                 >
-                  Share something with your community...
+                  Share an idea or start a discussion...
                 </button>
 
               </div>

@@ -1,3 +1,4 @@
+import "./community-premium.css";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -119,7 +120,7 @@ export default function CommunitySidebar({ links }: Props) {
 
   return <nav
     aria-label="Community workspace"
-    className="min-w-0 rounded-2xl border border-gray-200/80 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#e9d5ef_transparent]">
+    className="an-community-plum-sidebar min-w-0 rounded-2xl border border-gray-200/80 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#e9d5ef_transparent]">
 
     <div className="flex items-center gap-3 p-2">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#650b83] text-white shadow-sm">
@@ -147,7 +148,7 @@ export default function CommunitySidebar({ links }: Props) {
       <Link
         to={createPath}
         onClick={() => setMobileOpen(false)}
-        className="my-3 flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-800">
+        className="an-community-create-button my-3 flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-800">
         <Plus size={17}/>
         Create community
       </Link>
