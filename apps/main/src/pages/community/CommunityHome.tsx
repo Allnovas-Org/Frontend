@@ -1,3 +1,4 @@
+import "./community-premium.css";
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -75,8 +76,8 @@ function Panel({
   linkLabel: string;
 }) {
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-4">
-      <h2 className="mb-4 text-sm font-semibold text-gray-900">
+    <section className="an-community-panel">
+      <h2 className="an-community-panel-title">
         {title}
       </h2>
 
@@ -86,7 +87,7 @@ function Panel({
 
       <Link
         to={link}
-        className="mt-4 flex items-center gap-1.5 border-t border-gray-100 pt-3 text-xs font-semibold text-[#650b83] hover:underline"
+        className="an-community-panel-link"
       >
         {linkLabel}
         <ArrowRight size={14}/>
@@ -223,10 +224,10 @@ function CommunityDiscovery() {
     .slice(0, 3);
 
   return (
-    <aside className="min-w-0 space-y-4">
+    <aside className="an-community-enter min-w-0 w-full max-w-[760px] mx-auto space-y-5">
 
       <Panel
-        title="Recommended communities"
+        title="Discover communities"
         link={`${base}/categories`}
         linkLabel="Explore communities"
       >
@@ -276,7 +277,7 @@ function CommunityDiscovery() {
       </Panel>
 
       <Panel
-        title="People to follow"
+        title="Grow your network"
         link={`${base}/followers`}
         linkLabel="Discover professionals"
       >
@@ -428,12 +429,12 @@ export default function CommunityHome() {
 
   return (
     <CommunitySubpage>
-      <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_270px]">
+      <div className="an-community-premium grid grid-cols-1 gap-7 xl:grid-cols-[minmax(0,1fr)_255px]">
 
-        <main className="min-w-0 space-y-4">
+        <main className="an-community-discovery space-y-3">
 
           <header className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+            <h1 className="an-community-heading">
               Home Feed
             </h1>
 
@@ -446,7 +447,7 @@ export default function CommunityHome() {
             </Link>
           </header>
 
-          <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 focus-within:border-purple-300">
+          <label className="an-community-search">
             <Search size={19}
               className="shrink-0 text-gray-400"/>
 
@@ -456,13 +457,13 @@ export default function CommunityHome() {
               value={search}
               maxLength={200}
               onChange={event => setSearch(event.target.value)}
-              placeholder="Search discussions, skills and topics..."
+              placeholder="Search your community..."
               className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
             />
           </label>
 
           {!composing && (
-            <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+            <section className="an-community-composer">
 
               <div className="flex items-center gap-3">
 
@@ -481,14 +482,14 @@ export default function CommunityHome() {
                 <button
                   type="button"
                   onClick={() => openComposer("discussion")}
-                  className="flex-1 rounded-full border border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm text-gray-500 hover:border-purple-200 hover:bg-purple-50"
+                  className="an-community-compose-input"
                 >
-                  Start a conversation...
+                  Share something with your community...
                 </button>
 
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
+              <div className="an-community-actions">
 
                 {[
                   {
@@ -514,13 +515,22 @@ export default function CommunityHome() {
                     key={action.label}
                     type="button"
                     onClick={() => openComposer(action.mode)}
-                    className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-gray-600 hover:bg-gray-50 sm:text-sm"
+                    className="an-community-action"
                   >
                     <action.Icon size={19}
                       className={action.color}/>
                     {action.label}
                   </button>
                 ))}
+
+                <button
+                  type="button"
+                  onClick={() => openComposer("discussion")}
+                  className="an-community-primary ml-auto"
+                >
+                  Create post
+                  <ArrowUpRight size={15}/>
+                </button>
 
               </div>
 
@@ -529,7 +539,7 @@ export default function CommunityHome() {
 
           <nav
             aria-label="Community feed filters"
-            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-gray-200 bg-white p-2"
+            className="an-community-tabs"
           >
             {tabs.map(item => (
               <button
@@ -537,11 +547,7 @@ export default function CommunityHome() {
                 type="button"
                 aria-pressed={tab === item.id}
                 onClick={() => setTab(item.id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors ${
-                  tab === item.id
-                    ? "bg-purple-50 text-[#650b83]"
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                }`}
+                className="an-community-tab"
               >
                 <item.Icon size={15}/>
                 {item.label}
@@ -556,6 +562,7 @@ export default function CommunityHome() {
             onClose={() => setComposing(false)}
             composerMode={composerMode}
             homeFeed
+            onCompose={() => openComposer("discussion")}
             scope={
               tab === "following"
                 ? "following"

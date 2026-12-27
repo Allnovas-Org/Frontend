@@ -1,6 +1,11 @@
 import React from "react";
 import { PenTool, Monitor, Code, Smartphone, Terminal, Clapperboard, Megaphone, Presentation, Palette, Users } from "lucide-react";
 const styles = {
+  "Design & Creative": [Palette, "#f0e5fa", "#8644b9"],
+  "Technology & Development": [Code, "#e3f3ee", "#238875"],
+  "Business & Entrepreneurship": [Users, "#eee6fa", "#7341ad"],
+  "Marketing & Growth": [Megaphone, "#fff0e1", "#c17a32"],
+  "Media & Content Creation": [Clapperboard, "#fce7ee", "#bb4773"],
   "Graphic Design": [PenTool, "#f3e8fa", "#650b83"],
   "UI/UX Design": [Monitor, "#eef0ff", "#4355bd"],
   "Web Development": [Code, "#e7f6f1", "#087e70"],

@@ -254,7 +254,7 @@ function PostCard({ post }: { post: CommunityPost }) {
     onSuccess: async () => { await client.invalidateQueries({ queryKey: ["community", userId] }); },
   });
   if (editing) return <PostEditor post={post} onClose={() => setEditing(false)} />;
-  return <article className="bg-white border border-gray-200 rounded-2xl mb-5 shadow-sm min-w-0">
+  return <article className="an-community-post mb-5 min-w-0">
     <div className="flex items-start justify-between gap-3 px-4 sm:px-5 pt-5 pb-3">
       <div className="flex items-center gap-3 min-w-0">{post.author_id === userId
         ? <OwnPostAvatar name={post.author_name}/>
@@ -338,9 +338,10 @@ function PostCard({ post }: { post: CommunityPost }) {
 }
 
 export default function CommunityFeed({ search, category, composing, onClose, postId, authorId, initialSaved = false, groupSlug, groupId, groupCategory, groupOnly = false, sort, topic,
-    scope, homeFeed = false, composerMode = "discussion" }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending"; topic?: string;
+    scope, homeFeed = false, composerMode = "discussion", onCompose }: { search: string; category: string; composing: boolean; onClose: () => void; postId?: string; authorId?: string; initialSaved?: boolean; groupSlug?: string; groupId?: string; groupCategory?: string; groupOnly?: boolean; sort?: "recent" | "trending"; topic?: string;
     scope?: "all" | "following" | "joined";
     homeFeed?: boolean;
+    onCompose?: () => void;
     composerMode?: "discussion" | "photo" | "showcase";
   }) {
   const userId = useAuthStore((state) => state.user?.id);
@@ -378,21 +379,66 @@ export default function CommunityFeed({ search, category, composing, onClose, po
     {(postId ? detail.isLoading : query.isLoading) && <ContentSkeleton variant="feed" label="Loading discussions..."/>}
     {(postId ? detail.isError : query.isError) && <p role="alert" className="text-sm text-red-600">{postId && (detail.error as { status?: number })?.status === 404 ? "This discussion is no longer available." : errorText(postId ? detail.error : query.error)}</p>}
     {postId ? detail.data && <PostCard key={detail.data.id} post={detail.data} /> : <>
-      {query.data?.results.length === 0 && <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500"><MessageCircle size={28} className="mx-auto mb-3 text-purple-400" /><p className="font-medium text-gray-700">{homeFeed
-        ? search.trim()
-          ? "No matching discussions"
-          : scope === "following"
-            ? "No discussions from people you follow yet"
-            : scope === "joined"
-              ? "No discussions in your communities yet"
-              : "Start the conversation"
-        : "Great ideas start with a conversation."}</p><p className="mt-1 text-sm">{homeFeed && search.trim()
-        ? "Try a different search."
-        : homeFeed && scope === "following"
-          ? "Follow professionals through My Network."
-          : homeFeed && scope === "joined"
-            ? "Explore communities and participate in discussions."
-            : "Share your experience, ask a question or discover new perspectives."}</p></div>}
+      {query.data?.results.length === 0 && (
+        homeFeed ? (
+          <div className="an-community-empty an-community-enter">
+            <div className="an-community-empty-icon">
+              <MessageCircle size={32} strokeWidth={1.5}/>
+            </div>
+
+            <h3 className="an-community-empty-title">
+              {search.trim()
+                ? "No matching discussions"
+                : scope === "following"
+                  ? "Stay connected."
+                  : scope === "joined"
+                    ? "Find your people."
+                    : sort === "trending"
+                      ? "Discover what matters."
+                      : "Start something meaningful."}
+            </h3>
+
+            <p className="an-community-empty-description">
+              {search.trim()
+                ? "Try searching for another discussion."
+                : scope === "following"
+                  ? "Conversations from people you follow will appear here."
+                  : scope === "joined"
+                    ? "Connect and share ideas within your joined communities."
+                    : sort === "trending"
+                      ? "Popular discussions will appear as the community grows."
+                      : "Your next connection could begin with a conversation."}
+            </p>
+
+            {!search.trim() &&
+              scope !== "following" &&
+              scope !== "joined" &&
+              sort !== "trending" &&
+              !composing &&
+              onCompose && (
+                <button
+                  type="button"
+                  onClick={onCompose}
+                  className="an-community-primary"
+                >
+                  <MessageCircle size={16}/>
+                  Start a conversation
+                </button>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
+            <MessageCircle size={28}
+              className="mx-auto mb-3 text-purple-400"/>
+            <p className="font-medium text-gray-700">
+              Great ideas start with a conversation.
+            </p>
+            <p className="mt-1 text-sm">
+              Share your experience, ask a question or discover new perspectives.
+            </p>
+          </div>
+        )
+      )}
       {query.data?.results.map((post) => <PostCard key={post.id} post={post} />)}
       {(page > 1 || query.data?.next) && <div className="flex items-center justify-center gap-4 mt-4 text-sm"><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.previous} onClick={() => setPage((p) => p - 1)}>Previous</button><span>Page {page}</span><button className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed" disabled={!query.data?.next} onClick={() => setPage((p) => p + 1)}>Next</button></div>}
     </>}
