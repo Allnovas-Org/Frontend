@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   UsersRound, UserPlus, Check, MapPin,
   Share2, Grid2X2, MessageSquare, ArrowRight,
-  BriefcaseBusiness
+  BriefcaseBusiness, Pencil, Camera
 } from "lucide-react";
 
 import { useAuthStore } from "../../store/useAuthStore";
@@ -18,6 +18,11 @@ import {
 } from "../../services/community.service";
 
 import CommunityFeed from "./CommunityFeed";
+import { useCommunityProfilePhoto } from "./useCommunityProfilePhoto";
+import {
+  getFreelancerProfileInfo,
+  getFreelancerSkills,
+} from "../../services/freelancer-onboarding.service";
 import { CommunitySubpage, GroupsList } from "./Groups";
 
 import {
@@ -29,6 +34,35 @@ import {
 } from "./CommunityPeople";
 
 type Tab = "activity" | "communities" | "followers" | "following";
+
+function OwnFreelancerAvatar({
+  name,
+  fallback,
+}: {
+  name: string;
+  fallback?: string;
+}) {
+  const photo = useCommunityProfilePhoto();
+
+  return <MemberAvatar
+    name={name}
+    photo={photo || fallback}
+    size={86}/>;
+}
+
+function displayableName(value?: string | null) {
+  const name = (value || "").trim();
+
+  if (!name || name === "Member") return "";
+
+  if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(name))
+    return "";
+
+  if (name.includes("@")) return "";
+
+  return name;
+}
+
 
 export default function CommunityMember() {
   const { memberId: routeId } = useParams<{ memberId: string }>();
@@ -59,6 +93,22 @@ export default function CommunityMember() {
     queryFn: () => getCommunityMember(memberId),
     enabled: Boolean(userId && memberId),
     retry: false,
+  });
+
+  const professional = useQuery({
+    queryKey: ["community", userId, "own-professional-profile"],
+    queryFn: getFreelancerProfileInfo,
+    enabled: own && user?.userType === "Freelancer",
+    retry: false,
+    staleTime: 0,
+  });
+
+  const professionalSkills = useQuery({
+    queryKey: ["community", userId, "own-professional-skills"],
+    queryFn: getFreelancerSkills,
+    enabled: own && user?.userType === "Freelancer",
+    retry: false,
+    staleTime: 0,
   });
 
   const joined = useQuery({
@@ -116,15 +166,57 @@ export default function CommunityMember() {
     }
   };
 
-  const ownName = [user?.firstName, user?.lastName]
-    .filter(Boolean).join(" ").trim();
+  const details = professional.data as {
+    title?: string;
+    shbio?: string;
+    bio?: string;
+    first_name?: string;
+    last_name?: string;
+    full_name?: string;
+  } | undefined;
+
+  const skillsResponse = professionalSkills.data as
+    | { skills?: unknown }
+    | unknown[]
+    | undefined;
+
+  const rawSkills = Array.isArray(skillsResponse)
+    ? skillsResponse
+    : skillsResponse?.skills;
+
+  const skills = Array.isArray(rawSkills)
+    ? rawSkills.filter(
+        (item): item is string =>
+          typeof item === "string" && Boolean(item.trim())
+      ).slice(0, 12)
+    : [];
+
+  const ownName = displayableName(
+    [user?.firstName, user?.lastName]
+      .filter(Boolean).join(" ")
+  );
+
+  const professionalName =
+    displayableName(details?.full_name) ||
+    displayableName(
+      [details?.first_name, details?.last_name]
+        .filter(Boolean).join(" ")
+    );
 
   const name = own
-    ? ownName || (
-        profile.data?.name !== "Member"
-          ? profile.data?.name : ""
-      ) || user?.username || "Member"
-    : profile.data?.name ?? "Member";
+    ? ownName ||
+      professionalName ||
+      displayableName(profile.data?.name) ||
+      "Complete your profile"
+    : displayableName(profile.data?.name) || "Community member";
+
+  const professionalTitle = own
+    ? details?.title?.trim()
+    : undefined;
+
+  const biography = own
+    ? details?.shbio?.trim() || details?.bio?.trim()
+    : undefined;
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "activity", label: "Activity" },
@@ -166,22 +258,39 @@ export default function CommunityMember() {
 
       {profile.data && <>
         <section className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
-          <div className="relative h-28 overflow-hidden bg-gradient-to-r from-[#351044] via-[#650b83] to-[#a855c7] sm:h-36">
+          <div className="relative h-24 overflow-hidden bg-gradient-to-r from-[#351044] via-[#650b83] to-[#a855c7] sm:h-32">
             <div className="absolute -right-16 -top-32 h-96 w-96 rounded-full border border-white/15"/>
             <div className="absolute -right-4 -top-20 h-72 w-72 rounded-full border border-white/15"/>
             <div className="absolute right-12 -top-8 h-48 w-48 rounded-full border border-white/15"/>
+
+            {own && user?.userType === "Freelancer" &&
+              <Link
+                to="/profile"
+                className="absolute bottom-4 right-4 flex items-center gap-2 rounded-lg bg-white/95 px-3 py-2 text-xs font-semibold text-[#650b83] shadow-sm">
+                <Camera size={15}/> Edit cover
+              </Link>}
           </div>
 
           <div className="px-5 pb-6 sm:px-7">
             <div className="relative -mt-11 flex flex-wrap items-end justify-between gap-4">
               <div className="rounded-full bg-white p-1.5 shadow-sm">
-                <MemberAvatar
-                  name={name}
-                  photo={own ? user?.avatar : undefined}
-                  size={86}/>
+                {own && user?.userType === "Freelancer"
+                  ? <OwnFreelancerAvatar
+                      name={name}
+                      fallback={user?.avatar}/>
+                  : <MemberAvatar
+                      name={name}
+                      photo={own ? user?.avatar : undefined}
+                      size={86}/>}
               </div>
 
               <div className="flex items-center gap-2">
+                {own && user?.userType === "Freelancer" &&
+                  <Link
+                    to="/profile"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800">
+                    <Pencil size={16}/> Edit profile
+                  </Link>}
                 {!own && <button
                   disabled={follow.isPending}
                   onClick={() => follow.mutate()}
@@ -213,8 +322,9 @@ export default function CommunityMember() {
               {own && <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
                 <span className="flex items-center gap-1.5">
                   <BriefcaseBusiness size={16}/>
-                  {user?.userType === "Client"
-                    ? "Client" : "Freelancer"}
+                  {professionalTitle ||
+                    (user?.userType === "Client"
+                      ? "Client" : "Freelancer")}
                 </span>
 
                 {user?.country && <span className="flex items-center gap-1.5">
@@ -223,6 +333,25 @@ export default function CommunityMember() {
                 </span>}
               </div>}
             </div>
+
+            {biography && <p className="mt-4 max-w-3xl whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-600">
+              {biography}
+            </p>}
+
+            {own && skills.length > 0 &&
+              <div className="mt-4 flex flex-wrap gap-2">
+                {skills.map((skill, index) =>
+                  <span key={`${skill}:${index}`}
+                    className="rounded-full bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-800">
+                    {skill}
+                  </span>
+                )}
+              </div>}
+
+            {own && name === "Complete your profile" &&
+              <p className="mt-4 text-sm text-gray-500">
+                Add your name in your existing profile settings.
+              </p>}
 
             <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-4">
               <button onClick={() => chooseTab("followers")}
