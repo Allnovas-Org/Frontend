@@ -18,12 +18,20 @@ import { getCurrentUser, toAuthUser } from "./services/auth.service";
 import { useAuthStore } from "./store/useAuthStore";
 
 async function bootstrap() {
-  const code = new URLSearchParams(window.location.hash.slice(1)).get("workspace-transfer");
+  const transfer = new URLSearchParams(window.location.hash.slice(1));
+  const code = transfer.get("workspace-transfer");
+  const proof = transfer.get("proof");
   if (code) {
     history.replaceState(null, "", window.location.pathname + window.location.search);
     if (rootElement) rootElement.textContent = "Opening your Allnova workspace…";
     try {
-      const { data } = await api.post("/auth/workspace-transfer/redeem/", { code }, { headers: { Authorization: "" } });
+      if (!proof) {
+        throw new Error("Invalid workspace transfer. Return to your original workspace and try again.");
+      }
+      const { data } = await api.post("/auth/workspace-transfer/redeem/", { code, proof }, {
+        withCredentials: true,
+        headers: { Authorization: "" }
+      });
       const user = await getCurrentUser(data.token);
       useAuthStore.getState().setAuth(toAuthUser(user), data.token, data.expires_at);
       window.location.replace(data.destination);

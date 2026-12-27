@@ -114,10 +114,14 @@ export default function AccountSwitcher() {
 
       if (role === "Freelancer" || role === "Client") {
         const csrfToken = await authApi.csrfToken();
-        const data = await apiRequest<{code: string}>("/api/v1/learning/session/workspace-transfer/start/", {
-          method: "POST", includeCookies: true, csrfToken, body: { role }
+        const data = await apiRequest<{code: string; proof: string}>("/api/v1/learning/session/workspace-transfer/start/", {
+          method: "POST", includeCookies: true, csrfToken, body: {
+            role,
+            activate: membership.roles[role].status === "not_registered"
+          }
         });
-        window.location.assign("https://allnovas.com/#workspace-transfer=" + encodeURIComponent(data.code));
+        window.location.assign("https://allnovas.com/#workspace-transfer=" + encodeURIComponent(data.code) +
+          "&proof=" + encodeURIComponent(data.proof));
         return;
       }
 

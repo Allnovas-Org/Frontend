@@ -112,8 +112,16 @@ export default function AccountSwitcher() {
     try {
 
       if (role === "student" || role === "tutor") {
-        const { data } = await api.post("/auth/workspace-transfer/start/", { role });
-        window.location.assign("https://learn.allnovas.com/#workspace-transfer=" + encodeURIComponent(data.code));
+        const { data } = await api.post(
+          "/auth/workspace-transfer/start/",
+          {
+            role,
+            activate: membership.roles[role].status === "not_registered"
+          },
+          { withCredentials: true }
+        );
+        window.location.assign("https://learn.allnovas.com/#workspace-transfer=" + encodeURIComponent(data.code) +
+          "&proof=" + encodeURIComponent(data.proof));
         return;
       }
 
