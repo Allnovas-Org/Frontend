@@ -31,7 +31,7 @@ const DropdownButton = ({
 	onClick?: () => void;
 }) => (
 	<button
-		className="flex items-center gap-3 px-5 py-3 hover:bg-gray-50 w-full text-left"
+		className="nova-menu-item"
 		onClick={onClick}
 	>
 		{icon}
@@ -59,8 +59,8 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 		avatarSrc === undefined ? currentUser?.avatar || user : avatarSrc;
 	// Use fadeIn when open, fadeOut when closed
 	const dropdownClass = open
-		? "animate-fadeIn absolute right-0 top-12 w-72 bg-white shadow-xl rounded-lg border border-gray-200 z-10 transition-all duration-300"
-		: "animate-fadeOut absolute right-0 top-12 w-72 bg-white shadow-xl rounded-lg border border-gray-200 z-10 pointer-events-none transition-all duration-300";
+		? "animate-fadeIn absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 z-10 transition-all duration-300"
+		: "animate-fadeOut absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 z-10 pointer-events-none transition-all duration-300";
 
 	// Close dropdown when clicking outside
 	useEffect(() => {
@@ -86,7 +86,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 		{
 			key: "user",
 			content: (
-				<div className="flex items-center gap-3 px-5 py-4 border-b border-input">
+				<div className="nova-menu-identity">
 					{resolvedAvatarSrc ? (
 						<img
 							src={resolvedAvatarSrc}
@@ -102,11 +102,15 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 							{avatarFallback}
 						</span>
 					)}
-					<div className="flex flex-col">
+					<div className="nova-menu-signout">
 						<span className="font-semibold text-gray-900 text-base">
 							{userName}
 						</span>
-						<span className="text-xs text-gray-500">{userType}</span>
+						<span className="nova-identity-caption">Personal account</span>
+        <span className="nova-current-workspace">
+          <span className="nova-online-dot" />
+          Allnova {userType}
+        </span>
 					</div>
 				</div>
 			),
@@ -114,7 +118,8 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 		{
 			key: "links1",
 			content: (
-				<div className="flex flex-col border-b border-input">
+				<div className="nova-menu-section">
+					<div className="nova-menu-label">My account</div>
 					<DropdownButton
 						icon={<UserRound className="w-5 h-5 text-gray-dark" />}
 						label="Personal Information"
@@ -141,8 +146,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 		{
 			key: "links2",
 			content: (
-				<div className="flex flex-col border-b border-input">
-					<AccountSwitcher />
+				<div className="nova-menu-section">
 					<DropdownButton
 						icon={<Settings className="w-5 h-5 text-gray-dark" />}
 						label="Account Settings"
@@ -155,12 +159,16 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 			),
 		},
 		{
-			key: "logout",
-			content: (
-				<div className="flex flex-col">
+			key: "workspaces",
+            content: <AccountSwitcher />,
+        },
+        {
+            key: "logout",
+            content: (
+				<div className="nova-menu-signout">
 					<DropdownButton
 						icon={<LogOut className="w-5 h-5 text-gray-dark" />}
-						label="Logout"
+						label="Sign out"
 						onClick={() => {
 							void logout().finally(() => navigate("/"));
 							onClose();
@@ -174,7 +182,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 	return (
 		<div
 			ref={dropdownRef}
-			className={dropdownClass}
+			className={dropdownClass + " nova-premium-menu"}
 			tabIndex={-1}
 			role="menu"
 			aria-hidden={!open}

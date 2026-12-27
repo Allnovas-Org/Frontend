@@ -169,7 +169,8 @@ export default function AccountSwitcher() {
   if (availableCount < 2 && !registrationGroups.length) return null;
 
   return (
-    <div className="nova-workspace-switcher">
+    <div className="nova-workspace-switcher nova-menu-workspaces">
+      <div className="nova-menu-label">Workspaces</div>
       {availableCount >= 2 && (
         <button type="button"
           className="nws-trigger"
@@ -181,7 +182,10 @@ export default function AccountSwitcher() {
             setOpen(true);
           }}>
           <RefreshCw size={17} />
-          <span>Switch Accounts</span>
+          <span className="nova-action-copy">
+            <strong>Switch accounts</strong>
+            <small>Manage existing workspaces</small>
+          </span>
         </button>
       )}
 
@@ -196,7 +200,10 @@ export default function AccountSwitcher() {
             setOpen(true);
           }}>
           <PlusCircle size={17} />
-          <span>Add workspace</span>
+          <span className="nova-action-copy">
+            <strong>Add workspace</strong>
+            <small>Explore more opportunities</small>
+          </span>
         </button>
       )}
 

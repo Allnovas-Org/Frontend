@@ -1,6 +1,6 @@
 import AccountSwitcher from "../../../shared/components/AccountSwitcher";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, UserRound, Settings, LogOut } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { NotificationCenter } from "../../../shared/components/NotificationCenter";
 import "./student-account-menu.css";
@@ -85,25 +85,35 @@ export function UserMenu({ userName, avatarUrl }: UserMenuProps) {
           <nav
             id="student-account-menu"
             aria-label="Student account navigation"
-            className="sam-menu"
+            className="sam-menu nova-premium-menu"
           >
-            <div className="sam-heading">
-              <strong>{userName}</strong>
-              <span>Student workspace</span>
+            <div className="nova-menu-identity nova-learning-identity">
+              <span className="nova-identity-avatar">
+                {avatarUrl ? <img src={avatarUrl} alt="" /> : initials}
+              </span>
+              <div className="nova-identity-copy">
+                <strong>{userName}</strong>
+                <small className="nova-identity-caption">Personal account</small>
+                <span className="nova-current-workspace">
+                  <span className="nova-online-dot" />
+                  Allnova Student
+                </span>
+              </div>
             </div>
 
-            <Link to="/dashboard/profile" onClick={() => setOpen(false)}>
-              My profile
+            <div className="nova-menu-label">My account</div>
+            <Link className="nova-menu-item" to="/dashboard/profile" onClick={() => setOpen(false)}>
+              <UserRound size={18} /> My profile
             </Link>
 
-            <Link to="/dashboard/settings" onClick={() => setOpen(false)}>
-              Account settings
+            <Link className="nova-menu-item" to="/dashboard/settings" onClick={() => setOpen(false)}>
+              <Settings size={18} /> Account settings
             </Link>
 
             <AccountSwitcher />
 
-            <Link to="/logout" onClick={() => setOpen(false)}>
-              Sign out
+            <Link className="nova-menu-item nova-signout-link" to="/logout" onClick={() => setOpen(false)}>
+              <LogOut size={18} /> Sign out
             </Link>
           </nav>
         )}

@@ -4,7 +4,7 @@ import { useTutorPhoto } from './components/useTutorPhoto'
 import { useTutorIdentity } from './components/useTutorIdentity'
 import { useEffect, useState } from 'react'
 import './tutor-premium.css'
-import { ChevronDown, Menu, Search, X } from 'lucide-react'
+import { ChevronDown, Menu, Search, X, UserRound, Settings, ShieldCheck, LogOut } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/allnova-logo.png'
 import { tutorAccountNavigation, tutorNavigation } from './data'
@@ -104,16 +104,26 @@ export function TutorLayout() {
           </button>
 
           {profileOpen && (
-            <div className="td-account-menu">
-              <div className="td-account-menu-heading">
-                <strong>{tutorName}</strong>
-                <span>Tutor workspace</span>
+            <div className="td-account-menu nova-premium-menu">
+              <div className="nova-menu-identity nova-learning-identity">
+                <span className="nova-identity-avatar">
+                  {photo ? <img src={photo} alt="" /> : initials}
+                </span>
+                <div className="nova-identity-copy">
+                  <strong>{tutorName}</strong>
+                  <small className="nova-identity-caption">Personal account</small>
+                  <span className="nova-current-workspace">
+                    <span className="nova-online-dot" />
+                    Allnova Tutor
+                  </span>
+                </div>
               </div>
-              <NavLink to="/tutor/profile" onClick={() => setProfileOpen(false)}>My profile</NavLink>
-              <NavLink to="/tutor/settings" onClick={() => setProfileOpen(false)}>Account settings</NavLink>
-              <NavLink to="/tutor/onboarding" onClick={() => setProfileOpen(false)}>Verification</NavLink>
+              <div className="nova-menu-label">My account</div>
+              <NavLink className="nova-menu-item" to="/tutor/profile" onClick={() => setProfileOpen(false)}><UserRound size={18} /> My profile</NavLink>
+              <NavLink className="nova-menu-item" to="/tutor/settings" onClick={() => setProfileOpen(false)}><Settings size={18} /> Account settings</NavLink>
+              <NavLink className="nova-menu-item" to="/tutor/onboarding" onClick={() => setProfileOpen(false)}><ShieldCheck size={18} /> Verification</NavLink>
               <AccountSwitcher />
-              <NavLink to="/logout" onClick={() => setProfileOpen(false)}>Sign out</NavLink>
+              <NavLink className="nova-menu-item nova-signout-link" to="/logout" onClick={() => setProfileOpen(false)}><LogOut size={18} /> Sign out</NavLink>
             </div>
           )}
 
