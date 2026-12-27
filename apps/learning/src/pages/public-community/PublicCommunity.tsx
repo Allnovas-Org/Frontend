@@ -10,6 +10,7 @@ import {
 import "./public-community.css";
 
 type PublicPost = {
+  images?: { id: string }[];
   id: string;
   author_name: string;
   title: string;
@@ -375,6 +376,7 @@ function PublicCommunityVisitor() {
                       ? <strong key={index}>{part.slice(2, -2)}</strong>
                       : part
                 )}</p>
+<PublicPostGallery key={post.id} post={post} />
 
                 {!postId && (
                   <Link className="apc-read-post" to={postPath(post.id)}>
@@ -492,6 +494,74 @@ function PublicCommunityVisitor() {
               Continue browsing
             </button>
           </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+function PublicPostGallery({ post }: { post: PublicPost }) {
+  const [active, setActive] = useState<string | null>(null);
+
+  const images = post.images ?? [];
+
+  const url = (id: string) =>
+    "https://backend.allnovas.com/api/v1/learning/community/public/posts/" +
+    encodeURIComponent(post.id) +
+    "/images/" + encodeURIComponent(id) + "/";
+
+  if (!images.length) return null;
+
+  return (
+    <div className="apc-gallery">
+      <div className={
+        images.length === 1
+          ? "apc-gallery-grid single"
+          : "apc-gallery-grid"
+      }>
+        {images.map((image, index) => (
+          <button
+            key={image.id}
+            type="button"
+            className="apc-picture"
+            onClick={() => setActive(image.id)}
+            aria-label={`Open picture ${index + 1}`}
+          >
+            <img
+              src={url(image.id)}
+              loading="lazy"
+              decoding="async"
+              alt={`Post attachment ${index + 1}`}
+            />
+          </button>
+        ))}
+      </div>
+
+      {active && (
+        <div
+          className="apc-photo-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Post picture"
+          onClick={() => setActive(null)}
+          onKeyDown={event => {
+            if (event.key === "Escape") setActive(null);
+          }}
+        >
+          <button
+            type="button"
+            autoFocus
+            className="apc-photo-close"
+            onClick={() => setActive(null)}
+            aria-label="Close picture"
+          >×</button>
+
+          <img
+            src={url(active)}
+            alt="Enlarged post attachment"
+            onClick={event => event.stopPropagation()}
+          />
         </div>
       )}
     </div>
