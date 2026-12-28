@@ -164,13 +164,9 @@ export default function WorkExperienceStep({
                             type="button"
                             aria-label={`Remove experience ${index + 1}`}
                             onClick={() => {
-                                if (window.confirm(
-                                    "Remove this experience from the list?"
-                                )) {
-                                    setItems((previous) =>
-                                        previous.filter((_, i) => i !== index)
-                                    );
-                                }
+                                setItems((previous) =>
+                                    previous.filter((_, i) => i !== index)
+                                );
                             }}
                         >
                             <Trash2 size={17}/>

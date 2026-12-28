@@ -274,9 +274,7 @@ const FreelancerProfileCompletion = () => {
     const handleBack = () => run(async () => {
         if (currentIndex <= 0) return;
 
-        if (!window.confirm(
-            "Return to the previous step? Unsaved changes on this step will be discarded."
-        )) return;
+        await saveCurrentStep();
 
         await goTo(stages[currentIndex - 1].id);
     });
@@ -284,9 +282,7 @@ const FreelancerProfileCompletion = () => {
     const handleSkip = () => run(async () => {
         if (!stages[currentIndex].optional) return;
 
-        if (!window.confirm(
-            "Skip this stage without saving any unsaved changes?"
-        )) return;
+        // Skipping an optional stage leaves previously saved data intact.
 
         if (position === stages.length) {
             setShowReview(true);
@@ -302,15 +298,6 @@ const FreelancerProfileCompletion = () => {
         navigate("/", { replace: true });
     });
 
-    const handleExitWithoutSaving = () => {
-        if (busy.current) return;
-
-        if (window.confirm(
-            "Exit without saving this step? Previously saved information will be kept."
-        )) {
-            navigate("/", { replace: true });
-        }
-    };
 
     const stage = stages[currentIndex];
     const ActiveForm = stage.component;
@@ -565,22 +552,8 @@ const FreelancerProfileCompletion = () => {
                             </footer>
                             </>
                             )}
-
-                            <div className="nova-onboarding-footnote">
-                                <ShieldCheck size={15}/>
-                                Your progress is saved when you continue.
-                            </div>
                         </>
                     )}
-
-                    <button
-                        type="button"
-                        className="nova-onboarding-leave"
-                        disabled={isSaving}
-                        onClick={handleExitWithoutSaving}
-                    >
-                        Exit without saving this step
-                    </button>
                     </div>
                     </div>
                 </main>
