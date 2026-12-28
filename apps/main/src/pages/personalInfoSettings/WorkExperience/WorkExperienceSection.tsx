@@ -40,6 +40,9 @@ const WorkExperienceSection: React.FC<WorkExperienceSectionProps> = ({
     try {
       const result = await saveFreelancerWorkExperience(work);
       queryClient.setQueryData(key, result);
+      void queryClient.invalidateQueries({
+        queryKey: ["profile-strength", userId],
+      });
       setExpanded(null);
       setNotice("Work experience saved.");
       return true;
@@ -50,19 +53,19 @@ const WorkExperienceSection: React.FC<WorkExperienceSectionProps> = ({
   };
 
   return (
-    <div className='flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
+    <div className='nova-profile-content-card'>
       <div className='flex items-center justify-between mb-4'>
-        <h3 className='text-base font-semibold text-gray-800'>
-          Work Experience
+        <h3 className='nova-profile-card-title'>
+          Work experience
         </h3>
         {showEdit && (
           <button
-            className='bg-gray-100 rounded-full p-2 text-gray-400 hover:text-gray-600 transition-colors'
+            className='nova-profile-edit'
             onClick={() => setOpen(true)}
             disabled={!query.data || query.isError}
           >
-            <span className='sr-only'>Edit Work Experience</span>
-            <Pencil size={14} />
+            <span className='sr-only'>Edit Work experience</span>
+            <Pencil size={13} /> {experiences.length ? "Manage experience" : "Add experience"}
           </button>
         )}
       </div>
@@ -70,16 +73,16 @@ const WorkExperienceSection: React.FC<WorkExperienceSectionProps> = ({
       {query.isError && <p role='alert' className='text-sm text-red-600'>Could not load work experience. <button className='underline' type='button' onClick={() => void query.refetch()}>Retry</button></p>}
       {query.data && !experiences.length && <p className='text-sm text-gray-500'>No work experience added yet. Add your previous roles to showcase your professional journey.</p>}
       {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}
-      <div className='flex flex-col gap-4 border-l-2 border-purple-100 pl-4'>
+      <div className='nova-profile-experience-list'>
         {experiences.map((exp, i) => (
           <div
             key={i}
-            className='bg-[#faf8fc] border border-gray-100 rounded-xl p-4 flex flex-col relative'
+            className='nova-profile-experience-entry'
           >
             <div className='flex items-start gap-3'>
               <div
                 className={`w-10 h-10 shrink-0 text-xs rounded-full flex items-center justify-center font-medium uppercase ${
-                  colorClasses[i % colorClasses.length]
+                  "bg-[#f1e7f5] text-[#650b83]"
                 }`}
               >
                 {exp.jobTitle

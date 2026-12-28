@@ -36,7 +36,7 @@ export const EditAboutModal: React.FC<{
   saveError?: string;
   onSave?: (values: AboutMeFormData) => Promise<void>;
 }> = ({ isOpen, onClose, initialBio, initialTitle, initialShortBio, initialExperience = 0, saveError, onSave }) => {
-  const CHARACTER_LIMIT = 1000;
+  const CHARACTER_LIMIT = 3000;
 
   return (
     <Formik
@@ -103,8 +103,8 @@ export const EditAboutModal: React.FC<{
             </div>
 
             <div className='space-y-2'>
-              <label className='text-sm font-semibold text-gray-700' htmlFor='shortBio'>Short bio (up to 20 words)</label>
-              <Field as='textarea' id='shortBio' name='shortBio' className='w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-purple-500' />
+              <label className='text-sm font-semibold text-gray-700' htmlFor='shortBio'>Professional summary (up to 300 characters)</label>
+              <Field as='textarea' id='shortBio' name='shortBio' maxLength={300} className='w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-purple-500' />
               <ErrorMessage name='shortBio' component='div' className='text-xs text-red-500 mt-1' />
             </div>
 

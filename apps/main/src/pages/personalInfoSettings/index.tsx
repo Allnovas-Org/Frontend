@@ -1,3 +1,6 @@
+import ProfessionalCredentials from "./ProfessionalCredentials";
+import ProfileStrength from "./ProfileStrength";
+import "./profile-premium.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState, lazy, Suspense } from "react";
 const ReviewSection = lazy(() => import("./Review/ReviewSection"));
@@ -141,7 +144,8 @@ const EditProfile: React.FC = () => {
 			form.append("profile_photo", file);
 			await saveFreelancerVerification(form);
 			await queryClient.invalidateQueries({ queryKey: ["freelancer-profile-photo", user.id] });
-			setNotice("Profile photo saved.");
+			await queryClient.invalidateQueries({ queryKey: ["profile-strength", user.id] });
+                        setNotice("Profile photo saved.");
 		} catch (error) {
 			setSaveError(getApiErrorMessage(error, "Could not upload your profile photo."));
 		} finally {
@@ -154,11 +158,54 @@ const EditProfile: React.FC = () => {
 	}
 
 	return (
-		<div className="min-h-screen bg-[#f8f7fb]">
+		<div className="nova-owner-profile">
 			<BannerSection userId={user.id} profilePhotoSrc={photo.photo} profilePhotoFallback={initials} showVerifiedBadge={verification.data.identity_verification_status === "verified"} onPhotoChange={(file) => void uploadPhoto(file)} photoUploading={photoUploading} />
-			<div className="flex flex-col lg:flex-row gap-5 px-4 lg:px-8 pb-8 lg:pb-12">
-				<div className="w-full lg:w-[260px] lg:shrink-0">
-					<BasicInfoSection data={{
+			<div className="nova-owner-grid">
+				<div className="nova-owner-sidebar">
+					<ProfileStrength
+                                            userId={user.id}
+                                            onImprove={(section) => {
+                                                if (section === "identity") {
+                                                    navigate("/settings");
+                                                    return;
+                                                }
+
+                                                if (section === "portfolio") {
+                                                    setActiveTab("Portfolio");
+                                                    return;
+                                                }
+
+                                                setActiveTab("Profile");
+
+                                                if (["education", "languages", "rate"].includes(section)) {
+                                                    setShowBasicInfoModal(true);
+                                                    return;
+                                                }
+
+                                                if (section === "photo") {
+                                                    window.scrollTo({ top: 0, behavior: "smooth" });
+                                                    return;
+                                                }
+
+                                                setShowProfileEdit(true);
+
+                                                window.setTimeout(() => {
+                                                    document.getElementById(
+                                                        section === "experience"
+                                                            ? "nova-profile-experience"
+                                                            : section === "categories"
+                                                                ? "nova-profile-categories"
+                                                                : section === "skills"
+                                                                    ? "nova-profile-skills"
+                                                                    : "nova-profile-about"
+                                                    )?.scrollIntoView({
+                                                        behavior: "smooth",
+                                                        block: "start",
+                                                    });
+                                                }, 100);
+                                            }}
+                                        />
+                                        <BasicInfoSection data={{
 						location: user.country || null,
 						languages: languages.data.languages.map((item) => `${item.language} (${item.proficiency_level})`),
 						averageHourlyRate: rate.data.rate && rate.data.currency ? `${rate.data.currency} ${rate.data.rate}/hour` : null,
@@ -166,23 +213,23 @@ const EditProfile: React.FC = () => {
 						education: firstEducation?.name || null,
 						educationDetail: firstEducation?.degree || null,
 						certificationProvider: null, certification: null,
-					}} additionalEducation={education.data.slice(1)} unavailableText="Not available" onEdit={showProfileEdit && activeTab === "Profile" ? () => setShowBasicInfoModal(true) : undefined} />
+					}} additionalEducation={education.data.slice(1)} unavailableText="Not available" onEdit={activeTab === "Profile" ? () => setShowBasicInfoModal(true) : undefined} />
 					{showBasicInfoModal && <BasicInfoModal key={user.id} onClose={() => setShowBasicInfoModal(false)} onChanged={(saved) => {
-						void Promise.all(["profile-languages", "profile-education", "profile-rate"].map((key) => queryClient.invalidateQueries({ queryKey: [key, user.id] })));
+						void Promise.all(["profile-languages", "profile-education", "profile-rate", "profile-strength"].map((key) => queryClient.invalidateQueries({ queryKey: [key, user.id] })));
 						if (saved) setNotice("Profile changes saved.");
 					}} />}
 				</div>
-				<div className="w-full flex-1 min-w-0 flex flex-col gap-4">
-					<div className="flex sm:flex-row sm:items-center flex-col justify-between gap-4 bg-white rounded-2xl border border-gray-100 p-5">
-						<div className="flex flex-col items-start gap-2">
-							<h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+				<div className="nova-owner-main">
+					<div className="nova-owner-identity">
+						<div className="nova-owner-identity-copy">
+							<h2 className="nova-owner-name">
 								{name || "Your profile"}
 							</h2>
 							<p className="text-gray-500 text-sm">
 								{profileData.title || "Professional title not provided"}
 							</p>
 							<p className="text-gray-500 text-sm">{profileData.shbio}</p>
-							<p className="text-gray-600 text-xs rounded-full bg-gray-100 px-3 py-1">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
+							<p className="nova-owner-verification">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
 							{/* Edit Pen */}
 							{activeTab === "Profile" && showProfileEdit && (
 								<button type="button" onClick={() => navigate("/settings")} className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">
@@ -204,7 +251,7 @@ const EditProfile: React.FC = () => {
 							{tabButtonText[activeTab]}
 						</button>
 					</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="nova-owner-shortcuts">
                       {[{title:"Build your portfolio",desc:"Showcase your best work",Icon:Briefcase,action:()=>setActiveTab("Portfolio")},{title:"Create a catalogue",desc:"Package your services",Icon:Users,action:()=>setActiveTab("Catalogue")},{title:"Update profile",desc:"Keep your information current",Icon:Pencil,action:()=>{setActiveTab("Profile");setShowProfileEdit(true);}}].map(({title,desc,Icon,action})=>(
                         <button type="button" key={title} onClick={action} className="flex items-center gap-3 text-left bg-white border border-gray-100 rounded-2xl p-4 hover:border-purple-300 transition shadow-sm">
                           <span className="p-2 rounded-xl bg-purple-50 text-[#650b83]"><Icon size={20}/></span><span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-gray-900">{title}</span><span className="block text-xs text-gray-500 mt-1">{desc}</span></span><ArrowRight size={16} className="text-[#650b83] shrink-0"/>
@@ -216,15 +263,15 @@ const EditProfile: React.FC = () => {
 						<div className="flex-1">
 							{activeTab === "Profile" && (
 								<>
-									<div className="flex flex-col-reverse xl:flex-row gap-4">
-										<div className="w-full xl:w-auto order-1 xl:order-2">
+									<div className="nova-owner-about-layout">
+										<div className="nova-owner-overview-tips">
 											<TipsSidebar
 												title={TAB_DATA[activeTab].title}
 												tips={TAB_DATA[activeTab].tips}
 											/>
 										</div>
-										<AboutMeSection
-											showEdit={showProfileEdit}
+										<div id="nova-profile-about" className="flex-1 min-w-0"><AboutMeSection
+											showEdit={true}
 											bio={profileData.bio || ""}
 											title={profileData.title || ""}
 											shortBio={profileData.shbio || ""}
@@ -239,10 +286,10 @@ const EditProfile: React.FC = () => {
 												return save(() => updateFreelancerSkills({ years_of_experience: experience }), "profile-skills", "About Me was saved, but years of experience was not: ");
 											}}
 											onSaveTools={(items: FreelancerTool[]) => save(() => saveFreelancerTools(items), "profile-tools")}
-										/>
+										/></div>
 									</div>
-									<div className="mt-6">
-										<SkillsSection showEdit={showProfileEdit} skills={skillsData.skills} specializations={skillsData.specialization} saveError={saveError} onSave={(items, specialization) => {
+									<div id="nova-profile-skills" className="mt-6">
+										<SkillsSection showEdit={true} skills={skillsData.skills} specializations={skillsData.specialization} saveError={saveError} onSave={(items, specialization) => {
 											const changes: Parameters<typeof updateFreelancerSkills>[0] = {};
 											if (JSON.stringify(items) !== JSON.stringify(skillsData.skills)) changes.skills = items;
 											if (JSON.stringify(specialization) !== JSON.stringify(skillsData.specialization)) changes.specialization = specialization;
@@ -250,11 +297,14 @@ const EditProfile: React.FC = () => {
 										}} />
 
 									</div>
-									<div className="mt-6">
+									<div id="nova-profile-categories" className="mt-6">
 										<ProfessionalClassifications />
 									</div>
-									<div className="mt-6">
-										<WorkExperienceSection key={user.id} userId={user.id} showEdit={showProfileEdit} />
+									<div id="nova-profile-experience" className="mt-6">
+										<WorkExperienceSection key={user.id} userId={user.id} showEdit={true} />
+
+                                        <ProfessionalCredentials userId={user.id}/>
+
 									</div>
 								</>
 							)}

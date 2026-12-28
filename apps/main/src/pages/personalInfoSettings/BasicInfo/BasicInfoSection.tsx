@@ -1,106 +1,158 @@
 import React from "react";
-import { Pencil, MapPin, Languages, Wallet, Briefcase, GraduationCap, Award, ThumbsUp } from "lucide-react";
+import {
+    Pencil,
+    MapPin,
+    Languages,
+    Wallet,
+    GraduationCap,
+    Briefcase,
+} from "lucide-react";
 
 export interface BasicInfoSectionData {
-  location: string | null;
-  languages: string[];
-  averageHourlyRate: string | null;
-  totalJobsCompleted: string | null;
-  recommendations: string | null;
-  education: string | null;
-  educationDetail: string | null;
-  certificationProvider: string | null;
-  certification: string | null;
+    location: string | null;
+    languages: string[];
+    averageHourlyRate: string | null;
+    totalJobsCompleted: string | null;
+    recommendations: string | null;
+    education: string | null;
+    educationDetail: string | null;
+    certificationProvider: string | null;
+    certification: string | null;
 }
 
 interface BasicInfoSectionProps {
-  data: BasicInfoSectionData;
-  isLoading?: boolean;
-  languageError?: boolean;
-  unavailableText?: string;
-  additionalEducation?: Array<{ id: number; name: string; degree: string }>;
-  onEdit?: () => void;
+    data: BasicInfoSectionData;
+    isLoading?: boolean;
+    languageError?: boolean;
+    unavailableText?: string;
+    additionalEducation?: Array<{
+        id: number;
+        name: string;
+        degree: string;
+    }>;
+    onEdit?: () => void;
 }
 
 const BasicInfoSection: React.FC<BasicInfoSectionProps> = ({
-  data,
-  isLoading = false,
-  languageError = false,
-  unavailableText = "Unavailable for client accounts",
-  additionalEducation = [],
-  onEdit,
+    data,
+    isLoading = false,
+    languageError = false,
+    additionalEducation = [],
+    onEdit,
 }) => {
-  const unavailable = unavailableText;
-  const languagesText = isLoading
-    ? "Loading saved languages..."
-    : languageError
-      ? "Could not load saved languages"
-      : data.languages.length > 0
-        ? data.languages.join(", ")
-        : "No saved language preferences";
+    const languages = isLoading
+        ? "Loading..."
+        : languageError
+            ? "Could not load languages"
+            : data.languages.join(", ") || "Not added yet";
 
-  return (
-  <div className='w-full bg-white border border-gray-100 rounded-2xl p-5 shadow-sm'>
-    <h3 className='font-semibold text-gray-900 mb-5'>Professional information</h3>
-    <div className='flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-2'>
-      <div>
-        <p className='flex items-center gap-2 text-xs text-gray-500'><MapPin size={15} className='text-[#650b83]'/>Location</p>
-        <p className='text-sm text-gray-900 font-medium'>
-          {data.location || "Not provided"}
-        </p>
-      </div>
-      {onEdit && <button type='button' onClick={onEdit} className='bg-gray-100 rounded-full p-2 text-gray-400 hover:text-gray-600 transition-colors'>
-        <span className='sr-only'>Edit Basic Info</span>
-        <Pencil size={14} />
-      </button>}
-    </div>
-    <div className='mb-4'>
-      <p className='flex items-center gap-2 text-xs text-gray-500'><Languages size={15} className='text-[#650b83]'/>Language</p>
-      <p className='text-sm text-gray-900 font-medium'>{languagesText}</p>
-    </div>
-    <div className='mb-4'>
-      <p className='flex items-center gap-2 text-xs text-gray-500'><Wallet size={15} className='text-[#650b83]'/>Hourly rate</p>
-      <p className='text-sm text-gray-900 font-medium'>
-        {data.averageHourlyRate || unavailable}
-      </p>
-    </div>
-    <div className='mb-4'>
-      <p className='flex items-center gap-2 text-xs text-gray-500'><Briefcase size={15} className='text-[#650b83]'/>Jobs completed</p>
-      <p className='text-sm text-gray-900 font-medium'>
-        {data.totalJobsCompleted || unavailable}
-      </p>
-    </div>
-    <div className='mb-4'>
-      <p className='flex items-center gap-2 text-xs text-gray-500'><ThumbsUp size={15} className='text-[#650b83]'/>Recommendations</p>
-      <p className='text-sm text-gray-900 font-medium'>
-        {data.recommendations || unavailable}
-      </p>
-    </div>
-    <div className='mb-4'>
-      <p className='flex items-center gap-2 text-xs text-gray-500'><GraduationCap size={15} className='text-[#650b83]'/>Education</p>
-      <p className='text-sm text-gray-900 font-medium'>
-        {data.education || unavailable}
-      </p>
-      {data.educationDetail && (
-        <p className='text-xs text-gray-500'>{data.educationDetail}</p>
-      )}
-      {additionalEducation.map((entry) => (
-        <div key={entry.id} className='mt-2'>
-          <p className='text-sm text-gray-900 font-medium'>{entry.name}</p>
-          <p className='text-xs text-gray-500'>{entry.degree}</p>
-        </div>
-      ))}
-    </div>
-    <div className='mb-4'>
-      <p className='text-xs text-gray-500'>
-        <Award size={15} className='inline mr-2 text-[#650b83]'/>{data.certificationProvider || "Certification"}
-      </p>
-      <p className='text-sm text-gray-900 font-medium'>
-        {data.certification || unavailable}
-      </p>
-    </div>
-  </div>
-  );
+    return (
+        <section className="nova-profile-details">
+            <header className="nova-profile-section-header">
+                <h3>Professional details</h3>
+
+                {onEdit && (
+                    <button
+                        type="button"
+                        className="nova-profile-edit"
+                        onClick={onEdit}
+                    >
+                        <Pencil size={13}/>
+                        Edit
+                    </button>
+                )}
+            </header>
+
+            <div className="nova-profile-detail">
+                <span className="nova-profile-detail-icon">
+                    <MapPin size={18}/>
+                </span>
+                <div>
+                    <small>Location</small>
+                    <strong>{data.location || "Not provided"}</strong>
+                </div>
+            </div>
+
+            <div className="nova-profile-detail">
+                <span className="nova-profile-detail-icon">
+                    <Wallet size={18}/>
+                </span>
+                <div>
+                    <small>Hourly rate</small>
+                    <strong>
+                        {data.averageHourlyRate || "Not set yet"}
+                    </strong>
+                </div>
+            </div>
+
+            <div className="nova-profile-detail">
+                <span className="nova-profile-detail-icon">
+                    <Languages size={18}/>
+                </span>
+                <div>
+                    <small>Languages</small>
+                    <strong>{languages}</strong>
+                </div>
+            </div>
+
+            {data.totalJobsCompleted &&
+                !/unavailable|not available/i.test(
+                    data.totalJobsCompleted
+                ) && (
+                <div className="nova-profile-detail">
+                    <span className="nova-profile-detail-icon">
+                        <Briefcase size={18}/>
+                    </span>
+                    <div>
+                        <small>Completed projects</small>
+                        <strong>{data.totalJobsCompleted}</strong>
+                    </div>
+                </div>
+            )}
+
+            <div className="nova-profile-education">
+                <header className="nova-profile-section-header">
+                    <h3>
+                        <GraduationCap size={19}/>
+                        Education
+                    </h3>
+
+                    {onEdit && (
+                        <button
+                            type="button"
+                            className="nova-profile-edit"
+                            onClick={onEdit}
+                        >
+                            {data.education ? "Manage" : "+ Add"}
+                        </button>
+                    )}
+                </header>
+
+                {data.education ? (
+                    <div className="nova-profile-education-entry">
+                        <strong>{data.education}</strong>
+                        {data.educationDetail && (
+                            <p>{data.educationDetail}</p>
+                        )}
+                    </div>
+                ) : (
+                    <p className="nova-profile-empty-text">
+                        Add your academic qualifications.
+                    </p>
+                )}
+
+                {additionalEducation.map((entry) => (
+                    <div
+                        key={entry.id}
+                        className="nova-profile-education-entry"
+                    >
+                        <strong>{entry.name}</strong>
+                        <p>{entry.degree}</p>
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
 };
 
 export default BasicInfoSection;

@@ -12,9 +12,9 @@ function renderSaved(results: object[]) {
   return renderToStaticMarkup(<QueryClientProvider client={client}><MemoryRouter><SavedTalents /></MemoryRouter></QueryClientProvider>);
 }
 
-test("saved talents empty state keeps the original cards without fabricated profiles", () => {
+test("saved talents empty state displays current guidance without fabricated profiles", () => {
   const html = renderSaved([]);
-  assert.match(html, /Your Next Superstar/);
+  assert.match(html, /Build your dream team/);
   assert.match(html, /haven&#x27;t saved any available talents/);
   assert.doesNotMatch(html, /Alex Johnson|16,500|pravatar/);
 });

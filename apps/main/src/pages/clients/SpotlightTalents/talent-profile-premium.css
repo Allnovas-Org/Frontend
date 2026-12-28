@@ -1,0 +1,222 @@
+.nova-talent-profile {
+    padding: 30px;
+    color: #302139;
+    background: #fff;
+}
+
+.nova-talent-cover {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.nova-talent-identity {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.nova-talent-name {
+    font-size: clamp(22px,3vw,29px);
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+    color: #38243f;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.nova-talent-metrics {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.nova-talent-metric {
+    background: #f8f3fa;
+    border: 1px solid #eaddf0;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.nova-talent-metric h3 {
+    color: #650b83;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.nova-talent-tabs {
+    border-bottom: 1px solid #e9e1ed;
+    margin-bottom: 24px;
+}
+
+.nova-talent-tabs button {
+    white-space: nowrap;
+    font-size: 14px;
+}
+
+.nova-talent-content {
+    min-width: 0;
+    margin-bottom: 28px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.nova-talent-skill {
+    display: inline-flex;
+    padding: 6px 12px;
+    background: #f4eaf8;
+    color: #650b83;
+    border: 1px solid #e9d9ef;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.nova-talent-credentials {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid #e9e1ed;
+    border-radius: 12px;
+    background: #fcfafc;
+}
+
+.nova-talent-credentials h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #38243f;
+    margin-bottom: 12px;
+}
+
+.nova-talent-credentials h4 svg {
+    color: #650b83;
+}
+
+.nova-talent-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nova-talent-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    background: #f3e9f7;
+    border-radius: 7px;
+    color: #650b83;
+    font-size: 12px;
+}
+
+.nova-talent-certificate {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 0;
+    border-top: 1px solid #eee6f2;
+}
+
+.nova-talent-certificate > svg {
+    color: #650b83;
+    flex-shrink: 0;
+}
+
+.nova-talent-certificate h5 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nova-talent-certificate p {
+    font-size: 13px;
+    color: #74677c;
+}
+
+.nova-talent-certificate small {
+    display: block;
+    font-size: 11px;
+    color: #817487;
+}
+
+.nova-talent-certificate a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #650b83;
+}
+
+.nova-talent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 1px solid #e9e1ed;
+}
+
+.nova-talent-primary,
+.nova-talent-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid #650b83;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nova-talent-primary {
+    background: #650b83;
+    color: white;
+}
+
+.nova-talent-secondary {
+    background: white;
+    color: #650b83;
+}
+
+.nova-talent-primary:hover {
+    background: #510969;
+}
+
+.nova-talent-secondary:hover {
+    background: #f6eef9;
+}
+
+.nova-talent-profile button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media(max-width: 600px) {
+    .nova-talent-profile {
+        padding: 18px;
+    }
+
+    .nova-talent-cover {
+        height: 140px;
+    }
+
+    .nova-talent-metrics {
+        gap: 10px;
+    }
+
+    .nova-talent-metric {
+        padding: 14px;
+    }
+
+    .nova-talent-actions > div {
+        width: 100%;
+        flex-direction: column;
+    }
+}

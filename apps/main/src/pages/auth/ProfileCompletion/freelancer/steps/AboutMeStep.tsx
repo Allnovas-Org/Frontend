@@ -6,7 +6,6 @@ import {
 import { getApiErrorMessage } from "../../../../../utils/apiError";
 import type { FreelancerOnboardingStepProps } from "./types";
 
-const countWords = (value: string) => value.trim().split(/\s+/).filter(Boolean).length;
 
 const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => {
 	const [title, setTitle] = useState("");
@@ -22,6 +21,7 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 				setTitle(profile.title ?? "");
 				setShortBio(profile.shbio ?? "");
 				setBio(profile.bio ?? "");
+                                setIsLoaded(true);
 			})
 			.catch((error) => {
 				if (active) onError(getApiErrorMessage(error, "Could not load your profile summary."));
@@ -39,9 +39,9 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 		if (!title.trim()) throw new Error("Enter your professional title.");
 		if (title.trim().length > 100) throw new Error("Your professional title must be 100 characters or fewer.");
 		if (!shortBio.trim()) throw new Error("Enter a short bio.");
-		if (countWords(shortBio) > 20) throw new Error("Your short bio must be 20 words or fewer.");
+		if (shortBio.trim().length > 300) throw new Error("Your professional summary must be 300 characters or fewer.");
 		if (!bio.trim()) throw new Error("Enter your About Me description.");
-		if (bio.length > 1000) throw new Error("Your About Me description must be 1000 characters or fewer.");
+		if (bio.length > 3000) throw new Error("Your About Me description must be 3000 characters or fewer.");
 
 		await saveFreelancerProfileInfo({
 			title: title.trim(),
@@ -54,7 +54,7 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 		registerSave(7, save);
 	}, [registerSave, save]);
 
-	const words = countWords(shortBio);
+	const characters = shortBio.length;
 
 	return (
 		<section>
@@ -66,7 +66,7 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 			<div className="space-y-6">
 				<div>
 					<label htmlFor="freelancer-title" className="block font-medium mb-3">
-						Professional Title
+						Professional headline
 					</label>
 					<input
 						id="freelancer-title"
@@ -85,19 +85,20 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 
 				<div>
 					<label htmlFor="freelancer-short-bio" className="block font-medium mb-3">
-						Short Bio
+						Professional summary
 					</label>
 					<textarea
 						id="freelancer-short-bio"
 						value={shortBio}
+                                                maxLength={300}
 						onChange={(event) => setShortBio(event.target.value)}
 						rows={3}
 						placeholder="A concise introduction to your experience and expertise"
 						className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] resize-y"
 					/>
 					<p className="text-xs text-gray-500 mt-2">
-						Keep it brief: up to 20 words.
-						<span className="float-right">{words}/20 words</span>
+						Summarize your expertise in up to 300 characters.
+						<span className="float-right">{characters}/300 characters</span>
 					</p>
 				</div>
 
@@ -110,13 +111,13 @@ const AboutMeStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 						value={bio}
 						onChange={(event) => setBio(event.target.value)}
 						rows={8}
-						maxLength={1000}
+						maxLength={3000}
 						placeholder="Tell clients about your experience, approach, and the value you bring to their projects."
 						className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] resize-y"
 					/>
 					<p className="text-xs text-gray-500 mt-2 flex justify-between">
 						<span>Share the details that help clients understand how you work.</span>
-						<span>{bio.length}/1000 characters · {1000 - bio.length} remaining</span>
+						<span>{bio.length}/3000 characters · {3000 - bio.length} remaining</span>
 					</p>
 				</div>
 			</div>

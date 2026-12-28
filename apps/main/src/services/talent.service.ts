@@ -1,3 +1,7 @@
+import type {
+    ProfessionalLinks,
+    ProfessionalCertification,
+} from "./freelancer-onboarding.service";
 import { api } from "../lib/axios";
 import type {
   PaginatedResponse,
@@ -23,6 +27,9 @@ export interface Talent {
 }
 
 export interface TalentDetail extends Talent {
+  professional_links?: ProfessionalLinks;
+  professional_certifications?: ProfessionalCertification[];
+
   cover_photo?: string | null;
   tools: { name?: string; proficiency_level?: string }[];
   languages: { language?: string; proficiency_level?: string }[];

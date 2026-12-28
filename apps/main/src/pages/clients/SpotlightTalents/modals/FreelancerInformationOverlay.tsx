@@ -1,3 +1,5 @@
+import "../talent-profile-premium.css";
+import { Award, ExternalLink, Globe } from "lucide-react";
 import { ContentSkeleton } from "../../../../components/loading/Loading";
 import { api } from "../../../../lib/axios";
 import React, { useEffect, useState } from "react";
@@ -20,6 +22,21 @@ import {
     createDirectConversation,
     updateConversationPreferences,
 } from "../../../../services/messaging.service";
+
+function safeProfessionalLink(value?: string) {
+    if (!value) return undefined;
+
+    try {
+        const url = new URL(value);
+
+        return url.protocol === "https:" &&
+            !url.username && !url.password
+            ? url.href
+            : undefined;
+    } catch {
+        return undefined;
+    }
+}
 
 function PortfolioImage({ project, talentId, userId, slot }: { project: PortfolioProject; talentId: string; userId?: string; slot: "one" | "two" }) {
     const image = useQuery({
@@ -111,6 +128,10 @@ const FreelancerInformationOverlay: React.FC<
         "about" | "portfolio" | "experience" | "reviews"
     >("about");
 
+    useEffect(() => {
+        if (open) setActiveTab("about");
+    }, [open, freelancer.id]);
+
     const [startingChat, setStartingChat] = useState(false);
     const [chatError, setChatError] = useState("");
 
@@ -160,19 +181,19 @@ const FreelancerInformationOverlay: React.FC<
         <Dialog
             open={open}
             onClose={startingChat ? undefined : onClose}
-            maxWidth="md"
+            maxWidth="lg"
             fullWidth
             PaperProps={{
                 sx: {
-                    borderRadius: 3,
+                    borderRadius: 4,
                     maxHeight: "90vh",
                 },
             }}
         >
-            <div className="p-5 sm:p-8">
-                {open && detail.isSuccess && detail.data?.cover_photo && !cover.isError && coverUrl?.id === `${userId}:${freelancer.id}` && <img src={coverUrl.url} alt="Freelancer cover" className="w-full h-40 sm:h-52 object-cover rounded-xl mb-5" />}
+            <div className="nova-talent-profile">
+                {open && detail.isSuccess && detail.data?.cover_photo && !cover.isError && coverUrl?.id === `${userId}:${freelancer.id}` && <img src={coverUrl.url} alt="Freelancer cover" className="nova-talent-cover" />}
                 {saveError && <p role="alert" className="text-red-600 mb-4">Could not update saved talent. Please try again.</p>}
-                <div className="flex items-start justify-between mb-6">
+                <div className="nova-talent-identity">
                     <div className="flex items-start gap-4">
                         <SecureAvatar
                             name={freelancer.name}
@@ -185,7 +206,7 @@ const FreelancerInformationOverlay: React.FC<
                         />
 
                         <div>
-                            <h2 className="text-2xl font-semibold mb-1">
+                            <h2 className="nova-talent-name">
                                 {freelancer.name}
                             </h2>
 
@@ -230,8 +251,8 @@ const FreelancerInformationOverlay: React.FC<
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 mb-8">
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                <div className="nova-talent-metrics">
+                    <div className="nova-talent-metric">
                         <h3 className="text-xl font-bold mb-1">
                             {rateLabel}
                         </h3>
@@ -240,7 +261,7 @@ const FreelancerInformationOverlay: React.FC<
                         </p>
                     </div>
 
-                    <div className="p-4 bg-gray-50 rounded-lg">
+                    <div className="nova-talent-metric">
                         <h3 className="text-xl font-bold mb-1">
                             {freelancer.yearsOfExperience != null
                                 ? `${freelancer.yearsOfExperience} years`
@@ -252,7 +273,7 @@ const FreelancerInformationOverlay: React.FC<
                     </div>
                 </div>
 
-                <div className="border-b border-gray-200 mb-6">
+                <div className="nova-talent-tabs">
                     <div className="flex gap-4 sm:gap-8 overflow-x-auto">
                         {tabs.map((tab) => (
                             <button
@@ -260,21 +281,21 @@ const FreelancerInformationOverlay: React.FC<
                                 onClick={() => setActiveTab(tab.id)}
                                 className={`pb-4 font-medium relative ${
                                     activeTab === tab.id
-                                        ? "text-gray-900"
+                                        ? "text-[#650b83]"
                                         : "text-gray-500"
                                 }`}
                             >
                                 {tab.label}
 
                                 {activeTab === tab.id && (
-                                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900" />
+                                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#650b83]" />
                                 )}
                             </button>
                         ))}
                     </div>
                 </div>
 
-                <div className="mb-8 max-h-96 overflow-y-auto">
+                <div className="nova-talent-content">
                     {detail.isPending && <ContentSkeleton variant="cards" label="Loading profile..."/>}
                     {detail.isError && <p role="alert">Could not load this profile. <button className="underline" onClick={() => void detail.refetch()}>Retry</button></p>}
                     {detail.isSuccess && activeTab === "about" && (
@@ -296,7 +317,7 @@ const FreelancerInformationOverlay: React.FC<
                                     ? freelancer.skills.map((skill) => (
                                         <span
                                             key={skill}
-                                            className="px-3 py-1 bg-gray-100 rounded-full text-sm"
+                                            className="nova-talent-skill"
                                         >
                                             {skill}
                                         </span>
@@ -307,11 +328,48 @@ const FreelancerInformationOverlay: React.FC<
                                         </p>
                                     )}
                             </div>
-                            {detail.data && (detail.data.professional_categories?.length || detail.data.professional_subcategories?.length) ? <div className="mt-4"><h4 className="font-semibold mb-2">Professional categories</h4><div className="flex flex-wrap gap-2">{detail.data.professional_categories?.map((item) => <span key={`category-${item.id}`} className="px-3 py-1 bg-gray-100 rounded-full text-sm">{item.name}</span>)}{detail.data.professional_subcategories?.map((item) => <span key={`subcategory-${item.id}`} className="px-3 py-1 bg-purple-50 rounded-full text-sm">{item.name}</span>)}</div></div> : null}
+                            {detail.data && (detail.data.professional_categories?.length || detail.data.professional_subcategories?.length) ? <div className="mt-4"><h4 className="font-semibold mb-2">Professional categories</h4><div className="flex flex-wrap gap-2">{detail.data.professional_categories?.map((item) => <span key={`category-${item.id}`} className="nova-talent-skill">{item.name}</span>)}{detail.data.professional_subcategories?.map((item) => <span key={`subcategory-${item.id}`} className="px-3 py-1 bg-purple-50 rounded-full text-sm">{item.name}</span>)}</div></div> : null}
                             <h4 className="font-semibold mt-6 mb-3">Tools</h4>
                             <p className="text-sm text-gray-700">{detail.data.tools.map((item) => [item.name, item.proficiency_level].filter(Boolean).join(" - ")).join(", ") || "No tools listed."}</p>
                             <h4 className="font-semibold mt-6 mb-3">Languages</h4>
                             <p className="text-sm text-gray-700">{detail.data.languages.map((item) => [item.language, item.proficiency_level].filter(Boolean).join(" - ")).join(", ") || "No languages listed."}</p>
+                            <section className="nova-talent-credentials">
+                                <h4><Globe size={18}/> Professional links</h4>
+
+                                <div className="nova-talent-links">
+                                    {([
+                                        ["website", "Website"],
+                                        ["linkedin", "LinkedIn"],
+                                        ["github", "GitHub"],
+                                        ["portfolio", "External portfolio"],
+                                    ] as const).map(([key, label]) => {
+                                        const href = safeProfessionalLink(
+                                            detail.data.professional_links?.[key]
+                                        );
+
+                                        return href ? (
+                                            <a
+                                                key={key}
+                                                href={href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {label}
+                                                <ExternalLink size={13}/>
+                                            </a>
+                                        ) : null;
+                                    })}
+                                </div>
+
+                                {!Object.values(
+                                    detail.data.professional_links || {}
+                                ).some(value => safeProfessionalLink(value)) && (
+                                    <p className="text-sm text-gray-500">
+                                        No professional links listed.
+                                    </p>
+                                )}
+                            </section>
+
                             <h4 className="font-semibold mt-6 mb-3">Published services</h4>
                             {detail.data.published_services.length ? detail.data.published_services.map((service) => <div key={service.id} className="border border-gray-200 rounded-lg p-4 mb-2"><p className="font-medium">{service.title}</p><p className="text-sm text-gray-700">{service.summary}</p></div>) : <p className="text-sm text-gray-500">No published services.</p>}
                         </div>
@@ -327,6 +385,48 @@ const FreelancerInformationOverlay: React.FC<
                         <div className="space-y-4">
                             <h3 className="font-semibold">Work experience</h3>
                             {detail.data.work_experience.length ? detail.data.work_experience.map((item, index) => <div key={index} className="border border-gray-200 rounded-lg p-4"><p className="font-medium">{item.jobTitle} {item.company && `- ${item.company}`}</p><p className="text-sm text-gray-500">{item.startMonth} {item.startYear} - {item.stillWorking ? "Present" : `${item.endMonth || ""} ${item.endYear || ""}`}</p><p className="text-sm text-gray-700 whitespace-pre-wrap">{item.jobDescription}</p></div>) : <p className="text-sm text-gray-500">No work experience listed.</p>}
+                            <section className="nova-talent-credentials">
+                                <h4><Award size={18}/> Professional certifications</h4>
+                                <p className="text-xs text-gray-500 mb-3">
+                                    Qualifications supplied by the freelancer.
+                                    Not independently verified by Allnova.
+                                </p>
+
+                                {detail.data.professional_certifications?.length ? (
+                                    detail.data.professional_certifications.map((item, index) => (
+                                        <article
+                                            key={index}
+                                            className="nova-talent-certificate"
+                                        >
+                                            <Award size={22}/>
+                                            <div>
+                                                <h5>{item.title}</h5>
+                                                <p>{item.issuer}</p>
+                                                <small>
+                                                    Issued {item.issued_on}
+                                                    {item.expires_on &&
+                                                        ` · Expires ${item.expires_on}`}
+                                                </small>
+                                                {safeProfessionalLink(item.credential_url) && (
+                                                    <a
+                                                        href={safeProfessionalLink(item.credential_url)}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        View credential
+                                                        <ExternalLink size={12}/>
+                                                    </a>
+                                                )}
+                                            </div>
+                                        </article>
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-gray-500">
+                                        No certifications listed.
+                                    </p>
+                                )}
+                            </section>
+
                             <h3 className="font-semibold">Education</h3>
                             {detail.data.education.length ? detail.data.education.map((item, index) => <div key={index} className="border border-gray-200 rounded-lg p-4"><p className="font-medium">{item.degree}</p><p className="text-sm text-gray-700">{item.name}</p><p className="text-sm text-gray-500">{item.start_date} - {item.cs ? "Present" : item.end_date}</p></div>) : <p className="text-sm text-gray-500">No education listed.</p>}
                         </div>
@@ -346,7 +446,7 @@ const FreelancerInformationOverlay: React.FC<
                     </p>
                 )}
 
-                <div className="flex flex-wrap justify-between gap-4">
+                <div className="nova-talent-actions">
                     <button
                         type="button"
                         onClick={onClose}
@@ -361,7 +461,7 @@ const FreelancerInformationOverlay: React.FC<
                             type="button"
                             onClick={handleMessage}
                             disabled={startingChat || !detail.isSuccess}
-                            className="px-6 py-3 border-2 border-red-500 text-red-500 rounded-lg font-medium hover:bg-red-50 flex items-center gap-2 disabled:opacity-50"
+                            className="nova-talent-secondary"
                         >
                             <Message sx={{ fontSize: 20 }} />
                             {startingChat
@@ -373,7 +473,7 @@ const FreelancerInformationOverlay: React.FC<
                             type="button"
                             onClick={() => { onClose(); navigate("/clients/projects"); }}
                             title="Hire from a proposal submitted to your job."
-                            className="px-6 py-3 bg-red-500 text-white rounded-lg font-medium flex items-center gap-2"
+                            className="nova-talent-primary"
                         >
                             <WorkOutline sx={{ fontSize: 20 }} />
                             Review proposals to hire

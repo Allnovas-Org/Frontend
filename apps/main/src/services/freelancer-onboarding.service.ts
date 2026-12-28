@@ -160,3 +160,53 @@ export const saveFreelancerVerification = async (payload: FormData) =>
 		`${endpoint}/verification/`,
 		payload,
 	)).data;
+
+export interface FreelancerProfileStrength {
+    score: number;
+    maximum: number;
+    profile_completed: boolean;
+    sections: {
+        key: string;
+        label: string;
+        weight: number;
+        completed: boolean;
+    }[];
+    recommendations: string[];
+}
+
+export const getFreelancerProfileStrength = async () =>
+    (await api.get<FreelancerProfileStrength>(
+        `${endpoint}/profile-strength/`
+    )).data;
+
+export interface ProfessionalLinks {
+    website?: string;
+    linkedin?: string;
+    github?: string;
+    portfolio?: string;
+}
+
+export interface ProfessionalCertification {
+    title: string;
+    issuer: string;
+    issued_on: string;
+    expires_on?: string | null;
+    credential_url?: string;
+}
+
+export interface ProfessionalCredentials {
+    links: ProfessionalLinks;
+    certifications: ProfessionalCertification[];
+}
+
+export const getProfessionalCredentials = async () =>
+    (await api.get<ProfessionalCredentials>(
+        `${endpoint}/professional-credentials/`
+    )).data;
+
+export const saveProfessionalCredentials = async (
+    payload: Partial<ProfessionalCredentials>
+) => (await api.patch<ProfessionalCredentials>(
+    `${endpoint}/professional-credentials/`,
+    payload
+)).data;

@@ -15,31 +15,31 @@ interface BannerSectionProps {
 
 const BannerSection: React.FC<BannerSectionProps> = ({
   userId,
-  profilePhotoSrc = "/images/applicants/profile.png",
-  showVerifiedBadge = true,
+  profilePhotoSrc = null,
+  showVerifiedBadge = false,
   profilePhotoAlt = "Profile",
   profilePhotoFallback,
   onPhotoChange,
   photoUploading = false,
 }) => (
-  <div className='w-full px-4 lg:px-8 pt-4'>
+  <div className='nova-profile-banner'>
     <CoverPhoto key={userId} userId={userId} />
-    <div className='flex flex-col md:flex-row gap-6 md:gap-8 px-4 md:px-5 -mt-12 relative pointer-events-none'>
+    <div className='nova-profile-avatar-row'>
       <div className='flex flex-col items-center w-full md:w-auto min-w-[8rem] mb-4 md:mb-0'>
         <div className='relative pointer-events-auto'>
           {profilePhotoSrc ? (
             <img
               src={profilePhotoSrc}
               alt={profilePhotoAlt}
-              className='w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white bg-white object-cover shadow'
+              className='nova-profile-avatar object-cover'
             />
           ) : (
             <span
-              className='flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white bg-white shadow text-gray-600 font-semibold'
+              className='nova-profile-avatar nova-profile-avatar-fallback'
               role='img'
               aria-label='Profile photo unavailable'
             >
-              {profilePhotoFallback}
+              {profilePhotoFallback || "F"}
             </span>
           )}
           {showVerifiedBadge && (
@@ -52,7 +52,7 @@ const BannerSection: React.FC<BannerSectionProps> = ({
             </span>
           )}
           {onPhotoChange && (
-            <label className='absolute bottom-1 left-1 bg-white rounded-full p-2 shadow cursor-pointer'>
+            <label className='nova-profile-photo-edit'>
               <span className='sr-only'>Change profile photo</span>
               <Pencil className='w-4 h-4 text-gray-600' />
               <input

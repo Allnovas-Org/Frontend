@@ -75,9 +75,9 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">Payment & Rate Settings</h2>
+			<h2 className="text-2xl font-bold mb-2">Professional rates</h2>
 			<p className="text-gray-600 mb-8">
-				Set your rates and payment preferences
+				Choose how much you charge and when you are available.
 			</p>
 			<div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
 				Payout account setup is not available yet. This step saves your public
@@ -101,6 +101,8 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 							</span>
 							<input
 								type="number"
+                                                                min="0"
+                                                                step="0.01"
 								value={hourlyRate}
 								onChange={(e) => setHourlyRate(e.target.value)}
 								placeholder="0.00"
@@ -134,29 +136,10 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 					</div>
 				</div>
 
-				{/* Rate guidance (illustrative USD rates) */}
-				<div className="bg-purple-50/40 border border-purple-100 rounded-2xl p-5">
-					<h4 className="font-semibold text-gray-900 mb-3">
-						Rate guidance (illustrative USD rates)
-					</h4>
-					<div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-						<div>
-							<p className="text-[#6A0DAD] font-medium">Entry Level</p>
-							<p className="text-gray-900 font-semibold">$15-30/hour</p>
-						</div>
-						<div>
-							<p className="text-[#6A0DAD] font-medium">Intermediate</p>
-							<p className="text-gray-900 font-semibold">$30-60/hour</p>
-						</div>
-						<div>
-							<p className="text-[#6A0DAD] font-medium">Expert</p>
-							<p className="text-gray-900 font-semibold">$60-150+/hour</p>
-						</div>
-					</div>
-				</div>
-			</div>
 
-			{/* Availability */}
+                        </div>
+
+                        {/* Availability */}
 			<div>
 				<h3 className="font-semibold text-lg mb-4">Availability</h3>
 

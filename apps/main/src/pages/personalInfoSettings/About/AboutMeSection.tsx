@@ -23,13 +23,13 @@ const AboutTab: React.FC<AboutMeSectionProps> = ({ showEdit, bio, title, shortBi
   const toolNames = useMemo(() => tools.map((tool) => tool.name), [tools]);
 
   return (
-    <div className='flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-6 relative shadow-sm'>
+    <div className='nova-profile-content-card relative'>
       {showEdit && (
         <button
-          className='absolute top-6 right-6 p-2 bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-colors'
+          className='nova-profile-edit nova-profile-about-edit'
           onClick={() => setEditOpen(true)}
         >
-          <Pencil size={14} />
+          <Pencil size={13} /> Edit
         </button>
       )}
       <EditAboutModal
@@ -45,16 +45,16 @@ const AboutTab: React.FC<AboutMeSectionProps> = ({ showEdit, bio, title, shortBi
         }}
       />
 
-      <section className='mb-8 sm:mb-10'>
-        <h2 className='text-lg font-semibold text-gray-900 mb-4 sm:mb-6'>
-          About Me
+      <section className='mb-6'>
+        <h2 className='nova-profile-card-title'>
+          About me
         </h2>
-        <div className='space-y-3 sm:space-y-4 text-gray-500 text-xs sm:text-sm leading-relaxed max-w-2xl'>
-          <p className="whitespace-pre-wrap break-words">{bio || "No About Me description provided."}</p>
+        <div className='nova-profile-biography'>
+          <p className="whitespace-pre-wrap break-words">{bio || "Introduce yourself and explain what you can offer clients."}</p>
         </div>
       </section>
 
-      <div className='grid grid-cols-1 md:grid-cols-[minmax(80px,1fr)_minmax(0,2fr)_minmax(80px,1fr)] gap-4 sm:gap-2 md:gap-3 pt-6 sm:pt-8 border-t border-gray-50 items-start'>
+      <div className='nova-profile-about-details'>
         <div className='min-w-0'>
           <span className='text-xs text-gray-400 block mb-2'>Experience</span>
           <span className='text-base sm:text-sm font-bold text-gray-800'>
@@ -77,10 +77,15 @@ const AboutTab: React.FC<AboutMeSectionProps> = ({ showEdit, bio, title, shortBi
             )}
           </div>
           <div className='flex flex-wrap gap-2'>
-            {tools.map((tool) => (
+            {tools.length === 0 && (
+        <p className="nova-profile-empty-text">
+            No tools added yet.
+        </p>
+    )}
+    {tools.map((tool) => (
               <span
                 key={tool.name}
-                className='px-2 sm:px-3 py-1 border border-gray-200 rounded-full text-xs text-gray-600 text-center break-words'
+                className='nova-profile-tool'
               >
                 {tool.name} ({tool.proficiency_level})
               </span>
