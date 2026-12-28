@@ -1,3 +1,4 @@
+import ProfessionalTaxonomyManagement from "../components/ProfessionalTaxonomyManagement";
 import AdministratorManagement from "../components/AdministratorManagement";
 
 export default function Administration() {
@@ -11,6 +12,7 @@ export default function Administration() {
       </div>
 
       <AdministratorManagement />
+      <ProfessionalTaxonomyManagement />
     </section>
   );
 }
