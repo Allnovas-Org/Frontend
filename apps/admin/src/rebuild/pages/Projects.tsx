@@ -1,3 +1,4 @@
+import ImportedOpportunities from "../components/ImportedOpportunities";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
 import {CalendarDays,Eye,Plus,Tag} from "lucide-react";
@@ -42,5 +43,6 @@ export default function Projects(){
     </article>)}</div>
     {visible.length === 0 && <p className="py-12 text-center text-gray-500">{loading ? "Loading projects…" : error || "No matching projects."}</p>}
     <PreviewPagination page={page} total={count ?? 0} size={20} onChange={setPage}/>
+    <ImportedOpportunities />
   </section>;
 }
