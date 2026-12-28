@@ -1,3 +1,4 @@
+import { useProfileCompletionSkills } from "../utils/profile-completion-data";
 import { useHomepageSearch } from "../hooks/useHomepageSearch";
 import { useUIStore } from "../store/useUIStore";
 import { useAuthStore } from "../store/useAuthStore";
@@ -8,6 +9,7 @@ import { Link } from "react-router-dom";
 
 export default function AllNovaFooter() {
     const homepageAction = useHomepageAction();
+    const professionalCategories = useProfileCompletionSkills();
     const homepageSearch = useHomepageSearch();
     const user = useAuthStore((state) => state.user);
     const openSignup = useUIStore((state) => state.openSignupModal);
@@ -70,17 +72,7 @@ export default function AllNovaFooter() {
 	};
 
 	const footerLinks = {
-		categories: [
-        "Graphic Design",
-        "UI/UX Design",
-        "Web Development",
-        "Mobile App Development",
-        "Programming & Tech",
-        "Video Editing & Animation",
-        "Social Media Design & Management",
-        "Presentation Design",
-        "Illustration & Digital Art",
-    ],
+		categories: professionalCategories.map(item => item.name),
 		explore: [
 			"How it works",
 			"Help and Support",

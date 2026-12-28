@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { X } from "lucide-react";
-import { profileCompletionsSkills } from "../../../../utils/profile-completion-data";
+import { useProfileCompletionSkills } from "../../../../utils/profile-completion-data";
 
 const SkillsStep = () => {
+    const profileCompletionsSkills = useProfileCompletionSkills();
+
 	const [selectedSkill, setSelectedSkill] = useState("");
 	const [skills, setSkills] = useState<string[]>(["Video Editing & Animation"]);
 	const [experience, setExperience] = useState("Intermediate (2-5 years)");

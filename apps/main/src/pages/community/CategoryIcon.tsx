@@ -1,6 +1,23 @@
 import React from "react";
-import { PenTool, Monitor, Code, Smartphone, Terminal, Clapperboard, Megaphone, Presentation, Palette, Users } from "lucide-react";
+import { PenTool, Monitor, Code, Smartphone, Terminal, Clapperboard, Megaphone, Presentation, Palette, Users, BrainCircuit, Briefcase, Calculator, Headphones, HardHat, GraduationCap, Scale, Languages, FlaskConical, HeartPulse } from "lucide-react";
 const styles = {
+
+  "Software & Technology": [Code, "#e8edff", "#4657ba"],
+  "AI, Data & Analytics": [BrainCircuit, "#f0e5fa", "#8644b9"],
+  "Video, Photography & Audio": [Clapperboard, "#fce7ee", "#bb4773"],
+  "Sales & Digital Marketing": [Megaphone, "#fff0e1", "#b86b20"],
+  "Writing & Content": [PenTool, "#eef0ff", "#4355bd"],
+  "Business & Consulting": [Briefcase, "#f3e8fa", "#650b83"],
+  "Finance & Accounting": [Calculator, "#e3f3ee", "#238875"],
+  "Admin & Customer Support": [Headphones, "#edf1ff", "#4965b5"],
+  "Engineering & Architecture": [HardHat, "#fff3e5", "#b86b20"],
+  "Human Resources & Recruitment": [Users, "#faedf5", "#a43b81"],
+  "Education & Training": [GraduationCap, "#eee6fa", "#7341ad"],
+  "Legal & Compliance": [Scale, "#edf0f8", "#4c5b8c"],
+  "Languages & Translation": [Languages, "#e7f6f1", "#087e70"],
+  "Science & Research": [FlaskConical, "#e8f1ff", "#3568ac"],
+  "Healthcare & Life Sciences": [HeartPulse, "#fceef2", "#b54c69"],
+
   "Design & Creative": [Palette, "#f0e5fa", "#8644b9"],
   "Technology & Development": [Code, "#e3f3ee", "#238875"],
   "Business & Entrepreneurship": [Users, "#eee6fa", "#7341ad"],

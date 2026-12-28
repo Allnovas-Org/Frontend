@@ -1,168 +1,279 @@
+import { useMemo } from "react";
+import { useTaxonomy } from "../hooks/useTaxonomy";
+
 export interface ProfileCompletionSkills {
-	name: string;
-	subs: string[];
+    name: string;
+    subs: string[];
 }
 
+// Current production taxonomy, used only when the API
+// has not yet returned a result.
 export const profileCompletionsSkills: ProfileCompletionSkills[] = [
-	{
-		name: "Graphic Design",
-		subs: [
-			"Logo Design",
-			"Brand Identity Design",
-			"Print Design",
-			"Packaging Design",
-			"Business Card & Stationery",
-			"Infographic Design",
-			"Poster & Flyer Design",
-			"Brochure Design",
-			"Social Media Graphics",
-			"Presentation Design",
-			"T-shirt & Merchandise Design",
-			"Label Design",
-			"Menu Design",
-			"Book & Magazine Layout",
-			"Signage Design",
-		],
-	},
-	{
-		name: "UI/UX Design",
-		subs: [
-			"Website UI Design",
-			"Mobile App UI Design",
-			"Web App UI Design",
-			"UX Research & User Flow",
-			"Wireframing",
-			"Prototyping (Low & High Fidelity)",
-			"Dashboard & Admin Panel UI",
-			"Landing Page Design",
-			"Design System & Style Guide",
-			"UI Audit & Redesign",
-		],
-	},
-	{
-		name: "Web Development",
-		subs: [
-			"Front-End Development",
-			"Back-End Development",
-			"Full-Stack Development",
-			"E-commerce Development",
-			"Web App Development",
-			"Landing Page Development",
-			"CMS Development",
-			"Custom Website Development",
-			"API Integration & Development",
-			"Website Maintenance & Support",
-			"Responsive Web Development",
-			"Web Hosting Setup & Deployment",
-			"Website Performance Optimization",
-		],
-	},
-	{
-		name: "Mobile App Development",
-		subs: [
-			"Android App Development",
-			"iOS App Development",
-			"Cross-Platform App Development",
-			"Hybrid App Development",
-			"Flutter App Development",
-			"React Native App Development",
-			"Mobile Game Development",
-			"App UI/UX Design",
-			"App Maintenance & Support",
-			"App Store Optimization (ASO)",
-			"Wearable App Development",
-			"MVP Development for Mobile Apps",
-			"Mobile App Testing & QA",
-		],
-	},
-	{
-		name: "Programming & Tech",
-		subs: [
-			"Software Development",
-			"Scripts & Automation",
-			"API Development & Integration",
-			"Desktop Application Development",
-			"Blockchain Development",
-			"AI & Machine Learning",
-			"Chatbot Development",
-			"Cybersecurity & Data Protection",
-			"DevOps & Cloud Computing",
-			"Database Development & Management",
-			"Tech Support & IT Consulting",
-			"QA & Software Testing",
-			"CRM Development & Customization",
-			"ERP Development",
-			"IoT Development",
-			"Embedded Systems Development",
-		],
-	},
-	{
-		name: "Video Editing & Animation",
-		subs: [
-			"Video Editing",
-			"Motion Graphics",
-			"2D Animation",
-			"3D Animation",
-			"Explainer Videos",
-			"Whiteboard Animation",
-			"Video Ads & Promos",
-			"Logo Animation",
-			"Intros & Outros",
-			"Social Media Video Content",
-			"Subtitling & Captioning",
-			"Visual Effects (VFX)",
-			"Animated Presentations",
-			"Slideshow Videos",
-			"Cinematic Video Editing",
-			"Music Video Editing",
-			"Product Video Editing",
-		],
-	},
-	{
-		name: "Social Media Design & Management",
-		subs: [
-			"Instagram Posts & Stories",
-			"Facebook Ads Design",
-			"Social Media Banners",
-			"Content Calendar Creation",
-		],
-	},
-	{
-		name: "Presentation Design",
-		subs: [
-			"Pitch Decks",
-			"Investor Presentations",
-			"Company Profiles",
-			"Pitch Deck Design",
-			"Business Presentation",
-			"Educational Presentation",
-			"Product or Service Showcase",
-			"Sales and Marketing Deck",
-			"Investor Presentation",
-			"Motion/Animated Presentations",
-			"Custom Slide Templates",
-			"Presentation Redesign",
-			"Infographic Presentations",
-		],
-	},
-	{
-		name: "Illustration & Digital Art",
-		subs: [
-			"Character Illustration",
-			"Children's Book Illustration",
-			"Concept Art",
-			"Portrait Illustration",
-			"Digital Painting",
-			"Vector Art",
-			"Comic & Manga Art",
-			"Game Art",
-			"Isometric Illustrations",
-			"Editorial Illustration",
-			"NFT Art Creation",
-			"Fashion Illustration",
-			"Mascot Design",
-			"Storyboard Illustration",
-			"Mixed Media Art",
-		],
-	},
+    {
+        "name": "Software & Technology",
+        "subs": [
+            "Frontend Development",
+            "Backend Development",
+            "Full Stack Development",
+            "Web Development",
+            "Mobile App Development",
+            "Software Engineering",
+            "Game Development",
+            "API Development & Integration",
+            "DevOps & Cloud Computing",
+            "Cybersecurity",
+            "Software Testing & QA",
+            "Blockchain Development",
+            "Embedded Systems & IoT",
+            "ERP & CRM Development",
+            "IT Support & Consulting",
+            "No-Code Development"
+        ]
+    },
+    {
+        "name": "AI, Data & Analytics",
+        "subs": [
+            "AI Engineering",
+            "Machine Learning",
+            "Generative AI & LLMs",
+            "AI Automation",
+            "AI Training & Evaluation",
+            "Data Science",
+            "Data Analysis",
+            "Data Engineering",
+            "Business Intelligence",
+            "Data Annotation",
+            "Database Administration",
+            "Computer Vision",
+            "MLOps",
+            "Natural Language Processing"
+        ]
+    },
+    {
+        "name": "Design & Creative",
+        "subs": [
+            "Graphic Design",
+            "UI/UX Design",
+            "Brand Identity Design",
+            "Product Design",
+            "Presentation Design",
+            "Illustration & Digital Art",
+            "Packaging Design",
+            "Print & Editorial Design",
+            "Social Media Design",
+            "3D Design",
+            "Creative Direction",
+            "Fashion Design",
+            "Game Art",
+            "Typography"
+        ]
+    },
+    {
+        "name": "Video, Photography & Audio",
+        "subs": [
+            "Video Editing",
+            "Video Production",
+            "Motion Graphics",
+            "2D & 3D Animation",
+            "Visual Effects",
+            "Photography",
+            "Photo Editing",
+            "Voice-over",
+            "Audio Editing",
+            "Music Production",
+            "Podcast Production",
+            "Sound Design"
+        ]
+    },
+    {
+        "name": "Sales & Digital Marketing",
+        "subs": [
+            "Digital Marketing",
+            "Social Media Management",
+            "Search Engine Optimisation",
+            "Paid Advertising",
+            "Email Marketing",
+            "Content Marketing",
+            "Marketing Strategy",
+            "Lead Generation",
+            "Sales Development",
+            "Business Development",
+            "Growth Marketing",
+            "E-commerce Marketing",
+            "Affiliate Marketing",
+            "Public Relations",
+            "Account Management"
+        ]
+    },
+    {
+        "name": "Writing & Content",
+        "subs": [
+            "Content Writing",
+            "Copywriting",
+            "Technical Writing",
+            "Creative Writing",
+            "Editing & Proofreading",
+            "Scriptwriting",
+            "Grant Writing",
+            "Journalism",
+            "Ghostwriting",
+            "Resume & CV Writing",
+            "Content Strategy"
+        ]
+    },
+    {
+        "name": "Business & Consulting",
+        "subs": [
+            "Business Strategy",
+            "Management Consulting",
+            "Project Management",
+            "Product Management",
+            "Operations Management",
+            "Business Analysis",
+            "Market Research",
+            "Entrepreneurship Consulting",
+            "Monitoring & Evaluation",
+            "Procurement & Supply Chain",
+            "E-commerce Operations",
+            "Partnerships Management"
+        ]
+    },
+    {
+        "name": "Finance & Accounting",
+        "subs": [
+            "Accounting",
+            "Bookkeeping",
+            "Financial Analysis",
+            "Financial Modelling",
+            "Investment Research",
+            "Risk Management",
+            "Financial Systems Consulting",
+            "Payroll Accounting"
+        ]
+    },
+    {
+        "name": "Admin & Customer Support",
+        "subs": [
+            "Virtual Assistance",
+            "Executive Assistance",
+            "Administrative Support",
+            "Customer Service",
+            "Customer Success",
+            "Data Entry",
+            "Research Assistance",
+            "Transcription",
+            "CRM Administration",
+            "Order Management"
+        ]
+    },
+    {
+        "name": "Engineering & Architecture",
+        "subs": [
+            "Civil Engineering",
+            "Mechanical Engineering",
+            "Electrical Engineering",
+            "Chemical Engineering",
+            "Architecture",
+            "Interior Design",
+            "CAD & BIM Design",
+            "Quantity Surveying",
+            "Industrial Design",
+            "Construction Management",
+            "Robotics",
+            "Aerospace Engineering",
+            "Environmental Engineering"
+        ]
+    },
+    {
+        "name": "Human Resources & Recruitment",
+        "subs": [
+            "Talent Acquisition",
+            "Recruitment",
+            "HR Consulting",
+            "Employee Relations",
+            "People Operations",
+            "Learning & Development",
+            "Talent Management",
+            "Compensation & Benefits",
+            "HR Administration"
+        ]
+    },
+    {
+        "name": "Education & Training",
+        "subs": [
+            "Online Tutoring",
+            "Instructional Design",
+            "Curriculum Development",
+            "Course Creation",
+            "Professional Training",
+            "Career Coaching",
+            "Academic Instruction",
+            "Educational Technology",
+            "Corporate Training"
+        ]
+    },
+    {
+        "name": "Legal & Compliance",
+        "subs": [
+            "Legal Research",
+            "Legal Assistance",
+            "Regulatory Compliance",
+            "Intellectual Property",
+            "Data Privacy",
+            "Licensing",
+            "Legal Operations"
+        ]
+    },
+    {
+        "name": "Languages & Translation",
+        "subs": [
+            "Translation",
+            "Interpretation",
+            "Localisation",
+            "Subtitling & Captioning",
+            "Language Teaching",
+            "Linguistic Research",
+            "Language Editing"
+        ]
+    },
+    {
+        "name": "Science & Research",
+        "subs": [
+            "Scientific Research",
+            "Academic Research",
+            "Bioinformatics",
+            "Biotechnology",
+            "Computational Science",
+            "Statistics",
+            "Environmental Research",
+            "Physics Research",
+            "Chemistry Research",
+            "Research Consulting"
+        ]
+    },
+    {
+        "name": "Healthcare & Life Sciences",
+        "subs": [
+            "Medical Writing",
+            "Health Informatics",
+            "Healthcare Administration",
+            "Clinical Research",
+            "Public Health",
+            "Medical Coding",
+            "Healthcare Consulting"
+        ]
+    }
 ];
+
+export function useProfileCompletionSkills(): ProfileCompletionSkills[] {
+    const taxonomy = useTaxonomy();
+
+    return useMemo(() => {
+        if (!taxonomy.data) return profileCompletionsSkills;
+
+        return taxonomy.data.map(category => ({
+            name: category.name,
+            subs: category.subcategories.map(item => item.name),
+        }));
+    }, [taxonomy.data]);
+}
