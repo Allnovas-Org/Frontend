@@ -77,8 +77,8 @@ const ToolsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) => 
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">What tools do you use?</h2>
-			<p className="text-gray-600 mb-8">
+			<h2 data-onboarding-intro="true" className="text-2xl font-bold mb-2">What tools do you use?</h2>
+			<p data-onboarding-intro="true" className="text-gray-600 mb-8">
 				List the software, frameworks, and technologies you're proficient with
 			</p>
 

@@ -77,17 +77,18 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">Skills and expertise</h2>
-			<p className="text-gray-600 mb-8">
+			<h2 data-onboarding-intro="true" className="text-2xl font-bold mb-2">Skills and expertise</h2>
+			<p data-onboarding-intro="true" className="text-gray-600 mb-8">
 				Add the skills that best describe your professional capabilities.
 			</p>
 
 			{/* Your Skills */}
 			<div className="mb-6 max-lg:text-sm">
-				<label className="block font-medium mb-3">Your Skills</label>
+				<label htmlFor="nova-professional-skill" className="block font-medium mb-3">Professional skills</label>
 				<div className="flex gap-3">
 					<input
-						value={selectedSkill}
+						id="nova-professional-skill"
+                                                value={selectedSkill}
 						onChange={(e) => setSelectedSkill(e.target.value)}
         onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) {
@@ -99,7 +100,7 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
                 setSelectedSkill("");
             }
         }}
-						placeholder="Type a skill and press Enter"
+						placeholder="Enter a skill, e.g. Web development"
 						maxLength={100}
 						className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
 					/>
@@ -112,7 +113,8 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 								setSelectedSkill("");
 							}
 						}}
-						className="px-6 py-3 bg-[#6A0DAD] text-white rounded-lg font-semibold hover:bg-[#5a0b92]"
+						aria-label="Add professional skill"
+                                                className="nova-skill-add px-6 py-3 bg-[#6A0DAD] text-white rounded-lg font-semibold hover:bg-[#5a0b92]"
 					>
 						+
 					</button>
@@ -137,9 +139,10 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 
 			{/* Years of Experience */}
 			<div className="mb-8 max-lg:text-sm">
-				<label className="block lg:font-medium mb-3">Years of Experience</label>
+				<label htmlFor="nova-years-experience" className="block font-medium mb-3">Years of experience</label>
 				<select
-					value={experience}
+					id="nova-years-experience"
+                                        value={experience}
 					onChange={(e) => {
 						setExperience(e.target.value);
 						setExperienceChanged(true);

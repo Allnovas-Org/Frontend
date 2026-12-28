@@ -14,7 +14,6 @@ import {
     ShieldCheck,
     User,
     Wrench,
-    Sparkles,
     BriefcaseBusiness,
     FileText,
     Save,
@@ -41,7 +40,6 @@ import AboutMeStep from "./steps/AboutMeStep";
 import WorkExperienceStep from "./steps/WorkExperienceStep";
 
 import type { FreelancerOnboardingStepProps } from "./steps/types";
-import logo from "../../../../assets/allnova-logo-black.png";
 
 import "./onboarding-premium.css";
 
@@ -50,8 +48,8 @@ const stages = [
         id: 1,
         icon: User,
         label: "Professional expertise",
-        heading: "What do you do best?",
-        description: "Choose the skills and professional categories that represent your expertise.",
+        heading: "Showcase your expertise.",
+        description: "Help clients discover your skills and professional experience.",
         component: SkillsStep,
         optional: false,
     },
@@ -333,9 +331,9 @@ const FreelancerProfileCompletion = () => {
             <div className="nova-onboarding-top">
                 <header className="nova-onboarding-header">
                     <div className="nova-onboarding-brand">
-                        <img src={logo} alt="Allnova" />
+
                         <span className="nova-onboarding-workspace">
-                            Profile setup
+                            Set up your profile
                         </span>
                     </div>
 
@@ -353,31 +351,13 @@ const FreelancerProfileCompletion = () => {
                 <section className="nova-onboarding-journey">
                     <div className="nova-onboarding-journey-heading">
                         <div className="nova-onboarding-kicker">
-                            <Sparkles size={13}/>
-                            YOUR PROFESSIONAL JOURNEY
+
+                            PROFILE COMPLETION
                         </div>
 
                         <span className="nova-onboarding-counter">
                             Step <strong>{currentStep}</strong> of {stages.length}
                         </span>
-                    </div>
-
-                    <div
-                        className="nova-onboarding-segments"
-                        aria-hidden="true"
-                    >
-                        {stages.map((item) => (
-                            <span
-                                key={item.id}
-                                className={
-                                    "nova-onboarding-segment" +
-                                    (item.id < currentStep ? " is-passed" : "") +
-                                    (item.id === currentStep ? " is-active" : "")
-                                }
-                            >
-                                <span/>
-                            </span>
-                        ))}
                     </div>
 
                     <div
@@ -407,6 +387,10 @@ const FreelancerProfileCompletion = () => {
                                             (passed ? " is-passed" : "")
                                         }
                                     >
+                                        <span
+                                            className="nova-onboarding-stage-line"
+                                            aria-hidden="true"
+                                        />
                                         <span className="nova-onboarding-stage-icon">
                                             <Icon size={18} strokeWidth={1.7}/>
                                         </span>
@@ -441,6 +425,8 @@ const FreelancerProfileCompletion = () => {
                         <h2>{stage.heading}</h2>
                         <p>{stage.description}</p>
                     </div>
+
+                    <div className="nova-onboarding-form-card">
 
                     {error && (
                         <div role="alert" className="nova-onboarding-error">
@@ -529,6 +515,7 @@ const FreelancerProfileCompletion = () => {
                     >
                         Exit without saving this step
                     </button>
+                    </div>
                 </main>
             </div>
         </div>

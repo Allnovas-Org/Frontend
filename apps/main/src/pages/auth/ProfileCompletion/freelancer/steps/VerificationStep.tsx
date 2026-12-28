@@ -98,8 +98,8 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">Verify your identity</h2>
-			<p className="text-gray-600 mb-8">
+			<h2 data-onboarding-intro="true" className="text-2xl font-bold mb-2">Verify your identity</h2>
+			<p data-onboarding-intro="true" className="text-gray-600 mb-8">
 				Add the requested details to build trust. Uploaded documents are private
 				and do not automatically approve your identity.
 			</p>

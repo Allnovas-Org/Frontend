@@ -75,8 +75,8 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">Professional rates</h2>
-			<p className="text-gray-600 mb-8">
+			<h2 data-onboarding-intro="true" className="text-2xl font-bold mb-2">Professional rates</h2>
+			<p data-onboarding-intro="true" className="text-gray-600 mb-8">
 				Choose how much you charge and when you are available.
 			</p>
 			<div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">

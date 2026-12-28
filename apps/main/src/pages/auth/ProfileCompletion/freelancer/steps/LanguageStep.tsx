@@ -103,8 +103,8 @@ const LanguageStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) 
 
 	return (
 		<div>
-			<h2 className="text-2xl font-bold mb-2">What Languages Do You Speak?</h2>
-			<p className="text-gray-600 mb-8 max-md:text-sm">
+			<h2 data-onboarding-intro="true" className="text-2xl font-bold mb-2">What Languages Do You Speak?</h2>
+			<p data-onboarding-intro="true" className="text-gray-600 mb-8 max-md:text-sm">
 				Let clients know what languages you're comfortable working in. This
 				helps improve communication and matching with international projects.
 			</p>
