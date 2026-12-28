@@ -955,3 +955,330 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),
         position: static;
     }
 }
+
+/* Integrated onboarding workspace */
+
+.nova-onboarding {
+    --nova-onboarding-accent: #650b83;
+    background: #f7f6f9;
+    min-height: 100vh;
+}
+
+.nova-onboarding .nova-onboarding-top {
+    position: static !important;
+    top: auto !important;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 12px 24px 0;
+}
+
+.nova-onboarding .nova-onboarding-header {
+    max-width: none;
+    padding: 8px 0 16px;
+    margin: 0;
+    min-height: 0;
+}
+
+.nova-onboarding .nova-onboarding-shell {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+}
+
+.nova-onboarding .nova-onboarding-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.nova-onboarding-integrated {
+    background: #fff;
+    border: 1px solid #e9e4ed;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(43, 22, 55, .035);
+    scroll-margin-top: 16px;
+}
+
+.nova-onboarding .nova-onboarding-journey {
+    position: static;
+    background: #fcfbfd;
+    border: 0;
+    border-bottom: 1px solid #eee9f1;
+    max-width: none;
+    margin: 0;
+    padding: 22px 30px;
+}
+
+.nova-onboarding .nova-onboarding-journey-heading {
+    margin-bottom: 14px;
+}
+
+.nova-onboarding .nova-onboarding-tracker nav {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(78px, 1fr));
+    gap: 8px;
+}
+
+.nova-onboarding .nova-onboarding-stage {
+    min-width: 0;
+    gap: 7px;
+}
+
+.nova-onboarding .nova-onboarding-stage-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+}
+
+.nova-onboarding .nova-onboarding-stage-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.nova-onboarding .nova-onboarding-stage-name {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.nova-onboarding .nova-onboarding-stage-line {
+    height: 3px;
+    border-radius: 6px;
+}
+
+.nova-onboarding .nova-onboarding-content-header {
+    margin: 0;
+    padding: 28px 32px 20px;
+}
+
+.nova-onboarding .nova-onboarding-content-header h2 {
+    font-size: clamp(23px, 3vw, 30px);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    margin: 10px 0 8px;
+}
+
+.nova-onboarding .nova-onboarding-content-header p {
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.nova-onboarding .nova-onboarding-form-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 8px 32px 26px;
+}
+
+.nova-onboarding .nova-onboarding-form {
+    border: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+/* Normalise Material UI fields without affecting other pages. */
+
+.nova-onboarding-form .MuiOutlinedInput-root {
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 0 !important;
+    font-size: 14px !important;
+    border-radius: 10px !important;
+    background: #faf9fb;
+    box-shadow: none !important;
+}
+
+.nova-onboarding-form .MuiOutlinedInput-notchedOutline {
+    border-width: 1px !important;
+    border-color: #ded9e4;
+}
+
+.nova-onboarding-form .Mui-focused
+.MuiOutlinedInput-notchedOutline {
+    border-color: #650b83 !important;
+}
+
+.nova-onboarding-form .MuiSelect-select {
+    padding: 13px 36px 13px 14px !important;
+    min-height: 20px !important;
+    line-height: 20px !important;
+    font-size: 14px !important;
+}
+
+.nova-onboarding-form .MuiAutocomplete-inputRoot {
+    min-height: 48px !important;
+    padding: 5px 36px 5px 10px !important;
+}
+
+.nova-onboarding-form .MuiAutocomplete-input {
+    padding: 7px 4px !important;
+    min-height: 20px !important;
+    height: auto !important;
+    font-size: 14px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+.nova-onboarding-form .MuiChip-root {
+    height: 28px;
+    font-size: 12px;
+    margin: 3px;
+}
+
+.nova-onboarding-form input:not([type=checkbox]):not([type=radio]):not([type=file]):not(.MuiAutocomplete-input),
+.nova-onboarding-form select {
+    min-height: 48px;
+    font-size: 14px;
+}
+
+.nova-onboarding-form textarea {
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.nova-onboarding-form label {
+    font-size: 13px;
+}
+
+.nova-onboarding-form h3 {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.nova-onboarding-form .mb-8 {
+    margin-bottom: 24px;
+}
+
+.nova-onboarding-form .mb-6 {
+    margin-bottom: 18px;
+}
+
+.nova-onboarding-form .rounded-2xl {
+    border-radius: 12px;
+}
+
+.nova-onboarding-form .p-6 {
+    padding: 18px;
+}
+
+.nova-onboarding .nova-onboarding-footer {
+    margin-top: 26px;
+    padding-top: 20px;
+}
+
+.nova-onboarding .nova-onboarding-primary,
+.nova-onboarding .nova-onboarding-outline {
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.nova-onboarding .nova-onboarding-footnote {
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.nova-onboarding-review {
+    padding: 4px 0 20px;
+}
+
+.nova-onboarding-review h3 {
+    font-size: 21px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.nova-onboarding-review p {
+    font-size: 14px;
+    color: #746b7c;
+    line-height: 1.6;
+}
+
+.nova-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 24px 0;
+}
+
+.nova-review-grid button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: #faf9fb;
+    border: 1px solid #e9e4ed;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: left;
+}
+
+.nova-review-grid button span:last-child {
+    color: #650b83;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.nova-review-grid button:hover {
+    border-color: #b99ac7;
+    background: #f7f1fa;
+}
+
+@media (max-width: 640px) {
+    .nova-onboarding .nova-onboarding-top {
+        padding: 8px 12px 0;
+    }
+
+    .nova-onboarding .nova-onboarding-shell {
+        padding: 0 12px 24px;
+    }
+
+    .nova-onboarding-integrated {
+        border-radius: 14px;
+    }
+
+    .nova-onboarding .nova-onboarding-journey {
+        padding: 16px;
+    }
+
+    .nova-onboarding .nova-onboarding-content-header {
+        padding: 22px 18px 16px;
+    }
+
+    .nova-onboarding .nova-onboarding-form-card {
+        padding: 4px 18px 20px;
+    }
+
+    .nova-onboarding .nova-onboarding-tracker {
+        overflow-x: auto;
+    }
+
+    .nova-onboarding .nova-onboarding-tracker nav {
+        min-width: 640px;
+    }
+
+    .nova-review-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-onboarding *,
+    .nova-onboarding *::before,
+    .nova-onboarding *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

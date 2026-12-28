@@ -80,9 +80,7 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 				Choose how much you charge and when you are available.
 			</p>
 			<div className="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-				Payout account setup is not available yet. This step saves your public
-				hourly rate and preferences only; it does not verify a bank or payment
-				account.
+				Your hourly rate is displayed on your professional profile. Payout accounts are managed separately in financial settings.
 			</div>
 
 			{/* Your Hourly Rate */}
@@ -120,7 +118,7 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 							Currency
 						</label>
 						<div className="relative">
-							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 54, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
+							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 48, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
 								value={currency}
 								onChange={(e) => setCurrency(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -150,7 +148,7 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 							Hours per week
 						</label>
 						<div className="relative">
-							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 54, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
+							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 48, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
 								value={hoursPerWeek}
 								onChange={(e) => setHoursPerWeek(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -172,7 +170,7 @@ const PaymentStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =
 							Response Time
 						</label>
 						<div className="relative">
-							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 54, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
+							<Select displayEmpty fullWidth sx={{ borderRadius: "12px", minHeight: 48, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#6A0DAD" } }}
 								value={responseTime}
 								onChange={(e) => setResponseTime(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"

@@ -27,6 +27,7 @@ import { getApiErrorMessage } from "../../../../utils/apiError";
 import {
     completeFreelancerProfile,
     getOnboardingProgress,
+    getFreelancerProfileInfo,
     saveOnboardingProgress,
 } from "../../../../services/freelancer-onboarding.service";
 
@@ -45,6 +46,15 @@ import "./onboarding-premium.css";
 
 const stages = [
     {
+        id: 7,
+        icon: FileText,
+        label: "Professional introduction",
+        heading: "Make a great first impression",
+        description: "Introduce yourself and explain the value you bring to clients.",
+        component: AboutMeStep,
+        optional: false,
+    },
+    {
         id: 1,
         icon: User,
         label: "Professional expertise",
@@ -60,6 +70,15 @@ const stages = [
         heading: "Your professional toolkit",
         description: "Show clients the software and technologies you work with.",
         component: ToolsStep,
+        optional: true,
+    },
+    {
+        id: 8,
+        icon: BriefcaseBusiness,
+        label: "Work experience",
+        heading: "Showcase your professional journey",
+        description: "Share the roles, projects and organisations that shaped your experience.",
+        component: WorkExperienceStep,
         optional: true,
     },
     {
@@ -98,28 +117,18 @@ const stages = [
         component: VerificationStep,
         optional: true,
     },
-    {
-        id: 7,
-        icon: FileText,
-        label: "Professional introduction",
-        heading: "Make a great first impression",
-        description: "Introduce yourself and explain the value you bring to clients.",
-        component: AboutMeStep,
-        optional: false,
-    },
-    {
-        id: 8,
-        icon: BriefcaseBusiness,
-        label: "Work experience",
-        heading: "Showcase your professional journey",
-        description: "Share the roles, projects and organisations that shaped your experience.",
-        component: WorkExperienceStep,
-        optional: true,
-    },
 ];
 
 const FreelancerProfileCompletion = () => {
-    const [currentStep, setCurrentStep] = useState(1);
+    const [currentStep, setCurrentStep] = useState(stages[0].id);
+    const [showReview, setShowReview] = useState(false);
+
+    const currentIndex = Math.max(
+        0,
+        stages.findIndex((item) => item.id === currentStep)
+    );
+
+    const position = currentIndex + 1;
     const [error, setError] = useState("");
     const [isReady, setIsReady] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -143,7 +152,7 @@ const FreelancerProfileCompletion = () => {
         setError("");
 
         getOnboardingProgress()
-            .then((progress) => {
+            .then(async (progress) => {
                 if (!active) return;
 
                 if (progress.profile_completed) {
@@ -154,11 +163,26 @@ const FreelancerProfileCompletion = () => {
 
                 const step = Number(progress.step);
 
-                setCurrentStep(
-                    Number.isInteger(step)
-                        ? Math.min(stages.length, Math.max(1, step))
-                        : 1
-                );
+                // Legacy step 1 is also the default for new accounts.
+                // Check the saved introduction before choosing where to resume.
+                if (step === 1) {
+                    const info = await getFreelancerProfileInfo();
+                    if (!active) return;
+
+                    const hasIntroduction = [
+                        info.title, info.shbio, info.bio
+                    ].every((value) =>
+                        typeof value === "string" && value.trim()
+                    );
+
+                    setCurrentStep(hasIntroduction ? 1 : 7);
+                } else {
+                    setCurrentStep(
+                        stages.some((item) => item.id === step)
+                            ? step
+                            : stages[0].id
+                    );
+                }
 
                 setIsReady(true);
             })
@@ -215,9 +239,14 @@ const FreelancerProfileCompletion = () => {
 
     const goTo = async (step: number) => {
         await saveOnboardingProgress(step);
+        setShowReview(false);
         delete saveFunctions.current[currentStep];
         setCurrentStep(step);
         window.scrollTo({ top: 0, behavior: "auto" });
+        requestAnimationFrame(() => {
+            document.querySelector(".nova-onboarding-integrated")
+                ?.scrollIntoView({ block: "start", behavior: "auto" });
+        });
     };
 
     const finishProfile = async () => {
@@ -234,41 +263,41 @@ const FreelancerProfileCompletion = () => {
     const handleNext = () => run(async () => {
         await saveCurrentStep();
 
-        if (currentStep === stages.length) {
-            await finishProfile();
+        if (position === stages.length) {
+            setShowReview(true);
             return;
         }
 
-        await goTo(currentStep + 1);
+        await goTo(stages[currentIndex + 1].id);
     });
 
     const handleBack = () => run(async () => {
-        if (currentStep <= 1) return;
+        if (currentIndex <= 0) return;
 
         if (!window.confirm(
             "Return to the previous step? Unsaved changes on this step will be discarded."
         )) return;
 
-        await goTo(currentStep - 1);
+        await goTo(stages[currentIndex - 1].id);
     });
 
     const handleSkip = () => run(async () => {
-        if (!stages[currentStep - 1].optional) return;
+        if (!stages[currentIndex].optional) return;
 
         if (!window.confirm(
             "Skip this stage without saving any unsaved changes?"
         )) return;
 
-        if (currentStep === stages.length) {
-            await finishProfile();
+        if (position === stages.length) {
+            setShowReview(true);
             return;
         }
 
-        await goTo(currentStep + 1);
+        await goTo(stages[currentIndex + 1].id);
     });
 
     const handleSaveAndExit = () => run(async () => {
-        await saveCurrentStep();
+        if (!showReview) await saveCurrentStep();
         await saveOnboardingProgress(currentStep);
         navigate("/", { replace: true });
     });
@@ -283,18 +312,18 @@ const FreelancerProfileCompletion = () => {
         }
     };
 
-    const stage = stages[currentStep - 1];
+    const stage = stages[currentIndex];
     const ActiveForm = stage.component;
 
     const shortLabels = [
+        "Introduction",
         "Expertise",
         "Tools",
+        "Experience",
         "Education",
         "Languages",
         "Rates",
         "Verification",
-        "Introduction",
-        "Experience",
     ];
 
     const trackerRef = useRef<HTMLDivElement>(null);
@@ -348,6 +377,12 @@ const FreelancerProfileCompletion = () => {
                     </button>
                 </header>
 
+
+            </div>
+
+            <div className="nova-onboarding-shell">
+                <main className="nova-onboarding-content">
+                    <div className="nova-onboarding-integrated">
                 <section className="nova-onboarding-journey">
                     <div className="nova-onboarding-journey-heading">
                         <div className="nova-onboarding-kicker">
@@ -356,7 +391,7 @@ const FreelancerProfileCompletion = () => {
                         </div>
 
                         <span className="nova-onboarding-counter">
-                            Step <strong>{currentStep}</strong> of {stages.length}
+                            Step <strong>{position}</strong> of {stages.length}
                         </span>
                     </div>
 
@@ -368,7 +403,7 @@ const FreelancerProfileCompletion = () => {
                             {stages.map((item, index) => {
                                 const Icon = item.icon;
                                 const active = item.id === currentStep;
-                                const passed = item.id < currentStep;
+                                const passed = index < currentIndex;
 
                                 return (
                                     <div
@@ -404,14 +439,10 @@ const FreelancerProfileCompletion = () => {
                         </nav>
                     </div>
                 </section>
-            </div>
-
-            <div className="nova-onboarding-shell">
-                <main className="nova-onboarding-content">
                     <div key={currentStep} className="nova-onboarding-content-header nova-onboarding-enter">
                         <div className="nova-onboarding-meta">
                             <span>
-                                STEP {String(currentStep).padStart(2, "0")}
+                                STEP {String(position).padStart(2, "0")}
                                 {" "}OF {stages.length}
                             </span>
 
@@ -448,6 +479,39 @@ const FreelancerProfileCompletion = () => {
                         />
                     ) : (
                         <>
+                            {showReview ? (
+                                <section className="nova-onboarding-review">
+                                    <h3>Review your profile</h3>
+                                    <p>
+                                        Review your saved information before
+                                        making your profile available to clients.
+                                    </p>
+                                    <div className="nova-review-grid">
+                                        {stages.map((item) => (
+                                            <button
+                                                key={item.id}
+                                                type="button"
+                                                disabled={isSaving}
+                                                onClick={() => run(async () => {
+                                                    await goTo(item.id);
+                                                })}
+                                            >
+                                                <span>{item.label}</span>
+                                                <span>Review →</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="nova-onboarding-primary"
+                                        disabled={isSaving}
+                                        onClick={() => run(finishProfile)}
+                                    >
+                                        {isSaving ? "Completing..." : "Complete profile"}
+                                    </button>
+                                </section>
+                            ) : (
+                            <>
                             <fieldset
                                 disabled={isSaving}
                                 key={currentStep}
@@ -464,7 +528,7 @@ const FreelancerProfileCompletion = () => {
                                 <button
                                     type="button"
                                     className="nova-onboarding-outline"
-                                    disabled={currentStep === 1 || isSaving}
+                                    disabled={currentIndex === 0 || isSaving}
                                     onClick={handleBack}
                                 >
                                     <ArrowLeft size={17}/>
@@ -491,14 +555,16 @@ const FreelancerProfileCompletion = () => {
                                     >
                                         {isSaving
                                             ? "Saving..."
-                                            : currentStep === stages.length
-                                                ? "Complete profile"
+                                            : position === stages.length
+                                                ? "Save & review"
                                                 : "Save & continue"}
 
                                         {!isSaving && <ArrowRight size={17}/>}
                                     </button>
                                 </div>
                             </footer>
+                            </>
+                            )}
 
                             <div className="nova-onboarding-footnote">
                                 <ShieldCheck size={15}/>
@@ -515,6 +581,7 @@ const FreelancerProfileCompletion = () => {
                     >
                         Exit without saving this step
                     </button>
+                    </div>
                     </div>
                 </main>
             </div>
