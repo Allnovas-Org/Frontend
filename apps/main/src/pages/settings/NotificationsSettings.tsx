@@ -219,7 +219,7 @@ const NotificationsSettings: React.FC = () => {
 	if (settings.isPending) return <ContentSkeleton variant="form" label="Loading notification settings..."/>;
 	if (settings.isError) return <p role="alert">Could not load notification settings. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
-		<div className="w-full">
+		<div className="w-full ns-page ns-notifications">
 			{/* Header */}
 			<div className="mb-6">
 				<h2 className="text-2xl font-semibold text-gray-900 mb-1">

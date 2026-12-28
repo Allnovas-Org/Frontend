@@ -106,13 +106,13 @@ const PreferencesSettings: React.FC = () => {
 	if (settings.isPending) return <ContentSkeleton variant="form" label="Loading preferences..."/>;
 	if (settings.isError) return <p role="alert">Could not load preferences. <button type="button" onClick={() => void settings.refetch()}>Retry</button></p>;
 	return (
-		<div className="w-full">
+		<div className="w-full ns-page ns-preferences">
 			{/* Header */}
 			<div className="mb-6">
 				<h2 className="text-2xl font-semibold text-gray-900 mb-1">
 					Preferences
 				</h2>
-				<p className="text-sm text-gray-500">Personalize your experience</p>
+				<p className="text-sm text-gray-500">Customize your appearance, timezone and profile visibility.</p>
 			</div>
 			<p className="text-sm text-gray-500 mb-4">{isClient ? "Profile search visibility is applied to Community member discovery. Other display and online status preferences are saved but not yet applied." : "Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to security sessions, Community notices, deliverables, messaging, work history and support tickets. Profile search visibility is applied to client and Community member discovery. Additional page styling, translations and online presence are not yet available."}</p>
 			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}

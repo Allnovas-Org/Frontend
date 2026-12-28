@@ -323,10 +323,10 @@ const ProfileSettings: React.FC = () => {
 	};
 
 	return (
-		<div className="w-full">
+		<div className="w-full ns-page ns-personal">
 			{/* Header */}
 			<div className="mb-6">
-				<h2 className="text-2xl font-semibold text-gray-900 mb-1">Profile</h2>
+				<h2 className="text-2xl font-semibold text-gray-900 mb-1">{isClient ? "Profile" : "Personal information"}</h2>
 				<p className="text-sm text-gray-500">
 					Manage your personal information here
 				</p>

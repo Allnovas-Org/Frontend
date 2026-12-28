@@ -1,31 +1,118 @@
 import React from "react";
+import { Outlet, NavLink, Link } from "react-router-dom";
 import {
-    Outlet,
-    NavLink,
-} from "react-router-dom";
-
-import {
-    UserRound,
-    Bell,
-    ShieldCheck,
-    CreditCard,
-    SlidersHorizontal,
-    Wallet,
-    Settings2,
+    UserRound, Bell, ShieldCheck, CreditCard,
+    SlidersHorizontal, Wallet, ArrowLeft,
+    ArrowDownToLine, ChevronRight, Settings2
 } from "lucide-react";
 
 import { useAuthStore } from "../store/useAuthStore";
+import { useFreelancerPhoto } from "../hooks/useFreelancerPhoto";
 import SettingsSidebar from "../pages/settings/components/SettingsSidebar";
 import "./freelancer-settings-premium.css";
+import "./settings-workspace-v2.css";
 
-const links = [
-    { label: "Profile", path: "/settings", icon: UserRound },
-    { label: "Notifications", path: "/settings/notifications", icon: Bell },
-    { label: "Security", path: "/settings/security", icon: ShieldCheck },
-    { label: "Billing", path: "/settings/billing", icon: CreditCard },
-    { label: "Preferences", path: "/settings/preferences", icon: SlidersHorizontal },
-    { label: "Withdraw", path: "/settings/withdraw", icon: Wallet },
+const groups = [
+    {
+        label: "Account",
+        links: [
+            { label: "Personal information", path: "/settings", icon: UserRound },
+            { label: "Security", path: "/settings/security", icon: ShieldCheck },
+            { label: "Notifications", path: "/settings/notifications", icon: Bell },
+            { label: "Preferences", path: "/settings/preferences", icon: SlidersHorizontal },
+        ]
+    },
+    {
+        label: "Finances",
+        links: [
+            { label: "Billing & earnings", path: "/settings/billing", icon: Wallet },
+            { label: "Payment methods", path: "/settings/billing/payment-methods", icon: CreditCard },
+            { label: "Withdraw funds", path: "/settings/withdraw", icon: ArrowDownToLine },
+        ]
+    }
 ];
+
+const FreelancerSettingsWorkspace: React.FC = () => {
+    const user = useAuthStore(state => state.user);
+    const photo = useFreelancerPhoto(user?.id);
+    const name = [user?.firstName, user?.lastName]
+        .filter(Boolean).join(" ");
+    const initials = [
+        user?.firstName?.[0], user?.lastName?.[0]
+    ].filter(Boolean).join("").toUpperCase() || "F";
+
+    return (
+        <div className="nova-settings-page nova-settings-v2">
+            <header className="nova-settings-heading">
+                <Link to="/applicants" className="ns-back">
+                    <ArrowLeft size={17}/>
+                    Back to dashboard
+                </Link>
+                <div className="ns-heading-row">
+                    <div>
+                        <h1>Settings</h1>
+                        <p>Manage your account and make Allnova work for you.</p>
+                    </div>
+                    <Link to="/profile" className="ns-profile-link">
+                        <UserRound size={17}/>
+                        My profile
+                        <ChevronRight size={15}/>
+                    </Link>
+                </div>
+            </header>
+
+            <div className="nova-settings-layout">
+                <aside className="nova-settings-sidebar">
+                    <div className="ns-account">
+                        {photo.photo ? (
+                            <img src={photo.photo} alt="" className="ns-avatar"/>
+                        ) : (
+                            <span className="ns-avatar">{initials}</span>
+                        )}
+                        <div className="ns-account-copy">
+                            <strong>{name || "My account"}</strong>
+                            <span>Freelancer account</span>
+                        </div>
+                    </div>
+
+                    <nav aria-label="Account settings">
+                        {groups.map(group => (
+                            <div className="ns-nav-group" key={group.label}>
+                                <h2>{group.label}</h2>
+                                {group.links.map(({label,path,icon: Icon}) => (
+                                    <NavLink
+                                        key={path}
+                                        to={path}
+                                        end
+                                        className={({isActive}) =>
+                                            `nova-settings-link ${isActive ? "is-active" : ""}`
+                                        }
+                                    >
+                                        <Icon size={19} strokeWidth={1.7}/>
+                                        <span>{label}</span>
+                                        <ChevronRight size={14} className="ns-nav-arrow"/>
+                                    </NavLink>
+                                ))}
+                            </div>
+                        ))}
+                    </nav>
+
+                    <div className="nova-settings-sidebar-footer">
+                        <ShieldCheck size={19} strokeWidth={1.7}/>
+                        <div>
+                            <strong>Account management</strong>
+                            <span>Manage your privacy and security.</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <main className="nova-settings-content">
+                    <Outlet />
+                </main>
+            </div>
+        </div>
+    );
+};
 
 const SettingsLayout: React.FC = () => {
     const user = useAuthStore(state => state.user);
@@ -56,53 +143,8 @@ const SettingsLayout: React.FC = () => {
         );
     }
 
-    return (
-        <div className="nova-settings-page">
-            <header className="nova-settings-heading">
-                <span className="nova-settings-eyebrow">
-                    YOUR WORKSPACE
-                </span>
-                <h1>Account settings</h1>
-                <p>
-                    Manage your personal information, security and preferences.
-                </p>
-            </header>
 
-            <div className="nova-settings-layout">
-                <aside className="nova-settings-sidebar">
-                    <div className="nova-settings-sidebar-heading">
-                        <Settings2 size={22} strokeWidth={1.7}/>
-                        <span>Settings</span>
-                    </div>
-
-                    <nav aria-label="Account settings">
-                        {links.map(({ label, path, icon: Icon }) => (
-                            <NavLink
-                                key={path}
-                                to={path}
-                                end={path === "/settings"}
-                                className={({ isActive }) =>
-                                    `nova-settings-link ${isActive ? "is-active" : ""}`
-                                }
-                            >
-                                <Icon size={19} strokeWidth={1.7}/>
-                                <span>{label}</span>
-                            </NavLink>
-                        ))}
-                    </nav>
-
-                    <div className="nova-settings-sidebar-footer">
-                        <ShieldCheck size={17}/>
-                        <span>Your account. Your control.</span>
-                    </div>
-                </aside>
-
-                <main className="nova-settings-content">
-                    <Outlet />
-                </main>
-            </div>
-        </div>
-    );
+    return <FreelancerSettingsWorkspace />;
 };
 
 export default SettingsLayout;

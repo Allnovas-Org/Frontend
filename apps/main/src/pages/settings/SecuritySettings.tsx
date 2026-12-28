@@ -63,23 +63,23 @@ const SecuritySettings: React.FC = () => {
 	};
 
 	return (
-		<div className="w-full">
+		<div className="w-full ns-page ns-security">
 			<div className="mb-6">
 				<h2 className="text-2xl font-semibold text-gray-900 mb-1">Security</h2>
-				<p className="text-sm text-gray-500">Protect your account</p>
+				<p className="text-sm text-gray-500">Manage your password and control access to your account.</p>
 			</div>
 			<div className="mb-8">
 				<h3 className="text-base font-semibold text-gray-900 mb-4">Password</h3>
 				<div className="flex max-md:gap-4 max-md:flex-col items-center justify-between p-4 bg-white border border-gray-200 rounded-lg">
 					<div>
 						<h4 className="text-sm font-semibold text-gray-900 mb-1">Change your password</h4>
-						<p className="text-sm text-gray-500">Changing your account password signs out your other account sessions and keeps this session active.</p>
+						<p className="text-sm text-gray-500">Changing your password signs out other Freelance sessions while keeping this session active.</p>
 					</div>
 					<button type="button" onClick={() => setOpen(true)} className="md:px-4 max-md:w-full py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">Change Password</button>
 				</div>
 			</div>
 			<div className="mb-8">
-				<h3 className="text-base font-semibold text-gray-900 mb-4">Active Sessions</h3>
+				<h3 className="text-base font-semibold text-gray-900 mb-4">Active sessions</h3>
 				{sessions.isPending ? (
 					<ContentSkeleton variant="form" label="Loading active sessions..."/>
 				) : sessions.isError ? (

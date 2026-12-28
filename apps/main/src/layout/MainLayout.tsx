@@ -8,8 +8,13 @@ const MainLayout: React.FC = () => {
     const location = useLocation();
     const user = useAuthStore(state => state.user);
     const isOwnerProfile =
-        (location.pathname === "/profile" || location.pathname === "/profile/") &&
-        Boolean(user?.id);
+        user?.userType === "Freelancer" &&
+        (
+            location.pathname === "/profile" ||
+            location.pathname === "/profile/" ||
+            location.pathname === "/settings" ||
+            location.pathname.startsWith("/settings/")
+        );
 
     return (
         <>

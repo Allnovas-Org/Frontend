@@ -1,0 +1,673 @@
+/* Allnova freelancer account workspace */
+
+.nova-settings-v2 {
+    --ns-bg: #f7f6f9;
+    --ns-surface: #ffffff;
+    --ns-soft: #faf8fc;
+    --ns-border: #e9e3ed;
+    --ns-text: #302638;
+    --ns-muted: #786e80;
+    --ns-accent: #650b83;
+    --ns-selected: #f2e8f7;
+
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    padding: 28px 32px 72px;
+    background: var(--ns-bg);
+    color: var(--ns-text);
+}
+
+.nova-settings-v2 .nova-settings-heading {
+    max-width: 1260px;
+    margin: 0 auto 28px;
+    padding: 0;
+}
+
+.nova-settings-v2 .nova-settings-heading h1 {
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 650;
+    letter-spacing: -1.2px;
+    color: var(--ns-text);
+    margin: 0 0 7px;
+}
+
+.nova-settings-v2 .nova-settings-heading p {
+    color: var(--ns-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.nova-settings-v2 .ns-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ns-accent);
+    font-size: 13px;
+    font-weight: 550;
+    margin-bottom: 22px;
+}
+
+.nova-settings-v2 .ns-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nova-settings-v2 .ns-profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--ns-accent);
+}
+
+.nova-settings-v2 .nova-settings-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    max-width: 1260px;
+    margin: 0 auto;
+}
+
+.nova-settings-v2 .nova-settings-sidebar {
+    position: sticky;
+    top: 96px;
+    width: 100%;
+    min-width: 0;
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 3px 12px #30213905;
+}
+
+.nova-settings-v2 .ns-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 6px 20px;
+    border-bottom: 1px solid var(--ns-border);
+}
+
+.nova-settings-v2 .ns-avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--ns-selected);
+    color: var(--ns-accent);
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.nova-settings-v2 .ns-account-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nova-settings-v2 .ns-account-copy strong {
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.nova-settings-v2 .ns-account-copy span {
+    font-size: 11px;
+    color: var(--ns-muted);
+}
+
+.nova-settings-v2 .ns-nav-group {
+    padding: 18px 0 8px;
+}
+
+.nova-settings-v2 .ns-nav-group h2 {
+    padding: 0 10px;
+    margin: 0 0 9px;
+    color: var(--ns-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.nova-settings-v2 .nova-settings-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 45px;
+    margin: 3px 0;
+    padding: 11px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--ns-muted);
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background .16s, color .16s;
+}
+
+.nova-settings-v2 .nova-settings-link span {
+    flex: 1;
+}
+
+.nova-settings-v2 .nova-settings-link:hover {
+    background: var(--ns-soft);
+    color: var(--ns-accent);
+}
+
+.nova-settings-v2 .nova-settings-link.is-active {
+    background: var(--ns-selected);
+    color: var(--ns-accent);
+    font-weight: 600;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.nova-settings-v2 .ns-nav-arrow {
+    opacity: 0;
+}
+
+.nova-settings-v2 .is-active .ns-nav-arrow {
+    opacity: 1;
+}
+
+.nova-settings-v2 .nova-settings-sidebar-footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 17px 8px 7px;
+    border-top: 1px solid var(--ns-border);
+    color: var(--ns-muted);
+    background: transparent;
+}
+
+.nova-settings-v2 .nova-settings-sidebar-footer div {
+    display: grid;
+    gap: 5px;
+}
+
+.nova-settings-v2 .nova-settings-sidebar-footer strong {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nova-settings-v2 .nova-settings-sidebar-footer span {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.nova-settings-v2 .nova-settings-content {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Shared settings cards */
+
+.nova-settings-v2 .ns-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.nova-settings-v2 .ns-page > div.mb-6:first-child {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 15px;
+    padding: 25px;
+    margin: 0;
+}
+
+.nova-settings-v2 .ns-page > div.mb-8,
+.nova-settings-v2 .ns-page > .nova-settings-section {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 15px;
+    padding: 24px;
+    margin: 0;
+    box-shadow: 0 3px 12px #30213904;
+}
+
+.nova-settings-v2 .ns-page h2,
+.nova-settings-v2 .nf-header h2 {
+    color: var(--ns-text);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -.65px;
+    line-height: 1.3;
+}
+
+.nova-settings-v2 .ns-page h3 {
+    color: var(--ns-text);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.nova-settings-v2 .ns-page h4 {
+    color: var(--ns-text);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.nova-settings-v2 .ns-page p {
+    line-height: 1.7;
+}
+
+.nova-settings-v2 .ns-page .text-gray-500,
+.nova-settings-v2 .ns-page .text-gray-600 {
+    color: var(--ns-muted);
+}
+
+.nova-settings-v2 .ns-page label {
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.nova-settings-v2 .ns-page .border-gray-200,
+.nova-settings-v2 .ns-page .border-gray-300 {
+    border-color: var(--ns-border);
+}
+
+.nova-settings-v2 .ns-page div.bg-white.border {
+    background: var(--ns-soft);
+    border-radius: 11px;
+    padding: 17px;
+    gap: 14px;
+}
+
+.nova-settings-v2 .ns-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.nova-settings-v2 .ns-page select,
+.nova-settings-v2 .ns-page textarea {
+    font-size: 13px;
+    color: var(--ns-text);
+}
+
+.nova-settings-v2 .ns-page .MuiOutlinedInput-root {
+    background: var(--ns-soft);
+    border-radius: 10px;
+    min-height: 45px;
+}
+
+.nova-settings-v2 .ns-page .MuiOutlinedInput-notchedOutline {
+    border-color: var(--ns-border);
+}
+
+.nova-settings-v2 .ns-page .Mui-focused .MuiOutlinedInput-notchedOutline {
+    border-color: var(--ns-accent);
+}
+
+.nova-settings-v2 .ns-page button:not(.MuiButtonBase-root) {
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.nova-settings-v2 .ns-page button:disabled {
+    cursor: not-allowed;
+}
+
+.nova-settings-v2 .ns-page > div.pt-6 {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin: 0;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nova-settings-v2 .ns-page > p.mb-4 {
+    background: var(--ns-selected);
+    border-radius: 10px;
+    padding: 14px 17px;
+    margin: 0;
+    font-size: 12px;
+}
+
+.nova-settings-v2 .ns-personal img.w-20,
+.nova-settings-v2 .ns-personal span.w-20 {
+    width: 88px;
+    height: 88px;
+    border-radius: 18px;
+}
+
+.nova-settings-v2 .ns-personal label.bg-black {
+    background: var(--ns-accent);
+}
+
+.nova-settings-v2 .ns-page [role="alert"],
+.nova-settings-v2 .ns-page [role="status"] {
+    overflow-wrap: anywhere;
+}
+
+/* Financial workspace */
+
+.nova-settings-v2 .nova-finance {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 0;
+    min-width: 0;
+}
+
+.nova-settings-v2 .nf-header,
+.nova-settings-v2 .nf-panel,
+.nova-settings-v2 .nova-bank-panel {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: 0 3px 12px #30213904;
+    min-width: 0;
+}
+
+.nova-settings-v2 .nf-eyebrow,
+.nova-settings-v2 .nova-bank-eyebrow {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 1.1px;
+}
+
+.nova-settings-v2 .nf-tabs {
+    background: var(--ns-surface);
+    border: 1px solid var(--ns-border);
+    border-radius: 12px;
+    padding: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.nova-settings-v2 .nf-tabs a {
+    border-radius: 8px;
+    padding: 11px 15px;
+    font-size: 12px;
+}
+
+.nova-settings-v2 .nf-tabs a.active {
+    background: var(--ns-selected);
+    color: var(--ns-accent);
+}
+
+.nova-settings-v2 .nf-balances {
+    gap: 13px;
+}
+
+.nova-settings-v2 .nf-balances > div {
+    border-radius: 14px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.nova-settings-v2 .nf-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--ns-border);
+    border-radius: 10px;
+}
+
+.nova-settings-v2 .nf-table-wrap th {
+    font-size: 11px;
+    letter-spacing: .25px;
+    padding: 14px;
+}
+
+.nova-settings-v2 .nf-table-wrap td {
+    padding: 15px 14px;
+    font-size: 12px;
+}
+
+.nova-settings-v2 .nf-empty {
+    border-radius: 12px;
+    padding: 30px 20px;
+    line-height: 1.7;
+}
+
+.nova-settings-v2 .nf-notice,
+.nova-settings-v2 .nova-bank-notice {
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.nova-settings-v2 .nf-button,
+.nova-settings-v2 .nova-bank-primary {
+    border-radius: 9px;
+    min-height: 42px;
+    font-size: 12px;
+}
+
+.nova-settings-v2 a:focus-visible,
+.nova-settings-v2 button:focus-visible {
+    outline: 2px solid var(--ns-accent);
+    outline-offset: 3px;
+}
+
+/* Dark appearance */
+
+[data-freelancer-theme="dark"] .nova-settings-v2 {
+    --ns-bg: #17131c;
+    --ns-surface: #231d2a;
+    --ns-soft: #2b2233;
+    --ns-border: #403447;
+    --ns-text: #f0e9f5;
+    --ns-muted: #b9acbf;
+    --ns-accent: #d9a7ed;
+    --ns-selected: #382345;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-v2 .text-gray-900,
+[data-freelancer-theme="dark"] .nova-settings-v2 .text-gray-700 {
+    color: var(--ns-text);
+}
+
+/* Responsive workspace */
+
+@media (max-width: 1050px) {
+    .nova-settings-v2 {
+        padding: 24px 20px 56px;
+    }
+
+    .nova-settings-v2 .nova-settings-layout {
+        grid-template-columns: 225px minmax(0, 1fr);
+        gap: 16px;
+    }
+}
+
+@media (max-width: 800px) {
+    .nova-settings-v2 {
+        padding: 20px 12px 48px;
+    }
+
+    .nova-settings-v2 .nova-settings-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nova-settings-v2 .nova-settings-sidebar {
+        position: static;
+        padding: 12px;
+    }
+
+    .nova-settings-v2 .nova-settings-sidebar nav {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 0;
+    }
+
+    .nova-settings-v2 .ns-nav-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 13px 0 5px;
+    }
+
+    .nova-settings-v2 .ns-nav-group h2 {
+        width: 100%;
+        margin-bottom: 4px;
+    }
+
+    .nova-settings-v2 .nova-settings-link {
+        min-height: 40px;
+        margin: 0;
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .nova-settings-v2 .ns-nav-arrow,
+    .nova-settings-v2 .nova-settings-sidebar-footer {
+        display: none;
+    }
+
+    .nova-settings-v2 .ns-page > div.mb-8,
+    .nova-settings-v2 .ns-page > div.mb-6:first-child,
+    .nova-settings-v2 .ns-page > .nova-settings-section,
+    .nova-settings-v2 .nf-header,
+    .nova-settings-v2 .nf-panel,
+    .nova-settings-v2 .nova-bank-panel {
+        padding: 18px;
+    }
+
+    .nova-settings-v2 .nf-balances {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    .nova-settings-v2 .ns-heading-row {
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-settings-v2 * {
+        transition-duration: 0s;
+    }
+}
+
+/* Final account workspace refinements */
+
+.nova-settings-v2 .ns-page > div.mb-6:first-child {
+    position: relative;
+    padding-left: 26px;
+}
+
+.nova-settings-v2 .ns-page > div.mb-6:first-child::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22px;
+    bottom: 22px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ns-accent);
+}
+
+.nova-settings-v2 .ns-page .MuiOutlinedInput-root {
+    transition: background .18s, box-shadow .18s;
+}
+
+.nova-settings-v2 .ns-page .MuiOutlinedInput-root.Mui-focused {
+    box-shadow: 0 0 0 3px #650b8310;
+}
+
+.nova-settings-v2 .ns-page .MuiSwitch-switchBase.Mui-checked {
+    color: var(--ns-accent);
+}
+
+.nova-settings-v2 .ns-page .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+    background-color: var(--ns-accent);
+    opacity: .45;
+}
+
+.nova-settings-v2 .ns-page .MuiSwitch-switchBase.Mui-disabled {
+    opacity: .55;
+}
+
+.nova-settings-v2 .ns-page button.border:not(:disabled):hover,
+.nova-settings-v2 .ns-personal label.border:hover {
+    background: var(--ns-selected);
+    border-color: var(--ns-accent);
+    color: var(--ns-accent);
+}
+
+.nova-settings-v2 .ns-security .space-y-3 > div,
+.nova-settings-v2 .ns-notifications .space-y-3 > div,
+.nova-settings-v2 .ns-preferences .space-y-4 > div {
+    transition: border-color .18s, background .18s;
+}
+
+.nova-settings-v2 .ns-security .space-y-3 > div:hover,
+.nova-settings-v2 .ns-notifications .space-y-3 > div:hover {
+    border-color: #c9afd5;
+}
+
+/* Financial destinations already exist in the main sidebar. */
+
+.nova-settings-v2 .nf-tabs {
+    display: none;
+}
+
+.nova-settings-v2 .nf-header {
+    margin-bottom: 0;
+}
+
+.nova-settings-v2 .nf-table-wrap tbody tr:hover {
+    background: var(--ns-soft);
+}
+
+.nova-settings-v2 .nf-pagination {
+    padding-top: 12px;
+}
+
+.nova-settings-v2 .nf-security {
+    font-size: 12px;
+    color: var(--ns-muted);
+    line-height: 1.7;
+}
+
+.nova-settings-v2 .ns-page button:disabled {
+    opacity: .55;
+}
+
+@media (max-width: 480px) {
+    .nova-settings-v2 .ns-page h2,
+    .nova-settings-v2 .nf-header h2 {
+        font-size: 21px;
+    }
+
+    .nova-settings-v2 .ns-page > div.pt-6 {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .nova-settings-v2 .ns-page > div.pt-6 > button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .nova-settings-v2 .ns-profile-link {
+        padding: 9px 12px;
+    }
+}
