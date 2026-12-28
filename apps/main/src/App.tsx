@@ -1,3 +1,4 @@
+import MyStats from "./pages/applicants/stats/MyStats";
 import FinanceDashboard from "./pages/settings/FinanceDashboard";
 import CommunityHome from "./pages/community/CommunityHome";
 import CommunityNetwork from "./pages/community/CommunityNetwork";
@@ -229,6 +230,7 @@ function App() {
     }>
 				<Route element={<Outlet />}>
 					<Route index element={<FindJobs />} />
+                                        <Route path="stats" element={<MyStats />} />
 					<Route path="find-jobs" element={<Navigate to="/applicants" replace />} />
 					<Route path="saved-jobs" element={<SavedJobs />} />
 					<Route path="notifications" element={<Notifications />} />

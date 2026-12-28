@@ -135,6 +135,10 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 					<DropdownButton
 						icon={<ChartColumnBig className="w-5 h-5 text-gray-dark" />}
 						label="My stats"
+                                                onClick={() => {
+                                                        navigate("/applicants/stats");
+                                                        onClose();
+                                                }}
 					/>
 					<DropdownButton
 						icon={<Crown className="w-5 h-5 text-gray-dark" />}
