@@ -105,7 +105,7 @@ const validate = (values: FormValues): FormikErrors<FormValues> => {
   return errors;
 };
 
-const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
+const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   onClose,
   job,
 }) => {
@@ -374,6 +374,24 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
       )}
     </div>
   );
+};
+
+const JobApplicationPanel: React.FC<JobApplicationPanelProps> = (props) => {
+  if (props.job.externalOpportunity) {
+    return (
+      <section className="max-w-3xl mx-auto p-8">
+        <p className="text-sm text-gray-600">
+          Please return to the job details to continue this application.
+        </p>
+        <button type="button" onClick={props.onClose}
+          className="mt-4 rounded-lg bg-[#650b83] px-5 py-3 text-white">
+          Back to job details
+        </button>
+      </section>
+    );
+  }
+
+  return <NativeJobApplicationPanel {...props} />;
 };
 
 export default JobApplicationPanel;

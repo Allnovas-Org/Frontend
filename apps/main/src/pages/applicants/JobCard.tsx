@@ -82,10 +82,24 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
           </span>
           <div className='flex flex-wrap items-center text-xs w-full gap-1.5 mb-1'>
             <span className='text-text text-[11px]'>{job.company}</span>
-            <span className='w-1 h-1 rounded-full bg-gray-300 inline-block'></span>
-            <span className='text-[11px] text-gray-500 '>
-              {job.applicants} {job.applicants === 1 ? "Applicant" : "Applicants"}
-            </span>
+            {job.applicants !== null && (
+              <>
+                <span className='w-1 h-1 rounded-full bg-gray-300 inline-block'></span>
+                <span className='text-[11px] text-gray-500'>
+                  {job.applicants} {job.applicants === 1 ? "Applicant" : "Applicants"}
+                </span>
+              </>
+            )}
+            {job.externalOpportunity && (
+              <a href="https://himalayas.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => event.stopPropagation()}
+                className="text-[11px] text-[#650b83] underline">
+                Source: Himalayas
+              </a>
+            )}
           </div>
         </div>
         {/* Love icon */}
@@ -118,7 +132,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
       {/* Bottom row: price/hours, posted info */}
       <div className='flex items-center justify-between gap-2'>
         <div>
-          <p className="nova-budget-label">PROJECT BUDGET</p>
+          <p className="nova-budget-label">{job.externalOpportunity ? "COMPENSATION" : "PROJECT BUDGET"}</p>
           <span className="nova-job-price">{job.price}</span>
         </div>
         <span className='flex items-center text-xs text-gray-500'>

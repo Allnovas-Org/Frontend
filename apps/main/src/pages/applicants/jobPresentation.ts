@@ -1,3 +1,4 @@
+import { externalCompensation } from "./externalOpportunity";
 import type { FreelancerJob } from "../../services/jobs.service";
 import type { Job } from "../../types";
 
@@ -14,7 +15,7 @@ const DURATION_LABELS: Record<string, string> = {
 };
 
 export const toMarketplaceJob = (job: FreelancerJob): Job & { expected_deliverables?: string[] } => {
-	const postedAt = Date.parse(job.published_at || job.created_at);
+	const postedAt = Date.parse(job.published_at || (job.external_opportunity ? "" : job.created_at));
 	const experience = job.experience_level
 		? EXPERIENCE_LABELS[job.experience_level]
 		: undefined;
@@ -24,6 +25,7 @@ export const toMarketplaceJob = (job: FreelancerJob): Job & { expected_deliverab
 
 	return {
 		id: job.id,
+                externalOpportunity: job.external_opportunity,
 		logo: "",
 		company: job.client_display_name,
 		position: job.title,
@@ -43,7 +45,9 @@ export const toMarketplaceJob = (job: FreelancerJob): Job & { expected_deliverab
 		responsibilities: job.responsibilities,
         expected_deliverables: job.expected_deliverables,
 		skills: job.skills,
-		price: budget,
+		price: job.external_opportunity
+                        ? externalCompensation(job.external_opportunity)
+                        : budget,
 		postedDate: Number.isFinite(postedAt) ? postedAt : 0,
 		posted: "",
 		experience,

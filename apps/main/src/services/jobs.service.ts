@@ -1,6 +1,24 @@
 import { api } from "../lib/axios";
 
+export interface ExternalOpportunity {
+    source: string;
+    source_name: string;
+    source_url: string;
+    application_url: string;
+    application_mode: "redirect";
+    employment_type?: string;
+    compensation: {
+        minimum: string | null;
+        maximum: string | null;
+        currency: string | null;
+        period: string | null;
+    };
+    supports_native_contract: boolean;
+    supports_native_payment: boolean;
+}
+
 export interface FreelancerJob {
+        external_opportunity?: ExternalOpportunity;
 	id: string;
 	title: string;
 	description: string;
@@ -18,7 +36,7 @@ export interface FreelancerJob {
 	project_duration: string | null;
 	experience_level: "entry" | "intermediate" | "expert" | null;
 	published_at: string | null;
-	applicant_count: number;
+	applicant_count: number | null;
 	has_applied: boolean;
 	has_saved: boolean;
 	client_display_name: string;
@@ -32,6 +50,7 @@ export interface Page<T> {
 }
 
 export interface JobFilters {
+        include_imported?: number;
 	page?: number;
 	page_size?: number;
 	search?: string;
@@ -112,7 +131,7 @@ export const getOpenJobs = async (
 	signal?: AbortSignal,
 ): Promise<Page<FreelancerJob>> =>
 	(await api.get<Page<FreelancerJob>>("/jobs/jobs/", {
-		params: pageParams(filters),
+		params: pageParams({ ...filters, include_imported: 1 }),
 		signal,
 	})).data;
 
@@ -121,7 +140,7 @@ export const getSavedJobs = async (
 	signal?: AbortSignal,
 ): Promise<Page<SavedJobRecord>> =>
 	(await api.get<Page<SavedJobRecord>>("/jobs/saved-jobs/", {
-		params: pageParams(filters),
+		params: pageParams({ ...filters, include_imported: 1 }),
 		signal,
 	})).data;
 
