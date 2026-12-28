@@ -8,7 +8,6 @@ import React, {
 import {
     ArrowLeft,
     ArrowRight,
-    Check,
     CreditCard,
     GraduationCap,
     Globe,
@@ -16,6 +15,8 @@ import {
     User,
     Wrench,
     Sparkles,
+    BriefcaseBusiness,
+    FileText,
     Save,
 } from "lucide-react";
 
@@ -101,7 +102,7 @@ const stages = [
     },
     {
         id: 7,
-        icon: User,
+        icon: FileText,
         label: "Professional introduction",
         heading: "Make a great first impression",
         description: "Introduce yourself and explain the value you bring to clients.",
@@ -110,7 +111,7 @@ const stages = [
     },
     {
         id: 8,
-        icon: Wrench,
+        icon: BriefcaseBusiness,
         label: "Work experience",
         heading: "Showcase your professional journey",
         description: "Share the roles, projects and organisations that shaped your experience.",
@@ -287,107 +288,143 @@ const FreelancerProfileCompletion = () => {
     const stage = stages[currentStep - 1];
     const ActiveForm = stage.component;
 
-    const progress = Math.round(
-        ((currentStep - 1) / stages.length) * 100
-    );
+    const shortLabels = [
+        "Expertise",
+        "Tools",
+        "Education",
+        "Languages",
+        "Rates",
+        "Verification",
+        "Introduction",
+        "Experience",
+    ];
+
+    const trackerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const tracker = trackerRef.current;
+        if (!tracker) return;
+
+        const active = tracker.querySelector<HTMLElement>(
+            '[aria-current="step"]'
+        );
+
+        if (!active) return;
+
+        const trackerRect = tracker.getBoundingClientRect();
+        const activeRect = active.getBoundingClientRect();
+
+        const offset =
+            activeRect.left - trackerRect.left -
+            (tracker.clientWidth - active.clientWidth) / 2;
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        tracker.scrollTo({
+            left: tracker.scrollLeft + offset,
+            behavior: reducedMotion ? "auto" : "smooth",
+        });
+    }, [currentStep]);
 
     return (
         <div className="nova-onboarding">
-            <header className="nova-onboarding-header">
-                <img src={logo} alt="Allnova" />
-                <span className="nova-onboarding-workspace">
-                    Freelancer workspace
-                </span>
+            <div className="nova-onboarding-top">
+                <header className="nova-onboarding-header">
+                    <div className="nova-onboarding-brand">
+                        <img src={logo} alt="Allnova" />
+                        <span className="nova-onboarding-workspace">
+                            Profile setup
+                        </span>
+                    </div>
 
-                <button
-                    type="button"
-                    className="nova-onboarding-outline"
-                    disabled={isSaving || !isReady}
-                    onClick={handleSaveAndExit}
-                >
-                    <Save size={16}/>
-                    Save & exit
-                </button>
-            </header>
+                    <button
+                        type="button"
+                        className="nova-onboarding-outline nova-onboarding-save"
+                        disabled={isSaving || !isReady}
+                        onClick={handleSaveAndExit}
+                    >
+                        <Save size={15}/>
+                        Save & exit
+                    </button>
+                </header>
+
+                <section className="nova-onboarding-journey">
+                    <div className="nova-onboarding-journey-heading">
+                        <div className="nova-onboarding-kicker">
+                            <Sparkles size={13}/>
+                            YOUR PROFESSIONAL JOURNEY
+                        </div>
+
+                        <span className="nova-onboarding-counter">
+                            Step <strong>{currentStep}</strong> of {stages.length}
+                        </span>
+                    </div>
+
+                    <div
+                        className="nova-onboarding-segments"
+                        aria-hidden="true"
+                    >
+                        {stages.map((item) => (
+                            <span
+                                key={item.id}
+                                className={
+                                    "nova-onboarding-segment" +
+                                    (item.id < currentStep ? " is-passed" : "") +
+                                    (item.id === currentStep ? " is-active" : "")
+                                }
+                            >
+                                <span/>
+                            </span>
+                        ))}
+                    </div>
+
+                    <div
+                        className="nova-onboarding-tracker"
+                        ref={trackerRef}
+                    >
+                        <nav aria-label="Profile completion stages">
+                            {stages.map((item, index) => {
+                                const Icon = item.icon;
+                                const active = item.id === currentStep;
+                                const passed = item.id < currentStep;
+
+                                return (
+                                    <div
+                                        key={item.id}
+                                        aria-current={active ? "step" : undefined}
+                                        aria-label={
+                                            item.label +
+                                            (active ? ", current stage" :
+                                                passed ? ", previous stage" :
+                                                ", upcoming stage")
+                                        }
+                                        title={item.label}
+                                        className={
+                                            "nova-onboarding-stage" +
+                                            (active ? " is-active" : "") +
+                                            (passed ? " is-passed" : "")
+                                        }
+                                    >
+                                        <span className="nova-onboarding-stage-icon">
+                                            <Icon size={18} strokeWidth={1.7}/>
+                                        </span>
+
+                                        <span className="nova-onboarding-stage-name">
+                                            {shortLabels[index]}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                </section>
+            </div>
 
             <div className="nova-onboarding-shell">
-                <aside className="nova-onboarding-sidebar">
-                    <div className="nova-onboarding-kicker">
-                        <Sparkles size={15}/>
-                        YOUR NEXT CHAPTER
-                    </div>
-
-                    <h1>Build your professional profile.</h1>
-
-                    <p className="nova-onboarding-intro">
-                        Your skills. Your story. Your next opportunity.
-                    </p>
-
-                    <nav aria-label="Profile completion stages">
-                        {stages.map((item) => {
-                            const Icon = item.icon;
-                            const active = item.id === currentStep;
-                            const passed = item.id < currentStep;
-
-                            return (
-                                <div
-                                    key={item.id}
-                                    aria-current={active ? "step" : undefined}
-                                    className={
-                                        "nova-onboarding-stage" +
-                                        (active ? " is-active" : "")
-                                    }
-                                >
-                                    <span className="nova-onboarding-stage-icon">
-                                        <Icon size={19}/>
-                                    </span>
-
-                                    <span className="nova-onboarding-stage-name">
-                                        <small>STEP {String(item.id).padStart(2, "0")}</small>
-                                        <strong>{item.label}</strong>
-                                    </span>
-
-                                    {passed && (
-                                        <Check
-                                            size={15}
-                                            aria-label="Previous stage"
-                                            className="nova-onboarding-check"
-                                        />
-                                    )}
-
-                                    {active && (
-                                        <span className="nova-onboarding-dot"/>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </nav>
-
-                    <div className="nova-onboarding-progress">
-                        <div>
-                            <span>Onboarding progress</span>
-                            <strong>{progress}%</strong>
-                        </div>
-
-                        <div
-                            className="nova-onboarding-track"
-                            role="progressbar"
-                            aria-label="Onboarding progress"
-                            aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={progress}
-                        >
-                            <span style={{ width: `${progress}%` }}/>
-                        </div>
-
-                        <small>
-                            Your saved information stays with you.
-                        </small>
-                    </div>
-                </aside>
-
                 <main className="nova-onboarding-content">
-                    <div className="nova-onboarding-content-header">
+                    <div key={currentStep} className="nova-onboarding-content-header nova-onboarding-enter">
                         <div className="nova-onboarding-meta">
                             <span>
                                 STEP {String(currentStep).padStart(2, "0")}
@@ -427,7 +464,8 @@ const FreelancerProfileCompletion = () => {
                         <>
                             <fieldset
                                 disabled={isSaving}
-                                className="nova-onboarding-form"
+                                key={currentStep}
+                                className="nova-onboarding-form nova-onboarding-enter"
                             >
                                 <ActiveForm
                                     key={currentStep}
@@ -444,7 +482,7 @@ const FreelancerProfileCompletion = () => {
                                     onClick={handleBack}
                                 >
                                     <ArrowLeft size={17}/>
-                                    Previous
+                                    Back
                                 </button>
 
                                 <div className="nova-onboarding-actions">
@@ -478,7 +516,7 @@ const FreelancerProfileCompletion = () => {
 
                             <div className="nova-onboarding-footnote">
                                 <ShieldCheck size={15}/>
-                                Your information is saved when you continue.
+                                Your progress is saved when you continue.
                             </div>
                         </>
                     )}
