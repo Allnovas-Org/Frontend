@@ -766,3 +766,230 @@
 [data-freelancer-theme="dark"] .nova-strength p {
     color: #c8b9cf;
 }
+
+/* Connected freelancer profile */
+
+.nova-owner-toolbar {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nova-owner-back,
+.nova-owner-preview-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 550;
+    color: #650b83;
+    transition: background .18s ease;
+}
+
+.nova-owner-back {
+    padding: 8px 0;
+}
+
+.nova-owner-back:hover {
+    color: #410653;
+}
+
+.nova-owner-preview-button {
+    background: white;
+    border: 1px solid #e5dce9;
+    border-radius: 9px;
+    padding: 10px 15px;
+}
+
+.nova-owner-preview-button:hover {
+    background: #f3eaf7;
+}
+
+.nova-owner-hero {
+    max-width: 1272px;
+    margin: 0 auto;
+    background: white;
+    border: 1px solid #e9e1ed;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.nova-owner-hero .nova-profile-banner {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.nova-owner-hero .nova-profile-avatar-row {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.nova-owner-hero .nova-owner-identity {
+    border: 0;
+    border-radius: 0;
+    padding: 14px 30px 26px;
+    background: transparent;
+}
+
+.nova-owner-hero .nova-owner-identity-copy {
+    min-width: min(100%, 260px);
+}
+
+.nova-owner-hero .nova-owner-name {
+    font-size: clamp(24px, 3vw, 34px);
+}
+
+.nova-owner-grid {
+    margin-top: 22px;
+}
+
+.nova-owner-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nova-preview-content {
+    display: grid;
+    gap: 22px;
+    padding: 8px 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.nova-preview-intro {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nova-preview-avatar {
+    width: 92px;
+    height: 92px;
+    border-radius: 18px;
+    object-fit: cover;
+}
+
+.nova-preview-initials {
+    display: grid;
+    place-items: center;
+    background: #f0e6f5;
+    color: #650b83;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.nova-preview-intro h2 {
+    font-size: 26px;
+    font-weight: 650;
+    margin-bottom: 5px;
+}
+
+.nova-preview-title {
+    color: #650b83;
+    font-weight: 550;
+    margin-bottom: 5px;
+}
+
+.nova-preview-content section {
+    border-top: 1px solid #e9e1ed;
+    padding-top: 20px;
+}
+
+.nova-preview-content h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.nova-preview-summary,
+.nova-preview-biography {
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.nova-preview-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nova-preview-skills span {
+    background: #f3eaf7;
+    color: #650b83;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.nova-preview-muted {
+    font-size: 12px;
+    opacity: .75;
+    margin-top: 12px;
+}
+
+.nova-preview-education {
+    margin-bottom: 12px;
+    line-height: 1.7;
+}
+
+[data-freelancer-theme="dark"] .nova-owner-hero,
+[data-freelancer-theme="dark"] .nova-owner-preview-button {
+    background: #241c2b;
+    border-color: #403047;
+}
+
+[data-freelancer-theme="dark"] .nova-owner-back,
+[data-freelancer-theme="dark"] .nova-owner-preview-button {
+    color: #dcb8ec;
+}
+
+@media (max-width: 1320px) {
+    .nova-owner-hero {
+        margin-left: 24px;
+        margin-right: 24px;
+    }
+}
+
+@media (max-width: 800px) {
+    .nova-owner-toolbar {
+        padding: 14px 12px;
+    }
+
+    .nova-owner-hero {
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    .nova-owner-hero .nova-owner-identity {
+        padding: 14px 20px 22px;
+    }
+
+    .nova-owner-shortcuts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nova-owner-preview-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .nova-owner-back {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-owner-back,
+    .nova-owner-preview-button {
+        transition: none;
+    }
+}

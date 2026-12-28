@@ -1,3 +1,10 @@
+import {
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Button,
+} from "@mui/material";
 import ProfessionalCredentials from "./ProfessionalCredentials";
 import ProfileStrength from "./ProfileStrength";
 import "./profile-premium.css";
@@ -17,7 +24,7 @@ import ToolsSection from "./Tools/ToolsSection";
 import CatelogSection from "./Catelog/CatelogSection";
 import CreateCatalogue from "./Catelog/CreateCatalogue";
 import ProjectsSection from "./Project/ProjectsSection";
-import { ArrowRight, Briefcase, Users, Pencil } from "lucide-react";
+import { ArrowRight, ArrowLeft, Eye, Briefcase, Users, Pencil } from "lucide-react";
 import { TabType, TabContent } from "../../types";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {
@@ -74,6 +81,8 @@ const EditProfile: React.FC = () => {
 	const queryClient = useQueryClient();
 	const photo = useFreelancerPhoto(user?.id);
 	const [notice, setNotice] = useState("");
+        const [previewOpen, setPreviewOpen] = useState(false);
+
 	const [saveError, setSaveError] = useState("");
 	const [photoUploading, setPhotoUploading] = useState(false);
 	const [profile, skills, tools, languages, education, rate, verification] = useQueries({
@@ -111,9 +120,23 @@ const EditProfile: React.FC = () => {
 
 	const queries = [profile, skills, tools, languages, education, rate, verification];
 	if (!user?.id) return <p role="alert" className="p-6">Sign in to view your profile.</p>;
-	if (queries.some((query) => query.isPending)) return <ContentSkeleton variant="form" label="Loading profile..."/>;
+	if (queries.some((query) => query.isPending)) return (
+        <div className="nova-owner-profile">
+            <div className="nova-owner-toolbar">
+                <button type="button" className="nova-owner-back"
+                    onClick={() => navigate("/applicants")}>
+                    <ArrowLeft size={18}/> Back to dashboard
+                </button>
+            </div>
+            <ContentSkeleton variant="form" label="Loading profile..."/>
+        </div>
+    );
 	if (queries.some((query) => query.isError) || !profile.data || !skills.data || !tools.data || !languages.data || !education.data || !rate.data || !verification.data) {
-		return <div className="p-6"><p role="alert">Could not load your profile.</p><button className="underline" onClick={() => queries.forEach((query) => { if (query.isError) void query.refetch(); })}>Retry</button></div>;
+		return <div className="p-6"><button type="button" className="nova-owner-back"
+        onClick={() => navigate("/applicants")}>
+        <ArrowLeft size={18}/> Back to dashboard
+    </button>
+    <p role="alert">Could not load your profile.</p><button className="underline" onClick={() => queries.forEach((query) => { if (query.isError) void query.refetch(); })}>Retry</button></div>;
 	}
 
 	const save = async (action: () => Promise<unknown>, key: string, errorPrefix = "") => {
@@ -159,7 +182,191 @@ const EditProfile: React.FC = () => {
 
 	return (
 		<div className="nova-owner-profile">
-			<BannerSection userId={user.id} profilePhotoSrc={photo.photo} profilePhotoFallback={initials} showVerifiedBadge={verification.data.identity_verification_status === "verified"} onPhotoChange={(file) => void uploadPhoto(file)} photoUploading={photoUploading} />
+    <Dialog
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        fullWidth
+        maxWidth="md"
+        aria-labelledby="nova-profile-preview-title"
+        PaperProps={{
+            sx: {
+                borderRadius: "18px",
+                overflow: "hidden"
+            }
+        }}
+    >
+        <DialogTitle
+            id="nova-profile-preview-title"
+            sx={{ fontSize: 18, fontWeight: 600 }}
+        >
+            Profile preview
+        </DialogTitle>
+
+        <DialogContent dividers>
+            <div className="nova-preview-content">
+                <div className="nova-preview-intro">
+                    {photo.photo ? (
+                        <img
+                            src={photo.photo}
+                            alt={name || "Profile photo"}
+                            className="nova-preview-avatar"
+                        />
+                    ) : (
+                        <span className="nova-preview-avatar nova-preview-initials">
+                            {initials}
+                        </span>
+                    )}
+
+                    <div>
+                        <h2>{name || "Freelancer"}</h2>
+                        <p className="nova-preview-title">
+                            {profileData.title}
+                        </p>
+                        {user.country && <p>{user.country}</p>}
+                        {rate.data.rate && rate.data.currency && (
+                            <strong>
+                                {rate.data.currency} {rate.data.rate}/hour
+                            </strong>
+                        )}
+                    </div>
+                </div>
+
+                {profileData.shbio && (
+                    <p className="nova-preview-summary">
+                        {profileData.shbio}
+                    </p>
+                )}
+
+                <section>
+                    <h3>About</h3>
+                    <p className="nova-preview-biography">
+                        {profileData.bio || "No biography added yet."}
+                    </p>
+                </section>
+
+                <section>
+                    <h3>Skills and expertise</h3>
+                    <div className="nova-preview-skills">
+                        {skillsData.skills.map(skill => (
+                            <span key={skill}>{skill}</span>
+                        ))}
+                    </div>
+                    <p className="nova-preview-muted">
+                        {skillsData.years_of_experience} years of experience
+                    </p>
+                </section>
+
+                {tools.data.tools.length > 0 && (
+                    <section>
+                        <h3>Tools and technology</h3>
+                        <div className="nova-preview-skills">
+                            {tools.data.tools.map((tool, index) => (
+                                <span key={index}>{tool.name}</span>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {education.data.length > 0 && (
+                    <section>
+                        <h3>Education</h3>
+                        {education.data.map((item, index) => (
+                            <div className="nova-preview-education" key={index}>
+                                <strong>{item.degree}</strong>
+                                <p>{item.name}</p>
+                            </div>
+                        ))}
+                    </section>
+                )}
+
+                {languages.data.languages.length > 0 && (
+                    <section>
+                        <h3>Languages</h3>
+                        <div className="nova-preview-skills">
+                            {languages.data.languages.map((item, index) => (
+                                <span key={index}>
+                                    {item.language} · {item.proficiency_level}
+                                </span>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                <p className="nova-preview-muted">
+                    Preview of your saved professional information.
+                    Profile visibility settings still apply.
+                </p>
+            </div>
+        </DialogContent>
+
+        <DialogActions sx={{ padding: "16px 24px" }}>
+            <Button
+                variant="contained"
+                disableElevation
+                onClick={() => setPreviewOpen(false)}
+                sx={{
+                    backgroundColor: "#650b83",
+                    textTransform: "none",
+                    borderRadius: "9px",
+                    "&:hover": { backgroundColor: "#510969" }
+                }}
+            >
+                Back to my profile
+            </Button>
+        </DialogActions>
+    </Dialog>
+
+
+    <div className="nova-owner-toolbar">
+        <button
+            type="button"
+            className="nova-owner-back"
+            onClick={() => navigate("/applicants")}
+        >
+            <ArrowLeft size={18}/>
+            <span>Back to dashboard</span>
+        </button>
+
+        <button
+            type="button"
+            className="nova-owner-preview-button"
+            onClick={() => setPreviewOpen(true)}
+        >
+            <Eye size={18}/>
+            <span>Preview profile</span>
+        </button>
+    </div>
+<div className="nova-owner-hero"><BannerSection userId={user.id} profilePhotoSrc={photo.photo} profilePhotoFallback={initials} showVerifiedBadge={verification.data.identity_verification_status === "verified"} onPhotoChange={(file) => void uploadPhoto(file)} photoUploading={photoUploading} /><div className="nova-owner-identity">
+						<div className="nova-owner-identity-copy">
+							<h2 className="nova-owner-name">
+								{name || "Your profile"}
+							</h2>
+							<p className="text-gray-500 text-sm">
+								{profileData.title || "Professional title not provided"}
+							</p>
+							<p className="text-gray-500 text-sm">{profileData.shbio}</p>
+							<p className="nova-owner-verification">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
+							{/* Edit Pen */}
+							{activeTab === "Profile" && showProfileEdit && (
+								<button type="button" onClick={() => navigate("/settings")} className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">
+									<Pencil size={15} /><span className="sr-only">Edit Name</span>
+								</button>
+							)}
+						</div>
+						{saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
+						{notice && <p role="status" className="text-sm text-green-700">{notice}</p>}
+						{photo.isError && <p role="alert" className="text-sm text-red-600">{getApiErrorMessage(photo.error, "Could not load your profile photo.")}</p>}
+						<button
+							className={`bg-[#650b83] text-white px-5 py-3 rounded-xl font-medium hover:bg-[#510969] transition mt-4 sm:mt-0 ${activeTab === "Review" ? "hidden" : ""}`}
+							onClick={() => {
+								if (activeTab === "Profile") setShowProfileEdit((v) => !v);
+								if (activeTab === "Portfolio") setShowProjectEdit((v) => !v);
+								if (activeTab === "Catalogue") setShowCatalogueEdit((v) => !v);
+							}}
+						>
+							{tabButtonText[activeTab]}
+						</button>
+					</div></div>
 			<div className="nova-owner-grid">
 				<div className="nova-owner-sidebar">
 					<ProfileStrength
@@ -220,39 +427,8 @@ const EditProfile: React.FC = () => {
 					}} />}
 				</div>
 				<div className="nova-owner-main">
-					<div className="nova-owner-identity">
-						<div className="nova-owner-identity-copy">
-							<h2 className="nova-owner-name">
-								{name || "Your profile"}
-							</h2>
-							<p className="text-gray-500 text-sm">
-								{profileData.title || "Professional title not provided"}
-							</p>
-							<p className="text-gray-500 text-sm">{profileData.shbio}</p>
-							<p className="nova-owner-verification">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
-							{/* Edit Pen */}
-							{activeTab === "Profile" && showProfileEdit && (
-								<button type="button" onClick={() => navigate("/settings")} className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">
-									<Pencil size={15} /><span className="sr-only">Edit Name</span>
-								</button>
-							)}
-						</div>
-						{saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
-						{notice && <p role="status" className="text-sm text-green-700">{notice}</p>}
-						{photo.isError && <p role="alert" className="text-sm text-red-600">{getApiErrorMessage(photo.error, "Could not load your profile photo.")}</p>}
-						<button
-							className={`bg-[#650b83] text-white px-5 py-3 rounded-xl font-medium hover:bg-[#510969] transition mt-4 sm:mt-0 ${activeTab === "Review" ? "hidden" : ""}`}
-							onClick={() => {
-								if (activeTab === "Profile") setShowProfileEdit((v) => !v);
-								if (activeTab === "Portfolio") setShowProjectEdit((v) => !v);
-								if (activeTab === "Catalogue") setShowCatalogueEdit((v) => !v);
-							}}
-						>
-							{tabButtonText[activeTab]}
-						</button>
-					</div>
-                    <div className="nova-owner-shortcuts">
-                      {[{title:"Build your portfolio",desc:"Showcase your best work",Icon:Briefcase,action:()=>setActiveTab("Portfolio")},{title:"Create a catalogue",desc:"Package your services",Icon:Users,action:()=>setActiveTab("Catalogue")},{title:"Update profile",desc:"Keep your information current",Icon:Pencil,action:()=>{setActiveTab("Profile");setShowProfileEdit(true);}}].map(({title,desc,Icon,action})=>(
+					<div className="nova-owner-shortcuts">
+                      {[{title:"Build your portfolio",desc:"Showcase your best work",Icon:Briefcase,action:()=>setActiveTab("Portfolio")},{title:"Create a catalogue",desc:"Package your services",Icon:Users,action:()=>setActiveTab("Catalogue")}].map(({title,desc,Icon,action})=>(
                         <button type="button" key={title} onClick={action} className="flex items-center gap-3 text-left bg-white border border-gray-100 rounded-2xl p-4 hover:border-purple-300 transition shadow-sm">
                           <span className="p-2 rounded-xl bg-purple-50 text-[#650b83]"><Icon size={20}/></span><span className="flex-1 min-w-0"><span className="block text-sm font-semibold text-gray-900">{title}</span><span className="block text-xs text-gray-500 mt-1">{desc}</span></span><ArrowRight size={16} className="text-[#650b83] shrink-0"/>
                         </button>))}
