@@ -93,3 +93,31 @@ export const getClientSessions = async (signal?: AbortSignal): Promise<ClientSes
 export const revokeClientSession = async (sessionId: number): Promise<void> => {
 	await api.delete(`/client/settings/sessions/${sessionId}/`);
 };
+
+export const changeFreelancerPassword = async (
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+): Promise<void> => {
+    await api.post("/freelance/settings/password/", {
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword,
+    });
+};
+
+export const getFreelancerSessions = async (
+    signal?: AbortSignal
+): Promise<ClientSession[]> =>
+    (await api.get<ClientSession[]>(
+        "/freelance/settings/sessions/",
+        { signal }
+    )).data;
+
+export const revokeFreelancerSession = async (
+    sessionId: number
+): Promise<void> => {
+    await api.delete(
+        `/freelance/settings/sessions/${sessionId}/`
+    );
+};

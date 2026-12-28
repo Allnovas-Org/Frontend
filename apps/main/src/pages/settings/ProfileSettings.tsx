@@ -202,7 +202,7 @@ const ProfileSettings: React.FC = () => {
 		setSuccess("");
 		let accountSaved = false;
 		const nonAccountFields: (keyof ProfileData)[] = [
-			...(isClient ? [] : ["phone" as const]),
+
 			"availability",
 			"website",
 			"bio",
@@ -230,16 +230,16 @@ const ProfileSettings: React.FC = () => {
 			const phone = profileData.phone.trim();
 			const code = user?.countryCode || "";
 			let localPhone = phone;
-			if (isClient && code && phone.startsWith(code)) localPhone = phone.slice(code.length);
+			if (code && phone.startsWith(code)) localPhone = phone.slice(code.length);
 			localPhone = localPhone.replace(/[\s()-]/g, "");
-			if (isClient && localPhone && !/^[0-9]{7,15}$/.test(localPhone)) {
+			if (localPhone && !/^[0-9]{7,15}$/.test(localPhone)) {
 				setError("Enter a valid phone number using your existing country code.");
 				return;
 			}
 			const updatedUser = await updateCurrentUser({
 				first_name: profileData.firstName.trim(),
 				last_name: profileData.lastName.trim(),
-				...(isClient ? { phone_number: localPhone } : {}),
+				phone_number: localPhone,
 				country: profileData.location.trim(),
 			});
 			if (useAuthStore.getState().user?.id !== user?.id) return;
@@ -423,7 +423,7 @@ const ProfileSettings: React.FC = () => {
 								value={profileData.firstName}
 								onChange={handleInputChange}
 								disabled={!isEditing || isSaving}
-								placeholder="Alex"
+								placeholder={isClient ? "Alex" : "First name"}
 								size="small"
 								sx={{
 									"& .MuiOutlinedInput-root": {
@@ -442,7 +442,7 @@ const ProfileSettings: React.FC = () => {
 								value={profileData.lastName}
 								onChange={handleInputChange}
 								disabled={!isEditing || isSaving}
-								placeholder="Johnson"
+								placeholder={isClient ? "Johnson" : "Last name"}
 								size="small"
 								sx={{
 									"& .MuiOutlinedInput-root": {
@@ -496,7 +496,26 @@ const ProfileSettings: React.FC = () => {
 				</div>
 			</div>
 
-			{/* Professional Information */}
+            {!isClient && (
+                <section className="nova-settings-section">
+                    <h3 className="text-base font-medium text-gray-900 mb-2">
+                        Professional profile
+                    </h3>
+                    <p className="text-sm text-gray-500 mb-4">
+                        Manage your professional biography, skills,
+                        experience and portfolio from your freelancer profile.
+                    </p>
+                    <button
+                        type="button"
+                        className="nova-settings-secondary"
+                        onClick={() => navigate("/profile")}
+                    >
+                        Edit professional profile
+                    </button>
+                </section>
+            )}
+
+            {/* Professional Information */}
 			<div className="mb-8">
 				<h3 className="text-base font-medium text-gray-900 mb-4">
 					Professional Information
@@ -534,13 +553,13 @@ const ProfileSettings: React.FC = () => {
 							</Select>
 						</FormControl>
 
-						<FormControl fullWidth size="small">
+						{isClient && (<FormControl fullWidth size="small">
 							<InputLabel>Availability Status</InputLabel>
 							<Select
 								name="availability"
 								value={profileData.availability}
 								onChange={handleSelectChange}
-								disabled={isClient || !isEditing || isSaving}
+								disabled
 								label="Availability Status"
 								sx={{
 									borderRadius: "8px",
@@ -552,10 +571,10 @@ const ProfileSettings: React.FC = () => {
 								<MenuItem value="Busy">Not available</MenuItem>
 								<MenuItem value="Not available">Available soon</MenuItem>
 							</Select>
-						</FormControl>
+						</FormControl>)}
 					</div>
 
-					<div>
+					{isClient && (<div>
 						<label className="block text-sm font-medium text-gray-700 mb-1">
 							Website
 						</label>
@@ -564,7 +583,7 @@ const ProfileSettings: React.FC = () => {
 							name="website"
 							value={profileData.website}
 							onChange={handleInputChange}
-							disabled={!isEditing || isSaving || (isClient && (clientProfile.isPending || clientProfile.isError))}
+							disabled={!isClient || !isEditing || isSaving || clientProfile.isPending || clientProfile.isError}
 							placeholder="Could be your social handle/personal portfolio"
 							size="small"
 							sx={{
@@ -573,9 +592,9 @@ const ProfileSettings: React.FC = () => {
 								},
 							}}
 						/>
-					</div>
+					</div>)}
 
-					<div>
+					{isClient && (<div>
 						<label className="block text-sm font-medium text-gray-700 mb-1">
 							Bio
 						</label>
@@ -584,7 +603,7 @@ const ProfileSettings: React.FC = () => {
 							name="bio"
 							value={profileData.bio}
 							onChange={handleInputChange}
-							disabled={!isEditing || isSaving || (isClient && (clientProfile.isPending || clientProfile.isError))}
+							disabled={!isClient || !isEditing || isSaving || clientProfile.isPending || clientProfile.isError}
 							placeholder="Full-stack developer specializing in React and Node.js"
 							multiline
 							rows={4}
@@ -595,7 +614,7 @@ const ProfileSettings: React.FC = () => {
 								},
 							}}
 						/>
-					</div>
+					</div>)}
 				</div>
 			</div>
 

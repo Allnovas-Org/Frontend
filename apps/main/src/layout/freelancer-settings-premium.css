@@ -1,0 +1,290 @@
+.nova-settings-page {
+    --settings-plum: #650b83;
+    --settings-ink: #302139;
+    --settings-muted: #746a7d;
+    width: 100%;
+    max-width: 1250px;
+    margin-inline: auto;
+    padding: 34px 28px 64px;
+    color: var(--settings-ink);
+}
+
+.nova-settings-heading {
+    margin-bottom: 26px;
+}
+
+.nova-settings-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    color: #85658f;
+}
+
+.nova-settings-heading h1 {
+    margin: 8px 0;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 650;
+    letter-spacing: -.9px;
+    color: #430d51;
+}
+
+.nova-settings-heading p {
+    color: #746a7d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.nova-settings-layout {
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+
+.nova-settings-sidebar {
+    position: sticky;
+    top: 92px;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 20px 13px;
+    background:
+        radial-gradient(ellipse at bottom right,
+            #a12caa55, transparent 60%),
+        linear-gradient(155deg,
+            #4a0c59, #500b63 55%, #351044);
+    border: 1px solid #652473;
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 7px 24px #35104414;
+}
+
+.nova-settings-sidebar::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 240px;
+    height: 240px;
+    border-radius: 45%;
+    right: -140px;
+    bottom: -140px;
+    transform: rotate(-30deg);
+    background: #c74bc42b;
+}
+
+.nova-settings-sidebar-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 11px 20px;
+    font-size: 16px;
+    font-weight: 550;
+}
+
+.nova-settings-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nova-settings-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: #f0dfF5;
+    font-size: 13px;
+    font-weight: 450;
+    border-radius: 11px;
+    text-decoration: none;
+    transition: background-color .2s, color .2s;
+}
+
+.nova-settings-link:hover {
+    background: #ffffff16;
+    color: white;
+}
+
+.nova-settings-link.is-active {
+    background: linear-gradient(
+        100deg, #ad36b296, #ffffff20
+    );
+    color: white;
+    box-shadow: inset 3px 0 #ef9be8;
+    font-weight: 550;
+}
+
+.nova-settings-sidebar-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #ffffff25;
+    margin: 20px 5px 0;
+    padding: 17px 5px 0;
+    color: #dfc8e6;
+    font-size: 11px;
+}
+
+.nova-settings-content {
+    min-width: 0;
+    width: 100%;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #eae3ef;
+    border-radius: 21px;
+    box-shadow: 0 5px 24px #32104006;
+}
+
+.nova-settings-content h1,
+.nova-settings-content h2 {
+    color: #38243f;
+    font-weight: 600;
+    letter-spacing: -.45px;
+}
+
+.nova-settings-content h3,
+.nova-settings-content h4 {
+    font-weight: 500;
+    color: #403049;
+}
+
+.nova-settings-content p {
+    line-height: 1.65;
+}
+
+.nova-settings-content .text-gray-500 {
+    color: #756b80;
+}
+
+.nova-settings-content .MuiOutlinedInput-root {
+    min-height: 43px;
+    border-radius: 11px;
+    background: #fcfafD;
+}
+
+.nova-settings-content .MuiOutlinedInput-notchedOutline {
+    border-color: #e3dce9;
+}
+
+.nova-settings-content
+.MuiOutlinedInput-root.Mui-focused
+.MuiOutlinedInput-notchedOutline {
+    border-color: #8e43aa;
+    border-width: 1px;
+}
+
+.nova-settings-content .MuiInputBase-input {
+    font-size: 14px;
+}
+
+.nova-settings-content
+.MuiInputBase-input.Mui-disabled {
+    -webkit-text-fill-color: #6f6578;
+}
+
+.nova-settings-content
+.MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled) {
+    color: #76148d;
+}
+
+.nova-settings-content
+.MuiSwitch-switchBase.Mui-checked:not(.Mui-disabled)
++ .MuiSwitch-track {
+    background: #a868c0;
+}
+
+.nova-settings-content button,
+.nova-settings-content a,
+.nova-settings-content label {
+    transition: background-color .2s, color .2s,
+        border-color .2s, box-shadow .2s;
+}
+
+.nova-settings-content button[style*="240, 86, 88"],
+.nova-settings-content button[style*="217, 68, 70"] {
+    background: linear-gradient(
+        120deg, #8d209d, #650b83
+    ) !important;
+    border-radius: 11px;
+}
+
+.nova-settings-content button:disabled {
+    cursor: not-allowed;
+}
+
+.nova-settings-secondary {
+    display: inline-flex;
+    padding: 10px 15px;
+    color: #650b83;
+    background: #f3e9f8;
+    border: 1px solid #ebddf2;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.nova-settings-secondary:hover {
+    background: #ebdcf3;
+}
+
+.nova-settings-section {
+    padding: 20px;
+    margin-bottom: 25px;
+    background: #faf7fc;
+    border: 1px solid #eee6f3;
+    border-radius: 15px;
+}
+
+.nova-settings-page a:focus-visible,
+.nova-settings-page button:focus-visible {
+    outline: 2px solid #b77dcc;
+    outline-offset: 3px;
+}
+
+@media (max-width: 850px) {
+    .nova-settings-page {
+        padding: 24px 16px 40px;
+    }
+
+    .nova-settings-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .nova-settings-sidebar {
+        position: relative;
+        top: auto;
+    }
+
+    .nova-settings-sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nova-settings-sidebar-footer {
+        display: none;
+    }
+
+    .nova-settings-content {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nova-settings-sidebar nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nova-settings-content {
+        padding: 16px;
+        border-radius: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-settings-page *,
+    .nova-settings-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

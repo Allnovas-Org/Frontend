@@ -101,6 +101,19 @@ const NotificationsSettings: React.FC = () => {
 	};
 
 	const handleReset = () => {
+        if (!isClient) {
+            setPreferences(current => ({
+                ...current,
+                newMessages: true,
+                projectProposals: true,
+                newReviews: false,
+            }));
+            setHasChanges(true);
+            setSaved(false);
+            return;
+        }
+
+
 		setPreferences({
 			newMessages: true,
 			projectProposals: true,
