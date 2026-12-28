@@ -1,3 +1,4 @@
+import { useFreelancerDateFormatter } from "../../../preferences/FreelancerPreferences";
 import "./messaging-premium.css";
 // src/pages/applicants/messages/MessagesSidebar.tsx
 import React, { useState, useRef, useEffect } from 'react';
@@ -17,6 +18,8 @@ interface MessagesSidebarProps {
 }
 
 const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId }) => {
+  const formatDate = useFreelancerDateFormatter();
+
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'pinned' | 'archived'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
@@ -168,9 +171,13 @@ const MessagesSidebar: React.FC<MessagesSidebarProps> = ({ activeConversationId 
           const other = conversation.other_user;
           const userName = [other.first_name, other.last_name].filter(Boolean).join(' ') || other.username;
           const date = new Date(conversation.latest_message?.created_at || conversation.updated_at);
-          const timestamp = date.toDateString() === new Date().toDateString()
-            ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-            : date.toLocaleDateString();
+          const timestamp = formatDate(date, {
+            year: "numeric", month: "numeric", day: "numeric"
+          }) === formatDate(new Date(), {
+            year: "numeric", month: "numeric", day: "numeric"
+          })
+            ? formatDate(date, { hour: 'numeric', minute: '2-digit' })
+            : formatDate(date, { year: "numeric", month: "numeric", day: "numeric" });
           return (
             <MessageItem
               key={conversation.id}

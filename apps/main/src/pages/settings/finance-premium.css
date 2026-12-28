@@ -1,0 +1,268 @@
+.nova-finance {
+  --nf-ink: #302139;
+  --nf-muted: #81758a;
+  --nf-border: #eae3ef;
+  --nf-surface: #fff;
+  --nf-soft: #f8f5fa;
+  --nf-brand: #650b83;
+  color: var(--nf-ink);
+  min-width: 0;
+}
+.nova-finance h2,
+.nova-finance h3,
+.nova-finance h4,
+.nova-finance p { margin: 0; }
+.nf-header, .nf-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.nf-header h2 {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -.8px;
+  margin: 7px 0;
+}
+.nf-eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.7px;
+  color: var(--nf-brand);
+  font-weight: 700;
+}
+.nf-header p, .nf-section-heading p,
+.nf-muted, .nf-security p {
+  color: var(--nf-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.nf-icon-button, .nf-pagination button {
+  border: 1px solid var(--nf-border);
+  background: var(--nf-surface);
+  border-radius: 10px;
+  padding: 8px;
+}
+.nf-tabs {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--nf-border);
+  margin: 24px 0;
+}
+.nf-tabs a {
+  white-space: nowrap;
+  padding: 10px 0;
+  font-size: 13px;
+  color: var(--nf-muted);
+  border-bottom: 2px solid transparent;
+}
+.nf-tabs a.active {
+  color: var(--nf-brand);
+  border-color: var(--nf-brand);
+  font-weight: 650;
+}
+.nf-section-heading h3, .nf-panel h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.nf-section-heading select {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  color: var(--nf-ink);
+}
+.nf-balances {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  margin: 18px 0 12px;
+}
+.nf-balance {
+  border: 1px solid var(--nf-border);
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--nf-surface);
+  min-width: 0;
+}
+.nf-balance.nf-primary {
+  background: linear-gradient(135deg,#45115e,#781899);
+  color: white;
+  border-color: transparent;
+}
+.nf-balance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+.nf-balance-top span {
+  font-size: 10px;
+  opacity: .75;
+}
+.nf-balance p { font-size: 12px; opacity: .8; }
+.nf-balance strong {
+  display: block;
+  font-size: clamp(18px,2vw,25px);
+  letter-spacing: -.5px;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+.nf-balance small {
+  font-size: 10px;
+  opacity: .7;
+}
+.nf-actions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.nf-actions a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid var(--nf-border);
+  border-radius: 13px;
+  color: var(--nf-brand);
+  background: var(--nf-surface);
+}
+.nf-actions a div { flex: 1; }
+.nf-actions strong, .nf-actions small {
+  display: block;
+}
+.nf-actions strong {
+  font-size: 13px;
+  color: var(--nf-ink);
+}
+.nf-actions small {
+  font-size: 11px;
+  color: var(--nf-muted);
+  margin-top: 3px;
+}
+.nf-panel {
+  border: 1px solid var(--nf-border);
+  border-radius: 16px;
+  padding: 22px;
+  margin: 24px 0;
+  background: var(--nf-surface);
+}
+.nf-empty {
+  padding: 38px 16px;
+  text-align: center;
+  color: var(--nf-muted);
+  font-size: 13px;
+}
+.nf-empty > svg {
+  font-size: 38px;
+  color: var(--nf-brand);
+  opacity: .65;
+  margin-bottom: 12px;
+}
+.nf-empty h4 {
+  font-size: 15px;
+  color: var(--nf-ink);
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.nf-empty p {
+  max-width: 340px;
+  margin: auto;
+  line-height: 1.7;
+}
+.nf-table-wrap {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+.nf-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.nf-table-wrap th {
+  text-align: left;
+  color: var(--nf-muted);
+  font-weight: 500;
+  background: var(--nf-soft);
+}
+.nf-table-wrap td, .nf-table-wrap th {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--nf-border);
+}
+.nf-table-wrap td small {
+  display: block;
+  color: var(--nf-muted);
+  margin-top: 4px;
+}
+.nf-table-wrap td:last-child,
+.nf-table-wrap th:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.nf-bucket {
+  text-transform: capitalize;
+  color: var(--nf-muted);
+}
+.nf-credit { color: #16835b; }
+.nf-debit { color: #b84b52; }
+.nf-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+.nf-notice {
+  background: var(--nf-soft);
+  border: 1px solid var(--nf-border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 16px 0;
+  font-size: 12px;
+  color: var(--nf-muted);
+  line-height: 1.6;
+}
+.nf-security {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 0;
+  color: var(--nf-brand);
+}
+.nf-button {
+  border-radius: 10px;
+  padding: 10px 20px;
+  background: var(--nf-brand);
+  color: white;
+  font-size: 13px;
+  margin-top: 20px;
+}
+.nova-finance button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+[data-freelancer-theme="dark"] .nova-finance {
+  --nf-ink: #f1e8f5;
+  --nf-muted: #b5a7bf;
+  --nf-border: #493b53;
+  --nf-surface: #292130;
+  --nf-soft: #32283a;
+  --nf-brand: #d8a1ef;
+}
+[data-freelancer-theme="dark"] .nf-credit {
+  color: #75d6ad;
+}
+[data-freelancer-theme="dark"] .nf-debit {
+  color: #f3a0a6;
+}
+@media (max-width: 720px) {
+  .nf-balances { grid-template-columns: 1fr; }
+  .nf-actions { grid-template-columns: 1fr; }
+  .nf-header h2 { font-size: 23px; }
+  .nf-panel { padding: 15px; }
+  .nf-tabs { gap: 15px; }
+  .nf-section-heading { flex-wrap: wrap; }
+}

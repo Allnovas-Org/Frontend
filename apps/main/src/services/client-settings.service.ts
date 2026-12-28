@@ -59,7 +59,9 @@ export const updateClientSettings = async (payload: Partial<ClientSettings>): Pr
 export const getFreelancerSettings = async (signal?: AbortSignal): Promise<ClientSettings> =>
 	(await api.get<ClientSettings>("/freelance/settings/", { signal })).data;
 
-export const updateFreelancerSettings = async (payload: Partial<ClientSettings>): Promise<ClientSettings> =>
+export const updateFreelancerSettings = async (
+    payload: Partial<ClientSettings> & { emailConsent?: boolean }
+): Promise<ClientSettings> =>
 	(await api.patch<ClientSettings>("/freelance/settings/", payload)).data;
 
 export const getClientSettingsPhoto = async (): Promise<Blob | null> => {

@@ -1,3 +1,4 @@
+import { useFreelancerDateFormatter } from "../../../preferences/FreelancerPreferences";
 import "./work-history-premium.css";
 import { BriefcaseBusiness, Layers, SlidersHorizontal, X } from "lucide-react";
 import { Drawer } from "@mui/material";
@@ -16,6 +17,8 @@ const statusLabels = {
 } as const;
 
 const WorkHistoryList: React.FC = () => {
+  const formatDate = useFreelancerDateFormatter();
+
   const userId = useAuthStore((state) => state.user?.id);
   const [page, setPage] = useState(1);
   const [mobileFilters, setMobileFilters] = useState(false);
@@ -113,7 +116,11 @@ const WorkHistoryList: React.FC = () => {
             price={`Proposed: ${item.currency} ${item.proposed_amount}`} client={item.client_name}
             rating={item.review?.rating ?? null} description={item.description} tools={item.skills}
             duration={item.duration.replaceAll("_", " ")}
-            completedDate={item.completed_at ? new Date(item.completed_at).toLocaleDateString() : "Not completed"} />
+            completedDate={item.completed_at ? formatDate(item.completed_at, {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            }) : "Not completed"} />
         ))}
       </div>
       {query.data.count > 16 && <Pagination current={page} total={Math.ceil(query.data.count / 16)} onPageChange={setPage} />}

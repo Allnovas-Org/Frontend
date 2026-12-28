@@ -1,0 +1,136 @@
+.nova-bank-panel {
+  border: 1px solid #eae3ef;
+  border-radius: 16px;
+  background: #fff;
+  padding: 24px;
+  margin: 20px 0;
+  color: #302139;
+}
+
+.nova-bank-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.nova-bank-heading h3 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 6px 0;
+}
+
+.nova-bank-heading p {
+  font-size: 13px;
+  color: #746a7d;
+  margin: 0;
+}
+
+.nova-bank-eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+  font-weight: 700;
+  color: #650b83;
+}
+
+.nova-bank-test {
+  background: #f3edf7;
+  color: #650b83;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.nova-bank-notice {
+  padding: 14px 16px;
+  background: #f8f5fb;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.nova-bank-panel form {
+  display: grid;
+  gap: 10px;
+  max-width: 480px;
+}
+
+.nova-bank-panel label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nova-bank-panel input,
+.nova-bank-panel select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ded5e6;
+  border-radius: 9px;
+  background: #fcfafd;
+  color: #302139;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.nova-bank-primary {
+  background: #650b83;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-bank-primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.nova-bank-error,
+.nova-bank-result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.nova-bank-error {
+  background: #fff3f3;
+  color: #a12626;
+}
+
+.nova-bank-result {
+  background: #f4f9f6;
+  color: #24583b;
+  display: grid;
+  gap: 7px;
+}
+
+[data-freelancer-theme="dark"] .nova-bank-panel {
+  background: #241c2b;
+  color: #eee5f5;
+  border-color: #48364f;
+}
+
+[data-freelancer-theme="dark"] .nova-bank-panel input,
+[data-freelancer-theme="dark"] .nova-bank-panel select,
+[data-freelancer-theme="dark"] .nova-bank-notice {
+  background: #302438;
+  color: #eee5f5;
+  border-color: #48364f;
+}
+
+[data-freelancer-theme="dark"] .nova-bank-heading p {
+  color: #c3b6cc;
+}
+
+@media (max-width: 600px) {
+  .nova-bank-panel {
+    padding: 16px;
+  }
+}

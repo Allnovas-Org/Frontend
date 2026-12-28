@@ -1,3 +1,4 @@
+import { FreelancerDate } from "../preferences/FreelancerPreferences";
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { Megaphone, ShieldAlert, Clock, ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
@@ -120,7 +121,7 @@ export default function CommunityNotices() {
               </p>
               <p className="mt-3 flex items-center gap-2 text-xs font-medium">
                 <Clock size={14} />
-                Ends {new Date(active.expires_at).toLocaleString()}
+                Ends <FreelancerDate value={active.expires_at} />
               </p>
               <p className="mt-2 text-xs">
                 You can continue reading community discussions.
@@ -166,7 +167,7 @@ export default function CommunityNotices() {
                       {actionLabels[item.action]}
                     </span>
                     <span className="text-xs text-gray-500">
-                      {new Date(item.created_at).toLocaleString()}
+                      <FreelancerDate value={item.created_at} />
                     </span>
                   </div>
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-700">
@@ -174,7 +175,7 @@ export default function CommunityNotices() {
                   </p>
                   {item.expires_at && (
                     <p className="mt-2 text-xs text-gray-500">
-                      Restriction expiry: {new Date(item.expires_at).toLocaleString()}
+                      Restriction expiry: <FreelancerDate value={item.expires_at} />
                     </p>
                   )}
                 </div>
@@ -219,7 +220,7 @@ export default function CommunityNotices() {
                 {item.body}
               </p>
               <p className="mt-3 text-xs text-gray-500">
-                {new Date(item.publish_at).toLocaleDateString()}
+                <FreelancerDate value={item.publish_at} options={{year:"numeric",month:"numeric",day:"numeric"}} />
               </p>
             </div>
           </div>

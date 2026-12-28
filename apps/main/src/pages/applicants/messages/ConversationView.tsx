@@ -1,3 +1,4 @@
+import { useFreelancerDateFormatter } from "../../../preferences/FreelancerPreferences";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -26,6 +27,8 @@ const firstError = (value: unknown): string | undefined => {
 };
 
 const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) => {
+  const formatDate = useFreelancerDateFormatter();
+
   const { id = '' } = useParams<{ id: string }>();
   const currentUser = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();
@@ -215,10 +218,14 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           const previous = messages[index - 1];
           return (
             <React.Fragment key={message.id}>
-              {(!previous || new Date(previous.created_at).toDateString() !== date.toDateString()) && (
-                <DateDivider date={date.toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })} />
+              {(!previous || formatDate(previous.created_at, {
+                year: "numeric", month: "numeric", day: "numeric"
+              }) !== formatDate(date, {
+                year: "numeric", month: "numeric", day: "numeric"
+              })) && (
+                <DateDivider date={formatDate(date, { year: 'numeric', month: 'short', day: 'numeric' })} />
               )}
-              <ChatMessage conversationId={id} attachments={message.attachments ?? []} text={message.body} timestamp={date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} isSent={message.sender_id === userId} />
+              <ChatMessage conversationId={id} attachments={message.attachments ?? []} text={message.body} timestamp={formatDate(date, { hour: 'numeric', minute: '2-digit' })} isSent={message.sender_id === userId} />
             </React.Fragment>
           );
         })}

@@ -1,3 +1,4 @@
+import { FreelancerDate } from "../../preferences/FreelancerPreferences";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -95,7 +96,7 @@ const SecuritySettings: React.FC = () => {
 										{session.label || "Session"}{session.current ? " · Current session" : ""}
 									</h4>
 									<p className="text-sm text-gray-500">
-										Started {new Date(session.created_at).toLocaleString()}
+										Started <FreelancerDate value={session.created_at} />
 									</p>
 								</div>
 								<button

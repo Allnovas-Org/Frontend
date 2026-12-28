@@ -1,3 +1,4 @@
+import FinanceDashboard from "./pages/settings/FinanceDashboard";
 import CommunityHome from "./pages/community/CommunityHome";
 import CommunityNetwork from "./pages/community/CommunityNetwork";
 import PublicCommunity from "./pages/public-community/PublicCommunity";
@@ -115,14 +116,7 @@ const ClientSettingsUnavailable: React.FC<{ section: string }> = ({ section }) =
 	</div>
 );
 
-const FreelancerWithdrawUnavailable: React.FC = () => (
-	<div className="w-full">
-		<h2 className="text-2xl font-semibold text-gray-900 mb-1">Withdrawals</h2>
-		<p className="text-sm text-gray-500">
-			Payout accounts, earnings and withdrawals are not supported. No balances or transfer actions are displayed.
-		</p>
-	</div>
-);
+
 
 
 function App() {
@@ -220,7 +214,7 @@ function App() {
 						<Route path="billing" element={<BillingSettings />} />
 						<Route path="billing/payment-methods" element={<PaymentMethods />} />
 						<Route path="preferences" element={<PreferencesSettings />} />
-						<Route path="withdraw" element={<FreelancerWithdrawUnavailable />} />
+						<Route path="withdraw" element={<FinanceDashboard mode="withdraw" />} />
 					</Route>
 					</Route>
 				</Route>

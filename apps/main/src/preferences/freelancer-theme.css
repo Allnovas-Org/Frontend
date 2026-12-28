@@ -1,0 +1,86 @@
+html[data-freelancer-theme="dark"] {
+    color-scheme: dark;
+    background: #17121c;
+}
+
+html[data-freelancer-theme="dark"] body {
+    background: #17121c;
+    color: #eee7f2;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-page {
+    --settings-ink: #eee7f2;
+    --settings-muted: #bcb0c6;
+    color: #eee7f2;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-heading h1,
+[data-freelancer-theme="dark"] .nova-settings-content h1,
+[data-freelancer-theme="dark"] .nova-settings-content h2,
+[data-freelancer-theme="dark"] .nova-settings-content h3,
+[data-freelancer-theme="dark"] .nova-settings-content h4 {
+    color: #f3eaf7;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-heading p,
+[data-freelancer-theme="dark"] .nova-settings-eyebrow {
+    color: #bfb0ca;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content {
+    background: #241c2b;
+    border-color: #44354e;
+    box-shadow: none;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .bg-white,
+[data-freelancer-theme="dark"] .nova-settings-content .bg-gray-50,
+[data-freelancer-theme="dark"] .nova-settings-content .bg-gray-100,
+[data-freelancer-theme="dark"] .nova-settings-section {
+    background: #2e2437;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-900,
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-800,
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-700 {
+    color: #eee7f2;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-600,
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-500,
+[data-freelancer-theme="dark"] .nova-settings-content .text-gray-400 {
+    color: #bfb2ca;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .border-gray-200,
+[data-freelancer-theme="dark"] .nova-settings-content .border-gray-300,
+[data-freelancer-theme="dark"] .nova-settings-section {
+    border-color: #4b3b57;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .MuiOutlinedInput-root {
+    background: #2e2437;
+    color: #eee7f2;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .MuiOutlinedInput-notchedOutline {
+    border-color: #584462;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .MuiInputBase-input.Mui-disabled {
+    -webkit-text-fill-color: #bfb2ca;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-secondary {
+    background: #392641;
+    border-color: #63426f;
+    color: #e1b6ef;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .text-red-700 {
+    color: #ffaaaa;
+}
+
+[data-freelancer-theme="dark"] .nova-settings-content .text-green-700 {
+    color: #86dfae;
+}

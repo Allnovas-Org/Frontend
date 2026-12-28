@@ -1,3 +1,4 @@
+import { useFreelancerDateFormatter } from "../../preferences/FreelancerPreferences";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import * as React from "react";
 import { useEffect, useState } from "react";
@@ -37,15 +38,13 @@ function endpoint(path = "") {
   ).toString();
 }
 
-function date(value: string) {
-  return new Date(value).toLocaleString();
-}
-
 export default function CustomerSupportTickets({
   refreshKey = "",
 }: {
   refreshKey?: string;
 }) {
+  const formatDate = useFreelancerDateFormatter();
+
   const [expanded, setExpanded] = useState(false);
   const [data, setData] = useState<TicketPage | null>(null);
   const [selected, setSelected] = useState<Ticket | null>(null);
@@ -214,7 +213,7 @@ export default function CustomerSupportTickets({
                 </span>
               </div>
               <p className="mt-2 text-xs capitalize text-gray-500">
-                {ticket.platform} · {date(ticket.created_at)}
+                {ticket.platform} · {formatDate(ticket.created_at)}
               </p>
               <p className="mt-1 break-all text-xs text-gray-400">
                 {ticket.id}
@@ -301,7 +300,7 @@ export default function CustomerSupportTickets({
                 >
                   <div className="flex flex-wrap justify-between gap-2 text-xs">
                     <span className="font-semibold">{message.sender}</span>
-                    <span className="text-gray-500">{date(message.created_at)}</span>
+                    <span className="text-gray-500">{formatDate(message.created_at)}</span>
                   </div>
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm">
                     {message.body}
