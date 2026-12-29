@@ -1,3 +1,10 @@
+import {
+    ClientCover,
+    ClientProfileStrength,
+    ClientProfessionalLinks,
+    ClientProfilePreview,
+    useClientWorkspace,
+} from "./ClientProfileWorkspace";
 import "./client-profile-workspace.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
@@ -148,7 +155,7 @@ const ClientAboutSection: React.FC<ClientAboutSectionProps> = ({
 	<div className='flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
 		<section className='mb-8 sm:mb-10'>
 			<h2 className='text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider mb-4 sm:mb-6'>
-				About Me
+				About
 			</h2>
 			<div className='space-y-3 sm:space-y-4 text-gray-500 text-xs sm:text-sm leading-relaxed max-w-2xl'>
 				{profile?.clientType !== "Company_Client" && <p>Professional title: {profileLoading ? "Loading..." : profileError ? "Could not load profile" : profile?.clientType === "Individual_Client" ? profile.info.title || "Not provided" : "Not provided"}</p>}
@@ -161,66 +168,14 @@ const ClientAboutSection: React.FC<ClientAboutSectionProps> = ({
 						<p>Industry: {profile.info.company_industry || "Not provided"}</p>
 					</>
 				)}
-				<p>Email: {user?.email || "Not provided"}</p>
-				<p>Phone: {phoneNumber || "Not provided"}</p>
-				<p>Country: {user?.country || "Not provided"}</p>
-				<button
-					type='button'
-					disabled
-					className='text-purple-700 font-semibold hover:underline'
-					title='More biography details are unavailable'
-				>
-					Read More...
-				</button>
+
+
+
+
 			</div>
 		</section>
 
-		<div className='grid grid-cols-1 md:grid-cols-[minmax(0,75px)_1fr_minmax(0,80px)] gap-4 sm:gap-2 md:gap-3 pt-6 sm:pt-8 border-t border-gray-50 items-start'>
-			<div className='w-20 sm:w-20'>
-				<span className='text-xs text-gray-400 block mb-2'>Account type</span>
-				<span className='text-base sm:text-sm font-bold text-gray-800'>
-					{profileLoading ? "Loading..." : profileError ? "Could not load profile" : profile?.clientType === "Individual_Client" ? "Individual" : profile?.clientType === "Company_Client" ? "Company" : "Not available yet"}
-				</span>
-			</div>
-
-			<div className='relative'>
-				<div className='flex justify-between items-center'>
-					<span className='text-xs text-gray-400 block mb-2 sm:mb-3'>
-						Website
-					</span>
-				</div>
-				<p className='text-xs text-gray-500'>
-					{profileLoading ? "Loading..." : profileError ? "Could not load profile" : (profile?.clientType === "Individual_Client" ? profile.info.website : profile?.info.company_website) || "Not provided"}
-				</p>
-			</div>
-
-			<div className='w-20 sm:w-20'>
-				<span className='text-xs text-gray-400 block mb-2'>Language</span>
-				{isLoading ? (
-					<span className='text-xs text-gray-500'>Loading...</span>
-				) : languageError ? (
-					<span className='text-xs text-gray-500'>
-						Could not load saved languages
-					</span>
-				) : languages.length > 0 ? (
-					<div className='flex flex-wrap gap-1'>
-						{languages.map((language) => (
-							<span
-								key={language.language}
-								className='text-xs font-bold text-gray-800'
-							>
-								{language.language} ({language.proficiency_level})
-							</span>
-						))}
-					</div>
-				) : (
-					<span className='text-xs text-gray-500'>
-						No saved language preferences
-					</span>
-				)}
-			</div>
 		</div>
-	</div>
 );
 
 interface UnavailableSectionProps {
@@ -430,7 +385,9 @@ const ClientPersonalInformation: React.FC = () => {
 		verification.errorUpdatedAt,
 	]);
 
-	const retryRequests = () => {
+	const workspace = useClientWorkspace(clientUserId || undefined);
+
+    const retryRequests = () => {
 		if (retryBlocked) return;
 		if (languageQuery.isError) void languageQuery.refetch();
 		if (profileQuery.isError) void profileQuery.refetch();
@@ -452,20 +409,28 @@ const ClientPersonalInformation: React.FC = () => {
             <Link to='/clients' className='cp-back'>
                 <span aria-hidden='true'>←</span> Back to dashboard
             </Link>
-            <span className='cp-workspace-label'>My client profile</span>
+            <ClientProfilePreview
+        name={fullName}
+        photo={profilePhoto}
+        title={profileQuery.data?.clientType === "Individual_Client"
+            ? profileQuery.data.info.title
+            : profileQuery.data?.info.company_name}
+        description={profileQuery.data?.clientType === "Individual_Client"
+            ? profileQuery.data.info.about_you
+            : profileQuery.data?.info.company_description}
+        country={user?.country}
+        verified={Boolean(isIdentityVerified)}
+    />
         </div>
 			{jobNotice && <div role='status' className='cp-notice'>{jobNotice} <button type='button' className='ml-2 underline' onClick={() => setJobNotice(null)}>Dismiss</button></div>}
 
         <section className='cp-hero'>
-            <div className='cp-cover'>
-                <div className='cp-cover-pattern' aria-hidden='true' />
-                <div className='cp-cover-copy'>
-                    <span>ALLNOVA / CLIENTS</span>
-                    <h2>Great work starts here.</h2>
-                    <p>Your professional hiring identity.</p>
-                </div>
-            </div>
-            <div className='cp-identity'>
+
+<ClientCover
+    userId={clientUserId || undefined}
+    workspace={workspace.data}
+/>
+<div className='cp-identity'>
                 <div className='cp-avatar'>
                     {profilePhoto ? (
                         <img src={profilePhoto} alt={fullName || "Client profile"} />
@@ -511,6 +476,29 @@ const ClientPersonalInformation: React.FC = () => {
 
 			<div className='cp-layout'>
 				<div className='cp-sidebar'>
+        <ClientProfileStrength
+            workspace={workspace.data}
+            loading={workspace.isPending}
+            error={workspace.isError}
+            onImprove={(key) => {
+                if (key === "cover") {
+                    document.querySelector<HTMLButtonElement>(
+                        ".cp-cover-controls button"
+                    )?.click();
+                } else if (key === "website" || key === "linkedin") {
+                    setActiveTab("Profile");
+                    window.setTimeout(() => {
+                        document.getElementById(
+                            "cp-professional-links"
+                        )?.scrollIntoView({behavior: "smooth", block: "center"});
+                    }, 150);
+                } else if (key === "identity" || key === "description") {
+                    setIsEditing(true);
+                } else {
+                    navigate("/clients/settings");
+                }
+            }}
+        />
 					<ClientBasicInfo
 						user={user}
 						languages={languages}
@@ -558,9 +546,9 @@ const ClientPersonalInformation: React.FC = () => {
 
         <div className='cp-section-heading'>
             <div>
-                <span className='cp-eyebrow'>YOUR WORKSPACE</span>
-                <h2>Profile & hiring activity</h2>
-                <p>Manage your professional information and hiring history.</p>
+
+                <h2>Professional profile</h2>
+
             </div>
         </div>
 <ClientTabNav activeTab={activeTab} setActiveTab={setActiveTab} />
@@ -570,6 +558,16 @@ const ClientPersonalInformation: React.FC = () => {
 							{activeTab === "Profile" && (
 								<>
 									<div className='cp-overview'>
+        <div className="cp-about-toolbar">
+            <button
+                type="button"
+                className="cp-text-button"
+                disabled={!profileQuery.data}
+                onClick={() => setIsEditing(true)}
+            >
+                Edit information
+            </button>
+        </div>
 
 										<ClientAboutSection
 											user={user}
@@ -583,7 +581,11 @@ const ClientPersonalInformation: React.FC = () => {
 										/>
 									</div>
 
-									<div className='mt-6'>
+									<ClientProfessionalLinks
+        userId={clientUserId || undefined}
+        workspace={workspace.data}
+    />
+    <div className='mt-6'>
 										<div className='flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
 											<div className='flex items-center justify-between mb-4'>
 												<h3 className='text-base font-semibold text-gray-800'>
@@ -643,7 +645,13 @@ const ClientPersonalInformation: React.FC = () => {
 						onSave={(updatedProfile) => {
 							if (saveInFlight.current || retryBlocked) return;
 							saveInFlight.current = true;
-							saveProfile.mutate(updatedProfile);
+							saveProfile.mutate(updatedProfile, {
+        onSuccess: () => {
+            void queryClient.invalidateQueries({
+                queryKey: ["client-profile-workspace", clientUserId],
+            });
+        },
+    });
 						}}
 						isSaving={saveProfile.isPending}
 						saveBlocked={retryBlocked}
