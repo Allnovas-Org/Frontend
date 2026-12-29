@@ -284,3 +284,314 @@ html[data-freelancer-theme="dark"]
     background: #45334f;
     color: #d7a7e8;
 }
+
+/* Client account navigation and usability */
+
+.nova-client-settings .nova-settings-layout {
+    grid-template-columns: 238px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.nova-client-settings .nova-settings-sidebar {
+    position: sticky;
+    top: 96px;
+    padding: 16px;
+    max-height: calc(100dvh - 116px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 16px;
+}
+
+.nova-client-settings .nova-settings-link {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    gap: 10px;
+    border-radius: 9px;
+    transition: background .16s ease, color .16s ease;
+}
+
+.nova-client-settings .ns-nav-group {
+    margin-bottom: 14px;
+}
+
+.nova-client-settings .ns-account {
+    padding: 6px 0 14px;
+}
+
+.nova-client-settings .ns-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.nova-client-settings .nova-settings-sidebar-footer {
+    display: none;
+}
+
+.nova-client-settings .nova-settings-content {
+    min-width: 0;
+    overflow: visible;
+}
+
+.nova-client-settings .ns-page h2 {
+    font-size: 25px;
+    letter-spacing: -.6px;
+}
+
+.nova-client-settings .ns-page h3 {
+    font-size: 16px;
+}
+
+.nova-client-settings .cs-appearance h4 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.nova-client-settings .cs-appearance p {
+    font-size: 13px;
+    color: #77717e;
+    margin-bottom: 16px;
+}
+
+.cs-theme-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 650px;
+}
+
+.cs-theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 9px;
+    background: #fff;
+    border: 1px solid #e5dfe9;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.cs-theme-option:hover {
+    border-color: #a27bb4;
+}
+
+.cs-theme-option.is-selected {
+    border-color: #74358b;
+    box-shadow: 0 0 0 1px #74358b;
+}
+
+.cs-theme-option:focus-visible,
+.nova-client-settings .nova-settings-link:focus-visible {
+    outline: 2px solid #9c62b5;
+    outline-offset: 3px;
+}
+
+.cs-theme-option:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.cs-theme-preview {
+    position: relative;
+    display: block;
+    aspect-ratio: 1.65;
+    overflow: hidden;
+    border-radius: 7px;
+    background: #f5f2f7;
+    border: 1px solid #e6e0ea;
+}
+
+.cs-preview-header {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 20%;
+    background: #fff;
+    border-bottom: 1px solid #e8e0ed;
+}
+
+.cs-preview-sidebar {
+    position: absolute;
+    top: 28%;
+    bottom: 8%;
+    left: 6%;
+    width: 24%;
+    background: #e9deef;
+    border-radius: 4px;
+}
+
+.cs-preview-content {
+    position: absolute;
+    top: 28%;
+    bottom: 8%;
+    left: 36%;
+    right: 6%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.cs-preview-content > span {
+    background: #fff;
+    border: 1px solid #e8e0ed;
+    border-radius: 4px;
+}
+
+.cs-preview-content > span:first-child {
+    grid-column: span 2;
+}
+
+.cs-preview-dark {
+    background: #201826;
+    border-color: #44354d;
+}
+
+.cs-preview-dark .cs-preview-header {
+    background: #34263e;
+    border-color: #44354d;
+}
+
+.cs-preview-dark .cs-preview-sidebar {
+    background: #513960;
+}
+
+.cs-preview-dark .cs-preview-content > span {
+    background: #382c42;
+    border-color: #51435a;
+}
+
+.cs-preview-system {
+    background: linear-gradient(
+        90deg, #f5f2f7 50%, #201826 50%
+    );
+}
+
+.cs-preview-system .cs-preview-header {
+    background: linear-gradient(
+        90deg, #fff 50%, #34263e 50%
+    );
+}
+
+.cs-preview-system .cs-preview-content > span {
+    background: #51435a;
+    border-color: #65536f;
+}
+
+.cs-theme-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 3px 3px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cs-theme-radio {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #bdb3c4;
+    border-radius: 50%;
+}
+
+.is-selected .cs-theme-radio {
+    border: 4px solid #74358b;
+}
+
+.nova-client-settings .cs-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: #fff;
+    padding: 14px 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+    border: 1px solid #e9e3ed;
+    border-radius: 12px;
+    box-shadow: 0 -5px 20px #28132e08;
+}
+
+html[data-freelancer-theme="dark"] .cs-theme-option,
+html[data-freelancer-theme="dark"] .cs-save-bar {
+    background: #2b2233;
+    color: #eee5f3;
+    border-color: #51435a;
+}
+
+html[data-freelancer-theme="dark"] .cs-theme-option.is-selected {
+    border-color: #c78bdd;
+    box-shadow: 0 0 0 1px #c78bdd;
+}
+
+html[data-freelancer-theme="dark"] .cs-appearance p {
+    color: #bcaec5;
+}
+
+@media (max-width: 900px) {
+    .nova-client-settings .nova-settings-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .nova-client-settings .nova-settings-sidebar {
+        position: static;
+        max-height: none;
+        padding: 10px;
+    }
+
+    .nova-client-settings .ns-account {
+        display: none;
+    }
+
+    .nova-client-settings .ns-nav-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        margin: 4px 0;
+    }
+
+    .nova-client-settings .nova-settings-link {
+        flex: 1 1 140px;
+        min-height: 42px;
+        font-size: 12px;
+    }
+
+    .nova-client-settings .ns-nav-arrow {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .cs-theme-options {
+        gap: 7px;
+    }
+
+    .cs-theme-option {
+        padding: 5px;
+        gap: 7px;
+    }
+
+    .cs-theme-label {
+        font-size: 11px;
+    }
+
+    .nova-client-settings .cs-save-bar {
+        padding: 10px;
+        bottom: 8px;
+    }
+
+    .nova-client-settings .cs-save-bar button {
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cs-theme-option,
+    .nova-client-settings .nova-settings-link {
+        transition: none;
+    }
+}

@@ -112,9 +112,9 @@ const PreferencesSettings: React.FC = () => {
 				<h2 className="text-2xl font-semibold text-gray-900 mb-1">
 					Preferences
 				</h2>
-				<p className="text-sm text-gray-500">Customize your appearance, timezone and profile visibility.</p>
+				<p className="text-sm text-gray-500">Make Allnova work your way.</p>
 			</div>
-			<p className="text-sm text-gray-500 mb-4">{isClient ? "Profile visibility controls access to your professional profile and Community discovery. Language and online presence controls are not available yet. Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to supported dates, including security sessions, billing and messaging." : "Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to security sessions, Community notices, deliverables, messaging, work history and support tickets. Profile search visibility is applied to client and Community member discovery. Additional page styling, translations and online presence are not yet available."}</p>
+			<p className="text-sm text-gray-500 mb-4">{isClient ? "Manage your appearance, local time and who can discover your profile." : "Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to security sessions, Community notices, deliverables, messaging, work history and support tickets. Profile search visibility is applied to client and Community member discovery. Additional page styling, translations and online presence are not yet available."}</p>
 			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
 			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
@@ -122,7 +122,51 @@ const PreferencesSettings: React.FC = () => {
 			<div className="mb-8">
 				<h3 className="text-base font-semibold text-gray-900 mb-4">Display</h3>
 				<div className="space-y-4">
-					{/* Theme */}
+
+{isClient ? (
+    <div className="cs-appearance">
+        <h4>Appearance</h4>
+        <p>Choose how Allnova looks on your device.</p>
+
+        <div className="cs-theme-options"
+             role="group"
+             aria-label="Appearance">
+            {(["Light", "Dark", "System"] as const).map(mode => (
+                <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={preferences.theme === mode}
+                    disabled={mutation.isPending || settings.isFetching}
+                    className={`cs-theme-option ${preferences.theme === mode ? "is-selected" : ""}`}
+                    onClick={() => {
+                        setPreferences(current => ({
+                            ...current,
+                            theme: mode,
+                        }));
+                        setHasChanges(true);
+                        setSaved(false);
+                    }}
+                >
+                    <span className={`cs-theme-preview cs-preview-${mode.toLowerCase()}`} aria-hidden="true">
+                        <span className="cs-preview-header" />
+                        <span className="cs-preview-sidebar" />
+                        <span className="cs-preview-content">
+                            <span />
+                            <span />
+                            <span />
+                        </span>
+                    </span>
+                    <span className="cs-theme-label">
+                        {mode}
+                        <span className="cs-theme-radio" />
+                    </span>
+                </button>
+            ))}
+        </div>
+    </div>
+) : (
+    <>
+{/* Theme */}
 					<div>
 						<label className="block text-sm font-medium text-gray-700 mb-2">
 							Theme
@@ -145,7 +189,10 @@ const PreferencesSettings: React.FC = () => {
 						</FormControl>
 					</div>
 
-					{/* Language */}
+
+    </>
+)}
+{!isClient && (<>{/* Language */}
 					<div>
 						<label className="block text-sm font-medium text-gray-700 mb-2">
 							Language
@@ -170,7 +217,8 @@ const PreferencesSettings: React.FC = () => {
 						</FormControl>
 					</div>
 
-					{/* Timezone */}
+					</>)}
+{/* Timezone */}
 					<div>
 						<label className="block text-sm font-medium text-gray-700 mb-2">
 							Timezone
@@ -199,7 +247,7 @@ const PreferencesSettings: React.FC = () => {
 			<div className="mb-8">
 				<h3 className="text-base font-semibold text-gray-900 mb-4">Privacy</h3>
 				<div className="space-y-4">
-					{/* Show Online Status */}
+					{!isClient && (<>{/* Show Online Status */}
 					<div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg">
 						<div>
 							<h4 className="text-sm font-semibold text-gray-900 mb-1">
@@ -224,14 +272,15 @@ const PreferencesSettings: React.FC = () => {
 						/>
 					</div>
 
-					{/* Allow Profile Search */}
+					</>)}
+{/* Profile visibility */}
 					<div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg">
 						<div>
 							<h4 className="text-sm font-semibold text-gray-900 mb-1">
-								Allow Profile Search
+								Profile visibility
 							</h4>
 							<p className="text-sm text-gray-500">
-								{isClient ? "Allow eligible freelancers to access your professional profile and discover you in Community." : "Let your profile appear in search results"}
+								{isClient ? "Allow freelancers to discover your professional profile." : "Let your profile appear in search results"}
 							</p>
 						</div>
 						<Switch
@@ -252,7 +301,7 @@ const PreferencesSettings: React.FC = () => {
 			</div>
 
 			{/* Action Buttons */}
-			<div className="flex justify-between items-center pt-6 border-t border-gray-200">
+			<div className={`flex justify-between items-center pt-6 border-t border-gray-200 ${isClient ? "cs-save-bar" : ""}`}>
 				<div className="flex items-center gap-3">
 					<button
 						onClick={handleReset}

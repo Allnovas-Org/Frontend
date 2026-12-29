@@ -120,7 +120,7 @@ const clientGroups = [
         label: "Account",
         links: [
             {
-                label: "Personal information",
+                label: "Personal info",
                 path: "/clients/settings",
                 icon: UserRound
             },
@@ -135,17 +135,17 @@ const clientGroups = [
                 icon: Bell
             },
             {
-                label: "Preferences & privacy",
+                label: "Preferences",
                 path: "/clients/settings/preferences",
                 icon: SlidersHorizontal
             }
         ]
     },
     {
-        label: "Billing & finances",
+        label: "Billing",
         links: [
             {
-                label: "Billing overview",
+                label: "Transactions",
                 path: "/clients/settings/billing",
                 icon: Wallet
             },
