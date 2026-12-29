@@ -1,0 +1,101 @@
+.client-onboarding-premium {
+    background: #f7f5f8;
+    color: #28222b;
+}
+
+.client-onboarding-shell {
+    max-width: 960px;
+}
+
+.client-onboarding-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.client-onboarding-brand img {
+    width: 130px;
+    height: auto;
+    object-fit: contain;
+}
+
+.client-onboarding-brand span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #70405f;
+}
+
+.client-onboarding-intro {
+    padding: 34px;
+    border-radius: 20px;
+    margin-bottom: 32px;
+    color: white;
+    background:
+        radial-gradient(ellipse at 100% 0%, #a77999 0%, transparent 55%),
+        linear-gradient(120deg, #40243d, #70405f);
+}
+
+.client-onboarding-intro span {
+    font-size: 10px;
+    letter-spacing: .15em;
+    font-weight: 600;
+    opacity: .8;
+}
+
+.client-onboarding-intro h2 {
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
+    font-weight: 650;
+    max-width: 620px;
+    margin: 12px 0;
+}
+
+.client-onboarding-intro p {
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: .86;
+}
+
+.client-onboarding-content {
+    padding: 30px;
+    border: 1px solid #e7e0e8;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 5px 24px #39263b06;
+    min-height: 320px;
+}
+
+.client-onboarding-content input:focus,
+.client-onboarding-content select:focus,
+.client-onboarding-content textarea:focus {
+    outline-color: #70405f;
+    border-color: #70405f;
+}
+
+.client-onboarding-premium button {
+    transition: background .18s, border-color .18s, opacity .18s;
+}
+
+@media (max-width: 600px) {
+    .client-onboarding-intro {
+        padding: 24px;
+        border-radius: 14px;
+    }
+
+    .client-onboarding-content {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .client-onboarding-brand img {
+        width: 105px;
+    }
+
+    .client-onboarding-content select {
+        min-width: 0;
+        padding-left: 8px;
+        padding-right: 24px;
+    }
+}

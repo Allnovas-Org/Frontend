@@ -1,3 +1,4 @@
+import { ClientAvatarEditor, ClientLanguageEditor } from "./ClientProfileEditors";
 import {
     ClientCover,
     ClientProfileStrength,
@@ -432,6 +433,10 @@ const ClientPersonalInformation: React.FC = () => {
 />
 <div className='cp-identity'>
                 <div className='cp-avatar'>
+                    <ClientAvatarEditor
+                        userId={clientUserId || undefined}
+                    />
+
                     {profilePhoto ? (
                         <img src={profilePhoto} alt={fullName || "Client profile"} />
                     ) : (
@@ -476,11 +481,25 @@ const ClientPersonalInformation: React.FC = () => {
 
 			<div className='cp-layout'>
 				<div className='cp-sidebar'>
-        <ClientProfileStrength
+        <ClientLanguageEditor
+        userId={clientUserId || undefined}
+        languages={languages}
+        disabled={languageQuery.isPending || languageQuery.isError}
+    />
+    <ClientProfileStrength
             workspace={workspace.data}
             loading={workspace.isPending}
             error={workspace.isError}
             onImprove={(key) => {
+                if (key === "photo" || key === "language") {
+                    document.getElementById(
+                        key === "photo"
+                            ? "cp-edit-avatar"
+                            : "cp-edit-languages"
+                    )?.click();
+                    return;
+                }
+
                 if (key === "cover") {
                     document.querySelector<HTMLButtonElement>(
                         ".cp-cover-controls button"

@@ -18,6 +18,10 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 }) => {
 	const commonLanguages = [
 		"English",
+                "Yoruba",
+                "Igbo",
+                "Hausa",
+                "Swahili",
 		"Spanish",
 		"French",
 		"German",
@@ -70,7 +74,7 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 					What Languages Do You Speak?
 				</h2>
 				<p className="text-sm text-gray-600">
-					Let clients know what languages you're comfortable working in.
+					Help talent understand the languages you prefer to work in.
 				</p>
 			</div>
 

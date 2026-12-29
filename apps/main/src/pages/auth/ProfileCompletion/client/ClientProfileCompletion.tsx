@@ -1,3 +1,5 @@
+import "./client-onboarding-premium.css";
+import allnovaLogo from "../../../../assets/allnova-logo-black.png";
 import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -407,13 +409,22 @@ const ClientProfileCompletion = () => {
     (currentStep === 3 && (isLoadingLanguages || !languagesLoaded));
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-12">
+    <div className="client-onboarding-premium min-h-screen">
+      <div className="client-onboarding-shell max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-12">
+        <div className="client-onboarding-brand">
+            <img src={allnovaLogo} alt="Allnova" />
+            <span>CLIENT WORKSPACE</span>
+        </div>
+        <div className="client-onboarding-intro">
+            <span>YOUR PROFESSIONAL IDENTITY</span>
+            <h2>Build a profile that inspires confidence.</h2>
+            <p>Introduce yourself to talent and create your hiring workspace.</p>
+        </div>
         {/* Header */}
         <div className="mb-8 md:mb-12">
           <div className="flex justify-between items-center mb-4">
             <h1 className="text-lg md:text-xl font-semibold">
-              Complete Your Profile
+              Set up your client profile
             </h1>
             <span className="text-xs text-gray-600">
               {currentStep} of {steps.length}
@@ -423,7 +434,7 @@ const ClientProfileCompletion = () => {
           {/* Progress Bar */}
           <div className="w-full h-1.5 bg-gray-200 rounded-full mb-8">
             <div
-              className="h-full bg-gray-800 rounded-full transition-all duration-500"
+              className="h-full bg-[#70405f] rounded-full transition-all duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -439,7 +450,7 @@ const ClientProfileCompletion = () => {
                 <div key={step.id} className="flex flex-col items-center">
                   <div
                     className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center mb-2 transition-colors ${
-                      isCompleted || isActive ? "bg-gray-700" : "bg-gray-300"
+                      isCompleted || isActive ? "bg-[#70405f]" : "bg-gray-300"
                     }`}
                   >
                     <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
@@ -482,7 +493,7 @@ const ClientProfileCompletion = () => {
         )}
 
         {/* Step Content */}
-        <div className="mb-8">
+        <div className="client-onboarding-content mb-8">
           {currentStep === 1 && (
             <ProfileTypeStep
               setProfileType={setProfileType}
@@ -562,7 +573,7 @@ const ClientProfileCompletion = () => {
                 disabled={
                   isSubmitting || isLoadingVerification || !verificationLoaded
                 }
-                className="px-4 md:px-5 py-2 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition flex items-center gap-2 text-xs md:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 md:px-5 py-2 bg-[#70405f] text-white rounded-lg font-semibold hover:bg-[#58304b] transition flex items-center gap-2 text-xs md:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoadingVerification
                   ? "Loading..."
@@ -574,7 +585,7 @@ const ClientProfileCompletion = () => {
               <button
                 onClick={handleNext}
                 disabled={isNavigationDisabled}
-                className="px-4 md:px-5 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition flex items-center gap-2 text-xs md:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 md:px-5 py-2 bg-[#70405f] text-white rounded-lg font-semibold hover:bg-[#58304b] transition flex items-center gap-2 text-xs md:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? "Saving..." : "Next"}
                 <svg
