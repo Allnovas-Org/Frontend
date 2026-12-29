@@ -49,3 +49,68 @@ export const deleteCatalogue = async (id: string) => api.delete(`/freelance/cata
 
 export const getCatalogueImage = async (id: string, imageId: string) =>
   (await api.get<Blob>(`/freelance/catalogue/${id}/images/${imageId}/`, { responseType: "blob" })).data;
+
+
+export interface ServiceOrder {
+  id: string;
+  service_id: string | null;
+  engagement_id: string | null;
+  job_id: string | null;
+  engagement_status: string | null;
+  buyer_name: string;
+  seller_name: string;
+  package_snapshot: {
+    service_id: string;
+    catalogue_version: string;
+    currency: string;
+    delivery_days: number;
+    title: string;
+    category: string;
+    tier: string;
+    price: string;
+    deliveryTime: string;
+    features: string[];
+    description: string;
+    requirements: CatalogueService["requirements"];
+  };
+  brief: string;
+  status: "requested" | "declined" | "cancelled" | "converted";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ServiceOrderRequest {
+  request_key: string;
+  tier: "Basic" | "Standard" | "Premium";
+  expected_price: string;
+  expected_updated_at: string;
+  brief: string;
+}
+
+export const requestServiceOrder = async (
+  serviceId: string,
+  payload: ServiceOrderRequest,
+): Promise<ServiceOrder> =>
+  (await api.post<ServiceOrder>(
+    `/freelance/catalogue/${encodeURIComponent(serviceId)}/request-order/`,
+    payload,
+  )).data;
+
+export const getServiceOrders = async (page = 1) =>
+  (await api.get<{
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: ServiceOrder[];
+  }>("/freelance/catalogue/orders/", {
+    params: { page },
+  })).data;
+
+export const decideServiceOrder = async (
+  orderId: string,
+  decision: "accepted" | "declined" | "cancelled",
+): Promise<ServiceOrder> =>
+  (await api.post<ServiceOrder>(
+    `/freelance/catalogue/orders/${encodeURIComponent(orderId)}/decision/`,
+    { decision },
+  )).data;

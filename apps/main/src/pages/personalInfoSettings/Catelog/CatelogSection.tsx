@@ -1,3 +1,6 @@
+import ServiceOrderRequest from "./ServiceOrderRequest";
+import ServiceOrders from "./ServiceOrders";
+import type { CatalogueTier } from "../../../services/catalogue.service";
 import { InlineLoader, ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
@@ -41,7 +44,13 @@ function CatalogueCard({ service, userId, onView }: { service: CatalogueService;
   </div>;
 }
 
-function CataloguePreview({ service, userId }: { service: CatalogueService; userId: string }) {
+
+function CataloguePreview({ service, userId, clientView }: {
+  service: CatalogueService;
+  userId: string;
+  clientView: boolean;
+}) {
+  const [orderTier, setOrderTier] = useState<CatalogueTier | null>(null);
   const { images, failed } = useServiceImages(service, userId);
   return <>
     <GigPreviewHeader seller={{ gigTitle: service.title, name: service.seller_name, avatarUrl: "" }} />
@@ -50,7 +59,21 @@ function CataloguePreview({ service, userId }: { service: CatalogueService; user
     <section className='mt-10'>
       <h2 className='text-lg font-semibold mb-2'>Gig Details</h2>
       <p className='text-gray-700 mb-4'>{service.description || service.summary}</p>
-      <PricingTable tiers={service.pricing} />
+
+      <PricingTable
+        tiers={service.pricing}
+        onOrder={clientView ? setOrderTier : undefined}
+      />
+
+      {clientView && orderTier && (
+        <ServiceOrderRequest
+          key={orderTier.tier}
+          service={service}
+          tier={orderTier}
+          onClose={() => setOrderTier(null)}
+        />
+      )}
+
       <GigExtras data={{
         requirements: [service.requirements.general, service.requirements.additional].filter(Boolean),
         specificRequirements: (service.requirements.specific || []).map((item) => item.label),
@@ -111,11 +134,14 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, showEdit, clien
 
   return <div>
     <div className='flex items-center justify-between mb-4'>
-      <h3 className='text-lg font-semibold text-gray-800'>Catelog</h3>
+      <h3 className='text-lg font-semibold text-gray-800'>Service marketplace</h3>
       {showEdit && <button className='bg-white rounded-full p-1 shadow hover:bg-gray-100 transition' onClick={() => onCreate?.(null)}>
         <span className='sr-only'>Edit Catelog</span><Pencil className='w-4 h-4 text-gray-600' />
       </button>}
     </div>
+
+    <ServiceOrders userId={userId} clientView={clientView} />
+
     {clientView && <div className='flex flex-wrap gap-3 mb-4'>
       <select aria-label='Filter services by category' disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
       {category && <select aria-label='Filter services by subcategory' value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
@@ -132,9 +158,9 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, showEdit, clien
         <CatalogueCard key={service.id} service={service} userId={userId} onView={() => { setError(""); setSelected(service); }} />)}
     </div>
     {selected && <div className='fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40'>
-      <div className='relative w-[96vw] max-w-6xl bg-white rounded-2xl shadow-xl py-8 px-36 overflow-y-auto max-h-[96vh]'>
+      <div className='relative w-[96vw] max-w-6xl bg-white rounded-2xl shadow-xl py-8 px-4 sm:px-8 lg:px-16 overflow-y-auto max-h-[96vh]'>
         <button className='absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700' onClick={() => setSelected(null)} aria-label='Close'>&times;</button>
-        <CataloguePreview key={selected.id} service={selected} userId={userId} />
+        <CataloguePreview key={selected.id} service={selected} userId={userId} clientView={clientView} />
         {error && <p role='alert' className='text-sm text-red-600'>{error}</p>}
         {!clientView && showEdit && <div className='flex gap-2 mt-4'>
           <button type='button' className='border rounded-lg px-4 py-2' disabled={busy} onClick={() => onCreate?.(selected)}>Edit</button>

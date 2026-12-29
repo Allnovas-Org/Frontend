@@ -3,6 +3,7 @@ import type { CatalogueTier } from "../../../services/catalogue.service";
 
 interface PricingTableProps {
   tiers: CatalogueTier[];
+  onOrder?: (tier: CatalogueTier) => void;
 }
 
 const Check = () => (
@@ -11,9 +12,9 @@ const Check = () => (
   </span>
 );
 
-const PricingTable = ({ tiers }: PricingTableProps) => {
+const PricingTable = ({ tiers, onOrder }: PricingTableProps) => {
   return (
-    <div className='border border-gray-200 rounded-lg overflow-hidden'>
+    <div className='border border-gray-200 rounded-lg overflow-x-auto'>
       <table className='w-full text-sm'>
         <thead className='bg-gray-50'>
           <tr>
@@ -86,7 +87,7 @@ const PricingTable = ({ tiers }: PricingTableProps) => {
             <td className='px-5 py-4 font-medium'>Price</td>
             {tiers.map((tier) => (
               <td key={tier.tier} className='text-center font-semibold'>
-                ${tier.price}
+                USD {tier.price}
               </td>
             ))}
           </tr>
@@ -94,7 +95,9 @@ const PricingTable = ({ tiers }: PricingTableProps) => {
             <td />
             {tiers.map((tier) => (
               <td key={tier.tier} className='py-4 text-center'>
-                <button disabled className='px-5 py-2 rounded-md bg-black text-white text-xs hover:bg-gray-800'>
+                <button type="button" disabled={!onOrder}
+                  onClick={() => onOrder?.(tier)}
+                  className='px-5 py-2 rounded-md bg-[#650b83] text-white text-xs disabled:opacity-50'>
                   Order Now
                 </button>
               </td>
@@ -102,12 +105,7 @@ const PricingTable = ({ tiers }: PricingTableProps) => {
           </tr>
         </tbody>
       </table>
-      <footer className='flex items-center justify-between px-5 py-4 border-t border-gray-200 bg-gray-50'>
-        <span className='font-medium'>Customize Package</span>
-        <button disabled className='px-4 py-2 rounded-md border border-gray-300 text-sm hover:bg-gray-100'>
-          Send Offer
-        </button>
-      </footer>
+
     </div>
   );
 };
