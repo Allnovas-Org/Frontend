@@ -86,6 +86,7 @@ export interface ScreeningResponse {
 }
 
 export interface JobProposal {
+    shortlisted?: boolean | null;
     screening_answers?: ScreeningResponse[];
 	id: string;
 	job_title: string;
@@ -204,14 +205,20 @@ const proposalFormData = (payload: JobProposalPayload) => {
 };
 
 export const getJobProposals = async (
-	jobId?: string,
-	signal?: AbortSignal,
-	page?: number,
+    jobId?: string,
+    signal?: AbortSignal,
+    page?: number,
+    shortlistedOnly = false,
 ): Promise<Page<JobProposal>> =>
-	(await api.get<Page<JobProposal>>("/jobs/proposals/", {
-		params: jobId || page ? { ...(jobId ? { job_id: jobId } : {}), ...(page ? { page } : {}) } : undefined,
-		signal,
-	})).data;
+    (await api.get<Page<JobProposal>>("/jobs/proposals/", {
+        params: jobId || page || shortlistedOnly ? {
+            ...(jobId ? { job_id: jobId } : {}),
+            ...(page ? { page } : {}),
+            ...(shortlistedOnly ? { shortlisted: 1 } : {}),
+        } : undefined,
+        signal,
+    })).data;
+
 
 export const getProposalAttachment = async (proposalId: string, attachmentId: string) =>
 	(await api.get<Blob>(`/jobs/proposals/${encodeURIComponent(proposalId)}/attachments/${encodeURIComponent(attachmentId)}/`, { responseType: "blob" })).data;
@@ -242,3 +249,20 @@ export const withdrawJobProposal = async (
 	(await api.post<JobProposal>(
 		`/jobs/proposals/${encodeURIComponent(proposalId)}/withdraw/`,
 	)).data;
+
+
+export const setProposalShortlisted = async (
+    proposalId: string,
+    shortlisted: boolean,
+): Promise<JobProposal> => {
+    const { data } = await api.post<JobProposal>(
+        `/jobs/proposals/${encodeURIComponent(proposalId)}/shortlist/`,
+        { shortlisted },
+    );
+
+    if (data.id !== proposalId || data.shortlisted !== shortlisted) {
+        throw new Error("Could not confirm shortlist update.");
+    }
+
+    return data;
+};

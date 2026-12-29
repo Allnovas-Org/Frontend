@@ -1,3 +1,4 @@
+import ApplicantComparison, { ShortlistButton } from "./ApplicantComparison";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { Download, FileText, CalendarDays } from "lucide-react";
@@ -54,9 +55,11 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
   const [page, setPage] = useState(1);
   const [attachmentError, setAttachmentError] = useState("");
   const client = useQueryClient();
+  const [shortlistedOnly, setShortlistedOnly] = useState(false);
+
   const proposals = useQuery({
-    queryKey: ["client-job-proposals", userId, jobId, page],
-    queryFn: ({ signal }) => getJobProposals(jobId, signal, page),
+    queryKey: ["client-job-proposals", userId, jobId, page, shortlistedOnly],
+    queryFn: ({ signal }) => getJobProposals(jobId, signal, page, shortlistedOnly),
     enabled: tab === "applications",
   });
   const engagements = useQuery({
@@ -96,6 +99,37 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
     {attachmentError && <p role="alert" className="text-sm text-red-600">{attachmentError}</p>}
     {query.isPending ? <ContentSkeleton variant="list" label="Loading..."/> : query.isError ? <p role="alert">Could not load records. <button className="underline" onClick={() => void query.refetch()}>Retry</button></p> : <>
       {query.data.count === 0 && <p className="text-sm text-gray-500">No {tab === "applications" ? "applications" : "engagements"} yet.</p>}
+
+      {tab === "applications" && (
+        <>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-purple-100 bg-white p-3">
+            {[false, true].map(value => (
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={shortlistedOnly === value}
+                onClick={() => {
+                  setShortlistedOnly(value);
+                  setPage(1);
+                }}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                  shortlistedOnly === value
+                    ? "bg-[#650b83] text-white"
+                    : "text-gray-600 hover:bg-purple-50"
+                }`}
+              >
+                {value ? "Shortlisted" : "All applicants"}
+              </button>
+            ))}
+          </div>
+
+          <ApplicantComparison
+            key={`${jobId}-${page}-${shortlistedOnly}`}
+            proposals={proposals.data?.results ?? []}
+            canManage={isOpen}
+          />
+        </>
+      )}
       {tab === "applications" && proposals.data?.results.map((proposal) => <div key={proposal.id} className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4 shadow-sm">
         <div className="flex justify-between gap-4"><div><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{proposal.status}</p></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div className="rounded-xl bg-[#f8f3fb] p-4"><p className="text-xs text-gray-500">Proposed amount</p><p className="text-xl font-semibold text-[#650b83]">{proposal.job_currency} {proposal.proposed_amount}</p></div><div className="rounded-xl bg-gray-50 p-4"><p className="text-xs text-gray-500">Proposed duration</p><p className="font-semibold capitalize">{proposal.duration.replaceAll("_", " ")}</p></div></div>
@@ -127,6 +161,9 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         )}
         <section className="space-y-3"><h3 className="font-semibold">Proposed milestones</h3>{proposal.compensation_plan.map((phase,index)=><div key={index} className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-3"><span className="rounded-lg bg-purple-50 p-2 text-sm font-semibold text-[#650b83]">{String(index+1).padStart(2,"0")}</span><div className="min-w-0 flex-1"><p className="text-sm font-medium break-words">{phase.description}</p><p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><CalendarDays size={14}/>{new Date(phase.dueDate+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</p></div><span className="text-sm font-semibold">{proposal.job_currency} {phase.amount}</span></div>)}</section>
         {proposal.attachments.length>0 && <section className="space-y-2"><h3 className="font-semibold">Proposal attachments</h3>{proposal.attachments.map(file=><button type="button" key={file.id} className="flex w-full items-center gap-3 rounded-xl border border-gray-200 p-3 text-left hover:bg-purple-50" onClick={()=>void download(proposal.id,file.id,file.original_name)}><FileText size={22} className="shrink-0 text-[#650b83]"/><span className="min-w-0 flex-1 break-all text-sm">{file.original_name}</span><Download size={18} className="shrink-0 text-[#650b83]"/></button>)}</section>}
+        {isOpen && (
+          <ShortlistButton proposal={proposal}/>
+        )}
         {isOpen && proposal.status === "submitted" && <button disabled={mutation.isPending} className="self-start rounded-xl bg-[#650b83] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50" onClick={() => mutation.mutate(() => createEngagement(proposal.id))}>Send offer</button>}
       </div>)}
       {tab === "hire" && engagements.data?.results.map((item) => <EngagementCard key={item.id} item={item} busy={mutation.isPending} run={(operation) => mutation.mutate(operation)} />)}
