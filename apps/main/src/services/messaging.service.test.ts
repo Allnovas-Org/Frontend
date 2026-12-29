@@ -62,3 +62,31 @@ test('attachment listing and downloads use conversation-scoped authenticated API
   assert.equal(get.mock.calls[2].arguments[0], '/messages/conversations/conversation/attachments/attachment/download/');
   assert.equal(get.mock.calls[2].arguments[1]?.responseType, 'blob');
 });
+
+test('text messages do not expose attachment upload progress', async (t) => {
+  const post = t.mock.method(api, 'post', async () => ({
+    data: message('sent-text')
+  }));
+
+  const signal = new AbortController().signal;
+  let progressCalls = 0;
+
+  await sendMessage(
+    'conversation',
+    'Hello',
+    [],
+    'text-message-id',
+    signal,
+    () => { progressCalls += 1; }
+  );
+
+  const [url, payload, options] = post.mock.calls[0].arguments;
+
+  assert.equal(url, '/messages/conversations/conversation/messages/');
+  assert.equal(payload.get('body'), 'Hello');
+  assert.equal(payload.get('client_message_id'), 'text-message-id');
+  assert.equal(options.timeout, 20000);
+  assert.equal(options.onUploadProgress, undefined);
+  assert.equal(options.signal, signal);
+  assert.equal(progressCalls, 0);
+});

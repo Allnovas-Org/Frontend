@@ -177,7 +177,25 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
         <button type="button" onClick={() => stopRecording()} className="underline">Stop</button>
         <button type="button" onClick={() => stopRecording(true)} className="underline">Cancel</button>
       </div>}
-      {sending && <div className="mb-2 text-sm">Uploading: {progress}% <button type="button" onClick={() => upload.current?.abort()} className="text-red-700 underline ml-2">Cancel</button></div>}
+      {sending && (
+        <div role="status" aria-live="polite"
+          className="flex items-center gap-3 mb-3 px-3 py-2 rounded-xl bg-purple-50 text-sm text-purple-900">
+          <span aria-hidden="true"
+            className="h-4 w-4 rounded-full border-2 border-purple-200 border-t-purple-700 motion-safe:animate-spin" />
+          <span className="flex-1">
+            {files.length > 0 || voiceBlob
+              ? progress >= 100
+                ? 'Processing attachment...'
+                : `Uploading attachment... ${progress}%`
+              : 'Sending message...'}
+          </span>
+          <button type="button"
+            onClick={() => upload.current?.abort()}
+            className="rounded-lg px-3 py-1 text-xs font-medium hover:bg-purple-100">
+            Cancel
+          </button>
+        </div>
+      )}
       <div className="nova-composer-controls flex flex-wrap sm:flex-nowrap items-end gap-1 sm:gap-2 p-2">
         <input ref={filesInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={(event) => { chooseFiles(event.target.files); event.target.value = ''; }} />
         <input ref={photosInput} type="file" multiple accept={PHOTO_ACCEPT} className="hidden" onChange={(event) => { chooseFiles(event.target.files); event.target.value = ''; }} />

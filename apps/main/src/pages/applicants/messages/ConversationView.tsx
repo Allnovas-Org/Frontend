@@ -108,16 +108,20 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
     try {
       await sendMessage(id, body, attachments, clientId, signal, progress);
       nearBottom.current = true;
-      await Promise.all([
+      // The server has accepted the message.
+      // Refreshing secondary data must not block the composer.
+      void Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: ['messaging', 'messages', userId, id] }),
-        queryClient.invalidateQueries({ queryKey: ['messaging', 'attachments', userId, id] }),
+        ...(attachments.length > 0
+          ? [queryClient.invalidateQueries({ queryKey: ['messaging', 'attachments', userId, id] })]
+          : []),
         refreshInbox(),
       ]);
       return true;
     } catch (failure) {
       const details = failure as { message?: string; data?: unknown };
       const message = firstError(details.data) || details.message || 'Message could not be sent.';
-      setError(`${signal.aborted ? 'Upload cancelled.' : message} The message may have been delivered; retrying the unchanged draft is safe on the updated server.`);
+      setError(`${signal.aborted ? 'Sending cancelled.' : message} The server may already have received this message. Retry without changing your draft to reuse its message ID.`);
       void history.refetch();
       void refreshInbox();
       return false;

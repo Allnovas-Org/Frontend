@@ -150,10 +150,14 @@ export const sendMessage = async (
 		payload,
 		{
 			signal,
-			timeout: 300000,
-			onUploadProgress: (event) => {
-				if (event.total) onProgress(Math.round((event.loaded / event.total) * 100));
-			},
+			timeout: attachments.length > 0 ? 300000 : 20000,
+            onUploadProgress: attachments.length > 0
+                ? (event) => {
+                    if (event.total) {
+                        onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)));
+                    }
+                }
+                : undefined,
 		},
 	);
 	return response.data;
