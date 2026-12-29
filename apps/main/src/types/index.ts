@@ -4,6 +4,7 @@ export interface JobBadge {
 }
 
 export interface Job {
+  clientProfileId?: string | null;
   externalOpportunity?: import("../services/jobs.service").ExternalOpportunity;
   qualifications?: string[];
   responsibilities?: string | string[];

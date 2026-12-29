@@ -41,6 +41,7 @@ export interface FreelancerJob {
 	has_applied: boolean;
 	has_saved: boolean;
 	client_display_name: string;
+        client_profile_id?: string | null;
 }
 
 export interface Page<T> {

@@ -28,6 +28,7 @@ export const toMarketplaceJob = (job: FreelancerJob): Job & { expected_deliverab
                 externalOpportunity: job.external_opportunity,
 		logo: "",
 		company: job.client_display_name,
+        clientProfileId: job.client_profile_id ?? null,
 		position: job.title,
 		applicants: job.applicant_count,
 		badges: [

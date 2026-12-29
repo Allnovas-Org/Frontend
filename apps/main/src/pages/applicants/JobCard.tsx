@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useContext } from "react";
 import { Heart, Clock, ArrowUpRight } from "lucide-react";
 import "./marketplace-future.css";
@@ -81,7 +82,24 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
             {job.position}
           </span>
           <div className='flex flex-wrap items-center text-xs w-full gap-1.5 mb-1'>
-            <span className='text-text text-[11px]'>{job.company}</span>
+
+            {job.clientProfileId && !job.externalOpportunity ? (
+              <Link
+                to={`/applicants/client-profile/${job.clientProfileId}`}
+                className="nova-client-profile-link"
+                onClick={event => event.stopPropagation()}
+                onKeyDown={event => event.stopPropagation()}
+                title="View client professional profile"
+              >
+                {job.company}
+                <ArrowUpRight size={12} />
+              </Link>
+            ) : (
+              <span className='text-text text-[11px]'>
+                {job.company}
+              </span>
+            )}
+
             {job.applicants !== null && (
               <>
                 <span className='w-1 h-1 rounded-full bg-gray-300 inline-block'></span>

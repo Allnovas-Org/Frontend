@@ -3,7 +3,7 @@ import {
     ClientCover,
     ClientProfileStrength,
     ClientProfessionalLinks,
-    ClientProfilePreview,
+
     useClientWorkspace,
 } from "./ClientProfileWorkspace";
 import "./client-profile-workspace.css";
@@ -124,7 +124,16 @@ const ClientBasicInfo: React.FC<{
 		<div className='w-full lg:w-full pr-0 border-none lg:border-r lg:border-gray-200 mb-6 lg:mb-0 flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
 			{items.map((item) => (
 				<div className='mb-4' key={item.label}>
-					<p className='text-xs text-gray-500'>{item.label}</p>
+					<div className="cp-detail-heading">
+        <p className='text-xs text-gray-500'>{item.label}</p>
+        {item.label === "Language" && (
+            <ClientLanguageEditor
+                userId={user?.id}
+                languages={languages}
+                disabled={languageLoading || languageError}
+            />
+        )}
+    </div>
 					<p className='text-sm text-gray-900 font-medium'>{item.value}</p>
 				</div>
 			))}
@@ -410,18 +419,12 @@ const ClientPersonalInformation: React.FC = () => {
             <Link to='/clients' className='cp-back'>
                 <span aria-hidden='true'>←</span> Back to dashboard
             </Link>
-            <ClientProfilePreview
-        name={fullName}
-        photo={profilePhoto}
-        title={profileQuery.data?.clientType === "Individual_Client"
-            ? profileQuery.data.info.title
-            : profileQuery.data?.info.company_name}
-        description={profileQuery.data?.clientType === "Individual_Client"
-            ? profileQuery.data.info.about_you
-            : profileQuery.data?.info.company_description}
-        country={user?.country}
-        verified={Boolean(isIdentityVerified)}
-    />
+            <Link
+                to={`/clients/professional-profile/${clientUserId}`}
+                className='cp-button cp-secondary'
+            >
+                View professional profile
+            </Link>
         </div>
 			{jobNotice && <div role='status' className='cp-notice'>{jobNotice} <button type='button' className='ml-2 underline' onClick={() => setJobNotice(null)}>Dismiss</button></div>}
 
@@ -456,6 +459,8 @@ const ClientPersonalInformation: React.FC = () => {
                                 : "Client"}
                     </p>
                     <div className='cp-identity-meta'>
+        {user?.country && <span>{user.country}</span>}
+
                         <span>{profileQuery.data?.clientType === "Company_Client" ? "Company account" : profileQuery.data?.clientType === "Individual_Client" ? "Individual account" : "Client account"}</span>
                         {profileQuery.data?.clientType === "Company_Client" && <span>{profileQuery.data.info.company_industry}</span>}
                     </div>
@@ -481,11 +486,7 @@ const ClientPersonalInformation: React.FC = () => {
 
 			<div className='cp-layout'>
 				<div className='cp-sidebar'>
-        <ClientLanguageEditor
-        userId={clientUserId || undefined}
-        languages={languages}
-        disabled={languageQuery.isPending || languageQuery.isError}
-    />
+
     <ClientProfileStrength
             workspace={workspace.data}
             loading={workspace.isPending}

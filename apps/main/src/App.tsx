@@ -1,3 +1,4 @@
+import ClientProfessionalProfile from "./pages/clients/ClientProfessionalProfile";
 import MyStats from "./pages/applicants/stats/MyStats";
 import FinanceDashboard from "./pages/settings/FinanceDashboard";
 import CommunityHome from "./pages/community/CommunityHome";
@@ -231,6 +232,9 @@ function App() {
 				<Route element={<Outlet />}>
 					<Route index element={<FindJobs />} />
                                         <Route path="stats" element={<MyStats />} />
+        <Route path="client-profile/:clientId"
+            element={<ClientProfessionalProfile />} />
+
 					<Route path="find-jobs" element={<Navigate to="/applicants" replace />} />
 					<Route path="saved-jobs" element={<SavedJobs />} />
 					<Route path="notifications" element={<Notifications />} />
@@ -270,6 +274,9 @@ function App() {
 				<Route element={<Outlet />}>
 					<Route index element={<SpotlightTalents />} />
 					<Route path="profile" element={<ClientPersonalInformation />} />
+        <Route path="professional-profile/:clientId"
+            element={<ClientProfessionalProfile />} />
+
 					<Route path="notifications" element={<Notifications />} />
 					<Route path="saved-talents" element={<SavedTalents />} />
 					<Route path="catalogue" element={<ServiceCatalogue />} />

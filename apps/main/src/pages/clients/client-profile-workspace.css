@@ -876,3 +876,27 @@
     opacity: .5;
     cursor: not-allowed;
 }
+
+.cp-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.cp-detail-heading .cp-inline-edit {
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.cp-detail-heading .cp-inline-edit:hover {
+    text-decoration: underline;
+}
+
+.cp-identity-meta {
+    flex-wrap: wrap;
+}

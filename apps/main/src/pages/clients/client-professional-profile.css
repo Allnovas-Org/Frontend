@@ -1,0 +1,296 @@
+.cpp-page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    color: #29232d;
+}
+
+.cpp-toolbar,
+.cpp-visibility {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+    font-size: 13px;
+}
+
+.cpp-toolbar a,
+.cpp-visibility a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #70405f;
+    font-weight: 600;
+}
+
+.cpp-toolbar > span {
+    color: #77717b;
+}
+
+.cpp-visibility {
+    padding: 14px 18px;
+    background: #f8f2f7;
+    border: 1px solid #e6dbe4;
+    border-radius: 12px;
+}
+
+.cpp-hero,
+.cpp-card {
+    background: white;
+    border: 1px solid #e9e4eb;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.cpp-cover {
+    height: 245px;
+    background: linear-gradient(120deg, #2c1538, #805076);
+}
+
+.cpp-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cpp-identity {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 30px 24px;
+}
+
+.cpp-avatar {
+    width: 132px;
+    height: 132px;
+    flex-shrink: 0;
+    margin-top: -32px;
+    border: 5px solid white;
+    border-radius: 50%;
+    background: #f0e6ef;
+    color: #70405f;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: 34px;
+    font-weight: 650;
+}
+
+.cpp-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cpp-name {
+    padding-top: 20px;
+}
+
+.cpp-name h1 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.cpp-name > p {
+    margin-top: 7px;
+    color: #625b67;
+    font-size: 16px;
+}
+
+.cpp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.cpp-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #6b6470;
+}
+
+.cpp-meta .cpp-verified {
+    color: #28775b;
+}
+
+.cpp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #eee9ef;
+    padding: 22px 30px;
+}
+
+.cpp-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 24px;
+    border-left: 1px solid #eee9ef;
+}
+
+.cpp-stats > div:first-child {
+    border-left: 0;
+    padding-left: 0;
+}
+
+.cpp-stats strong {
+    font-size: 20px;
+    font-weight: 650;
+}
+
+.cpp-stats span {
+    font-size: 12px;
+    color: #77717b;
+}
+
+.cpp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.cpp-main,
+.cpp-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.cpp-card {
+    padding: 26px;
+}
+
+.cpp-card h2 {
+    font-size: 17px;
+    font-weight: 650;
+    margin-bottom: 18px;
+}
+
+.cpp-card p {
+    color: #69616e;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.cpp-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cpp-details {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.cpp-details dt {
+    color: #77717b;
+}
+
+.cpp-info,
+.cpp-job {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee9ef;
+}
+
+.cpp-info:last-child,
+.cpp-job:last-child {
+    border-bottom: 0;
+}
+
+.cpp-info > svg,
+.cpp-job > svg {
+    color: #70405f;
+    flex-shrink: 0;
+}
+
+.cpp-info small,
+.cpp-info strong {
+    display: block;
+    font-size: 13px;
+}
+
+.cpp-info small {
+    color: #77717b;
+    margin-bottom: 4px;
+}
+
+.cpp-external {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #70405f;
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+.cpp-state {
+    max-width: 700px;
+    margin: 60px auto;
+    padding: 40px;
+    text-align: center;
+}
+
+.cpp-state a {
+    display: inline-block;
+    margin-top: 18px;
+    color: #70405f;
+}
+
+@media (max-width: 800px) {
+    .cpp-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cpp-cover {
+        height: 185px;
+    }
+
+    .cpp-page {
+        padding: 20px 14px 40px;
+    }
+
+    .cpp-identity {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 0 20px 20px;
+    }
+
+    .cpp-avatar {
+        width: 100px;
+        height: 100px;
+    }
+
+    .cpp-stats {
+        padding: 18px;
+        gap: 8px;
+    }
+
+    .cpp-stats > div {
+        padding-left: 10px;
+    }
+
+    .cpp-stats strong {
+        font-size: 16px;
+    }
+
+    .cpp-toolbar,
+    .cpp-visibility {
+        flex-wrap: wrap;
+    }
+
+    .cpp-card {
+        padding: 20px;
+    }
+}
