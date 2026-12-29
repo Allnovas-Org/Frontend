@@ -59,8 +59,8 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 		avatarSrc === undefined ? currentUser?.avatar || user : avatarSrc;
 	// Use fadeIn when open, fadeOut when closed
 	const dropdownClass = open
-		? "animate-fadeIn absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 z-10 transition-all duration-300"
-		: "animate-fadeOut absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 z-10 pointer-events-none transition-all duration-300";
+		? "animate-fadeIn absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 nova-account-dropdown z-[95] transition-all duration-300"
+		: "animate-fadeOut absolute right-0 top-12 w-80 bg-white shadow-xl rounded-2xl border border-gray-200 nova-account-dropdown z-[95] pointer-events-none transition-all duration-300";
 
 	// Close dropdown when clicking outside
 	useEffect(() => {

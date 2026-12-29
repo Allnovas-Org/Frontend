@@ -410,3 +410,31 @@
     transition: none !important;
   }
 }
+
+
+/* Signed-in navigation stacking hierarchy */
+.nova-freelance-navbar {
+  z-index: 90;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.nova-client-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.nova-applicant-navbar {
+  position: fixed;
+  z-index: 90;
+}
+
+.nova-freelance-navbar .nova-client-nav-account {
+  position: relative;
+}
+
+.nova-freelance-navbar .nova-client-nav-account > [role="menu"],
+.nova-freelance-navbar .nova-account-dropdown {
+  z-index: 95;
+}
