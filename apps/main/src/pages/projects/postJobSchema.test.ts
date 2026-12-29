@@ -350,7 +350,7 @@ test("project wizard returns users to the first invalid step", () => {
 test("every editable project field belongs to one wizard stage", () => {
   const fields = projectPostingSteps.flatMap(step => step.fields);
 
-  assert.equal(fields.length, 14);
+  assert.equal(fields.length, 15);
   assert.equal(new Set(fields).size, fields.length);
 
   for (const field of Object.keys(empty)) {
@@ -398,5 +398,26 @@ test("screening questions enforce limits and uniqueness", async () => {
       screeningQuestions: "Invalid questions",
     }),
     3,
+  );
+});
+
+test("target delivery date survives draft and publication", async () => {
+  const values = {
+    ...complete,
+    targetDeliveryDate: "2030-01-15",
+  };
+
+  const payload = publishedPayload(values);
+
+  assert.equal(payload.target_delivery_date, "2030-01-15");
+
+  assert.equal(
+    formValues({ ...draft, ...payload }).targetDeliveryDate,
+    "2030-01-15",
+  );
+
+  assert.equal(
+    firstInvalidProjectStep({ targetDeliveryDate: "Invalid date" }),
+    2,
   );
 });

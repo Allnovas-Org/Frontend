@@ -14,7 +14,7 @@ export const projectPostingSteps = [
   {
     title: "Budget and timeline",
     description: "Set the project price or hourly rate and estimated duration.",
-    fields: ["budgetType", "totalBudget", "duration"],
+    fields: ["budgetType", "totalBudget", "duration", "targetDeliveryDate"],
   },
   {
     title: "Freelancer requirements",

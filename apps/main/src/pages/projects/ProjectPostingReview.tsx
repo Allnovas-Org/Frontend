@@ -129,6 +129,15 @@ export default function ProjectPostingReview({
         ))}
       </div>
 
+      {values.targetDeliveryDate && (
+        <div className="rounded-xl bg-purple-50 p-4">
+          <p className="text-xs text-gray-500">Target delivery date</p>
+          <p className="mt-1 font-semibold text-[#650b83]">
+            {values.targetDeliveryDate}
+          </p>
+        </div>
+      )}
+
       {values.description.trim() && (
         <div>
           <h4 className="mb-2 text-sm font-semibold">Scope of work</h4>

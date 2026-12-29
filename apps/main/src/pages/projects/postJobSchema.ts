@@ -7,6 +7,7 @@ export interface PostJobFormValues {
 	responsibilities: string;
 	expectedDeliverables?: string;
 	screeningQuestions?: string;
+        targetDeliveryDate?: string;
 	category: string;
 	professionalCategory?: number | null;
 	professionalSubcategory?: number | null;
@@ -25,6 +26,9 @@ export const formValues = (job: ClientJob): PostJobFormValues => ({
 	expectedDeliverables: (job.expected_deliverables ?? []).join("\n"),
 	...(job.screening_questions !== undefined ? {
                 screeningQuestions: job.screening_questions.join("\n"),
+        } : {}),
+        ...(job.target_delivery_date !== undefined ? {
+            targetDeliveryDate: job.target_delivery_date ?? "",
         } : {}),
         category: job.category,
 	...(job.professional_category !== undefined ? { professionalCategory: job.professional_category } : {}),
@@ -46,6 +50,9 @@ export const jobPayload = (values: PostJobFormValues, currency = "USD"): DraftJo
                 screening_questions: parseScreeningQuestions(
                     values.screeningQuestions
                 ),
+        } : {}),
+        ...(values.targetDeliveryDate !== undefined ? {
+            target_delivery_date: values.targetDeliveryDate || null,
         } : {}),
         category: values.category.trim(),
 	...(values.professionalCategory !== undefined ? { professional_category: values.professionalCategory } : {}),
@@ -77,6 +84,10 @@ export const parseScreeningQuestions = (value: string) =>
     value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
 
 export const draftJobSchema = Yup.object({
+        targetDeliveryDate: Yup.string().matches(
+            /^\d{4}-\d{2}-\d{2}$/,
+            { message: "Choose a valid delivery date.", excludeEmptyString: true }
+        ),
     screeningQuestions: Yup.string().test(
         "screening-questions",
         "Use up to 5 unique questions, maximum 300 characters each.",

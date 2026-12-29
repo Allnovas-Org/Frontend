@@ -11,6 +11,7 @@ export interface ClientJob {
 	description: string;
 	expected_deliverables?: string[];
 	screening_questions?: string[];
+	target_delivery_date?: string | null;
 	responsibilities?: string | null;
 	budget: string | null;
 	currency: string;
@@ -31,6 +32,7 @@ export interface ClientJob {
 export interface DraftJobPayload {
 	expected_deliverables?: string[];
 	screening_questions?: string[];
+	target_delivery_date?: string | null;
 	title: string;
 	description: string;
 	responsibilities?: string;

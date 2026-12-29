@@ -1,3 +1,4 @@
+import ProjectDocuments from "./ProjectDocuments";
 import ProjectPostingProgress from "./ProjectPostingProgress";
 import { projectPostingSteps, firstInvalidProjectStep } from "./projectPostingSteps";
 import ProjectPostingReview from "./ProjectPostingReview";
@@ -31,6 +32,7 @@ const emptyValues: PostJobFormValues = {
   responsibilities: "",
   expectedDeliverables: "",
   screeningQuestions: "",
+  targetDeliveryDate: "",
   category: "",
   freelancers: 1,
   budgetType: "",
@@ -201,6 +203,7 @@ const PostJob = () => {
           project_duration: "duration", experience_level: "experienceLevel",
           expected_deliverables: "expectedDeliverables",
           screening_questions: "screeningQuestions",
+          target_delivery_date: "targetDeliveryDate",
           professional_category: "professionalCategory",
           professional_subcategory: "professionalSubcategory",
         };
@@ -341,6 +344,7 @@ const PostJob = () => {
 </section>
 </div>
 <div hidden={step !== 1}>
+<ProjectDocuments key={jobId || 'new'} jobId={jobId} manage />
 <section className="space-y-5 rounded-2xl border border-purple-100 bg-[#fcfbfd] p-4 md:p-6">
             <div>
               <label className='text-sm font-medium'>Project Description</label>
@@ -373,6 +377,24 @@ const PostJob = () => {
 </section>
 </div>
 <div hidden={step !== 2}>
+        <section className="mb-5 rounded-xl border border-purple-100 bg-purple-50/30 p-5">
+          <label htmlFor="delivery-date" className="text-sm font-semibold text-[#650b83]">
+            Target delivery date (optional)
+          </label>
+          <p className="mt-1 text-xs text-gray-500">
+            Specify your preferred completion date.
+          </p>
+          <input
+            id="delivery-date"
+            type="date"
+            name="targetDeliveryDate"
+            value={formik.values.targetDeliveryDate ?? ""}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            className="mt-3 w-full rounded-xl border border-gray-300 bg-white p-3 text-sm"
+          />
+          <FieldError error={formik.errors.targetDeliveryDate} />
+        </section>
         {/* Budget & Timeline */}
         <section className='mb-6 rounded-2xl border border-gray-200 bg-[#fcfbfd] p-4 md:p-6'>
 

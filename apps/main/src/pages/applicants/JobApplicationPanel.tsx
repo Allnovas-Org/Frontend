@@ -1,3 +1,4 @@
+import ProjectDocuments from "../projects/ProjectDocuments";
 import ProposalScreeningQuestions, {
   prepareScreeningResponses,
   screeningResponsesComplete,
@@ -368,7 +369,10 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
               <form onSubmit={formik.handleSubmit}>
                 <div className='min-h-[120px]'>
                   {activeTab === "job-details" ? (
-                    <ApplicationDetails job={job} />
+                    <>
+        <ApplicationDetails job={job} />
+        <ProjectDocuments key={job.id} jobId={job.id} />
+    </>
                   ) : activeTab === "form-submission" ? (
                     <div className="space-y-6">
                       <FormSubmission
