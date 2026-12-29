@@ -3,6 +3,7 @@ import { ImagePlus, Mic, Paperclip, Send, Square, X } from 'lucide-react';
 import { attachmentSize, type OutgoingAttachment } from '../../../../services/messaging.service';
 
 interface MessageInputProps {
+  confirmedIds: string[];
   onSend: (body: string, attachments: OutgoingAttachment[], id: string, signal: AbortSignal, progress: (value: number) => void) => Promise<boolean>;
 }
 
@@ -28,7 +29,7 @@ const SelectedFile: React.FC<{ item: OutgoingAttachment; remove: () => void; dis
   </div>;
 };
 
-const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
+const MessageInput: React.FC<MessageInputProps> = ({ onSend, confirmedIds }) => {
   const [message, setMessage] = useState('');
   const [files, setFiles] = useState<OutgoingAttachment[]>([]);
   const [sending, setSending] = useState(false);
@@ -67,6 +68,26 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
     setVoiceUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [voiceBlob]);
+
+  // Reconcile only the exact server-confirmed draft.
+  useEffect(() => {
+    const currentId = id.current;
+    if (!currentId || !confirmedIds.includes(currentId)) return;
+
+    const controller = upload.current;
+
+    id.current = null;
+    upload.current = null;
+
+    controller?.abort();
+
+    setMessage('');
+    setFiles([]);
+    setVoiceBlob(undefined);
+    setProgress(0);
+    setError('');
+    setSending(false);
+  }, [confirmedIds]);
 
   const changeDraft = () => { id.current = null; };
   const chooseFiles = (selected: FileList | null) => {
@@ -148,15 +169,41 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSend }) => {
     setSending(true);
     setProgress(0);
     try {
-      if (await onSend(body, outgoing, id.current, controller.signal, (value) => { if (mounted.current) setProgress(value); })) {
+      const sent = await onSend(
+        body,
+        outgoing,
+        id.current,
+        controller.signal,
+        (value) => {
+          if (mounted.current && upload.current === controller) {
+            setProgress(value);
+          }
+        },
+      );
+
+      if (
+        sent &&
+        mounted.current &&
+        upload.current === controller
+      ) {
         setMessage('');
         setFiles([]);
         setVoiceBlob(undefined);
         id.current = null;
       }
+    } catch {
+      if (mounted.current && upload.current === controller) {
+        setError('Sending could not be confirmed. Please retry the unchanged message.');
+      }
     } finally {
-      upload.current = null;
-      if (mounted.current) setSending(false);
+      // An older request must never reset a newer sending attempt.
+      if (upload.current === controller) {
+        upload.current = null;
+        if (mounted.current) {
+          setSending(false);
+          setProgress(0);
+        }
+      }
     }
   };
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {

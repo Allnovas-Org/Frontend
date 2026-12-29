@@ -106,7 +106,33 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
   const send = async (body: string, attachments: OutgoingAttachment[], clientId: string, signal: AbortSignal, progress: (value: number) => void): Promise<boolean> => {
     setError('');
     try {
-      await sendMessage(id, body, attachments, clientId, signal, progress);
+      const confirmed = await sendMessage(
+        id, body, attachments, clientId, signal, progress,
+      );
+
+      if (signal.aborted) return false;
+
+      queryClient.setQueryData<typeof history.data>(
+        ['messaging', 'messages', userId, id],
+        (previous) => {
+          if (!previous?.pages.length) return previous;
+
+          const exists = previous.pages.some((page) =>
+            page.messages.some((message) => message.id === confirmed.id),
+          );
+
+          if (exists) return previous;
+
+          return {
+            ...previous,
+            pages: previous.pages.map((page, index) =>
+              index === 0
+                ? { ...page, messages: [confirmed, ...page.messages] }
+                : page,
+            ),
+          };
+        },
+      );
       nearBottom.current = true;
       // The server has accepted the message.
       // Refreshing secondary data must not block the composer.
@@ -119,6 +145,7 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
       ]);
       return true;
     } catch (failure) {
+      if (signal.aborted) return false;
       const details = failure as { message?: string; data?: unknown };
       const message = firstError(details.data) || details.message || 'Message could not be sent.';
       setError(`${signal.aborted ? 'Sending cancelled.' : message} The server may already have received this message. Retry without changing your draft to reuse its message ID.`);
@@ -234,7 +261,14 @@ const ConversationView: React.FC<ConversationViewProps> = ({ onToggleProfile }) 
           );
         })}
       </div>
-      <div className="nova-chat-composer"><MessageInput onSend={send} /></div>
+      <div className="nova-chat-composer"><MessageInput
+          key={`${userId}:${id}`}
+          onSend={send}
+          confirmedIds={messages
+            .filter((message) => message.sender_id === userId)
+            .map((message) => message.client_message_id)
+            .filter((value): value is string => Boolean(value))}
+        /></div>
     </div>
   );
 };
