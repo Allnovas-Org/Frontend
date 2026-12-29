@@ -26,6 +26,7 @@ export interface Engagement {
         submissions?: Submission[];
 		amount: string;
 		status: "pending" | "submitted" | "completed";
+		test_funding_status?: "unavailable" | "not_started" | "pending" | "verified";
 	}>;
 	review?: { rating: number; comment: string } | null;
 }
