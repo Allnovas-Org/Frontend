@@ -50,7 +50,6 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
                 file: File;
                 url: string;
         } | null>(null);
-	const fetchUser = useAuthStore((state) => state.fetchUser);
 
 	useEffect(() => {
 		let active = true;
@@ -98,7 +97,9 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 		if (governmentId) formData.append("gov_id", governmentId);
 		if (addressDocument) formData.append("add_ver", addressDocument);
 		if (phone.trim()) formData.append("phone", phone.trim());
-		const saved = await saveFreelancerVerification(formData);
+		if (Array.from(formData.keys()).length === 0) return;
+
+                const saved = await saveFreelancerVerification(formData);
 		setHasProfilePhoto(saved.has_profile_photo);
 		setHasGovernmentId(saved.has_government_id);
 		setHasAddressDocument(saved.has_address_document);
@@ -112,8 +113,7 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
                 setProfilePhoto(null);
 		setGovernmentId(null);
 		setAddressDocument(null);
-		await fetchUser();
-	}, [addressDocument, fetchUser, governmentId, isLoaded, phone, profilePhoto, queryClient, userId]);
+	}, [addressDocument, governmentId, isLoaded, phone, profilePhoto, queryClient, userId]);
 
 	useEffect(() => {
 		registerSave(6, save);

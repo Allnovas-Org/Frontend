@@ -201,6 +201,12 @@ const FreelancerProfileCompletion = () => {
         };
     }, [navigate, reload, updateUser]);
 
+    useEffect(() => {
+        if (showReview) {
+            window.scrollTo({ top: 0, behavior: "auto" });
+        }
+    }, [showReview]);
+
     const registerSave = useCallback<
         FreelancerOnboardingStepProps["registerSave"]
     >((step, save) => {
