@@ -54,11 +54,11 @@ const ClientJobHistory: React.FC<{ userId: string }> = ({ userId }) => {
 		: getApiErrorMessage(jobs.error, "Could not load your job history.");
 
 	return (
-		<div className='flex-1'>
+		<div className='cp-history'>
 			<div className='flex flex-wrap items-center justify-between gap-3 mb-4'>
 				<div>
 					<h2 className='text-base font-semibold text-gray-darker'>Job History</h2>
-					<p className='text-xs text-gray-dark-20'>Your hiring history</p>
+					<p className='text-xs text-gray-dark-20'>Track and manage your posted opportunities.</p>
 				</div>
 				<label className='text-sm text-gray-600'>
 					Status
@@ -100,23 +100,37 @@ const ClientJobHistory: React.FC<{ userId: string }> = ({ userId }) => {
 					{!status && <Link to='/clients/post-a-job' className='ml-2 text-purple underline'>Post a Job</Link>}
 				</div>
 			) : (
-				<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+				<div className='cp-job-grid'>
 					{jobs.data.results.map((job) => (
-						<article key={job.id} className='rounded-lg border border-gray-100 bg-white p-4 shadow-sm'>
-							<h3 className='text-base font-semibold text-gray-800 break-words'>{job.title}</h3>
-							<p className='mt-2 text-sm text-gray-500 break-words'>{job.description}</p>
-							<p className='mt-2 text-sm text-gray-600'>{jobStatusLabel(job.status)} · {jobBudget(job)}</p>
+						<article key={job.id} className='cp-job-card'>
+							<div className='cp-job-top'>
+        <span className='cp-status' data-status={job.status}>{jobStatusLabel(job.status)}</span>
+        <span className='cp-budget'>{jobBudget(job)}</span>
+    </div>
+    <h3 className='cp-job-title'>{job.title}</h3>
+							<p className='cp-job-description'>{job.description}</p>
+
 							<p className='mt-2 text-xs text-gray-500'>{job.status === "draft" ? "Created" : "Posted"} {jobDate(job.created_at)} · Updated {jobDate(job.updated_at)}</p>
 							{job.category && <p className='mt-2 text-xs text-gray-500'>Category: {job.category}</p>}
 							{Array.isArray(job.skills) && job.skills.length > 0 && (
-								<p className='mt-2 text-xs text-gray-500'>Skills: {job.skills.filter((skill): skill is string => typeof skill === "string").join(", ")}</p>
+								<div className='cp-skills'>
+        {job.skills.filter((skill): skill is string => typeof skill === "string").map((skill, index) => (
+            <span key={`${skill}-${index}`}>{skill}</span>
+        ))}
+    </div>
 							)}
-							{job.status === "draft" && <Link className='mt-3 inline-block text-sm text-purple underline' to={`/clients/edit-job/${encodeURIComponent(job.id)}`}>Edit draft</Link>}
+							<div className='cp-job-footer'>
+        {job.status === "draft" ? (
+            <Link className='cp-button cp-secondary' to={`/clients/edit-job/${encodeURIComponent(job.id)}`}>Edit draft</Link>
+        ) : (
+            <Link className='cp-text-button' to='/clients/projects'>Go to projects →</Link>
+        )}
+    </div>
 						</article>
 					))}
 				</div>
 			)}
-			<div className='flex items-center gap-3 mt-4 text-sm'>
+			<div className='cp-pagination'>
 				<button type='button' className='text-purple underline disabled:text-gray-400' disabled={controlsDisabled || page === 1 || (jobs.isSuccess && !jobs.data.previous)} onClick={() => setPage((current) => current - 1)}>Previous</button>
 				<span>Page {page}</span>
 				<button type='button' className='text-purple underline disabled:text-gray-400' disabled={controlsDisabled || !jobs.data?.next} onClick={() => setPage((current) => current + 1)}>Next</button>

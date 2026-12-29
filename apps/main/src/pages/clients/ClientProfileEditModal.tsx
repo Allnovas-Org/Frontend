@@ -12,7 +12,7 @@ interface Props {
 }
 
 const inputClass =
-	"w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-purple-500";
+	"cp-edit-input";
 
 const ClientProfileEditModal: React.FC<Props> = ({
 	profile,
@@ -114,11 +114,15 @@ const ClientProfileEditModal: React.FC<Props> = ({
 		<EditModal
 			isOpen
 			onClose={() => { if (!isSaving) onClose(); }}
-			title='Edit Profile'
+			title='Edit client profile'
 			onSave={handleSave}
 			saveDisabled={isSaving || saveBlocked}
 		>
-			<div className='space-y-4'>
+			<div className='cp-edit-form'>
+        <div className='cp-edit-intro'>
+            <h3>Professional information</h3>
+            <p>Keep your hiring identity accurate and up to date.</p>
+        </div>
 				{(validationError || error) && (
 					<p role='alert' className='text-sm text-red-700'>{validationError || error}</p>
 				)}

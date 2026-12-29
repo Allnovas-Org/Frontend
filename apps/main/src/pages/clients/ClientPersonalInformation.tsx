@@ -1,3 +1,4 @@
+import "./client-profile-workspace.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Briefcase, Star, User as UserIcon } from "lucide-react";
@@ -445,33 +446,71 @@ const ClientPersonalInformation: React.FC = () => {
 	const phoneNumber =
 		[user?.countryCode, user?.phoneNumber].filter(Boolean).join(" ") ||
 		registeredPhone;
-	const profileCardClass = 'w-full sm:w-48 bg-white border border-gray-200 rounded-xl shadow p-2 flex items-center justify-between mb-3 sm:mb-0 text-left';
-	const profileCardContent = (title: string, description: string) => (
-		<>
-			<div>
-				<h2 className='text-sm font-semibold text-gray-900'>{title}</h2>
-				<p className='text-gray-500 text-xs'>{description}</p>
-			</div>
-			<span className='text-purple bg-white rounded-full p-1 border border-purple w-5 h-5 flex items-center justify-center'>
-				<ArrowRight className='w-5 h-5 text-center' />
-			</span>
-		</>
-	);
-
 	return (
-		<div className='min-h-screen bg-white'>
-			{jobNotice && <div role='status' className='fixed right-4 top-24 z-50 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800'>{jobNotice} <button type='button' className='ml-2 underline' onClick={() => setJobNotice(null)}>Dismiss</button></div>}
-			<BannerSection
-				profilePhotoSrc={profilePhoto}
-				profilePhotoAlt={fullName || "Client profile"}
-				profilePhotoFallback={[user?.firstName?.[0], user?.lastName?.[0]]
-					.filter(Boolean)
-					.join("")
-					.toUpperCase()}
-				showVerifiedBadge={isIdentityVerified}
-			/>
-			<div className='flex flex-col lg:flex-row gap-6 lg:gap-3 px-4 lg:px-20 pb-8 lg:pb-12'>
-				<div className='w-full lg:w-1/5 mb-6 lg:mb-0'>
+		<div className='cp-workspace'>
+        <div className='cp-toolbar'>
+            <Link to='/clients' className='cp-back'>
+                <span aria-hidden='true'>←</span> Back to dashboard
+            </Link>
+            <span className='cp-workspace-label'>My client profile</span>
+        </div>
+			{jobNotice && <div role='status' className='cp-notice'>{jobNotice} <button type='button' className='ml-2 underline' onClick={() => setJobNotice(null)}>Dismiss</button></div>}
+
+        <section className='cp-hero'>
+            <div className='cp-cover'>
+                <div className='cp-cover-pattern' aria-hidden='true' />
+                <div className='cp-cover-copy'>
+                    <span>ALLNOVA / CLIENTS</span>
+                    <h2>Great work starts here.</h2>
+                    <p>Your professional hiring identity.</p>
+                </div>
+            </div>
+            <div className='cp-identity'>
+                <div className='cp-avatar'>
+                    {profilePhoto ? (
+                        <img src={profilePhoto} alt={fullName || "Client profile"} />
+                    ) : (
+                        <span>{[user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("").toUpperCase() || "C"}</span>
+                    )}
+                </div>
+                <div className='cp-identity-copy'>
+                    <div className='cp-name-row'>
+                        <h1>{fullName || "Name not provided"}</h1>
+                        {isIdentityVerified && <span className='cp-verified'>Verified identity</span>}
+                    </div>
+                    <p>
+                        {profileQuery.data?.clientType === "Individual_Client"
+                            ? profileQuery.data.info.title || "Individual client"
+                            : profileQuery.data?.clientType === "Company_Client"
+                                ? profileQuery.data.info.company_name
+                                : "Client"}
+                    </p>
+                    <div className='cp-identity-meta'>
+                        <span>{profileQuery.data?.clientType === "Company_Client" ? "Company account" : profileQuery.data?.clientType === "Individual_Client" ? "Individual account" : "Client account"}</span>
+                        {profileQuery.data?.clientType === "Company_Client" && <span>{profileQuery.data.info.company_industry}</span>}
+                    </div>
+                </div>
+                <button type='button' className='cp-button cp-secondary'
+                    disabled={!profileQuery.data}
+                    onClick={() => setIsEditing(true)}>
+                    Edit profile
+                </button>
+            </div>
+            <div className='cp-actions'>
+                <Link to='/clients/post-a-job' className='cp-button cp-primary'>
+                    <span aria-hidden='true'>+</span> Post a job
+                </Link>
+                <Link to='/clients' className='cp-button cp-secondary'>
+                    Find talent <ArrowRight className='w-4 h-4' />
+                </Link>
+                <Link to='/clients/settings' className='cp-settings-link'>
+                    Account settings
+                </Link>
+            </div>
+        </section>
+
+			<div className='cp-layout'>
+				<div className='cp-sidebar'>
 					<ClientBasicInfo
 						user={user}
 						languages={languages}
@@ -488,26 +527,7 @@ const ClientPersonalInformation: React.FC = () => {
 						verificationError={verification.isError}
 					/>
 				</div>
-				<div className='w-full lg:w-4/5 flex flex-col gap-2'>
-					<div className='flex sm:flex-row sm:items-center flex-col justify-between gap-4'>
-						<div className='flex flex-col items-start gap-2'>
-							<h1 className='text-xl sm:text-2xl font-bold text-gray-900'>
-								{fullName || "Name not provided"}
-							</h1>
-							<p className='text-gray-500 text-sm'>
-								Client{profileQuery.data?.clientType === "Individual_Client" && profileQuery.data.info.title ? ` · ${profileQuery.data.info.title}` : ""}
-							</p>
-						</div>
-						<button
-							type='button'
-							disabled={!profileQuery.data}
-							onClick={() => setIsEditing(true)}
-							className='bg-transparent text-purple px-4 py-2 rounded-lg font-medium border border-purple transition mt-4 sm:mt-0'
-						>
-							Edit Profile
-						</button>
-					</div>
-
+				<div className='cp-main'>
 					{isLoading && (
 						<ContentSkeleton variant="list" label="Loading your profile..."/>
 					)}
@@ -535,31 +555,22 @@ const ClientPersonalInformation: React.FC = () => {
 							)}
 						</div>
 					)}
-					<div className='flex flex-col sm:flex-row gap-4 mt-6'>
-						<Link to='/clients/post-a-job' className={profileCardClass}>
-							{profileCardContent("Post a Job", "Describe your next project")}
-						</Link>
-						<Link to='/clients' className={profileCardClass}>
-							{profileCardContent("Find Talent", "Explore available talent")}
-						</Link>
-						<button type='button' className={profileCardClass} disabled={!profileQuery.data} onClick={() => setIsEditing(true)}>
-							{profileCardContent("Update Profile", "Keep your details up to date")}
-						</button>
-					</div>
 
-					<ClientTabNav activeTab={activeTab} setActiveTab={setActiveTab} />
+        <div className='cp-section-heading'>
+            <div>
+                <span className='cp-eyebrow'>YOUR WORKSPACE</span>
+                <h2>Profile & hiring activity</h2>
+                <p>Manage your professional information and hiring history.</p>
+            </div>
+        </div>
+<ClientTabNav activeTab={activeTab} setActiveTab={setActiveTab} />
 
 					<div className='flex flex-col'>
 						<div className='flex-1'>
 							{activeTab === "Profile" && (
 								<>
-									<div className='flex flex-col-reverse lg:flex-row gap-4 lg:gap-3'>
-										<div className='w-full lg:w-auto order-1 lg:order-2'>
-											<TipsSidebar
-												title={TAB_DATA[activeTab].title}
-												tips={TAB_DATA[activeTab].tips}
-											/>
-										</div>
+									<div className='cp-overview'>
+
 										<ClientAboutSection
 											user={user}
 											phoneNumber={phoneNumber}
@@ -571,34 +582,29 @@ const ClientPersonalInformation: React.FC = () => {
 											profileError={profileQuery.isError}
 										/>
 									</div>
-									<div className='mt-6'>
-										<UnavailableSection
-											title='Hiring Interests'
-											message='Hiring interests are not available yet.'
-										/>
-									</div>
+
 									<div className='mt-6'>
 										<div className='flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
 											<div className='flex items-center justify-between mb-4'>
 												<h3 className='text-base font-semibold text-gray-800'>
 													Recent Jobs
-												</h3>
+												</h3><button type='button' className='cp-text-button' onClick={() => setActiveTab("Job History")}>View all jobs</button>
 											</div>
-											<div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'>
+											<div className='cp-recent-grid'>
 												{recentJobsQuery.isPending ? (
 													<ContentSkeleton variant="list" label="Loading recent jobs..."/>
 												) : recentJobsQuery.isError ? (
 													<p className='text-sm text-gray-500'>Could not load recent jobs.</p>
 												) : recentJobsQuery.data.length === 0 ? (
-													<div className='bg-transparent border border-gray-light rounded-lg p-4 flex flex-col relative shadow-sm'>
+													<div className='cp-recent-card'>
 														<p className='text-sm text-gray-500'>You haven't posted any jobs yet.</p>
 														<Link to='/clients/post-a-job' className='mt-2 text-sm text-purple underline'>Post a Job</Link>
 													</div>
 												) : recentJobsQuery.data.map((job) => (
-													<article key={job.id} className='bg-transparent border border-gray-light rounded-lg p-4 flex flex-col relative shadow-sm'>
+													<article key={job.id} className='cp-recent-card'>
 														<h4 className='text-sm font-semibold text-gray-800 break-words'>{job.title}</h4>
-														<p className='mt-2 text-sm text-gray-500'>{jobStatusLabel(job.status)}</p>
-														<p className='mt-2 text-sm text-gray-500'>{jobBudget(job)}</p>
+														<span className='cp-status' data-status={job.status}>{jobStatusLabel(job.status)}</span>
+														<p className='cp-budget'>{jobBudget(job)}</p>
 														<p className='mt-2 text-xs text-gray-500'>Posted {jobDate(job.created_at)}</p>
 													</article>
 												))}
@@ -608,13 +614,8 @@ const ClientPersonalInformation: React.FC = () => {
 								</>
 							)}
 							{activeTab === "Job History" && (
-								<div className='flex flex-col-reverse lg:flex-row gap-6 mt-6'>
-									<div className='w-full lg:w-auto order-1 lg:order-2'>
-										<TipsSidebar
-											title={TAB_DATA[activeTab].title}
-											tips={TAB_DATA[activeTab].tips}
-										/>
-									</div>
+								<div className='cp-tab-content'>
+
 									{retryBlocked ? (
 										<p role='status' className='flex-1 text-sm text-gray-500'>
 											{retryAfterRemaining > 0 ? `Please wait ${retryAfterRemaining}s before loading job history.` : "Please wait before loading job history."}
@@ -623,13 +624,8 @@ const ClientPersonalInformation: React.FC = () => {
 								</div>
 							)}
 							{activeTab === "Reviews" && (
-								<div className='flex flex-col-reverse lg:flex-row gap-6 mt-6'>
-									<div className='w-full lg:w-auto order-1 lg:order-2'>
-										<TipsSidebar
-											title={TAB_DATA[activeTab].title}
-											tips={TAB_DATA[activeTab].tips}
-										/>
-									</div>
+								<div className='cp-tab-content'>
+
 									<div className='flex-1 max-w-3xl bg-white font-sans border border-gray-100 rounded-2xl p-4 shadow-sm'>
 										<p className='text-sm text-gray-500'>
 											Client reviews are not available yet.
