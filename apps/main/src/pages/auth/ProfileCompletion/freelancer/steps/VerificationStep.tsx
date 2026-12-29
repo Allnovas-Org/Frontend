@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useFreelancerPhoto } from "../../../../../hooks/useFreelancerPhoto";
+import React, { useCallback, useEffect, useState } from "react";
 import { Upload, User, MapPin, Phone, CheckCircle } from "lucide-react";
 import {
 	getFreelancerVerification,
@@ -41,7 +43,13 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
                 setFailedPreview(null);
                 setter(file);
         };
-	const avatar = useAuthStore((state) => state.user?.avatar);
+	const userId = useAuthStore((state) => state.user?.id);
+        const queryClient = useQueryClient();
+        const photoQuery = useFreelancerPhoto(userId);
+        const [selectedPreview, setSelectedPreview] = useState<{
+                file: File;
+                url: string;
+        } | null>(null);
 	const fetchUser = useAuthStore((state) => state.fetchUser);
 
 	useEffect(() => {
@@ -65,17 +73,25 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 		};
 	}, [onError]);
 
-	const photoPreview = useMemo(
-		() => profilePhoto ? URL.createObjectURL(profilePhoto) : avatar,
-		[avatar, profilePhoto],
-	);
 	useEffect(() => {
-		return () => {
-			if (photoPreview?.startsWith("blob:")) URL.revokeObjectURL(photoPreview);
-		};
-	}, [photoPreview]);
+                if (!profilePhoto) {
+                        setSelectedPreview(null);
+                        return;
+                }
 
-	const save = useCallback(async () => {
+                const url = URL.createObjectURL(profilePhoto);
+                setSelectedPreview({ file: profilePhoto, url });
+
+                return () => URL.revokeObjectURL(url);
+        }, [profilePhoto]);
+
+        const photoPreview = profilePhoto
+                ? selectedPreview?.file === profilePhoto
+                        ? selectedPreview.url
+                        : null
+                : photoQuery.photo;
+
+        const save = useCallback(async () => {
 		if (!isLoaded) throw new Error("Your verification details are still loading.");
 		const formData = new FormData();
 		if (profilePhoto) formData.append("profile_photo", profilePhoto);
@@ -86,11 +102,18 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 		setHasProfilePhoto(saved.has_profile_photo);
 		setHasGovernmentId(saved.has_government_id);
 		setHasAddressDocument(saved.has_address_document);
-		setProfilePhoto(null);
+		if (userId && profilePhoto) {
+                        await queryClient.invalidateQueries({
+                                queryKey: ["freelancer-profile-photo", userId],
+                        });
+                }
+
+                setFailedPreview(null);
+                setProfilePhoto(null);
 		setGovernmentId(null);
 		setAddressDocument(null);
 		await fetchUser();
-	}, [addressDocument, fetchUser, governmentId, isLoaded, phone, profilePhoto]);
+	}, [addressDocument, fetchUser, governmentId, isLoaded, phone, profilePhoto, queryClient, userId]);
 
 	useEffect(() => {
 		registerSave(6, save);
@@ -137,7 +160,34 @@ const VerificationStep = ({ registerSave, onError }: FreelancerOnboardingStepPro
 						<p className="text-xs text-gray-400 mt-2">JPG or PNG up to 5MB</p>
                                                 {profilePhoto && <p className="text-sm text-[#6A0DAD] mt-2 break-all">Selected: {profilePhoto.name} — save to upload</p>}
                                                 {hasProfilePhoto && !profilePhoto && <p className="text-xs text-green-700 mt-2">Profile photo saved</p>}
-                                                {photoPreview && failedPreview === photoPreview && <p className="text-xs text-amber-700 mt-2">Photo preview unavailable. You can select a replacement.</p>}
+                                                {!profilePhoto && hasProfilePhoto && !photoPreview && photoQuery.isFetching && (
+                                                        <p role="status" className="text-xs text-gray-500 mt-2">
+                                                                Loading your saved photo...
+                                                        </p>
+                                                )}
+
+                                                {!profilePhoto && hasProfilePhoto && !photoQuery.isFetching &&
+                                                        (!photoPreview || failedPreview === photoPreview) && (
+                                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-700">
+                                                                <span>Could not load your saved photo.</span>
+                                                                <button
+                                                                        type="button"
+                                                                        className="font-semibold text-[#6A0DAD] underline"
+                                                                        onClick={() => {
+                                                                                setFailedPreview(null);
+                                                                                void photoQuery.refetch();
+                                                                        }}
+                                                                >
+                                                                        Retry photo
+                                                                </button>
+                                                        </div>
+                                                )}
+
+                                                {profilePhoto && photoPreview && failedPreview === photoPreview && (
+                                                        <p role="alert" className="text-xs text-amber-700 mt-2">
+                                                                Could not preview this image. Select another photo.
+                                                        </p>
+                                                )}
 					</div>
 				</div>
 			</div>
