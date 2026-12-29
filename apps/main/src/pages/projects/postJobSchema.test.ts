@@ -350,10 +350,53 @@ test("project wizard returns users to the first invalid step", () => {
 test("every editable project field belongs to one wizard stage", () => {
   const fields = projectPostingSteps.flatMap(step => step.fields);
 
-  assert.equal(fields.length, 13);
+  assert.equal(fields.length, 14);
   assert.equal(new Set(fields).size, fields.length);
 
   for (const field of Object.keys(empty)) {
     assert.ok(fields.includes(field as keyof PostJobFormValues));
   }
+});
+
+test("screening questions survive draft and publication payloads", async () => {
+  const values = {
+    ...complete,
+    screeningQuestions: "When can you begin?\nHave you done similar work?",
+  };
+
+  await postJobSchema.validate(values);
+
+  const payload = publishedPayload(values);
+
+  assert.deepEqual(payload.screening_questions, [
+    "When can you begin?",
+    "Have you done similar work?",
+  ]);
+
+  assert.equal(
+    formValues({ ...draft, ...payload }).screeningQuestions,
+    values.screeningQuestions,
+  );
+});
+
+test("screening questions enforce limits and uniqueness", async () => {
+  for (const screeningQuestions of [
+    "x".repeat(301),
+    "One\nTwo\nThree\nFour\nFive\nSix",
+    "When can you begin?\nwhen can you begin?",
+  ]) {
+    await assert.rejects(() =>
+      postJobSchema.validate({
+        ...complete,
+        screeningQuestions
+      })
+    );
+  }
+
+  assert.equal(
+    firstInvalidProjectStep({
+      screeningQuestions: "Invalid questions",
+    }),
+    3,
+  );
 });

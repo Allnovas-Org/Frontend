@@ -23,6 +23,7 @@ export interface FreelancerJob {
 	title: string;
 	description: string;
 	expected_deliverables?: string[];
+	screening_questions?: string[];
 	responsibilities: string;
 	budget: string | null;
 	currency: string;
@@ -79,7 +80,13 @@ export interface ProposalAttachment {
 	download_url: string;
 }
 
+export interface ScreeningResponse {
+    question: string;
+    answer: string;
+}
+
 export interface JobProposal {
+    screening_answers?: ScreeningResponse[];
 	id: string;
 	job_title: string;
 	job_currency: string;
@@ -103,6 +110,7 @@ export interface JobProposal {
 }
 
 export interface JobProposalPayload {
+    screening_responses?: ScreeningResponse[];
 	job_id: string;
 	cover_letter: string;
 	duration: string;
@@ -124,6 +132,31 @@ const pageParams = (filters: JobFilters): URLSearchParams => {
 		params.set(key, String(value));
 	});
 	return params;
+};
+
+export const getProjectScreeningQuestions = async (
+        jobId: string,
+        signal?: AbortSignal,
+): Promise<string[]> => {
+        const { data } = await api.get<FreelancerJob>(
+                `/jobs/jobs/${encodeURIComponent(jobId)}/`,
+                { signal },
+        );
+
+        if (!data || data.id !== jobId || data.external_opportunity) {
+                throw new Error("Could not confirm the native project.");
+        }
+
+        if (
+                !Array.isArray(data.screening_questions) ||
+                !data.screening_questions.every(
+                        question => typeof question === "string" && question.trim()
+                )
+        ) {
+                throw new Error("Could not confirm the screening requirements.");
+        }
+
+        return data.screening_questions;
 };
 
 export const getOpenJobs = async (
@@ -160,6 +193,12 @@ const proposalFormData = (payload: JobProposalPayload) => {
 	formData.append("progress_based", String(payload.progress_based));
 	formData.append("unified_payment", String(payload.unified_payment));
 	formData.append("compensation_plan", JSON.stringify(payload.compensation_plan));
+        if (payload.screening_responses !== undefined) {
+                formData.append(
+                        "screening_responses",
+                        JSON.stringify(payload.screening_responses),
+                );
+        }
 	payload.attachments.forEach((file) => formData.append("attachments", file));
 	return formData;
 };

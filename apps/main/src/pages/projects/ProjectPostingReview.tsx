@@ -165,6 +165,26 @@ export default function ProjectPostingReview({
         )}
       </div>
 
+      {Boolean(values.screeningQuestions?.trim()) && (
+        <div className="rounded-xl border border-purple-100 p-4">
+          <h4 className="mb-3 text-sm font-semibold">
+            Applicant screening questions
+          </h4>
+
+          <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-600">
+            {(values.screeningQuestions ?? "")
+              .split(/\r?\n/)
+              .map(question => question.trim())
+              .filter(Boolean)
+              .map((question, index) => (
+                <li key={index} className="break-words">
+                  {question}
+                </li>
+              ))}
+          </ol>
+        </div>
+      )}
+
       {values.skills.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-semibold">Required skills</h4>

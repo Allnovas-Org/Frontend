@@ -30,6 +30,7 @@ const emptyValues: PostJobFormValues = {
   description: "",
   responsibilities: "",
   expectedDeliverables: "",
+  screeningQuestions: "",
   category: "",
   freelancers: 1,
   budgetType: "",
@@ -199,6 +200,7 @@ const PostJob = () => {
           freelancers_needed: "freelancers", budget_type: "budgetType", budget: "totalBudget",
           project_duration: "duration", experience_level: "experienceLevel",
           expected_deliverables: "expectedDeliverables",
+          screening_questions: "screeningQuestions",
           professional_category: "professionalCategory",
           professional_subcategory: "professionalSubcategory",
         };
@@ -432,6 +434,48 @@ const PostJob = () => {
 
 
           <div className='mt-4 space-y-4'>
+            <div className="rounded-2xl border border-purple-100 bg-purple-50/40 p-4 sm:p-5">
+              <label
+                htmlFor="screening-questions"
+                className="text-sm font-semibold text-[#650b83]"
+              >
+                Screening questions (optional)
+              </label>
+
+              <p className="mt-2 text-sm text-gray-600">
+                Ask freelancers about their experience,
+                approach or availability. Enter one
+                question per line.
+              </p>
+
+              <textarea
+                id="screening-questions"
+                name="screeningQuestions"
+                rows={5}
+                value={formik.values.screeningQuestions ?? ""}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                placeholder={"Have you completed a similar project?\nWhat approach would you recommend?"}
+                className="mt-4 w-full resize-y rounded-xl border border-purple-200 bg-white p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-200"
+              />
+
+              <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-gray-500">
+                <span>Maximum 300 characters per question</span>
+                <span>
+                  {(formik.values.screeningQuestions ?? "")
+                    .split(/\r?\n/)
+                    .filter(item => item.trim()).length} / 5 questions
+                </span>
+              </div>
+
+              <FieldError error={formik.errors.screeningQuestions} />
+
+              <p className="mt-3 text-xs text-gray-500">
+                Questions cannot be changed after proposals
+                have been received.
+              </p>
+            </div>
+
               <div>
                 <label className='text-sm font-medium'>
                   Freelancers Needed

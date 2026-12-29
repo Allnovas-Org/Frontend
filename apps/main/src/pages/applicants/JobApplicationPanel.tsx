@@ -1,3 +1,11 @@
+import ProposalScreeningQuestions, {
+  prepareScreeningResponses,
+  screeningResponsesComplete,
+} from "./ProposalScreeningQuestions";
+import {
+  getProjectScreeningQuestions,
+  type ScreeningResponse,
+} from "../../services/jobs.service";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useMemo, useState } from "react";
 import { FormikErrors, useFormik } from "formik";
@@ -112,6 +120,8 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("job-details");
   const [savedProposal, setSavedProposal] = useState<JobProposal | null>(null);
+  const [screeningDraft, setScreeningDraft] =
+    useState<ScreeningResponse[] | null>(null);
   const [actionError, setActionError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
@@ -124,6 +134,42 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
     enabled: Boolean(userId && job.id),
   });
   const proposal = savedProposal ?? proposalQuery.data?.results[0] ?? null;
+
+  const screeningQuery = useQuery({
+    queryKey: ["project-screening", userId, job.id],
+    queryFn: ({ signal }) =>
+      getProjectScreeningQuestions(job.id, signal),
+    enabled: Boolean(
+      userId &&
+      job.id &&
+      proposalQuery.isSuccess &&
+      !proposal
+    ),
+    staleTime: 0,
+    retry: false,
+  });
+
+  const screeningReady = Boolean(proposal) || (
+    screeningQuery.isSuccess &&
+    !screeningQuery.isFetching
+  );
+
+  const screeningQuestions = proposal
+    ? (proposal.screening_answers ?? []).map(
+        item => item.question
+      )
+    : screeningQuery.data ?? [];
+
+  const screeningResponses = prepareScreeningResponses(
+    screeningQuestions,
+    screeningDraft ?? proposal?.screening_answers ?? [],
+  );
+
+  const screeningComplete = screeningReady &&
+    screeningResponsesComplete(
+      screeningQuestions,
+      screeningResponses,
+    );
   const initialValues = useMemo(() => toFormValues(proposal), [proposal]);
 
   const formik = useFormik<FormValues>({
@@ -131,6 +177,14 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
     enableReinitialize: true,
     validate,
     onSubmit: async (values) => {
+      if (!screeningComplete) {
+        setActionError(
+          "Complete all current screening questions before submitting."
+        );
+        setActiveTab("form-submission");
+        return;
+      }
+
       setActionError("");
       setStatusMessage("");
       const totalCents = values.formRows.reduce(
@@ -150,6 +204,10 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
           amount: Number(row.amount).toFixed(2),
         })),
         attachments: values.attachments,
+        screening_responses: screeningResponses.map(item => ({
+          question: item.question,
+          answer: item.answer.trim(),
+        })),
       };
 
       try {
@@ -162,9 +220,11 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
               unified_payment: payload.unified_payment,
               compensation_plan: payload.compensation_plan,
               attachments: payload.attachments,
+              screening_responses: payload.screening_responses,
             })
           : await submitJobProposal(payload);
         setSavedProposal(result);
+        setScreeningDraft(null);
         setStatusMessage(
           proposal ? "Your proposal changes were saved." : "Your proposal was submitted.",
         );
@@ -176,6 +236,10 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
         setActionError(
           getApiErrorMessage(failure, "Could not save your proposal."),
         );
+
+        if (!proposal) {
+          void screeningQuery.refetch();
+        }
       }
     },
   });
@@ -200,7 +264,9 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   };
 
   const formErrors = validate(formik.values);
-  const isFormFilled = Object.keys(formErrors).length === 0;
+  const isFormFilled =
+    Object.keys(formErrors).length === 0 &&
+    screeningComplete;
   const tabs = [
     { key: "job-details", label: "Job Details", icon: "/images/applicants/global.svg" },
     { key: "form-submission", label: "Form Submission", icon: "/images/applicants/tasksquare.svg" },
@@ -304,10 +370,40 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                   {activeTab === "job-details" ? (
                     <ApplicationDetails job={job} />
                   ) : activeTab === "form-submission" ? (
-                    <FormSubmission
-                      job={job}
-                      existingAttachments={existingAttachments}
-                    />
+                    <div className="space-y-6">
+                      <FormSubmission
+                        job={job}
+                        existingAttachments={existingAttachments}
+                      />
+
+                      {screeningQuery.isError && !proposal ? (
+                        <div
+                          role="alert"
+                          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                        >
+                          <p>Could not load the current project requirements.</p>
+                          <button
+                            type="button"
+                            onClick={() => void screeningQuery.refetch()}
+                            className="mt-2 font-medium underline"
+                          >
+                            Retry
+                          </button>
+                        </div>
+                      ) : !screeningReady ? (
+                        <ContentSkeleton
+                          variant="list"
+                          label="Checking project requirements..."
+                        />
+                      ) : (
+                        <ProposalScreeningQuestions
+                          questions={screeningQuestions}
+                          responses={screeningResponses}
+                          onChange={setScreeningDraft}
+                          disabled={formik.isSubmitting}
+                        />
+                      )}
+                    </div>
                   ) : (
                     <ProjectStructure currency={job.currency || "Currency"} />
                   )}
@@ -319,12 +415,26 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                 )}
                 {!isFormFilled && (
                   <p className='mt-4 text-sm text-gray-600'>
-                    Complete the required fields in Form Submission and Project Structure before submitting.
+                    Complete the required fields, including any
+                    screening questions, before submitting.
                   </p>
                 )}
                 <div className='flex flex-wrap items-center justify-end gap-3 mt-6 rounded-xl border border-gray-200 bg-white p-4'>
                   {activeTab !== "job-details" && <button type="button" className="mr-auto rounded-lg border px-4 py-2 text-sm" onClick={() => setActiveTab(activeTab === "project-structure" ? "form-submission" : "job-details")}>Back</button>}
-                  {activeTab !== "project-structure" && <button type="button" className="rounded-lg bg-[#650b83] px-4 py-2 text-sm font-semibold text-white" onClick={() => setActiveTab(activeTab === "job-details" ? "form-submission" : "project-structure")}>Continue</button>}
+                  {activeTab !== "project-structure" && <button type="button" className="rounded-lg bg-[#650b83] px-4 py-2 text-sm font-semibold text-white" onClick={() => {
+                    if (activeTab === "form-submission" && !screeningComplete) {
+                      setActionError(
+                        "Answer all screening questions before continuing."
+                      );
+                      return;
+                    }
+                    setActionError("");
+                    setActiveTab(
+                      activeTab === "job-details"
+                        ? "form-submission"
+                        : "project-structure"
+                    );
+                  }}>Continue</button>}
                   {proposal && (
                     <button
                       type='button'
@@ -391,7 +501,7 @@ const JobApplicationPanel: React.FC<JobApplicationPanelProps> = (props) => {
     );
   }
 
-  return <NativeJobApplicationPanel {...props} />;
+  return <NativeJobApplicationPanel key={props.job.id} {...props} />;
 };
 
 export default JobApplicationPanel;

@@ -100,6 +100,31 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         <div className="flex justify-between gap-4"><div><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{proposal.status}</p></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div className="rounded-xl bg-[#f8f3fb] p-4"><p className="text-xs text-gray-500">Proposed amount</p><p className="text-xl font-semibold text-[#650b83]">{proposal.job_currency} {proposal.proposed_amount}</p></div><div className="rounded-xl bg-gray-50 p-4"><p className="text-xs text-gray-500">Proposed duration</p><p className="font-semibold capitalize">{proposal.duration.replaceAll("_", " ")}</p></div></div>
         <details className="rounded-xl border border-gray-200 p-4"><summary className="cursor-pointer font-semibold text-[#650b83]">Read cover letter</summary><p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap break-words">{proposal.cover_letter}</p></details>
+        {Boolean(proposal.screening_answers?.length) && (
+          <details className="rounded-xl border border-purple-100 bg-[#faf7fc] p-4">
+            <summary className="cursor-pointer font-semibold text-[#650b83]">
+              Screening answers ({proposal.screening_answers?.length})
+            </summary>
+
+            <div className="mt-4 space-y-3">
+              {proposal.screening_answers?.map((item, index) => (
+                <div key={index} className="rounded-xl border border-gray-100 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#650b83]">
+                    Question {index + 1}
+                  </p>
+
+                  <p className="mt-2 break-words text-sm font-semibold text-gray-900">
+                    {item.question}
+                  </p>
+
+                  <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-600">
+                    {item.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
         <section className="space-y-3"><h3 className="font-semibold">Proposed milestones</h3>{proposal.compensation_plan.map((phase,index)=><div key={index} className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-3"><span className="rounded-lg bg-purple-50 p-2 text-sm font-semibold text-[#650b83]">{String(index+1).padStart(2,"0")}</span><div className="min-w-0 flex-1"><p className="text-sm font-medium break-words">{phase.description}</p><p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><CalendarDays size={14}/>{new Date(phase.dueDate+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</p></div><span className="text-sm font-semibold">{proposal.job_currency} {phase.amount}</span></div>)}</section>
         {proposal.attachments.length>0 && <section className="space-y-2"><h3 className="font-semibold">Proposal attachments</h3>{proposal.attachments.map(file=><button type="button" key={file.id} className="flex w-full items-center gap-3 rounded-xl border border-gray-200 p-3 text-left hover:bg-purple-50" onClick={()=>void download(proposal.id,file.id,file.original_name)}><FileText size={22} className="shrink-0 text-[#650b83]"/><span className="min-w-0 flex-1 break-all text-sm">{file.original_name}</span><Download size={18} className="shrink-0 text-[#650b83]"/></button>)}</section>}
         {isOpen && proposal.status === "submitted" && <button disabled={mutation.isPending} className="self-start rounded-xl bg-[#650b83] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50" onClick={() => mutation.mutate(() => createEngagement(proposal.id))}>Send offer</button>}

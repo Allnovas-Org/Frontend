@@ -6,6 +6,7 @@ export interface PostJobFormValues {
 	description: string;
 	responsibilities: string;
 	expectedDeliverables?: string;
+	screeningQuestions?: string;
 	category: string;
 	professionalCategory?: number | null;
 	professionalSubcategory?: number | null;
@@ -22,7 +23,10 @@ export const formValues = (job: ClientJob): PostJobFormValues => ({
 	description: job.description,
 	responsibilities: job.responsibilities ?? "",
 	expectedDeliverables: (job.expected_deliverables ?? []).join("\n"),
-	category: job.category,
+	...(job.screening_questions !== undefined ? {
+                screeningQuestions: job.screening_questions.join("\n"),
+        } : {}),
+        category: job.category,
 	...(job.professional_category !== undefined ? { professionalCategory: job.professional_category } : {}),
 	...(job.professional_subcategory !== undefined ? { professionalSubcategory: job.professional_subcategory } : {}),
 	freelancers: job.freelancers_needed,
@@ -38,7 +42,12 @@ export const jobPayload = (values: PostJobFormValues, currency = "USD"): DraftJo
 	description: values.description.trim(),
 	responsibilities: values.responsibilities.trim(),
 	expected_deliverables: (values.expectedDeliverables ?? "").split(/\r?\n/).map(v => v.trim()).filter(Boolean),
-	category: values.category.trim(),
+	...(values.screeningQuestions !== undefined ? {
+                screening_questions: parseScreeningQuestions(
+                    values.screeningQuestions
+                ),
+        } : {}),
+        category: values.category.trim(),
 	...(values.professionalCategory !== undefined ? { professional_category: values.professionalCategory } : {}),
 	...(values.professionalSubcategory !== undefined ? { professional_subcategory: values.professionalSubcategory } : {}),
 	skills: values.skills.map((skill) => skill.trim()),
@@ -64,7 +73,22 @@ const budget = Yup.string().test(
 	(value) => !value || (/^(?:\d{1,10}(?:\.\d{0,2})?|\.\d{1,2})$/.test(value) && Number(value) > 0),
 );
 
+export const parseScreeningQuestions = (value: string) =>
+    value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+
 export const draftJobSchema = Yup.object({
+    screeningQuestions: Yup.string().test(
+        "screening-questions",
+        "Use up to 5 unique questions, maximum 300 characters each.",
+        value => {
+            const questions = parseScreeningQuestions(value ?? "");
+            return questions.length <= 5 &&
+                questions.every(item => item.length <= 300) &&
+                new Set(
+                    questions.map(item => item.toLowerCase())
+                ).size === questions.length;
+        },
+    ),
 	title: Yup.string().trim().max(255, "Title must be at most 255 characters").required("Project title is required"),
 	description: Yup.string(),
 	category: Yup.string().max(100, "Category must be at most 100 characters"),

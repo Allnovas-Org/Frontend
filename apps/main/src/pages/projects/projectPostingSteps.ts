@@ -19,7 +19,7 @@ export const projectPostingSteps = [
   {
     title: "Freelancer requirements",
     description: "Define the skills, experience and team size you need.",
-    fields: ["skills", "experienceLevel", "freelancers"],
+    fields: ["skills", "experienceLevel", "freelancers", "screeningQuestions"],
   },
   {
     title: "Review and publish",
