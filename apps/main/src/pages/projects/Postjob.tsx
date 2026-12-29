@@ -1,3 +1,4 @@
+import ProjectPostingReview from "./ProjectPostingReview";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import { useFormik, yupToFormErrors } from "formik";
@@ -383,7 +384,7 @@ const PostJob = () => {
                 value={formik.values.totalBudget}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
-                placeholder='Input your total budget'
+                placeholder={formik.values.budgetType === "hourly" ? "Enter your hourly rate" : "Enter your total project budget"}
                 className='mt-1 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] px-4 py-2 text-sm'
               />
               <FieldError error={formik.touched.totalBudget ? formik.errors.totalBudget : undefined} />
@@ -459,6 +460,8 @@ const PostJob = () => {
             </div>
           </div>
         </section>
+          <ProjectPostingReview values={formik.values} />
+
 
         {/* Footer */}
         <div className='mt-8 flex justify-end gap-3 border-t border-input pt-4'>

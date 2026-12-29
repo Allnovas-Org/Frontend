@@ -11,7 +11,7 @@ import { submitJob } from "./jobSubmission";
 import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobResponsibilities";
 
 const empty: PostJobFormValues = {
-	title: "Draft", description: "", responsibilities: "", category: "", freelancers: null, budgetType: "",
+	title: "Draft", description: "", responsibilities: "", expectedDeliverables: "", category: "", freelancers: null, budgetType: "",
 	duration: "", totalBudget: "", skills: [], experienceLevel: "",
 };
 const complete: PostJobFormValues = {
@@ -30,7 +30,7 @@ test("drafts require only a nonblank title and preserve incomplete fields", asyn
 	await draftJobSchema.validate(empty, { abortEarly: false });
 	await assert.rejects(() => draftJobSchema.validate({ ...empty, title: "  " }));
 	assert.deepEqual(jobPayload(empty), {
-		title: "Draft", description: "", responsibilities: "", category: "", skills: [], freelancers_needed: null,
+		title: "Draft", description: "", responsibilities: "", expected_deliverables: [], category: "", skills: [], freelancers_needed: null,
 		budget_type: null, budget: null, currency: "USD", project_duration: null, experience_level: null,
 	});
 	assert.deepEqual(formValues(draft), empty);
@@ -308,4 +308,19 @@ test("project details only use the owner-scoped endpoint and reject mismatched r
 	} finally {
 		api.defaults.adapter = previous;
 	}
+});
+
+
+test("project deliverables are preserved in the publication payload", async () => {
+        const values = {
+                ...complete,
+                expectedDeliverables: "Responsive interface\nSource files",
+        };
+        const payload = publishedPayload(values);
+        assert.deepEqual(payload.expected_deliverables, [
+                "Responsive interface",
+                "Source files",
+        ]);
+        const parsed = formValues({ ...draft, ...payload });
+        assert.equal(parsed.expectedDeliverables, values.expectedDeliverables);
 });
