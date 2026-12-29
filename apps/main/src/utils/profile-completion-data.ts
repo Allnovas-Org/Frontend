@@ -24,9 +24,9 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Cybersecurity",
             "Software Testing & QA",
             "Blockchain Development",
-            "Embedded Systems & IoT",
+            "Embedded Software & IoT Development",
             "ERP & CRM Development",
-            "IT Support & Consulting",
+            "Remote IT Support & Consulting",
             "No-Code Development"
         ]
     },
@@ -55,7 +55,7 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Graphic Design",
             "UI/UX Design",
             "Brand Identity Design",
-            "Product Design",
+            "Digital Product Design",
             "Presentation Design",
             "Illustration & Digital Art",
             "Packaging Design",
@@ -63,20 +63,19 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Social Media Design",
             "3D Design",
             "Creative Direction",
-            "Fashion Design",
+            "Digital Fashion Design",
             "Game Art",
             "Typography"
         ]
     },
     {
-        "name": "Video, Photography & Audio",
+        "name": "Video, Animation & Audio",
         "subs": [
             "Video Editing",
-            "Video Production",
+            "Remote Video Production",
             "Motion Graphics",
             "2D & 3D Animation",
             "Visual Effects",
-            "Photography",
             "Photo Editing",
             "Voice-over",
             "Audio Editing",
@@ -106,7 +105,7 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
         ]
     },
     {
-        "name": "Writing & Content",
+        "name": "Writing & Content Creation",
         "subs": [
             "Content Writing",
             "Copywriting",
@@ -115,14 +114,13 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Editing & Proofreading",
             "Scriptwriting",
             "Grant Writing",
-            "Journalism",
             "Ghostwriting",
             "Resume & CV Writing",
             "Content Strategy"
         ]
     },
     {
-        "name": "Business & Consulting",
+        "name": "Business & Digital Consulting",
         "subs": [
             "Business Strategy",
             "Management Consulting",
@@ -132,27 +130,12 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Business Analysis",
             "Market Research",
             "Entrepreneurship Consulting",
-            "Monitoring & Evaluation",
-            "Procurement & Supply Chain",
             "E-commerce Operations",
             "Partnerships Management"
         ]
     },
     {
-        "name": "Finance & Accounting",
-        "subs": [
-            "Accounting",
-            "Bookkeeping",
-            "Financial Analysis",
-            "Financial Modelling",
-            "Investment Research",
-            "Risk Management",
-            "Financial Systems Consulting",
-            "Payroll Accounting"
-        ]
-    },
-    {
-        "name": "Admin & Customer Support",
+        "name": "Virtual Assistance & Customer Support",
         "subs": [
             "Virtual Assistance",
             "Executive Assistance",
@@ -164,103 +147,6 @@ export const profileCompletionsSkills: ProfileCompletionSkills[] = [
             "Transcription",
             "CRM Administration",
             "Order Management"
-        ]
-    },
-    {
-        "name": "Engineering & Architecture",
-        "subs": [
-            "Civil Engineering",
-            "Mechanical Engineering",
-            "Electrical Engineering",
-            "Chemical Engineering",
-            "Architecture",
-            "Interior Design",
-            "CAD & BIM Design",
-            "Quantity Surveying",
-            "Industrial Design",
-            "Construction Management",
-            "Robotics",
-            "Aerospace Engineering",
-            "Environmental Engineering"
-        ]
-    },
-    {
-        "name": "Human Resources & Recruitment",
-        "subs": [
-            "Talent Acquisition",
-            "Recruitment",
-            "HR Consulting",
-            "Employee Relations",
-            "People Operations",
-            "Learning & Development",
-            "Talent Management",
-            "Compensation & Benefits",
-            "HR Administration"
-        ]
-    },
-    {
-        "name": "Education & Training",
-        "subs": [
-            "Online Tutoring",
-            "Instructional Design",
-            "Curriculum Development",
-            "Course Creation",
-            "Professional Training",
-            "Career Coaching",
-            "Academic Instruction",
-            "Educational Technology",
-            "Corporate Training"
-        ]
-    },
-    {
-        "name": "Legal & Compliance",
-        "subs": [
-            "Legal Research",
-            "Legal Assistance",
-            "Regulatory Compliance",
-            "Intellectual Property",
-            "Data Privacy",
-            "Licensing",
-            "Legal Operations"
-        ]
-    },
-    {
-        "name": "Languages & Translation",
-        "subs": [
-            "Translation",
-            "Interpretation",
-            "Localisation",
-            "Subtitling & Captioning",
-            "Language Teaching",
-            "Linguistic Research",
-            "Language Editing"
-        ]
-    },
-    {
-        "name": "Science & Research",
-        "subs": [
-            "Scientific Research",
-            "Academic Research",
-            "Bioinformatics",
-            "Biotechnology",
-            "Computational Science",
-            "Statistics",
-            "Environmental Research",
-            "Physics Research",
-            "Chemistry Research",
-            "Research Consulting"
-        ]
-    },
-    {
-        "name": "Healthcare & Life Sciences",
-        "subs": [
-            "Medical Writing",
-            "Health Informatics",
-            "Healthcare Administration",
-            "Clinical Research",
-            "Public Health",
-            "Medical Coding",
-            "Healthcare Consulting"
         ]
     }
 ];

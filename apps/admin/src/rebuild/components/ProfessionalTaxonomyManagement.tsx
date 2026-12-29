@@ -12,6 +12,15 @@ import type {
 } from "../../services/adminTaxonomyApi";
 
 const legacy = new Set([
+  "finance-accounting",
+  "engineering-architecture",
+  "human-resources-recruitment",
+  "education-training",
+  "legal-compliance",
+  "languages-translation",
+  "science-research",
+  "healthcare-life-sciences",
+
   "graphic-design",
   "uiux-design",
   "web-development",
@@ -22,6 +31,8 @@ const legacy = new Set([
   "presentation-design",
   "illustration-digital-art",
 ]);
+
+const retiredSkills = new Set(["business-consulting/monitoring-evaluation", "business-consulting/procurement-supply-chain", "video-photography-audio/photography", "writing-content/journalism"]);
 
 const restricted = new Set([
   "clinical-services",
@@ -333,7 +344,7 @@ export default function ProfessionalTaxonomyManagement() {
                 setSelected(categories.find(c => c.active)?.slug || "");
               }
             }} />
-          Show legacy categories
+          Show archived categories
         </label>
         <button className={secondary} disabled={loading || busy}
           onClick={() => void refresh()}>Refresh</button>
@@ -356,7 +367,7 @@ export default function ProfessionalTaxonomyManagement() {
                 }`}>
                 <p className="font-medium">{c.name}</p>
                 <p className="mt-1 text-xs text-gray-500">
-                  {legacy.has(c.slug) ? "Legacy archive" : c.active ? "Active" : "Inactive"}
+                  {legacy.has(c.slug) ? "Archived classification" : c.active ? "Active" : "Inactive"}
                 </p>
               </button>
             ))}
@@ -396,19 +407,21 @@ export default function ProfessionalTaxonomyManagement() {
                     <div className="min-w-0">
                       <p className="font-medium">{child.name}</p>
                       <p className="text-xs mt-1 text-gray-500">
-                        {restricted.has(child.slug)
+                        {retiredSkills.has(`${selected}/${child.slug}`)
+                          ? "Retired classification"
+                          : restricted.has(child.slug)
                           ? "Qualification controls required"
                           : child.active && parent.active
                             ? "Active" : "Inactive"}
                       </p>
                     </div>
                     {!archived && <div className="flex gap-2">
-                      <button className={secondary} disabled={busy || restricted.has(child.slug)}
+                      <button className={secondary} disabled={busy || restricted.has(child.slug) || retiredSkills.has(`${selected}/${child.slug}`)}
                         onClick={() => openEditor("specialisation", child)}>
                         Edit
                       </button>
                       <button className={secondary}
-                        disabled={busy || !parent.active || (!child.active && restricted.has(child.slug))}
+                        disabled={busy || !parent.active || retiredSkills.has(`${selected}/${child.slug}`) || (!child.active && restricted.has(child.slug))}
                         onClick={() => void toggle(child, "specialisation")}>
                         {child.active ? "Deactivate" : "Activate"}
                       </button>
