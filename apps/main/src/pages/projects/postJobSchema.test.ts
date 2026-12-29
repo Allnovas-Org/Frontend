@@ -324,3 +324,36 @@ test("project deliverables are preserved in the publication payload", async () =
         const parsed = formValues({ ...draft, ...payload });
         assert.equal(parsed.expectedDeliverables, values.expectedDeliverables);
 });
+
+
+import {
+  projectPostingSteps,
+  firstInvalidProjectStep,
+} from "./projectPostingSteps";
+
+test("project wizard contains five ordered stages", () => {
+  assert.equal(projectPostingSteps.length, 5);
+  assert.equal(projectPostingSteps[0].title, "Project overview");
+  assert.equal(projectPostingSteps[4].title, "Review and publish");
+});
+
+test("project wizard returns users to the first invalid step", () => {
+  assert.equal(firstInvalidProjectStep({ title: "Required" }), 0);
+  assert.equal(firstInvalidProjectStep({ expectedDeliverables: "Too many" }), 1);
+  assert.equal(firstInvalidProjectStep({ totalBudget: "Invalid" }), 2);
+  assert.equal(firstInvalidProjectStep({ skills: "Required" }), 3);
+  assert.equal(firstInvalidProjectStep({ professionalSubcategory: "Inactive" }), 0);
+  assert.equal(firstInvalidProjectStep({ totalBudget: "Invalid", title: "Required" }), 0);
+  assert.equal(firstInvalidProjectStep({}), null);
+});
+
+test("every editable project field belongs to one wizard stage", () => {
+  const fields = projectPostingSteps.flatMap(step => step.fields);
+
+  assert.equal(fields.length, 13);
+  assert.equal(new Set(fields).size, fields.length);
+
+  for (const field of Object.keys(empty)) {
+    assert.ok(fields.includes(field as keyof PostJobFormValues));
+  }
+});

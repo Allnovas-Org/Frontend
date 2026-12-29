@@ -3,8 +3,12 @@ import type { PostJobFormValues } from "./postJobSchema";
 
 export default function ProjectPostingReview({
   values,
+  currency = "USD",
+  specialisation,
 }: {
   values: PostJobFormValues;
+  currency?: string;
+  specialisation?: string;
 }) {
   const deliverables = (values.expectedDeliverables ?? "")
     .split(/\r?\n/)
@@ -36,7 +40,7 @@ export default function ProjectPostingReview({
   };
 
   const budget = values.totalBudget.trim()
-    ? `${values.totalBudget.trim()}${values.budgetType === "hourly" ? " / hour" : ""}`
+    ? `${currency} ${values.totalBudget.trim()}${values.budgetType === "hourly" ? " / hour" : ""}`
     : "Not specified";
 
   return (
@@ -91,6 +95,9 @@ export default function ProjectPostingReview({
         </h3>
         <p className="mt-1 text-sm text-[#650b83]">
           {values.category || "Category not selected"}
+          {specialisation && (
+            <span className="text-gray-500"> · {specialisation}</span>
+          )}
         </p>
       </div>
 
