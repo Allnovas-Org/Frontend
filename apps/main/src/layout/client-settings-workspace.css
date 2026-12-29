@@ -160,3 +160,127 @@ button:focus-visible {
         font-size: 22px;
     }
 }
+
+html[data-freelancer-theme="dark"] .nova-client-settings {
+    --client-settings-accent: #c78bdd;
+    --client-settings-border: #44354d;
+    color: #eee5f3;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content {
+    background: #241c2b;
+    border-color: #44354d;
+    color: #eee5f3;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content h2,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content h3,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content h4,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content label {
+    color: #eee5f3;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content
+.MuiOutlinedInput-root {
+    background: #1d1724;
+    color: #eee5f3;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .nova-settings-content
+.MuiOutlinedInput-notchedOutline {
+    border-color: #51435a;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cs-page-intro {
+    background: #302438;
+    border-color: #493850;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cs-page-intro strong {
+    color: #e6d4ed;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cs-page-intro p {
+    color: #bcaec5;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-page {
+    color: #eee5f3;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-panel,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-metric {
+    background: #2b2233;
+    border-color: #44354d;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-page p,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-metric > span,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-metric > small,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-count,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-table td small {
+    color: #bcaec5;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-table th {
+    background: #34283d;
+    color: #cbbbd4;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-table td {
+    border-color: #44354d;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-notice {
+    background: #352c22;
+    border-color: #59462f;
+    color: #e6c58b;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-notice p {
+    color: #d0b995;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-refresh,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-pagination button {
+    background: #302438;
+    border-color: #51435a;
+    color: #e1c1ec;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-link {
+    color: #d7a7e8;
+}
+
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-metric-icon,
+html[data-freelancer-theme="dark"]
+.nova-client-settings .cb-empty-icon {
+    background: #45334f;
+    color: #d7a7e8;
+}

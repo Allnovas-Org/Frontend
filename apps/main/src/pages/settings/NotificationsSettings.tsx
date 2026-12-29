@@ -77,7 +77,7 @@ const NotificationsSettings: React.FC = () => {
 	const handleChannelChange =
 		(key: keyof NotificationChannels) =>
 		(event: React.ChangeEvent<HTMLInputElement>) => {
-                     if (!isClient && key === "emailNotifications") {
+                     if (key === "emailNotifications") {
                          emailConsentChanged.current = true;
                      }
 			setChannels((prev) => ({
@@ -95,7 +95,7 @@ const NotificationsSettings: React.FC = () => {
 		try {
 			const payload = {
                          notifications: { ...preferences, ...channels },
-                         ...(!isClient && emailConsentChanged.current
+                         ...(emailConsentChanged.current
                              ? { emailConsent: channels.emailNotifications }
                              : {}),
                      };
@@ -140,8 +140,8 @@ const NotificationsSettings: React.FC = () => {
 			weeklyDigest: true,
 		});
 		setChannels({
-			emailNotifications: true,
-			pushNotifications: true,
+			emailNotifications: false,
+			pushNotifications: false,
 			smsAlerts: false,
 		});
 		setHasChanges(true);
@@ -229,7 +229,7 @@ const NotificationsSettings: React.FC = () => {
 					Control how you receive updates
 				</p>
 			</div>
-			<p className="text-sm text-gray-500 mb-4">{isClient ? "Message, proposal and review preferences control in-app notifications. Email, SMS and push delivery are not connected." : "Message, proposal and review preferences control notification alerts. Enable email notifications to receive account updates in your inbox. Project lifecycle updates remain enabled in-app. SMS and push delivery are not yet available."}</p>
+			<p className="text-sm text-gray-500 mb-4">{isClient ? "Message and proposal preferences control in-app alerts. Enable email notifications to receive account updates by email. Review alerts, payment alerts, SMS and push delivery are not yet available." : "Message, proposal and review preferences control notification alerts. Enable email notifications to receive account updates in your inbox. Project lifecycle updates remain enabled in-app. SMS and push delivery are not yet available."}</p>
 			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
 			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
@@ -254,8 +254,8 @@ const NotificationsSettings: React.FC = () => {
 								<p className="text-sm text-gray-500">{item.description}</p>
 							</div>
 							<Switch
-								checked={item.enabled}
-								disabled={!["newMessages", "projectProposals", "newReviews"].includes(item.key) || mutation.isPending || settings.isFetching}
+								checked={isClient && !["newMessages", "projectProposals"].includes(item.key) ? false : item.enabled}
+								disabled={!(isClient ? ["newMessages", "projectProposals"] : ["newMessages", "projectProposals", "newReviews"]).includes(item.key) || mutation.isPending || settings.isFetching}
 								onChange={handlePreferenceChange(item.key)}
 								sx={{
 									"& .MuiSwitch-switchBase.Mui-checked": {
@@ -288,8 +288,8 @@ const NotificationsSettings: React.FC = () => {
 								</h4>
 							</div>
 							<Switch
-								checked={item.enabled}
-								disabled={isClient || item.key !== "emailNotifications" || mutation.isPending || settings.isFetching}
+								checked={isClient && item.key !== "emailNotifications" ? false : item.enabled}
+								disabled={item.key !== "emailNotifications" || mutation.isPending || settings.isFetching}
 								onChange={handleChannelChange(item.key)}
 								sx={{
 									"& .MuiSwitch-switchBase.Mui-checked": {

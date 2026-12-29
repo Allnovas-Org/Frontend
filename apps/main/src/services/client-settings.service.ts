@@ -53,7 +53,7 @@ export const clientTimezones = [
 export const getClientSettings = async (signal?: AbortSignal): Promise<ClientSettings> =>
 	(await api.get<ClientSettings>("/client/settings/", { signal })).data;
 
-export const updateClientSettings = async (payload: Partial<ClientSettings>): Promise<ClientSettings> =>
+export const updateClientSettings = async (payload: Partial<ClientSettings> & { emailConsent?: boolean }): Promise<ClientSettings> =>
 	(await api.patch<ClientSettings>("/client/settings/", payload)).data;
 
 export const getFreelancerSettings = async (signal?: AbortSignal): Promise<ClientSettings> =>

@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from "../store/useAuthStore";
 import {
     getFreelancerSettings,
+    getClientSettings,
 } from "../services/client-settings.service";
 import "./freelancer-theme.css";
 
@@ -70,7 +71,7 @@ export function FreelancerDate({
     const { timezone } = useFreelancerPreferences();
     const user = useAuthStore((state) => state.user);
 
-    if (user?.userType !== "Freelancer") {
+    if (user?.userType !== "Freelancer" && user?.userType !== "Client") {
         const date = new Date(value);
         return <>{Number.isNaN(date.getTime())
             ? "Date unavailable"
@@ -103,12 +104,20 @@ export function FreelancerPreferencesProvider({
     children: React.ReactNode;
 }) {
     const user = useAuthStore((state) => state.user);
-    const active = user?.userType === "Freelancer";
+    const active = user?.userType === "Freelancer"
+        || user?.userType === "Client";
 
     const settings = useQuery({
-        queryKey: ["freelancer-settings", user?.id],
+        queryKey: [
+            user?.userType === "Client"
+                ? "client-settings"
+                : "freelancer-settings",
+            user?.id
+        ],
         queryFn: ({ signal }) =>
-            getFreelancerSettings(signal),
+            user?.userType === "Client"
+                ? getClientSettings(signal)
+                : getFreelancerSettings(signal),
         enabled: active && Boolean(user?.id),
         staleTime: 60_000,
         retry: false,
@@ -181,7 +190,8 @@ export function FreelancerPreferencesProvider({
 export function useFreelancerDateFormatter() {
     const { timezone } = useFreelancerPreferences();
     const user = useAuthStore((state) => state.user);
-    const active = user?.userType === "Freelancer";
+    const active = user?.userType === "Freelancer"
+        || user?.userType === "Client";
 
     return (
         value: string | Date,

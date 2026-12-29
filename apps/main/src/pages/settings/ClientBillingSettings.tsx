@@ -1,3 +1,4 @@
+import { FreelancerDate } from "../../preferences/FreelancerPreferences";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -30,13 +31,6 @@ const money = (minor: string, currency = "NGN") => {
         return "Unavailable";
     }
 };
-
-const formatDate = (value: string) =>
-    new Date(value).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
 
 const TestModeNotice = () => (
     <div className="cb-notice">
@@ -224,7 +218,14 @@ const ClientBillingSettings: React.FC = () => {
                                                         <small>{record.reference}</small>
                                                     </td>
                                                     <td>
-                                                        {formatDate(record.created_at)}
+                                                        <FreelancerDate
+        value={record.created_at}
+        options={{
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        }}
+    />
                                                     </td>
                                                     <td>
                                                         {money(record.amount_minor, record.currency)}

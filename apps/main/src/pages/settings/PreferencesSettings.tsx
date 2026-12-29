@@ -86,10 +86,10 @@ const PreferencesSettings: React.FC = () => {
 	const handleReset = () => {
 		setPreferences({
 			theme: "Light",
-			language: isClient ? "English" : preferences.language,
+			language: preferences.language,
 			timezone: "UTC",
-			showOnlineStatus: isClient ? true : preferences.showOnlineStatus,
-			allowProfileSearch: true,
+			showOnlineStatus: preferences.showOnlineStatus,
+			allowProfileSearch: !isClient,
 		});
 		setHasChanges(true);
 		setSaved(false);
@@ -114,7 +114,7 @@ const PreferencesSettings: React.FC = () => {
 				</h2>
 				<p className="text-sm text-gray-500">Customize your appearance, timezone and profile visibility.</p>
 			</div>
-			<p className="text-sm text-gray-500 mb-4">{isClient ? "Profile search visibility is applied to Community member discovery. Other display and online status preferences are saved but not yet applied." : "Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to security sessions, Community notices, deliverables, messaging, work history and support tickets. Profile search visibility is applied to client and Community member discovery. Additional page styling, translations and online presence are not yet available."}</p>
+			<p className="text-sm text-gray-500 mb-4">{isClient ? "Profile visibility controls access to your professional profile and Community discovery. Language and online presence controls are not available yet. Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to supported dates, including security sessions, billing and messaging." : "Theme preferences apply to Settings and supported interface controls. Timezone preferences apply to security sessions, Community notices, deliverables, messaging, work history and support tickets. Profile search visibility is applied to client and Community member discovery. Additional page styling, translations and online presence are not yet available."}</p>
 			{error && <p role="alert" className="text-sm text-red-700 mb-4">{error}</p>}
 			{saved && <p role="status" className="text-sm text-green-700 mb-4">Preferences saved.</p>}
 
@@ -153,7 +153,7 @@ const PreferencesSettings: React.FC = () => {
 						<FormControl fullWidth size="small">
 							<Select
 								name="language"
-								disabled={!isClient || mutation.isPending || settings.isFetching}
+								disabled={true}
 								value={preferences.language}
 								onChange={handleSelectChange}
 								sx={{
@@ -206,12 +206,12 @@ const PreferencesSettings: React.FC = () => {
 								Show Online Status
 							</h4>
 							<p className="text-sm text-gray-500">
-								Let others see when you're online
+								Online presence controls are not available yet.
 							</p>
 						</div>
 						<Switch
 							checked={preferences.showOnlineStatus}
-							disabled={!isClient || mutation.isPending || settings.isFetching}
+							disabled={true}
 							onChange={handleSwitchChange("showOnlineStatus")}
 							sx={{
 								"& .MuiSwitch-switchBase.Mui-checked": {
@@ -231,7 +231,7 @@ const PreferencesSettings: React.FC = () => {
 								Allow Profile Search
 							</h4>
 							<p className="text-sm text-gray-500">
-								Let your profile appear in search results
+								{isClient ? "Allow eligible freelancers to access your professional profile and discover you in Community." : "Let your profile appear in search results"}
 							</p>
 						</div>
 						<Switch
