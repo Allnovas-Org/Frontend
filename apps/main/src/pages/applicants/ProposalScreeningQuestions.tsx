@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ClipboardList } from "lucide-react";
 import type { ScreeningResponse } from "../../services/jobs.service";
 

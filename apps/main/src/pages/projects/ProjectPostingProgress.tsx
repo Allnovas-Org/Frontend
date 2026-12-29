@@ -1,3 +1,4 @@
+import * as React from "react";
 import { Check, BriefcaseBusiness, ClipboardList, Wallet,
   UsersRound, FileCheck2 } from "lucide-react";
 import { projectPostingSteps } from "./projectPostingSteps";

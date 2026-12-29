@@ -1,3 +1,4 @@
+import * as React from "react";
 import { CheckCircle2, Circle, ClipboardList } from "lucide-react";
 import type { PostJobFormValues } from "./postJobSchema";
 
