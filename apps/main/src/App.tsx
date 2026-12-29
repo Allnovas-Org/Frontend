@@ -46,6 +46,9 @@ import NotificationsSettings from "./pages/settings/NotificationsSettings";
 import SecuritySettings from "./pages/settings/SecuritySettings";
 import ClientSecuritySettings from "./pages/settings/ClientSecuritySettings";
 import BillingSettings from "./pages/settings/BillingSettings";
+import ClientBillingSettings, {
+    ClientPaymentMethods
+} from "./pages/settings/ClientBillingSettings";
 import PaymentMethods from "./pages/settings/PaymentMethods";
 import SpotlightTalents from "./pages/clients/SpotlightTalents/SpotlightTalents";
 import ServiceCatalogue from "./pages/clients/SpotlightTalents/ServiceCatalogue";
@@ -300,7 +303,8 @@ function App() {
 						<Route index element={<ProfileSettings />} />
 						<Route path="notifications" element={<NotificationsSettings />} />
 						<Route path="security" element={<ClientSecuritySettings />} />
-						<Route path="billing/*" element={<ClientSettingsUnavailable section="Billing" />} />
+						<Route path="billing" element={<ClientBillingSettings />} />
+                                                <Route path="billing/payment-methods" element={<ClientPaymentMethods />} />
 						<Route path="preferences" element={<PreferencesSettings />} />
 					</Route>
 				</Route>
