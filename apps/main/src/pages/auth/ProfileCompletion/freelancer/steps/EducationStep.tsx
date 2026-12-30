@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import AllnovaPremiumSelect from "../../../../../../../../shared/ui/PremiumSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import { X, Upload, GraduationCap } from "lucide-react";
@@ -280,9 +281,9 @@ const EducationStep = ({ registerSave, onError }: FreelancerOnboardingStepProps)
 			</div>
 
 			{/* Add Education Modal */}
-			{showAddModal && (
-				<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-					<div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+			{showAddModal && createPortal(
+				<div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[300] p-3">
+					<div className="bg-white rounded-2xl p-6 max-w-2xl w-full overflow-y-auto overscroll-contain shadow-2xl" style={{ maxHeight: "calc(100dvh - 24px)", minHeight: 0 }}>
 						<div className="flex justify-between items-center mb-6">
 							<h3 className="text-2xl font-bold">
 								{currentEducation.id ? "Edit your Education History" : "Add your Education History"}
@@ -345,7 +346,7 @@ const EducationStep = ({ registerSave, onError }: FreelancerOnboardingStepProps)
 											isCurrentlyStudying: e.target.checked,
 										})
 									}
-									className="w-4 h-4 text-[#6A0DAD] border-gray-300 rounded focus:ring-[#6A0DAD]"
+									className="w-4 h-4 accent-[#6A0DAD] text-[#6A0DAD] border-gray-300 rounded focus:ring-[#6A0DAD]"
 								/>
 								<span className="text-sm font-medium">Currently Studying?</span>
 							</label>
@@ -436,15 +437,15 @@ const EducationStep = ({ registerSave, onError }: FreelancerOnboardingStepProps)
 										</AllnovaPremiumSelect>
 									</div>
 								</div>
-							)}
+							, document.body)}
 
 							{/* Upload Certificate */}
 							<div>
 								<label className="block text-sm font-medium mb-2">
 									Upload Certificate (Optional)
 								</label>
-								<div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-									<Upload className="w-8 h-8 text-gray-400 mx-auto mb-3" />
+								<div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center">
+									<Upload className="w-6 h-6 text-[#6A0DAD] mx-auto mb-2" />
 									<p className="text-gray-600 mb-1">
 										Drag your file here, or{" "}
 										<label className="text-[#6A0DAD] font-semibold cursor-pointer hover:underline">
