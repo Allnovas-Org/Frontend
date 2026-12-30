@@ -6,7 +6,7 @@ import type { CatalogueFormValues } from "../CreateCatalogue";
 const DescriptionFAQ: React.FC = () => {
   const { values } = useFormikContext<CatalogueFormValues>();
   return (
-    <div className='space-y-8 animate-in fade-in duration-500'>
+    <div className='nova-editor-stage nova-stage-description space-y-8 animate-in fade-in duration-500'>
       <section>
         <h3 className='text-lg font-bold text-gray-900'>Description & FAQ</h3>
         <p className='text-sm text-gray-500'>
@@ -19,8 +19,7 @@ const DescriptionFAQ: React.FC = () => {
         <label className='text-sm font-semibold'>
           Description <span className='text-red-500'>*</span>
           <p className='text-xs text-gray-400'>
-            Provide detailed information about your service and answer common
-            questions.
+            Explain the scope, benefits and expected deliverables.
           </p>
         </label>
         <Field
@@ -37,15 +36,15 @@ const DescriptionFAQ: React.FC = () => {
           {(msg) => <div className='text-xs text-red-500'>{msg}</div>}
         </ErrorMessage>
       </div>
-      {/* Your Process (optional, now in form) */}
+      {/* Your process (optional) (optional, now in form) */}
       <div className='space-y-2'>
-        <label className='text-sm font-semibold'>Your Process</label>
+        <label className='text-sm font-semibold'>Your process (optional)</label>
         <p className='text-xs text-gray-400'>
           Explain your workflow and what clients can expect
         </p>
         <Field
           as='textarea'
-          name='process'
+          name='process' maxLength={5000}
           placeholder='1. Initial consultation to understand your needs. 2. First concept sent. 3. Included revisions and final delivery.'
           className='w-full h-40 p-4 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none'
         />
@@ -66,6 +65,7 @@ const DescriptionFAQ: React.FC = () => {
               </div>
               <button
                 type='button'
+                disabled={values.faqs.length >= 30}
                 onClick={() => push({ q: "", a: "" })}
                 className='flex items-center gap-2 bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-purple-800'
               >

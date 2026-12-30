@@ -39,7 +39,7 @@ const Gallery = () => {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="nova-editor-stage nova-stage-gallery space-y-6">
       <header>
         <h3 className="text-xl font-semibold">Service gallery</h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -61,7 +61,7 @@ const Gallery = () => {
         type="button"
         disabled={isSubmitting || values.gallery.length >= 10}
         onClick={() => input.current?.click()}
-        className="flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-purple-200 p-10 transition hover:bg-purple-50 disabled:opacity-50"
+        className="nova-gallery-upload"
       >
         <UploadCloud size={32} className="text-[#650b83]"/>
         <span className="text-sm font-semibold">Upload service images</span>
@@ -90,7 +90,7 @@ const Gallery = () => {
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {values.gallery.map((image, index) => (
             <article key={image.id}
-              className="overflow-hidden rounded-xl border">
+              className="nova-gallery-card">
               <img
                 src={image.preview}
                 alt={`Service image ${index + 1}`}
@@ -98,7 +98,7 @@ const Gallery = () => {
               />
               <div className="flex items-center justify-between gap-2 p-3">
                 <span className="truncate text-xs text-gray-500">
-                  Image {index + 1}
+                  {index === 0 ? "Cover image" : `Image ${index + 1}`}
                 </span>
                 <button
                   type="button"

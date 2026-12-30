@@ -1,4 +1,5 @@
 import "./service-editor.css";
+import { ArrowLeft, ArrowRight, Check, Save, Layers3, ShieldCheck } from "lucide-react";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";
@@ -13,6 +14,30 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { useAuthStore } from "../../../store/useAuthStore";
 import { getCatalogueImage, saveCatalogue, setCataloguePublished, type CatalogueService, type SavedCatalogueService } from "../../../services/catalogue.service";
+
+function catalogueError(error: unknown): string {
+  const response = (error as {
+    response?: { data?: unknown };
+  })?.response?.data;
+
+  const messages: string[] = [];
+  function collect(value: unknown, path = "") {
+    if (typeof value === "string") {
+      messages.push(path ? `${path}: ${value}` : value);
+    } else if (Array.isArray(value)) {
+      value.forEach(item => collect(item, path));
+    } else if (value && typeof value === "object") {
+      Object.entries(value).forEach(([key, item]) =>
+        collect(item, key === "detail" || key === "non_field_errors"
+          ? path : key.replace(/_/g, " "))
+      );
+    }
+  }
+  collect(response);
+  return messages.length
+    ? [...new Set(messages)].slice(0, 8).join("\\n")
+    : getApiErrorMessage(error, "Could not save your catalogue.");
+}
 
 const STEPS = [
   { id: "basic", label: "Overview" },
@@ -98,7 +123,7 @@ const catalogueSchema = Yup.object().shape({
     Yup.object().shape({
       tier: Yup.string().required(),
       price: Yup.string().trim()
-        .matches(/^\d+(\.\d{1,2})?$/, "Enter a valid USD amount")
+        .matches(/^\d{1,10}(\.\d{1,2})?$/, "Enter a valid USD amount")
         .test("positive", "Price must be greater than zero",
           value => Boolean(value) && Number(value) > 0 && Number.isFinite(Number(value)))
         .required("Price is required"),
@@ -206,7 +231,7 @@ function getStepCompletion(
           )
       ),
     description:
-      !!values.description &&
+      !!values.description.trim() && !errors.process && !errors.faqs &&
       Array.isArray(values.faqs) &&
       values.faqs.every(
         (faq, i) =>
@@ -230,7 +255,7 @@ function getStepCompletion(
       !errors.description,
     requirements:
       !!values.requirements &&
-      !!values.requirements.general &&
+      !!values.requirements.general.trim() && !errors.requirements &&
       Array.isArray(values.requirements.specific) &&
       values.requirements.specific.every((req) => !!req.label) &&
       !(
@@ -277,6 +302,12 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
   const saving = useRef(false);
   const userId = useAuthStore((state) => state.user?.id);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    document.querySelector(".nova-service-editor")
+      ?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [currentStep]);
+
 
   useEffect(() => {
     if (!initialService?.image_ids.length) return;
@@ -352,7 +383,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
       onSaved?.(publish || saved.published);
       onClose?.();
     } catch (error) {
-      setSaveError(`${saved && publish ? "The draft was saved, but publishing failed. " : ""}${getApiErrorMessage(error, "Could not save your catalogue.")}`);
+      setSaveError(`${saved && publish ? "The draft was saved, but publishing failed. " : ""}${catalogueError(error)}`);
     } finally { saving.current = false; helpers.setSubmitting(false); }
   };
 
@@ -377,79 +408,67 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
         };
 
         return (
-          <Form className='nova-service-editor max-w-6xl mx-auto p-4 sm:p-8 bg-white min-h-screen relative'>
+          <Form className='nova-service-editor'>
             <PreviewCleanup />
-            {/* Back Arrow */}
-            {onClose && (
-              <button
-                type='button'
-                className='absolute top-6 right-6 text-gray-500 hover:text-gray-800 text-2xl'
-                onClick={onClose}
-                disabled={isSubmitting}
-                aria-label='Back'
-              >
-                &#8592;
-              </button>
-            )}
-            <header className='mb-8'>
-              <h1 className='text-2xl font-bold text-gray-900'>
-                {initialService ? "Edit your service" : "Create a service"}
-              </h1>
-              <p className='text-sm text-gray-500'>
-                Package your expertise into a service that clients can request.
-              </p>
+            <header className="nova-editor-hero">
+              <div className="nova-editor-hero-content">
+                {onClose && (
+                  <button type="button" onClick={onClose}
+                    disabled={isSubmitting} className="nova-editor-back">
+                    <ArrowLeft size={16}/> Back to catalogue
+                  </button>
+                )}
+                <div className="nova-editor-eyebrow">
+                  <Layers3 size={15}/> SERVICE WORKSPACE
+                </div>
+                <h1>{initialService ? "Edit your service" : "Create your service"}</h1>
+                <p>Turn your expertise into a professional offering.</p>
+              </div>
+              <div className="nova-editor-progress">
+                <div className="nova-editor-progress-label">
+                  <span>Service readiness</span>
+                  <strong>{percent}%</strong>
+                </div>
+                <div className="nova-editor-track">
+                  <span style={{width: `${percent}%`}}/>
+                </div>
+                <p>Step {currentStep + 1} of {STEPS.length}</p>
+                <button type="button" disabled={isSubmitting}
+                  onClick={handleSaveDraft} className="nova-editor-draft">
+                  <Save size={16}/>
+                  {service?.published ? "Save changes" : "Save draft"}
+                </button>
+              </div>
             </header>
 
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-100 p-4">
-              <div>
-                <p className="text-sm font-medium">
-                  Step {currentStep + 1} of {STEPS.length}
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  {percent}% of service information completed
-                </p>
-              </div>
-              <button type="button"
-                disabled={isSubmitting}
-                onClick={handleSaveDraft}
-                className="rounded-lg border border-purple-200 px-4 py-2 text-sm font-medium text-[#650b83] disabled:opacity-50">
-                {service?.published ? "Save changes" : "Save draft"}
-              </button>
-            </div>
-
-            {/* Navigation Tabs */}
-            <nav className='flex border-b border-gray-200 mb-8 overflow-x-auto'>
-              {STEPS.map((step, index) => (
-                <button
-                  type='button'
-                  key={step.id}
-                  disabled={isSubmitting}
-                  aria-current={index === currentStep ? "step" : undefined}
-                  onClick={() => setCurrentStep(index)}
-                  className={`px-6 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                    index === currentStep
-                      ? "border-[#650b83] text-[#650b83]"
-                      : "border-transparent text-gray-400 hover:text-gray-600"
-                  }`}
-                >
-                  {step.label}
-                  {completion[step.id as keyof typeof completion] !==
-                    undefined && (
-                    <span
-                      className={`ml-2 text-xs ${
-                        completion[step.id as keyof typeof completion]
-                          ? "text-green-500"
-                          : "text-gray-300"
-                      }`}
-                    >
-                      ●
-                    </span>
-                  )}
-                </button>
-              ))}
-            </nav>
-
-            <main className='min-h-[500px]'>
+            <div className="nova-editor-layout">
+              <aside className="nova-editor-sidebar">
+                <p className="nova-editor-sidebar-label">SERVICE SETUP</p>
+                <nav aria-label="Service setup">
+                  {STEPS.map((step, index) => (
+                    <button type="button" key={step.id}
+                      disabled={isSubmitting}
+                      aria-current={index === currentStep ? "step" : undefined}
+                      onClick={() => setCurrentStep(index)}
+                      className={`nova-editor-step ${index === currentStep ? "is-active" : ""}`}>
+                      <span className={`nova-editor-step-number ${completion[step.id] ? "is-complete" : ""}`}>
+                        {completion[step.id] ? <Check size={16}/> : index + 1}
+                      </span>
+                      <span>{step.label}</span>
+                    </button>
+                  ))}
+                </nav>
+                <div className="nova-editor-tip">
+                  <ShieldCheck size={21}/>
+                  <strong>Build client confidence</strong>
+                  <p>Clear deliverables, realistic timelines and relevant work samples help clients choose your service.</p>
+                </div>
+              </aside>
+              <div className="nova-editor-panel">
+                <div className="nova-editor-section-label">
+                  STEP {String(currentStep + 1).padStart(2, "0")} / 06
+                </div>
+                <main className="nova-editor-content">
               {currentStep === 0 && <BasicInfo />}
               {currentStep === 1 && <PricingTable />}
               {currentStep === 2 && <DescriptionFAQ />}
@@ -463,50 +482,42 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
                   onEditSection={setCurrentStep}
                 />
               )}
-            </main>
-            {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
+                </main>
 
-            <footer className='mt-12 flex justify-between items-center pt-6'>
-              <button
-                type='button'
-                disabled={currentStep === 0 || isSubmitting}
-                onClick={() => setCurrentStep((prev) => prev - 1)}
-                className='px-6 py-2 border rounded-lg text-sm font-medium disabled:opacity-30'
-              >
-                ← Previous
-              </button>
-              {currentStep === 5 ? (
-                <div className='flex gap-4'>
-                  {/* <button
-                    type='button'
-                    onClick={handleSaveDraft}
-                    className='px-8 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100'
-                  >
-                    Save as Draft
-                  </button> */}
-                  <button
-                    type='submit'
-                    disabled={
-                      !isValid ||
-                      !Object.values(completion).every(Boolean) ||
-                      isSubmitting
-                    }
-                    className='px-8 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50'
-                  >
-                    {isSubmitting ? "Publishing..." : "Publish"}
+                {saveError && (
+                  <div role="alert" className="nova-editor-error">
+                    <strong>Unable to complete your request</strong>
+                    <p>{saveError}</p>
+                  </div>
+                )}
+
+                <footer className="nova-editor-footer">
+                  <button type="button"
+                    disabled={currentStep === 0 || isSubmitting}
+                    onClick={() => setCurrentStep(prev => prev - 1)}
+                    className="nova-editor-secondary">
+                    <ArrowLeft size={17}/> Previous
                   </button>
-                </div>
-              ) : (
-                <button
-                  type='button'
-                  disabled={isSubmitting}
-                  onClick={() => setCurrentStep((prev) => prev + 1)}
-                  className='px-8 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary'
-                >
-                  Next →
-                </button>
-              )}
-            </footer>
+                  <span className="nova-editor-footer-count">
+                    {currentStep + 1} of {STEPS.length}
+                  </span>
+                  {currentStep === 5 ? (
+                    <button type="submit"
+                      disabled={!isValid || !Object.values(completion).every(Boolean) || isSubmitting}
+                      className="nova-editor-primary">
+                      {isSubmitting ? "Publishing..." : "Publish service"}
+                      <ArrowRight size={17}/>
+                    </button>
+                  ) : (
+                    <button type="button" disabled={isSubmitting}
+                      onClick={() => setCurrentStep(prev => prev + 1)}
+                      className="nova-editor-primary">
+                      Continue <ArrowRight size={17}/>
+                    </button>
+                  )}
+                </footer>
+              </div>
+            </div>
           </Form>
         );
       }}

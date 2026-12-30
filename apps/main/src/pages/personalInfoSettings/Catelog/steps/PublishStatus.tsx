@@ -32,7 +32,7 @@ const PublishStatus = ({
 
   if (preview) {
     return (
-      <section className="space-y-6">
+      <section className="nova-editor-stage nova-stage-review space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button"
             onClick={() => setPreview(false)}
@@ -96,7 +96,7 @@ const PublishStatus = ({
   }
 
   return (
-    <section className="space-y-6">
+    <section className="nova-editor-stage nova-stage-review space-y-6">
       <header>
         <h3 className="text-xl font-semibold">Review your service</h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -120,7 +120,7 @@ const PublishStatus = ({
           <button key={id} type="button"
             disabled={isSubmitting}
             onClick={() => onEditSection?.(index)}
-            className="flex w-full items-center gap-4 rounded-xl border p-4 text-left hover:border-purple-300">
+            className="nova-review-row">
             {completion[id]
               ? <CheckCircle2 size={21} className="shrink-0 text-green-600"/>
               : <Circle size={21} className="shrink-0 text-gray-300"/>}

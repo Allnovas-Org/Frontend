@@ -8,7 +8,7 @@ import type { CatalogueFormValues } from "../CreateCatalogue";
 const Requirements: React.FC = () => {
   const { values } = useFormikContext<CatalogueFormValues>();
   return (
-    <div className='space-y-8 animate-in fade-in duration-500'>
+    <div className='nova-editor-stage nova-stage-requirements space-y-8 animate-in fade-in duration-500'>
       <section>
         <h3 className='text-lg font-bold text-gray-900'>Requirements</h3>
         <p className='text-sm text-gray-500'>
@@ -16,10 +16,10 @@ const Requirements: React.FC = () => {
         </p>
       </section>
 
-      {/* General Instructions */}
+      {/* General instructionss */}
       <div className='space-y-2'>
         <label className='text-sm font-semibold text-gray-700'>
-          General Instruction
+          General instructions
         </label>
         <p className='text-xs text-gray-400'>
           Provide overall guidance on what clients should prepare before
@@ -27,11 +27,11 @@ const Requirements: React.FC = () => {
         </p>
         <Field
           as='textarea'
-          name='requirements.general'
+          name='requirements.general' maxLength={3000}
           placeholder='Provide overall guidance on what clients should prepare before ordering'
           className='w-full h-32 p-4 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none bg-gray-50/20'
         />
-        <ErrorMessage name='requirements.general'>
+        <ErrorMessage name='requirements.general' maxLength={3000}>
           {(msg) => <div className='text-xs text-red-500'>{msg}</div>}
         </ErrorMessage>
       </div>
@@ -112,14 +112,14 @@ const Requirements: React.FC = () => {
       {/* Additional Info */}
       <div className='space-y-2'>
         <label className='text-sm font-semibold text-gray-700'>
-          Additional Information
+          Additional information (optional)
         </label>
         <p className='text-xs text-gray-400'>
           Any other important information clients should know
         </p>
         <Field
           as='textarea'
-          name='requirements.additional'
+          name='requirements.additional' maxLength={3000}
           placeholder='Add additional requirements or notes here'
           className='w-full h-24 p-4 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none'
         />

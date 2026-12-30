@@ -9,11 +9,11 @@ const BasicInfo: React.FC = () => {
   const { values, setFieldValue, setValues } = useFormikContext<CatalogueFormValues>();
   const taxonomy = useTaxonomy();
   return (
-    <div className='space-y-6 animate-in fade-in duration-500'>
+    <div className='nova-editor-stage nova-stage-overview space-y-6 animate-in fade-in duration-500'>
       <section>
-        <h3 className='text-lg font-bold text-gray-900'>Basic Information</h3>
+        <h3 className='text-lg font-bold text-gray-900'>Service overview</h3>
         <p className='text-sm text-gray-500'>
-          Enter the essential details for your catalogue.
+          Introduce your service and help clients understand what you offer.
         </p>
       </section>
       <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
@@ -22,12 +22,12 @@ const BasicInfo: React.FC = () => {
             Title
           </label>
           <Field
-            name='title'
+            name='title' maxLength={150}
             type='text'
             className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'
-            placeholder='e.g. Professional Logo Design'
+            placeholder='e.g. Responsive website development'
           />
-          <ErrorMessage name='title'>
+          <ErrorMessage name='title' maxLength={150}>
             {(msg) => <div className='text-xs text-red-500'>{msg}</div>}
           </ErrorMessage>
         </div>
@@ -66,15 +66,15 @@ const BasicInfo: React.FC = () => {
       </div>
       <div className='space-y-4'>
         <label className='block text-sm font-semibold text-gray-700'>
-          Service Summary
+          Service summary
         </label>
         <Field
           as='textarea'
-          name='summary'
+          name='summary' maxLength={1000}
           className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 h-32'
           placeholder='Briefly describe your service...'
         />
-        <ErrorMessage name='summary'>
+        <ErrorMessage name='summary' maxLength={1000}>
           {(msg) => <div className='text-xs text-red-500'>{msg}</div>}
         </ErrorMessage>
       </div>

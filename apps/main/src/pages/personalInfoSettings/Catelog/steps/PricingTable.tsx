@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React from "react";
 import { Field, ErrorMessage, useFormikContext } from "formik";
 import { Plus, Trash2, Package } from "lucide-react";
@@ -31,7 +32,7 @@ const PricingTable = () => {
   };
 
   return (
-    <section className="space-y-6">
+    <section className="nova-editor-stage nova-stage-pricing space-y-6">
       <header>
         <h3 className="text-xl font-semibold">Pricing and packages</h3>
         <p className="mt-2 text-sm text-gray-500">
@@ -73,10 +74,10 @@ const PricingTable = () => {
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className={`nova-package-grid packages-${values.pricing.length}`}>
         {values.pricing.map((tier, index) => (
           <article key={tier.tier}
-            className="min-w-0 space-y-5 rounded-2xl border border-gray-200 p-5">
+            className="nova-package-card min-w-0 space-y-5">
 
             <div className="flex items-center gap-2 text-[#650b83]">
               <Package size={20}/>
@@ -108,7 +109,7 @@ const PricingTable = () => {
 
             <label className="block text-sm font-medium">
               Delivery timeline
-              <Field as="select"
+              <Field as={AllnovaPremiumSelect}
                 name={`pricing[${index}].deliveryTime`}
                 className="mt-2 w-full rounded-xl border border-gray-200 bg-transparent p-3">
                 <option value="">Select delivery time</option>
