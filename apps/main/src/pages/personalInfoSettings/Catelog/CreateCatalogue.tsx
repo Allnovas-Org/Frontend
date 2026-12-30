@@ -1,5 +1,5 @@
 import "./service-editor.css";
-import { ArrowLeft, ArrowRight, Check, Save, Layers3, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Save, Layers3 } from "lucide-react";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";
@@ -458,11 +458,6 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
                     </button>
                   ))}
                 </nav>
-                <div className="nova-editor-tip">
-                  <ShieldCheck size={21}/>
-                  <strong>Build client confidence</strong>
-                  <p>Clear deliverables, realistic timelines and relevant work samples help clients choose your service.</p>
-                </div>
               </aside>
               <div className="nova-editor-panel">
                 <div className="nova-editor-section-label">

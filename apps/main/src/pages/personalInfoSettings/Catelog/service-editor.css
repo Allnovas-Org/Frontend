@@ -263,25 +263,11 @@
     border-color: transparent;
 }
 
-.nova-editor-tip {
-    margin: 22px 4px 4px;
-    background: var(--editor-soft);
-    border-radius: 12px;
-    padding: 16px;
-    color: var(--editor-purple);
-}
 
-.nova-editor-tip strong {
-    display: block;
-    font-size: 12px;
-    margin: 10px 0 6px;
-}
 
-.nova-editor-tip p {
-    font-size: 11px;
-    color: var(--editor-muted);
-    line-height: 1.8;
-}
+
+
+
 
 .nova-editor-panel {
     min-width: 0;
@@ -535,8 +521,7 @@
         white-space: nowrap;
     }
 
-    .nova-editor-tip,
-    .nova-editor-sidebar-label {
+        .nova-editor-sidebar-label {
         display: none;
     }
 }
