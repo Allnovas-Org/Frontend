@@ -1,156 +1,163 @@
 import React, { useState } from "react";
-import { CheckCircle2, Circle, FileText, Eye } from "lucide-react";
+import { CheckCircle2, Circle, Eye, ArrowLeft } from "lucide-react";
+import { useFormikContext } from "formik";
+import type { CatalogueFormValues } from "../CreateCatalogue";
+import PricingTable from "../PricingTable";
+import GigExtras from "../GigExtras";
 
 interface PublishStatusProps {
   percent: number;
   completion: Record<string, boolean>;
   onSaveDraft?: () => void;
+  onEditSection?: (index: number) => void;
 }
 
-const SECTIONS = [
-  {
-    id: "basic",
-    name: "Basic Information",
-    desc: "Title, category, and service summary",
-  },
-  { id: "pricing", name: "Pricing", desc: "3 service tiers configured" },
-  {
-    id: "description",
-    name: "Description & FAQ",
-    desc: "Detailed description and FAQs",
-  },
-  {
-    id: "requirements",
-    name: "Requirements",
-    desc: "Client instructions and file uploads",
-  },
+const sections = [
+  ["basic", "Service overview", "Title, category and summary"],
+  ["pricing", "Pricing and packages", "Pricing, timelines and deliverables"],
+  ["description", "Service description", "Description and FAQs"],
+  ["requirements", "Client requirements", "Instructions and questions"],
+  ["gallery", "Service gallery", "Relevant service images"],
 ];
 
-const PublishStatus: React.FC<PublishStatusProps> = ({
+const PublishStatus = ({
   percent,
   completion,
   onSaveDraft,
-}) => {
-  const [agreed, setAgreed] = useState({
-    accurate: false,
-    terms: false,
-    rights: false,
-  });
+  onEditSection,
+}: PublishStatusProps) => {
+  const { values, isSubmitting } =
+    useFormikContext<CatalogueFormValues>();
+  const [preview, setPreview] = useState(false);
+
+  if (preview) {
+    return (
+      <section className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button type="button"
+            onClick={() => setPreview(false)}
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#650b83]">
+            <ArrowLeft size={16}/> Back to review
+          </button>
+          <span className="rounded-full bg-purple-50 px-3 py-2 text-xs text-[#650b83]">
+            Client preview
+          </span>
+        </div>
+
+        <div className="rounded-2xl border p-5 sm:p-7">
+          <p className="text-xs text-gray-500">{values.category}</p>
+          <h2 className="my-3 text-2xl font-semibold">
+            {values.title || "Untitled service"}
+          </h2>
+          <p className="mb-5 whitespace-pre-wrap text-sm leading-relaxed">
+            {values.summary}
+          </p>
+
+          {values.gallery.length > 0 && (
+            <div className="mb-6 space-y-3">
+              <img src={values.gallery[0].preview}
+                alt="Service preview"
+                className="aspect-video w-full rounded-xl object-contain bg-gray-50"/>
+              <div className="grid grid-cols-4 gap-2">
+                {values.gallery.slice(1).map(image => (
+                  <img key={image.id} src={image.preview}
+                    alt="Additional service image"
+                    className="aspect-video w-full rounded-lg object-cover"/>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <h3 className="mb-3 font-semibold">About this service</h3>
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+            {values.description}
+          </p>
+
+          <PricingTable tiers={values.pricing}/>
+
+          <GigExtras data={{
+            requirements: [
+              values.requirements.general,
+              values.requirements.additional,
+            ].filter(Boolean),
+            specificRequirements:
+              values.requirements.specific.map(item =>
+                item.label + (item.required ? " (Required)" : "")
+              ),
+            workflow: values.process ? [values.process] : [],
+            faqs: values.faqs.map(item => ({
+              question: item.q,
+              answer: item.a,
+            })),
+          }}/>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <div className='space-y-6'>
-      <div className='p-6 border rounded-xl bg-white shadow-sm'>
-        <div className='flex justify-between items-center mb-4'>
-          <h3 className='font-bold'>Catalogue Completion</h3>
-          <span className='text-sm font-bold'>{percent}%</span>
+    <section className="space-y-6">
+      <header>
+        <h3 className="text-xl font-semibold">Review your service</h3>
+        <p className="mt-2 text-sm text-gray-500">
+          Check your information before making your service available.
+        </p>
+      </header>
+
+      <div className="rounded-2xl border p-5">
+        <div className="mb-3 flex justify-between text-sm font-medium">
+          <span>Service readiness</span>
+          <span>{percent}%</span>
         </div>
-        <div className='w-full h-2 bg-gray-100 rounded-full'>
-          <div
-            className='h-full bg-purple-500 rounded-full'
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      </div>
-      <div className='space-y-3'>
-        <h4 className='font-semibold text-gray-700'>Section Status</h4>
-        {SECTIONS.map((sec) => (
-          <div
-            key={sec.id}
-            className='flex items-center justify-between p-4 border rounded-lg bg-white border-gray-200'
-          >
-            <div>
-              <p className='text-sm font-bold text-gray-800'>{sec.name}</p>
-              <p className='text-xs text-gray-400'>{sec.desc}</p>
-            </div>
-            {completion[sec.id] ? (
-              <CheckCircle2 className='text-purple-500 w-5 h-5' />
-            ) : (
-              <Circle className='text-gray-200 w-5 h-5' />
-            )}
-          </div>
-        ))}
-      </div>
-      {/* Terms and Conditions Section */}
-      <div className='p-6 border border-gray-100 rounded-xl bg-white space-y-4'>
-        <h4 className='text-sm font-bold text-gray-800'>
-          Terms and Conditions
-        </h4>
-        <div className='space-y-3'>
-          {[
-            {
-              id: "accurate",
-              text: "I confirm that all information provided is accurate and does not violate any intellectual property rights.",
-            },
-            {
-              id: "terms",
-              text: "I agree to the platform's terms of service and order guidelines.",
-            },
-            {
-              id: "rights",
-              text: "I understand that publishing makes my catalogue visible to clients.",
-            },
-          ].map((item) => (
-            <label
-              key={item.id}
-              className='flex items-start gap-3 cursor-pointer group'
-            >
-              <input
-                type='checkbox'
-                className='mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-0'
-                checked={agreed[item.id as keyof typeof agreed]}
-                onChange={() =>
-                  setAgreed((prev) => ({
-                    ...prev,
-                    [item.id]: !prev[item.id as keyof typeof agreed],
-                  }))
-                }
-              />
-              <span className='text-xs text-gray-600 leading-relaxed group-hover:text-gray-900 transition-colors'>
-                {item.text}
-              </span>
-            </label>
-          ))}
+        <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+          <div className="h-full rounded-full bg-[#650b83]"
+            style={{ width: `${percent}%` }}/>
         </div>
       </div>
 
-      {/* Action Checkboxes */}
-      <div className='flex items-center justify-between space-y-4'>
-        <div className='border border-gray-300 p-4 rounded-lg'>
-          <label className='flex items-start gap-3 cursor-pointer group'>
-            <input
-              type='checkbox'
-              className='mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-0'
-              onChange={onSaveDraft}
-            />
-            <span className='flex items-center gap-3'>
-              <span className='text-left'>
-                <p className='text-sm font-bold text-gray-800'>Save as Draft</p>
-                <p className='text-[10px] text-gray-400'>
-                  Save your progress and publish later
-                </p>
-              </span>
-            </span>
-          </label>
-        </div>
-        <div className='border border-gray-300 p-4 rounded-lg'>
-          <label className='flex items-start gap-3 cursor-pointer group'>
-            <input
-              type='checkbox'
-              className='mt-1 w-4 h-4 rounded border-gray-300 text-purple-600 focus:ring-0'
-              // No handler for Preview checkbox, just for UI
-            />
-            <span className='flex items-center gap-3'>
-              <span className='text-left'>
-                <p className='text-sm font-bold text-gray-800'>Preview</p>
-                <p className='text-[10px] text-gray-400'>
-                  Review how your catalogue looks before publishing
-                </p>
-              </span>
-            </span>
-          </label>
-        </div>
+      <div className="space-y-3">
+        {sections.map(([id, name, description], index) => (
+          <button key={id} type="button"
+            disabled={isSubmitting}
+            onClick={() => onEditSection?.(index)}
+            className="flex w-full items-center gap-4 rounded-xl border p-4 text-left hover:border-purple-300">
+            {completion[id]
+              ? <CheckCircle2 size={21} className="shrink-0 text-green-600"/>
+              : <Circle size={21} className="shrink-0 text-gray-300"/>}
+            <div className="flex-1">
+              <p className="text-sm font-medium">{name}</p>
+              <p className="mt-1 text-xs text-gray-500">{description}</p>
+            </div>
+            <span className="text-xs font-medium text-[#650b83]">Edit</span>
+          </button>
+        ))}
       </div>
-    </div>
+
+      <div className="rounded-xl border border-purple-100 p-5">
+        <h4 className="text-sm font-semibold">Before publishing</h4>
+        <p className="mt-2 text-sm leading-relaxed text-gray-500">
+          Make sure your service information is accurate, your pricing
+          reflects the agreed scope and you have permission to use
+          all uploaded images. Only identity-verified Freelancers
+          can publish services.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <button type="button"
+          disabled={isSubmitting}
+          onClick={() => setPreview(true)}
+          className="inline-flex items-center gap-2 rounded-xl border px-5 py-3 text-sm font-medium">
+          <Eye size={17}/> Preview service
+        </button>
+        <button type="button"
+          disabled={isSubmitting}
+          onClick={onSaveDraft}
+          className="rounded-xl border px-5 py-3 text-sm font-medium">
+          Save and exit
+        </button>
+      </div>
+    </section>
   );
 };
 

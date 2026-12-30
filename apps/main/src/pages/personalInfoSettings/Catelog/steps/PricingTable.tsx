@@ -112,7 +112,7 @@ const PricingTable = () => {
                 name={`pricing[${index}].deliveryTime`}
                 className="mt-2 w-full rounded-xl border border-gray-200 bg-transparent p-3">
                 <option value="">Select delivery time</option>
-                {Array.from({ length: 90 }, (_, i) => i + 1)
+                {Array.from({ length: 365 }, (_, i) => i + 1)
                   .map(days => {
                     const label = `${days} ${days === 1 ? "day" : "days"}`;
                     return <option key={days} value={label}>{label}</option>;

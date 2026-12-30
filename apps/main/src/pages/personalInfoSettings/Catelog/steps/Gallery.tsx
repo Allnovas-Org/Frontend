@@ -1,125 +1,123 @@
-import React, { useRef } from "react";
-import { UploadCloud, X } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { UploadCloud, X, ImagePlus } from "lucide-react";
 import { useFormikContext } from "formik";
+import type { CatalogueFormValues } from "../CreateCatalogue";
 
-export interface UploadedFile {
-  id: string;
-  file: File | null;
-  preview: string;
-}
+const Gallery = () => {
+  const input = useRef<HTMLInputElement>(null);
+  const { values, setFieldValue, isSubmitting } =
+    useFormikContext<CatalogueFormValues>();
+  const [error, setError] = useState("");
 
-export interface GalleryFormValues {
-  gallery: UploadedFile[];
-}
+  const addFiles = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    setError("");
 
-const Gallery: React.FC = () => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const { values, setFieldValue } = useFormikContext<GalleryFormValues>();
+    if (values.gallery.length + files.length > 10) {
+      setError("You can upload a maximum of 10 images.");
+      return;
+    }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const newFiles = Array.from(e.target.files).map((file) => ({
-        id: Math.random().toString(36).substr(2, 9),
+    if (files.some(file =>
+      !["image/jpeg", "image/png"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024 ||
+      file.size === 0
+    )) {
+      setError("Choose valid JPG or PNG images of up to 5 MB each.");
+      return;
+    }
+
+    void setFieldValue("gallery", [
+      ...values.gallery,
+      ...files.map(file => ({
+        id: crypto.randomUUID(),
         file,
         preview: URL.createObjectURL(file),
-      }));
-      setFieldValue("gallery", [...(values.gallery || []), ...newFiles]);
-    }
-  };
-
-  const removeImage = (id: string) => {
-    setFieldValue(
-      "gallery",
-      (values.gallery || []).filter((img: UploadedFile) => img.id !== id)
-    );
+      })),
+    ]);
   };
 
   return (
-    <div className='space-y-8 animate-in fade-in duration-500'>
-      <section>
-        <h3 className='text-lg font-bold text-gray-900'>Gallery</h3>
-        <p className='text-sm text-gray-500'>
-          Showcase your best work to attract clients.
+    <section className="space-y-6">
+      <header>
+        <h3 className="text-xl font-semibold">Service gallery</h3>
+        <p className="mt-2 text-sm text-gray-500">
+          Help clients understand your service through relevant images.
+          Use work you own or have permission to share.
         </p>
-      </section>
+      </header>
 
-      {/* Main Upload Area */}
-      <div
-        onClick={() => fileInputRef.current?.click()}
-        className='relative group cursor-pointer border-2 border-dashed border-gray-200 rounded-2xl p-12 bg-white hover:bg-gray-50 hover:border-purple-300 transition-all text-center'
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png"
+        multiple
+        hidden
+        onChange={addFiles}
+      />
+
+      <button
+        type="button"
+        disabled={isSubmitting || values.gallery.length >= 10}
+        onClick={() => input.current?.click()}
+        className="flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-purple-200 p-10 transition hover:bg-purple-50 disabled:opacity-50"
       >
-        <input
-          type='file'
-          ref={fileInputRef}
-          className='hidden'
-          multiple
-          accept='image/jpeg,image/png,image/gif'
-          onChange={handleFileChange}
-        />
+        <UploadCloud size={32} className="text-[#650b83]"/>
+        <span className="text-sm font-semibold">Upload service images</span>
+        <span className="text-xs text-gray-500">
+          JPG or PNG · Up to 5 MB per image
+        </span>
+        <span className="text-xs text-gray-500">
+          {values.gallery.length} of 10 images added
+        </span>
+      </button>
 
-        <div className='flex flex-col items-center gap-3'>
-          <div className='p-4 bg-gray-50 rounded-full group-hover:bg-purple-50 transition-colors'>
-            <UploadCloud className='w-8 h-8 text-gray-400 group-hover:text-purple-500' />
-          </div>
-          <div>
-            <p className='text-sm font-bold text-gray-800'>
-              Click to upload image
-            </p>
-            <p className='text-xs text-gray-400 mt-1'>
-              PNG, JPG, GIF up to 5 MB
-            </p>
-          </div>
+      {error && (
+        <p role="alert" className="text-sm text-red-600">{error}</p>
+      )}
+
+      {values.gallery.length === 0 ? (
+        <div className="flex items-center gap-3 rounded-xl border p-4">
+          <ImagePlus size={22} className="shrink-0 text-gray-400"/>
+          <p className="text-sm text-gray-500">
+            Add at least one relevant image before publishing.
+            This could be a work sample, service illustration or
+            professional presentation.
+          </p>
         </div>
-
-        <p className='mt-8 text-[10px] text-gray-400'>
-          Add at least one image to showcase your work
-        </p>
-      </div>
-
-      {/* Uploaded Thumbnails Grid */}
-      {values.gallery && values.gallery.length > 0 && (
-        <div className='grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4'>
-          {values.gallery.map((img: UploadedFile) => (
-            <div
-              key={img.id}
-              className='relative group aspect-video rounded-xl overflow-hidden border border-gray-100 bg-white p-1'
-            >
+      ) : (
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          {values.gallery.map((image, index) => (
+            <article key={image.id}
+              className="overflow-hidden rounded-xl border">
               <img
-                src={img.preview}
-                alt='Upload preview'
-                className='w-full h-full object-cover rounded-lg'
+                src={image.preview}
+                alt={`Service image ${index + 1}`}
+                className="aspect-video w-full object-cover"
               />
-              <button
-                type='button'
-                onClick={(e) => {
-                  e.stopPropagation();
-                  removeImage(img.id);
-                }}
-                className='absolute top-2 right-2 p-1 bg-black/50 hover:bg-red-500 text-white rounded-full transition-colors'
-              >
-                <X size={14} />
-              </button>
-              <div className='absolute bottom-0 left-0 right-0 p-2 bg-white/90 backdrop-blur-sm'>
-                <p className='text-[9px] text-gray-500 truncate font-medium'>
-                  {img.file?.name || "Saved image"}
-                </p>
+              <div className="flex items-center justify-between gap-2 p-3">
+                <span className="truncate text-xs text-gray-500">
+                  Image {index + 1}
+                </span>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  aria-label={`Remove image ${index + 1}`}
+                  onClick={() => void setFieldValue(
+                    "gallery",
+                    values.gallery.filter(item => item.id !== image.id)
+                  )}
+                  className="rounded-lg border p-2 hover:text-red-600"
+                >
+                  <X size={16}/>
+                </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
-
-      {/* Tip Box & Footer Buttons */}
-      <div className='pt-10 space-y-6'>
-        <div className='flex items-center gap-4 p-4 border border-gray-100 rounded-2xl bg-white shadow-sm'>
-          <p className='text-[11px] text-gray-500 leading-relaxed flex-1'>
-            <span className='font-bold text-gray-700'>Tip:</span> High-quality
-            images significantly increase your chances of getting orders. Show
-            your best and most relevant work.
-          </p>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };
 

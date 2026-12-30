@@ -1,3 +1,4 @@
+import "./service-editor.css";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";
@@ -14,12 +15,12 @@ import { useAuthStore } from "../../../store/useAuthStore";
 import { getCatalogueImage, saveCatalogue, setCataloguePublished, type CatalogueService, type SavedCatalogueService } from "../../../services/catalogue.service";
 
 const STEPS = [
-  { id: "basic", label: "Basic Information" },
+  { id: "basic", label: "Overview" },
   { id: "pricing", label: "Pricing" },
   { id: "description", label: "Description & FAQ" },
   { id: "requirements", label: "Requirements" },
   { id: "gallery", label: "Gallery" },
-  { id: "publish", label: "Publish" },
+  { id: "publish", label: "Review & publish" },
 ];
 
 interface CreateCatalogueProps {
@@ -328,7 +329,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
       features: tier.features.map(feature => feature.trim()).filter(Boolean),
     }))));
     data.append("faqs", JSON.stringify(values.faqs));
-    data.append("requirements", JSON.stringify(values.requirements));
+    data.append("requirements", JSON.stringify({ ...values.requirements, files: [false, false, false] }));
     const retained = values.gallery.filter((image) => !image.file).map((image) => image.id);
     data.append("retained_image_ids", JSON.stringify(retained));
     values.gallery.forEach((image) => { if (image.file) data.append("gallery", image.file); });
@@ -376,7 +377,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
         };
 
         return (
-          <Form className='max-w-6xl mx-auto p-4 sm:p-6 bg-white min-h-screen relative'>
+          <Form className='nova-service-editor max-w-6xl mx-auto p-4 sm:p-8 bg-white min-h-screen relative'>
             <PreviewCleanup />
             {/* Back Arrow */}
             {onClose && (
@@ -459,6 +460,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
                   percent={percent}
                   completion={completion}
                   onSaveDraft={handleSaveDraft}
+                  onEditSection={setCurrentStep}
                 />
               )}
             </main>

@@ -1,0 +1,68 @@
+.nova-service-editor {
+    font-family: "Poppins", sans-serif;
+}
+
+.nova-service-editor input,
+.nova-service-editor textarea,
+.nova-service-editor select,
+.nova-service-editor button {
+    font-family: inherit;
+}
+
+.nova-service-editor input:focus-visible,
+.nova-service-editor textarea:focus-visible,
+.nova-service-editor select:focus-visible,
+.nova-service-editor button:focus-visible {
+    outline: 2px solid #a66bd0;
+    outline-offset: 2px;
+}
+
+.nova-service-editor nav {
+    scrollbar-width: thin;
+}
+
+.nova-service-editor footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: inherit;
+    border-top: 1px solid #eae5ef;
+    padding-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+[data-freelancer-theme="dark"] .nova-service-editor {
+    background: #1e1726;
+    color: #f5eff8;
+}
+
+[data-freelancer-theme="dark"] .nova-service-editor .bg-white,
+[data-freelancer-theme="dark"] .nova-service-editor .bg-gray-50,
+[data-freelancer-theme="dark"] .nova-service-editor .bg-purple-50 {
+    background: #2a2034;
+}
+
+[data-freelancer-theme="dark"] .nova-service-editor :is(
+    .text-gray-900,
+    .text-gray-800,
+    .text-gray-700
+) {
+    color: #f5eff8;
+}
+
+[data-freelancer-theme="dark"] .nova-service-editor :is(
+    .text-gray-500,
+    .text-gray-400
+) {
+    color: #bcb0c6;
+}
+
+[data-freelancer-theme="dark"] .nova-service-editor :is(
+    input,
+    textarea,
+    select,
+    article
+) {
+    border-color: #493b55;
+}

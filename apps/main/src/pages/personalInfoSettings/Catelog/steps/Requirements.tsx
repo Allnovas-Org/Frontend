@@ -5,21 +5,6 @@ import { Trash2, Plus } from "lucide-react";
 import { useFormikContext, Field, FieldArray, ErrorMessage } from "formik";
 import type { CatalogueFormValues } from "../CreateCatalogue";
 
-const fileRequirements = [
-  {
-    label: "Logo files (if applicable)",
-    sub: "AI, EPS, SVG, or high-res PNG",
-  },
-  {
-    label: "Brand guidelines",
-    sub: "PDF or document with brand colors, fonts, etc.",
-  },
-  {
-    label: "Reference images",
-    sub: "Examples or inspiration for the project",
-  },
-];
-
 const Requirements: React.FC = () => {
   const { values } = useFormikContext<CatalogueFormValues>();
   return (
@@ -51,14 +36,14 @@ const Requirements: React.FC = () => {
         </ErrorMessage>
       </div>
 
-      {/* Specific Requirements List */}
+      {/* Client questionss List */}
       <FieldArray name='requirements.specific'>
         {({ push, remove }) => (
           <div className='space-y-4'>
             <div className='flex justify-between items-center'>
               <div>
                 <h4 className='text-sm font-bold text-gray-800'>
-                  Specific Requirement
+                  Client questions
                 </h4>
                 <p className='text-xs text-gray-400'>
                   List specific information or materials you need from clients
@@ -67,9 +52,10 @@ const Requirements: React.FC = () => {
               <button
                 type='button'
                 className='flex items-center gap-2 bg-purple-700 text-white px-4 py-2 rounded-lg text-xs font-semibold'
+                disabled={values.requirements.specific.length >= 30}
                 onClick={() => push({ label: "", required: false })}
               >
-                <Plus size={14} /> Add Requirement
+                <Plus size={14} /> Add question
               </button>
             </div>
             {values.requirements.specific &&
@@ -83,7 +69,7 @@ const Requirements: React.FC = () => {
                     <Field
                       name={`requirements.specific[${idx}].label`}
                       type='text'
-                      placeholder='E.g. Brand Name'
+                      placeholder='e.g. Project goals or preferred outcome'
                       className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'
                     />
                     <ErrorMessage name={`requirements.specific[${idx}].label`}>
@@ -113,27 +99,14 @@ const Requirements: React.FC = () => {
         )}
       </FieldArray>
 
-      {/* File Upload Presets */}
-      <div className='space-y-4'>
-        <h4 className='text-sm font-bold text-gray-800'>File Uploads</h4>
-        <div className='space-y-2'>
-          {fileRequirements.map((file, i) => (
-            <div
-              key={file.label}
-              className='flex justify-between items-center p-4 border border-gray-100 rounded-xl hover:bg-gray-50 transition-colors'
-            >
-              <div>
-                <p className='text-sm font-bold text-gray-800'>{file.label}</p>
-                <p className='text-xs text-gray-400'>{file.sub}</p>
-              </div>
-              <Field
-                type='checkbox'
-                name={`requirements.files[${i}]`}
-                className='w-5 h-5 rounded border-gray-300 text-purple-600 focus:ring-0'
-              />
-            </div>
-          ))}
-        </div>
+      <div className="rounded-xl border border-purple-100 p-4">
+        <p className="text-sm font-medium">Supporting documents</p>
+        <p className="mt-2 text-xs leading-relaxed text-gray-500">
+          Describe any documents or materials you need in your
+          instructions. Clients can provide written information
+          with their service request. File uploads are not currently
+          supported in the request form.
+        </p>
       </div>
 
       {/* Additional Info */}
