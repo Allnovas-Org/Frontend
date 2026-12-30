@@ -162,11 +162,24 @@ export default function FreelancerVerificationDetails({
         </div>
       ))}
 
+
+      {!data.can_decide && (
+        <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
+          You can review this record, but only an authorised superadmin can record a decision.
+        </p>
+      )}
+
+      {data.can_decide && (!data.profile_completed || !data.has_government_id || !data.has_address_document) && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          Approval requires a completed profile, government-issued ID and proof of address.
+        </p>
+      )}
+
       {data.can_decide && <div className="space-y-3 rounded-xl border p-4">
         <h4 className="font-semibold">Review decision</h4>
-        <label className="block text-sm">Reason<textarea className="mt-1 w-full rounded-lg border p-2" maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
+        <label className="block text-sm">Review reason (required)<textarea placeholder="Record the reason for your decision..." className="mt-1 w-full rounded-lg border p-2" maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
         <div className="flex flex-wrap gap-2">
-          {[["verified", "Approve"], ["rejected", "Reject"], ["not_verified", "Reset review"]].map(([status, label]) => <button key={status} type="button" className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" disabled={busy || !reason.trim() || (status === "verified" && (!data.profile_completed || !data.has_government_id || !data.has_address_document))} onClick={() => decide(status)}>{label}</button>)}
+          {[["verified", "Approve"], ["rejected", "Reject"], ["not_verified", "Reset review"]].map(([status, label]) => <button key={status} type="button" className={`nova-admin-decision-button decision-${status}`} disabled={busy || !reason.trim() || (status === "verified" && (!data.profile_completed || !data.has_government_id || !data.has_address_document))} onClick={() => decide(status)}>{label}</button>)}
         </div>
         {decisionError && <p role="alert" className="text-red-600 text-sm">{decisionError}</p>}
       </div>}
