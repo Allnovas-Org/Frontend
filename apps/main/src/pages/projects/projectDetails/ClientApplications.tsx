@@ -26,13 +26,21 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
   const act = (name: string) => run(() => updateEngagement(item.id, name));
   return <div className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4">
     <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-[#650b83] capitalize">{item.status.replaceAll("_", " ")}</span></div>
-    <p className="text-sm text-gray-600">Contract amount: {item.currency} {item.proposed_amount}. Live payment settlement is unavailable.</p>
-    {item.status === "offered" && <button className="self-start text-sm text-primary underline" disabled={busy} onClick={() => act("cancel-offer")}>Cancel offer</button>}
+    <p className="text-sm text-gray-600">{item.status === "offered" ? "Offer amount" : "Contract amount"}: {item.currency} {item.proposed_amount}</p>
+    {item.status === "offered" && (
+      <div className="nova-pending-offer">
+        <Clock3 size={20}/>
+        <div><strong>Awaiting freelancer acceptance</strong>
+          <p>Work has not started. The freelancer must accept your offer first.</p>
+        </div>
+      </div>
+    )}
+    {item.status === "offered" && <button className="self-start text-sm text-primary underline" disabled={busy} onClick={() => { if (window.confirm("Cancel this outstanding offer?")) act("cancel-offer"); }}>Cancel offer</button>}
     <div className="rounded-xl bg-[#faf8fc] p-4"><h3 className="font-semibold mb-3">Expected deliverables</h3>{item.expected_deliverables?.length ? <ul className="list-disc pl-5 space-y-2 text-sm text-gray-700">{item.expected_deliverables.map((v,i)=><li key={i}>{v}</li>)}</ul> : <p className="text-sm">No deliverables specified.</p>}</div>
-    <div className="rounded-xl border border-gray-200 p-4"><h3 className="font-semibold">Project progress</h3><p className="text-sm text-gray-500 my-2">{item.milestones.filter(m=>m.status==="completed").length} of {item.milestones.length} milestones completed</p>{item.milestones.length>0 && <progress className="w-full h-2 accent-[#650b83]" value={item.milestones.filter(m=>m.status==="completed").length} max={item.milestones.length}/>}</div>
+    {["active", "completion_requested", "completed"].includes(item.status) && <div className="rounded-xl border border-gray-200 p-4"><h3 className="font-semibold">Project progress</h3><p className="text-sm text-gray-500 my-2">{item.milestones.filter(m=>m.status==="completed").length} of {item.milestones.length} milestones completed</p>{item.milestones.length>0 && <progress className="w-full h-2 accent-[#650b83]" value={item.milestones.filter(m=>m.status==="completed").length} max={item.milestones.length}/>}</div>}
     {item.milestones.map((milestone,index) => <div key={milestone.id} className="rounded-2xl border border-gray-200 p-4 md:p-5 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="flex-1 min-w-0"><p className="text-xs font-semibold text-[#650b83] mb-1">Milestone {String(index+1).padStart(2,"0")}</p><p className="font-semibold text-gray-900">{milestone.description}</p><p className="mt-1 text-xs text-gray-500">Due {new Date(milestone.due_date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})} · {item.currency} {milestone.amount} proposed</p></div><span className={`rounded-full px-3 py-1 text-xs font-medium ${milestone.status==="completed"?"bg-green-100 text-green-800":"bg-amber-50 text-amber-800"}`}>{milestone.status==="completed"?"Completed":milestone.status==="submitted"?"Awaiting review":"Pending"}</span></div>
-      <MilestoneFunding
+      {["active", "completion_requested", "completed"].includes(item.status) && <MilestoneFunding
         milestoneId={milestone.id}
         currency={item.currency}
         status={milestone.test_funding_status}
@@ -41,7 +49,7 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
           item.status === "active" &&
           ["pending", "submitted"].includes(milestone.status)
         }
-      />
+      />}
       <DeliverableHistory id={item.id} submissions={milestone.submissions}/>
       {item.status === "active" && milestone.status === "submitted" && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
         <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#500967] disabled:opacity-50" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/confirm`)}>Approve milestone</button>
@@ -66,6 +74,12 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
 
 const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => {
   const [page, setPage] = useState(1);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const toggleProposal = (id: string) => setExpanded(previous =>
+    previous.includes(id)
+      ? previous.filter(value => value !== id)
+      : [...previous, id]
+  );
   const [attachmentError, setAttachmentError] = useState("");
   const client = useQueryClient();
   const [shortlistedOnly, setShortlistedOnly] = useState(false);
@@ -146,8 +160,20 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
     }
   };
   const query = tab === "applications" ? proposals : engagements;
-  return <div className="mt-8">
-    {tab === "hire" && isOpen && <button className="mb-4 rounded-lg border border-input px-4 py-2 text-sm" disabled={mutation.isPending} onClick={() => mutation.mutate(() => closeJobHiring(jobId))}>Close hiring for this job</button>}
+  return <div className="nova-workspace-content">
+    <div className="nova-workspace-section-heading">
+      <div>
+        <h2>{tab === "applications" ? "Project applicants" : "Offers & contracts"}</h2>
+        <p>{tab === "applications"
+          ? "Review proposals, compare talent and send offers."
+          : "Track outstanding offers and manage your contracts."}</p>
+      </div>
+    </div>
+    {tab === "hire" && isOpen && <button className="mb-4 rounded-lg border border-input px-4 py-2 text-sm" disabled={mutation.isPending} onClick={() => {
+      if (window.confirm("Stop accepting new applications for this project?")) {
+        mutation.mutate(() => closeJobHiring(jobId));
+      }
+    }}>Stop accepting applications</button>}
     {mutation.isError && <p role="alert" className="text-sm text-red-600">{getApiErrorMessage(mutation.error, "Could not update this engagement.")}</p>}
     {mutation.isSuccess && !notice && <p role="status" className="text-sm text-green-700">Changes saved.</p>}
     {notice && <div role="status" className="mb-4 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
@@ -165,7 +191,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
 
       {tab === "applications" && (
         <>
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-purple-100 bg-white p-3">
+          <div className="nova-workspace-filters">
             {[false, true].map(value => (
               <button
                 key={String(value)}
@@ -203,9 +229,29 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         completion_requested: "Completion requested",
         completed: "Contract completed",
       };
-      return <div key={proposal.id} className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4 shadow-sm">
-        <div className="flex justify-between gap-4"><div><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{existingOffer ? offerLabels[existingOffer.status] : proposal.status}</p></div>
+      return <div key={proposal.id} className="nova-applicant-card">
+        <div className="nova-applicant-header">
+          <div className="nova-applicant-avatar" aria-hidden="true">
+            {(proposal.freelancer_name || "Freelancer").split(" ").filter(Boolean).slice(0,2).map(v=>v[0]).join("")}
+          </div>
+          <div className="nova-applicant-identity"><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{existingOffer ? offerLabels[existingOffer.status] : proposal.status}</p></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div className="rounded-xl bg-[#f8f3fb] p-4"><p className="text-xs text-gray-500">Proposed amount</p><p className="text-xl font-semibold text-[#650b83]">{proposal.job_currency} {proposal.proposed_amount}</p></div><div className="rounded-xl bg-gray-50 p-4"><p className="text-xs text-gray-500">Proposed duration</p><p className="font-semibold capitalize">{proposal.duration.replaceAll("_", " ")}</p></div></div>
+
+        <div className="nova-applicant-actions">
+          <span className="nova-applicant-summary">
+            {proposal.screening_answers?.length ?? 0} screening answers
+            {" · "}{proposal.compensation_plan.length} milestones
+            {" · "}{proposal.attachments.length} attachments
+          </span>
+          <button type="button"
+            className="nova-workspace-secondary"
+            aria-expanded={expanded.includes(proposal.id)}
+            onClick={() => toggleProposal(proposal.id)}>
+            {expanded.includes(proposal.id) ? "Hide proposal" : "Review proposal"}
+          </button>
+        </div>
+        {expanded.includes(proposal.id) && (
+          <div className="nova-proposal-expanded">
         <details className="rounded-xl border border-gray-200 p-4"><summary className="cursor-pointer font-semibold text-[#650b83]">Read cover letter</summary><p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap break-words">{proposal.cover_letter}</p></details>
         {Boolean(proposal.screening_answers?.length) && (
           <details className="rounded-xl border border-purple-100 bg-[#faf7fc] p-4">
@@ -234,7 +280,10 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         )}
         <section className="space-y-3"><h3 className="font-semibold">Proposed milestones</h3>{proposal.compensation_plan.map((phase,index)=><div key={index} className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 p-3"><span className="rounded-lg bg-purple-50 p-2 text-sm font-semibold text-[#650b83]">{String(index+1).padStart(2,"0")}</span><div className="min-w-0 flex-1"><p className="text-sm font-medium break-words">{phase.description}</p><p className="mt-1 flex items-center gap-1 text-xs text-gray-500"><CalendarDays size={14}/>{new Date(phase.dueDate+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})}</p></div><span className="text-sm font-semibold">{proposal.job_currency} {phase.amount}</span></div>)}</section>
         {proposal.attachments.length>0 && <section className="space-y-2"><h3 className="font-semibold">Proposal attachments</h3>{proposal.attachments.map(file=><button type="button" key={file.id} className="flex w-full items-center gap-3 rounded-xl border border-gray-200 p-3 text-left hover:bg-purple-50" onClick={()=>void download(proposal.id,file.id,file.original_name)}><FileText size={22} className="shrink-0 text-[#650b83]"/><span className="min-w-0 flex-1 break-all text-sm">{file.original_name}</span><Download size={18} className="shrink-0 text-[#650b83]"/></button>)}</section>}
-        {isOpen && (
+
+          </div>
+        )}
+        {isOpen && !existingOffer && (
           <ShortlistButton proposal={proposal}/>
         )}
         {existingOffer ? (
@@ -279,7 +328,23 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         )}
       </div>;
       })}
-      {tab === "hire" && engagements.data?.results.map((item) => <EngagementCard key={item.id} item={item} busy={mutation.isPending} run={(operation) => mutation.mutate(operation)} />)}
+      {tab === "hire" && ([
+        ["Pending offers", ["offered"]],
+        ["Active contracts", ["active", "completion_requested"]],
+        ["Completed contracts", ["completed"]],
+        ["Closed offers", ["declined", "cancelled"]],
+      ] as const).map(([label, statuses]) => {
+        const items = (engagements.data?.results ?? []).filter(
+          item => (statuses as readonly string[]).includes(item.status)
+        );
+        if (!items.length) return null;
+        return <section key={label} className="nova-contract-group">
+          <h3>{label} <span>{items.length}</span></h3>
+          {items.map(item => <EngagementCard key={item.id}
+            item={item} busy={mutation.isPending}
+            run={operation => mutation.mutate(operation)}/>)}
+        </section>;
+      })}
       {query.data.count > 16 && <Pagination current={page} total={Math.ceil(query.data.count / 16)} onPageChange={setPage} />}
     </>}
 

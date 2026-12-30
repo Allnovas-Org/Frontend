@@ -1,0 +1,276 @@
+.nova-project-workspace {
+  --ws-accent: #650b83;
+  --ws-surface: #fff;
+  --ws-soft: #f8f6fa;
+  --ws-border: #e9e5ec;
+  --ws-text: #251c2c;
+  --ws-muted: #706879;
+  color: var(--ws-text);
+}
+.nova-workspace-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--ws-muted);
+  text-decoration: none;
+}
+.nova-workspace-back:hover { color: var(--ws-accent); }
+.nova-workspace-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 6px 0 24px;
+}
+.nova-workspace-heading { flex: 1; min-width: 240px; }
+.nova-workspace-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--ws-muted);
+}
+.nova-workspace-header h1 {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+.nova-workspace-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.nova-workspace-status {
+  background: var(--ws-soft);
+  color: var(--ws-accent);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-weight: 600;
+}
+.nova-workspace-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--ws-border);
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.nova-workspace-secondary:hover {
+  border-color: var(--ws-accent);
+  color: var(--ws-accent);
+}
+.nova-workspace-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-surface);
+}
+.nova-workspace-metrics > div {
+  padding: 20px 24px;
+  min-width: 0;
+}
+.nova-workspace-metrics > div + div {
+  border-left: 1px solid var(--ws-border);
+}
+.nova-workspace-metrics span {
+  display: block;
+  font-size: 12px;
+  color: var(--ws-muted);
+  margin-bottom: 7px;
+}
+.nova-workspace-metrics strong {
+  font-size: 18px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.nova-workspace-nav {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--ws-border);
+}
+.nova-workspace-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ws-muted);
+  transition: color .15s, border-color .15s;
+}
+.nova-workspace-nav button[aria-current="page"] {
+  color: var(--ws-accent);
+  border-bottom-color: var(--ws-accent);
+}
+.nova-workspace-nav button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.nova-workspace-overview {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 270px;
+  gap: 24px;
+  margin-top: 24px;
+}
+.nova-workspace-brief,
+.nova-workspace-sidebar {
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  padding: 24px;
+}
+.nova-workspace-brief > section { margin-top: 26px; }
+.nova-workspace-sidebar { align-self: start; }
+.nova-workspace-sidebar h2 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.nova-workspace-action { color: var(--ws-text); }
+.nova-workspace-content { margin-top: 26px; }
+.nova-workspace-section-heading { margin-bottom: 20px; }
+.nova-workspace-section-heading h2 {
+  font-size: 21px;
+  font-weight: 650;
+}
+.nova-workspace-section-heading p {
+  color: var(--ws-muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.nova-workspace-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.nova-applicant-card {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 15px;
+  padding: 22px;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nova-applicant-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nova-applicant-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ws-soft);
+  color: var(--ws-accent);
+  font-weight: 650;
+}
+.nova-applicant-identity {
+  flex: 1;
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+.nova-applicant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.nova-applicant-summary {
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.nova-proposal-expanded {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--ws-border);
+  padding-top: 18px;
+}
+.nova-pending-offer {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--ws-soft);
+  color: var(--ws-accent);
+  padding: 16px;
+  border-radius: 10px;
+}
+.nova-pending-offer p {
+  color: var(--ws-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.nova-contract-group { margin-top: 26px; }
+.nova-contract-group > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.nova-contract-group > h3 span {
+  color: var(--ws-muted);
+  font-size: 12px;
+}
+.nova-project-workspace button:focus-visible,
+.nova-project-workspace a:focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: 3px;
+}
+[data-freelancer-theme="dark"] .nova-project-workspace {
+  --ws-surface: #211b29;
+  --ws-soft: #30253b;
+  --ws-border: #41354c;
+  --ws-text: #f1eaf5;
+  --ws-muted: #bdb0c8;
+  --ws-accent: #d6a5ef;
+}
+@media(max-width: 800px) {
+  .nova-workspace-overview { grid-template-columns: 1fr; }
+  .nova-workspace-nav { gap: 12px; }
+  .nova-workspace-metrics > div { padding: 14px; }
+  .nova-workspace-metrics strong { font-size: 15px; }
+}
+@media(max-width: 520px) {
+  .nova-workspace-metrics { grid-template-columns: 1fr; }
+  .nova-workspace-metrics > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--ws-border);
+  }
+  .nova-applicant-card,
+  .nova-workspace-brief,
+  .nova-workspace-sidebar { padding: 16px; }
+  .nova-workspace-nav button { font-size: 12px; gap: 5px; }
+  .nova-workspace-nav button svg { width: 15px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .nova-project-workspace * { transition: none !important; }
+}

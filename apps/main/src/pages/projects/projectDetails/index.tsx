@@ -1,8 +1,9 @@
+import "./project-workspace.css";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CircleX, PencilLine, Plus, Undo2 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { CircleX, PencilLine, Plus, Undo2, ArrowLeft, LayoutDashboard, UsersRound, FileText } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getClientJob, jobBudget, jobDate, jobDuration, jobStatusLabel } from "../../../services/client-jobs.service";
 import { useAuthStore } from "../../../store/useAuthStore";
 import { getApiErrorMessage } from "../../../utils/apiError";
@@ -17,7 +18,22 @@ const ProjectDetailsPage = () => {
   const navigate = useNavigate();
   const [action, setAction] = useState<"cancel" | "delete" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [tab, setTab] = useState<"overview" | "applications" | "hire">("overview");
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const section = searchParams.get("section");
+  const tab = section === "applicants" ? "applications"
+    : section === "contracts" ? "hire" : "overview";
+
+  const setTab = (value: "overview" | "applications" | "hire") => {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set("section", value === "applications"
+        ? "applicants" : value === "hire"
+        ? "contracts" : "overview");
+      return next;
+    });
+  };
+
   const job = useQuery({
     queryKey: ["client-job-detail", userId, projectId],
     queryFn: () => {
@@ -46,30 +62,58 @@ const ProjectDetailsPage = () => {
   const responsibilities = getResponsibilityText(project.responsibilities);
 
   return (
-    <div className='mx-auto max-w-6xl px-4 pt-24 pb-12'>
+    <div className='nova-project-workspace mx-auto max-w-7xl px-4 pt-24 pb-12'>
       {notice && <div role='status' className='mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800'>{notice} <button type='button' className='ml-2 underline' onClick={() => setNotice(null)}>Dismiss</button></div>}
-      <div className='flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-purple-100 bg-[#f8f3fb] p-5 md:p-7'>
-        <div>
-          <h1 className='text-2xl font-semibold text-[#32133f]'>{project.title}</h1>
-          <p className='text-sm text-gray-500'>{jobStatusLabel(project.status)}</p>
+
+      <Link to="/clients/projects" className="nova-workspace-back">
+        <ArrowLeft size={17}/> My projects
+      </Link>
+
+      <header className="nova-workspace-header">
+        <div className="nova-workspace-heading">
+          <div className="nova-workspace-eyebrow">PROJECT WORKSPACE</div>
+          <h1>{project.title}</h1>
+          <div className="nova-workspace-meta">
+            <span className="nova-workspace-status">
+              {jobStatusLabel(project.status)}
+            </span>
+            <span>{project.status === "draft" ? "Created" : "Published"} {jobDate(project.published_at || project.created_at)}</span>
+          </div>
         </div>
-        <button onClick={() => navigate("/clients/post-a-job")} className='rounded-lg bg-[#650b83] px-4 py-2 text-sm text-white flex items-center'>
-          <Plus className='w-4 h-4 mr-1' /> Post New Job
+        <button type="button"
+          onClick={() => navigate("/clients/post-a-job")}
+          className="nova-workspace-secondary">
+          <Plus size={17}/> New project
         </button>
+      </header>
+
+      <div className="nova-workspace-metrics">
+        <div><span>Project budget</span><strong>{jobBudget(project)}</strong></div>
+        <div><span>Estimated duration</span><strong>{jobDuration(project.project_duration)}</strong></div>
+        <div><span>Freelancers needed</span><strong>{project.freelancers_needed ?? "Not specified"}</strong></div>
       </div>
 
-      <div className='mt-6 flex flex-wrap gap-2 rounded-xl border border-gray-200 bg-white p-2'>
-        <button type='button' onClick={() => setTab("overview")} className={`rounded-lg px-4 py-2 text-sm ${tab === "overview" ? "bg-[#650b83] text-white" : "border border-input text-gray-dark"}`}>Job Post Overview</button>
-        <button type='button' disabled={project.status === "draft"} title={project.status === "draft" ? "Available after publishing" : undefined} onClick={() => setTab("applications")} className={`rounded-lg px-4 py-2 text-sm disabled:opacity-50 ${tab === "applications" ? "bg-[#650b83] text-white" : "border border-input text-gray-dark"}`}>Review Applications</button>
-        <button type='button' disabled={project.status === "draft"} title={project.status === "draft" ? "Available after publishing" : undefined} onClick={() => setTab("hire")} className={`rounded-lg px-4 py-2 text-sm disabled:opacity-50 ${tab === "hire" ? "bg-[#650b83] text-white" : "border border-input text-gray-dark"}`}>Hire</button>
-      </div>
-      {tab === "overview" ? <div className='mt-8 grid grid-cols-1 gap-5 lg:grid-cols-4'>
-        <div className='lg:col-span-3 space-y-6 rounded-2xl border border-gray-200 bg-white p-5 md:p-7'>
+      <nav className="nova-workspace-nav" aria-label="Project sections">
+        {([
+          ["overview", "Overview", LayoutDashboard],
+          ["applications", "Applicants", UsersRound],
+          ["hire", "Offers & Contracts", FileText],
+        ] as const).map(([value, label, Icon]) => (
+          <button key={value} type="button"
+            aria-current={tab === value ? "page" : undefined}
+            disabled={value !== "overview" && project.status === "draft"}
+            onClick={() => setTab(value)}>
+            <Icon size={18}/><span>{label}</span>
+          </button>
+        ))}
+      </nav>
+      {tab === "overview" ? <div className='nova-workspace-overview'>
+        <div className='nova-workspace-brief'>
           <div className='flex gap-4 text-sm text-gray-700'>
             <span>{project.status === "draft" ? "Created" : "Posted"} {jobDate(project.published_at || project.created_at)}</span>
           </div>
           <section>
-            <h3 className='font-semibold'>Project Description</h3>
+            <h3 className='font-semibold'>Project brief</h3>
             <p className='mt-2 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap'>{project.description || "No description provided."}</p>
           </section>
           {responsibilities && (
@@ -80,24 +124,19 @@ const ProjectDetailsPage = () => {
           )}
           <section className="rounded-xl border border-purple-100 bg-[#fcf9fd] p-4"><h3 className="font-semibold text-[#650b83]">Expected deliverables</h3>{project.expected_deliverables?.length ? <ul className="mt-3 space-y-2 text-sm text-gray-700">{project.expected_deliverables.map((v,i)=><li key={i} className="flex gap-3"><span className="font-semibold text-[#650b83]">{String(i+1).padStart(2,"0")}</span><span>{v}</span></li>)}</ul> : <p className="mt-2 text-sm text-gray-500">No deliverables specified.</p>}</section>
           <section>
-            <h3 className='font-semibold'>Required Skills</h3>
+            <h3 className='font-semibold'>Required skills</h3>
             <div className='mt-2 flex flex-wrap gap-2'>
               {skills.length ? skills.map((skill) => <span key={skill} className='px-3 py-1.5 rounded-full text-xs text-[#650b83] bg-purple-50'>{skill}</span>) : <span className='text-sm text-gray-400'>No skills provided.</span>}
             </div>
           </section>
-          <section className='grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-[#f8f3fb] p-4 text-sm text-gray-700'>
-            <p>Budget: {jobBudget(project)}</p>
-            <p>Duration: {jobDuration(project.project_duration)}</p>
-            {project.category && <p>Category: {project.category}</p>}
-            {project.freelancers_needed !== null && <p>Freelancers needed: {project.freelancers_needed}</p>}
-          </section>
+
         </div>
-        <aside className='space-y-6 rounded-2xl border border-gray-200 bg-white p-4 self-start'>
-          <div className='flex flex-col gap-3 text-sm'>
-            <button type='button' disabled={project.status !== "draft" && project.status !== "open"} title={project.status !== "draft" && project.status !== "open" ? "Only draft and open jobs can be edited" : undefined} onClick={() => navigate(`/clients/edit-job/${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left text-primary hover:bg-[#650b83]/10 transition disabled:opacity-50'><PencilLine size={16} /> Edit job posting</button>
-            <button type='button' onClick={() => navigate(`/clients/post-a-job?reuse=${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left text-primary hover:bg-[#650b83]/10 transition'><Undo2 size={16} /> Reuse job posting</button>
-            {project.status === "open" && <button type='button' onClick={() => setAction("cancel")} className='flex items-center gap-2 rounded px-3 py-2 text-left text-primary hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Cancel Job Posting</button>}
-            {project.status === "draft" && <button type='button' onClick={() => setAction("delete")} className='flex items-center gap-2 rounded px-3 py-2 text-left text-primary hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Delete draft</button>}
+        <aside className='nova-workspace-sidebar'>
+          <h2>Manage project</h2><div className='flex flex-col gap-2 text-sm'>
+            <button type='button' disabled={project.status !== "draft" && project.status !== "open"} title={project.status !== "draft" && project.status !== "open" ? "Only draft and open jobs can be edited" : undefined} onClick={() => navigate(`/clients/edit-job/${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition disabled:opacity-50'><PencilLine size={16} /> Edit job posting</button>
+            <button type='button' onClick={() => navigate(`/clients/post-a-job?reuse=${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><Undo2 size={16} /> Reuse job posting</button>
+            {project.status === "open" && <button type='button' onClick={() => setAction("cancel")} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Cancel job posting</button>}
+            {project.status === "draft" && <button type='button' onClick={() => setAction("delete")} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Delete draft</button>}
           </div>
         </aside>
       </div> : userId && <ClientApplications key={`${userId}:${project.id}:${tab}`} userId={userId} jobId={project.id} tab={tab} isOpen={project.status === "open"} />}
