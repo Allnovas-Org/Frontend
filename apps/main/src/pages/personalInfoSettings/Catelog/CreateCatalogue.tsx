@@ -76,8 +76,6 @@ const initialValues: CatalogueFormValues = {
   summary: "",
   pricing: [
     { tier: "Basic", price: "", deliveryTime: "", features: [] },
-    { tier: "Standard", price: "", deliveryTime: "", features: [] },
-    { tier: "Premium", price: "", deliveryTime: "", features: [] },
   ],
   description: "",
   faqs: [],
@@ -98,9 +96,17 @@ const catalogueSchema = Yup.object().shape({
   pricing: Yup.array().of(
     Yup.object().shape({
       tier: Yup.string().required(),
-      price: Yup.string().required("Price is required"),
+      price: Yup.string().trim()
+        .matches(/^\\d+(\\.\\d{1,2})?$/, "Enter a valid USD amount")
+        .test("positive", "Price must be greater than zero",
+          value => Boolean(value) && Number(value) > 0 && Number.isFinite(Number(value)))
+        .required("Price is required"),
       deliveryTime: Yup.string().required("Delivery time is required"),
-      features: Yup.array().of(Yup.string()),
+      features: Yup.array()
+        .of(Yup.string().trim().required("Describe this deliverable").max(150))
+        .min(1, "Add at least one deliverable")
+        .max(10)
+        .required(),
     })
   ),
   description: Yup.string().required("Description is required"),
@@ -163,14 +169,17 @@ function getStepCompletion(
 
   return {
     basic:
-      !!values.title &&
-      !!values.category &&
-      !!values.summary &&
+      !!values.title.trim() &&
+      !!values.category.trim() &&
+      !!values.summary.trim() &&
       !errors.title &&
       !errors.category &&
       !errors.summary,
     pricing:
       Array.isArray(values.pricing) &&
+      values.pricing.length >= 1 &&
+      values.pricing.length <= 3 &&
+      !errors.pricing &&
       values.pricing.every(
         (tier, i) =>
           !!tier.tier &&
@@ -291,7 +300,9 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
     professionalCategory: initialService.professional_category ?? null,
     professionalSubcategory: initialService.professional_subcategory ?? null,
     summary: initialService.summary,
-    pricing: initialValues.pricing.map((tier) => initialService.pricing.find((item) => item.tier === tier.tier) || tier),
+    pricing: initialService.pricing.length
+      ? initialService.pricing
+      : initialValues.pricing,
     description: initialService.description,
     faqs: initialService.faqs,
     requirements: Object.keys(initialService.requirements).length ? initialService.requirements : initialValues.requirements,
@@ -307,7 +318,11 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
     for (const field of ["title", "category", "summary", "description", "process"] as const) data.append(field, values[field]);
     data.append("professional_category", values.professionalCategory?.toString() ?? "");
     data.append("professional_subcategory", values.professionalSubcategory?.toString() ?? "");
-    data.append("pricing", JSON.stringify(values.pricing));
+    data.append("pricing", JSON.stringify(values.pricing.map(tier => ({
+      ...tier,
+      price: tier.price.trim(),
+      features: tier.features.map(feature => feature.trim()).filter(Boolean),
+    }))));
     data.append("faqs", JSON.stringify(values.faqs));
     data.append("requirements", JSON.stringify(values.requirements));
     const retained = values.gallery.filter((image) => !image.file).map((image) => image.id);
@@ -357,7 +372,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
         };
 
         return (
-          <Form className='max-w-6xl mx-auto p-6 bg-white min-h-screen relative'>
+          <Form className='max-w-6xl mx-auto p-4 sm:p-6 bg-white min-h-screen relative'>
             <PreviewCleanup />
             {/* Back Arrow */}
             {onClose && (
@@ -373,12 +388,29 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
             )}
             <header className='mb-8'>
               <h1 className='text-2xl font-bold text-gray-900'>
-                Create Your Catalogue
+                {initialService ? "Edit your service" : "Create a service"}
               </h1>
               <p className='text-sm text-gray-500'>
-                Complete each section to publish your service offering.
+                Package your expertise into a service that clients can request.
               </p>
             </header>
+
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-purple-100 p-4">
+              <div>
+                <p className="text-sm font-medium">
+                  Step {currentStep + 1} of {STEPS.length}
+                </p>
+                <p className="mt-1 text-xs text-gray-500">
+                  {percent}% of service information completed
+                </p>
+              </div>
+              <button type="button"
+                disabled={isSubmitting}
+                onClick={handleSaveDraft}
+                className="rounded-lg border border-purple-200 px-4 py-2 text-sm font-medium text-[#650b83] disabled:opacity-50">
+                {service?.published ? "Save changes" : "Save draft"}
+              </button>
+            </div>
 
             {/* Navigation Tabs */}
             <nav className='flex border-b border-gray-200 mb-8 overflow-x-auto'>
@@ -386,10 +418,12 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
                 <button
                   type='button'
                   key={step.id}
+                  disabled={isSubmitting}
+                  aria-current={index === currentStep ? "step" : undefined}
                   onClick={() => setCurrentStep(index)}
                   className={`px-6 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
                     index === currentStep
-                      ? "border-red-500 text-red-500"
+                      ? "border-[#650b83] text-[#650b83]"
                       : "border-transparent text-gray-400 hover:text-gray-600"
                   }`}
                 >
@@ -429,7 +463,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
             <footer className='mt-12 flex justify-between items-center pt-6'>
               <button
                 type='button'
-                disabled={currentStep === 0}
+                disabled={currentStep === 0 || isSubmitting}
                 onClick={() => setCurrentStep((prev) => prev - 1)}
                 className='px-6 py-2 border rounded-lg text-sm font-medium disabled:opacity-30'
               >
@@ -459,6 +493,7 @@ export const CreateCatalogue: React.FC<CreateCatalogueProps> = ({ onClose, onSav
               ) : (
                 <button
                   type='button'
+                  disabled={isSubmitting}
                   onClick={() => setCurrentStep((prev) => prev + 1)}
                   className='px-8 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary'
                 >
