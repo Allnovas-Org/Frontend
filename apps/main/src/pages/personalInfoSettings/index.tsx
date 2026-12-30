@@ -186,7 +186,7 @@ const EditProfile: React.FC = () => {
     if (showCatalogueInvitation) {
         return <FirstCatalogueInvitation
             onCreate={() => {
-                setEditingCatalogue(undefined);
+                setEditingCatalogue(null);
                 setShowCreateCatalogue(true);
                 setSearchParams(previous => {
                     const next = new URLSearchParams(previous);
