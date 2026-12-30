@@ -263,7 +263,7 @@ const FreelancerProfileCompletion = () => {
         }
 
         updateUser({ profileCompleted: true });
-        navigate("/applicants", { replace: true });
+        navigate("/applicants/profile?setup=catalogue", { replace: true });
     };
 
     const handleNext = () => run(async () => {

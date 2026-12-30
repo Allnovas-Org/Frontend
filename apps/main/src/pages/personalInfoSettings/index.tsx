@@ -1,3 +1,5 @@
+import { useSearchParams } from "react-router-dom";
+import FirstCatalogueInvitation from "./Catelog/FirstCatalogueInvitation";
 import IdentityVerification from "./IdentityVerification";
 import "./identity-verification.css";
 import {
@@ -80,6 +82,9 @@ const TAB_DATA: Record<TabType, TabContent> = {
 const EditProfile: React.FC = () => {
 	const user = useAuthStore((state) => state.user);
 	const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const showCatalogueInvitation =
+        searchParams.get("setup") === "catalogue";
 	const queryClient = useQueryClient();
 	const photo = useFreelancerPhoto(user?.id);
 	const [notice, setNotice] = useState("");
@@ -177,6 +182,23 @@ const EditProfile: React.FC = () => {
 			setPhotoUploading(false);
 		}
 	};
+
+    if (showCatalogueInvitation) {
+        return <FirstCatalogueInvitation
+            onCreate={() => {
+                setActiveTab("Catalogue");
+                setEditingCatalogue(null);
+                setShowCreateCatalogue(true);
+                setSearchParams(previous => {
+                    const next = new URLSearchParams(previous);
+                    next.delete("setup");
+                    return next;
+                }, { replace: true });
+                window.scrollTo(0, 0);
+            }}
+            onSkip={() => navigate("/applicants", { replace: true })}
+        />;
+    }
 
 	if (showCreateCatalogue) {
 		return <CreateCatalogue initialService={editingCatalogue} onSaved={(published) => setCatalogueNotice(published ? "Catalogue published." : "Draft saved.")} onClose={() => setShowCreateCatalogue(false)} />;
