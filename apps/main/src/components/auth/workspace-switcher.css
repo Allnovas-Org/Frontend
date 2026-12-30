@@ -570,3 +570,59 @@ dialog.nws-dialog::backdrop {
         width: 290px !important;
     }
 }
+
+/* Shared freelance and client account identity */
+.nova-premium-menu .nova-menu-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+}
+
+.nova-premium-menu .nova-menu-identity > img,
+.nova-premium-menu .nova-menu-identity > span {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.nova-premium-menu .nova-identity-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 4px;
+}
+
+.nova-premium-menu .nova-identity-name {
+    display: block;
+    max-width: 100%;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #21182c;
+    overflow-wrap: anywhere;
+}
+
+.nova-premium-menu .nova-identity-caption {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.nova-premium-menu .nova-current-workspace {
+    margin-top: 4px;
+    max-width: 100%;
+    font-size: 11px;
+}
+
+[data-freelancer-theme="dark"]
+.nova-premium-menu .nova-identity-name {
+    color: #f3edf8;
+}
+
+[data-freelancer-theme="dark"]
+.nova-premium-menu .nova-identity-caption {
+    color: #c3b5cf;
+}

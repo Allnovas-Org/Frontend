@@ -7,8 +7,6 @@ import user from "../../assets/applicants/user.png";
 import {
 	UserRound,
 	ChartColumnBig,
-	Crown,
-	UsersRound,
 	Settings,
 	LogOut,
 } from "lucide-react";
@@ -102,8 +100,8 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 							{avatarFallback}
 						</span>
 					)}
-					<div className="nova-menu-signout">
-						<span className="font-semibold text-gray-900 text-base">
+					<div className="nova-identity-copy">
+						<span className="nova-identity-name">
 							{userName}
 						</span>
 						<span className="nova-identity-caption">Personal account</span>
@@ -122,7 +120,7 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 					<div className="nova-menu-label">My account</div>
 					<DropdownButton
 						icon={<UserRound className="w-5 h-5 text-gray-dark" />}
-						label="Personal Information"
+						label="My profile"
 						onClick={() => {
 							navigate(
 								currentUser?.userType === "Client"
@@ -132,18 +130,15 @@ const UserDropdown: React.FC<UserDropdownProps> = ({
 							onClose();
 						}}
 					/>
-					<DropdownButton
+					{userType === "Freelancer" && (<DropdownButton
 						icon={<ChartColumnBig className="w-5 h-5 text-gray-dark" />}
 						label="My stats"
                                                 onClick={() => {
                                                         navigate("/applicants/stats");
                                                         onClose();
                                                 }}
-					/>
-					<DropdownButton
-						icon={<Crown className="w-5 h-5 text-gray-dark" />}
-						label="Go Pro"
-					/>
+					/>)}
+
 				</div>
 			),
 		},

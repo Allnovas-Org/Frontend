@@ -1,3 +1,4 @@
+import VerifiedBadge from "../../components/VerifiedBadge";
 import { ClientAvatarEditor, ClientLanguageEditor } from "./ClientProfileEditors";
 import {
     ClientCover,
@@ -447,7 +448,7 @@ const ClientPersonalInformation: React.FC = () => {
                 <div className='cp-identity-copy'>
                     <div className='cp-name-row'>
                         <h1>{fullName || "Name not provided"}</h1>
-                        {isIdentityVerified && <span className='cp-verified'>Verified client</span>}
+                        {isIdentityVerified && <VerifiedBadge size={25} />}
                     </div>
                     <p>
                         {profileQuery.data?.clientType === "Individual_Client"

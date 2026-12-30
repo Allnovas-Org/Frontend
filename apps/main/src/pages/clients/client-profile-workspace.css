@@ -900,3 +900,15 @@
 .cp-identity-meta {
     flex-wrap: wrap;
 }
+
+/* Compact identity verification symbol */
+.cp-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cp-name-row h1 {
+    margin: 0;
+}

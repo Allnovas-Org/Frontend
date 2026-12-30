@@ -1,3 +1,4 @@
+import VerifiedBadge from "../../components/VerifiedBadge";
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -191,10 +192,7 @@ export default function ClientProfessionalProfile() {
                                 <BriefcaseBusiness size={15} />
                                 {profile.account_type}
                             </span>
-                            {profile.verified && <span className="cpp-verified">
-                                <BadgeCheck size={16} />
-                                Verified client
-                            </span>}
+                            {profile.verified && <VerifiedBadge size={25} />}
                         </div>
                     </div>
                 </div>
