@@ -125,7 +125,7 @@ const FreelancerInformationOverlay: React.FC<
     const [coverUrl, setCoverUrl] = useState<{ id: string; url: string } | null>(null);
     useEffect(() => { if (!open || !cover.data || cover.isError || !detail.data?.cover_photo || detail.isError) { setCoverUrl(null); return; } const url = URL.createObjectURL(cover.data); setCoverUrl({ id: `${userId}:${freelancer.id}`, url }); return () => URL.revokeObjectURL(url); }, [open, cover.data, cover.isError, detail.data?.cover_photo, detail.isError, userId, freelancer.id]);
     const [activeTab, setActiveTab] = useState<
-        "about" | "portfolio" | "experience" | "reviews"
+        "about" | "portfolio" | "services" | "experience" | "reviews"
     >("about");
 
     useEffect(() => {
@@ -167,6 +167,7 @@ const FreelancerInformationOverlay: React.FC<
     const tabs = [
         { id: "about", label: "About" },
         { id: "portfolio", label: "Portfolio" },
+        { id: "services", label: "Services" },
         { id: "experience", label: "Experience" },
         { id: "reviews", label: "Reviews" },
     ] as const;
@@ -370,8 +371,14 @@ const FreelancerInformationOverlay: React.FC<
                                 )}
                             </section>
 
-                            <h4 className="font-semibold mt-6 mb-3">Published services</h4>
-                            {detail.data.published_services.length ? detail.data.published_services.map((service) => <div key={service.id} className="border border-gray-200 rounded-lg p-4 mb-2"><p className="font-medium">{service.title}</p><p className="text-sm text-gray-700">{service.summary}</p></div>) : <p className="text-sm text-gray-500">No published services.</p>}
+                            <button
+                                type="button"
+                                className="nova-profile-services-link"
+                                onClick={() => setActiveTab("services")}
+                            >
+                                Explore published services
+                                <ExternalLink size={15}/>
+                            </button>
                         </div>
                     )}
 
@@ -379,6 +386,40 @@ const FreelancerInformationOverlay: React.FC<
                         detail.data.portfolio.length
                             ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{detail.data.portfolio.map((project) => <PortfolioCard key={project.id} project={project} talentId={freelancer.id} userId={userId} />)}</div>
                             : <p className="text-center py-12 text-gray-500">No portfolio projects yet.</p>
+                    )}
+
+                    {detail.isSuccess && activeTab === "services" && (
+                        <section className="nova-profile-services">
+                            <h3>Services offered by {freelancer.name}</h3>
+                            <p>Explore professional packages and request the service that fits your project.</p>
+
+                            {detail.data.published_services.length ? (
+                                <div className="nova-profile-services-grid">
+                                    {detail.data.published_services.map(service => (
+                                        <article key={service.id}>
+                                            <span className="nova-profile-service-icon">
+                                                <WorkOutline/>
+                                            </span>
+                                            <h4>{service.title}</h4>
+                                            <p>{service.summary}</p>
+                                            <button type="button"
+                                                onClick={() => {
+                                                    onClose();
+                                                    navigate(`/clients/catalogue?service=${encodeURIComponent(service.id)}`);
+                                                }}>
+                                                View service <ExternalLink size={14}/>
+                                            </button>
+                                        </article>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="nova-profile-services-empty">
+                                    <WorkOutline/>
+                                    <h4>No published services yet</h4>
+                                    <p>You can still contact this freelancer about your project.</p>
+                                </div>
+                            )}
+                        </section>
                     )}
 
                     {detail.isSuccess && activeTab === "experience" && (

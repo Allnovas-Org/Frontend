@@ -1,3 +1,4 @@
+import { useSearchParams as useServiceSearchParams } from "react-router-dom";
 import WorkspaceArtwork from "../WorkspaceArtwork";
 import { Layers3, Globe2, FileText } from "lucide-react";
 import "../workspace-premium.css";
@@ -111,6 +112,28 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
   const [subcategory, setSubcategory] = useState<number>();
   const taxonomy = useTaxonomy();
   const allServices = query.data ?? [];
+  const [serviceParams, setServiceParams] = useServiceSearchParams();
+  const requestedService = clientView ? serviceParams.get("service") : null;
+
+  useEffect(() => {
+    if (!requestedService || !query.isSuccess) return;
+
+    const match = allServices.find(
+      item => item.id === requestedService && item.published
+    );
+
+    if (match) {
+      setError("");
+      setSelected(match);
+    }
+
+    setServiceParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.delete("service");
+      return next;
+    }, { replace: true });
+  }, [requestedService, query.isSuccess, query.data, setServiceParams]);
+
   const publishedCount = allServices.filter(item => item.published).length;
   const services = allServices.filter(service => {
     if (clientView && !service.published) return false;

@@ -220,3 +220,114 @@
         flex-direction: column;
     }
 }
+
+/* Client-facing freelancer services */
+.nova-profile-services {
+    font-family: "Poppins", sans-serif;
+}
+
+.nova-profile-services > h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.nova-profile-services > p {
+    font-size: 13px;
+    color: #81748b;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+.nova-profile-services-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.nova-profile-services-grid article {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid #e8e0ee;
+    border-radius: 16px;
+    min-width: 0;
+}
+
+.nova-profile-service-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #f1e6f8;
+    color: #650b83;
+}
+
+.nova-profile-services-grid h4 {
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.nova-profile-services-grid p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #81748b;
+    overflow-wrap: anywhere;
+}
+
+.nova-profile-services-grid button,
+.nova-profile-services-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    background: #650b83;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.nova-profile-services-grid button {
+    margin-top: auto;
+}
+
+.nova-profile-services-link {
+    margin-top: 24px;
+}
+
+.nova-profile-services-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px 20px;
+    border: 1px dashed #d9c6e7;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.nova-profile-services-empty > svg {
+    color: #650b83;
+    font-size: 36px;
+}
+
+.nova-profile-services-empty h4 {
+    font-weight: 600;
+}
+
+.nova-profile-services-empty p {
+    color: #81748b;
+    font-size: 13px;
+}
+
+@media (max-width: 650px) {
+    .nova-profile-services-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

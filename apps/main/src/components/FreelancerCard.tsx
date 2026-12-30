@@ -103,7 +103,7 @@ const FreelancerCard: React.FC<FreelancerCardProps> = ({
                     ) : (
                         <>
                             <UserRound size={15} />
-                            <span>Rating unavailable</span>
+                            <span>Not yet rated</span>
                         </>
                     )}
                 </div>
