@@ -1,6 +1,7 @@
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
-import { Pencil, MoveUpRight } from "lucide-react";
+import { Pencil, MoveUpRight, Plus, Search, BriefcaseBusiness } from "lucide-react";
+import "./portfolio-workspace.css";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import Pagination from "../../../components/Pagination";
 import ProjectModalSteps, { type ProjectFormValues } from "./ProjectModalSteps";
@@ -33,14 +34,34 @@ function useProjectImages(project: PortfolioProject, userId: string) {
 
 function ProjectCard({ project, userId, onView }: { project: PortfolioProject; userId: string; onView: () => void }) {
   const { urls, failed } = useProjectImages(project, userId);
-  return <div className='relative group rounded-lg overflow-hidden shadow-md'>
-    {urls[0] ? <img src={urls[0]} alt={project.title} className='w-full h-72 object-cover' /> :
-      <div className='w-full h-72 bg-gray-100 flex items-center justify-center'>{failed ? "Image unavailable" : project.title}</div>}
-    <div className='absolute inset-0 bg-black bg-opacity-10 opacity-0 group-hover:opacity-35 transition'></div>
-    <button className='absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition bg-black text-gray-lighter font-semibold text-sm gap-2 flex items-center px-8 py-2 rounded-lg shadow-lg' style={{ zIndex: 2 }} onClick={onView}>
-      View <MoveUpRight className='w-4 h-4' />
+  return <article className="nova-portfolio-card">
+    <button type="button" className="nova-portfolio-cover" onClick={onView}
+      aria-label={`View ${project.title}`}>
+      {urls[0] || urls[1] ? (
+        <img src={urls[0] || urls[1]} alt={project.title}/>
+      ) : (
+        <div className="nova-portfolio-placeholder">
+          <BriefcaseBusiness size={34} strokeWidth={1.5}/>
+          <span>{failed ? "Image unavailable" : "Professional project"}</span>
+        </div>
+      )}
     </button>
-  </div>;
+    <div className="nova-portfolio-card-body">
+      <h4>{project.title}</h4>
+      <p className="nova-portfolio-description">{project.description}</p>
+      <div className="nova-portfolio-tags">
+        {project.skills.slice(0, 3).map(skill => (
+          <span key={skill}>{skill}</span>
+        ))}
+        {project.skills.length > 3 && (
+          <span>+{project.skills.length - 3}</span>
+        )}
+      </div>
+      <button type="button" className="nova-portfolio-view" onClick={onView}>
+        View project <MoveUpRight size={15}/>
+      </button>
+    </div>
+  </article>;
 }
 
 function ProjectPreview({ project, userId }: { project: PortfolioProject; userId: string }) {
@@ -76,7 +97,7 @@ interface ProjectsSectionProps {
   userId: string;
 }
 
-const ProjectsSection: React.FC<ProjectsSectionProps> = ({ showEdit, userId }) => {
+const ProjectsSection: React.FC<ProjectsSectionProps> = ({ userId }) => {
   const queryClient = useQueryClient();
   const projects = useQuery({ queryKey: ["portfolio", userId], queryFn: getPortfolioProjects, retry: false });
   const [page, setPage] = useState(1);
@@ -86,7 +107,25 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ showEdit, userId }) =
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleting, setDeleting] = useState(false);
-  const total = Math.ceil((projects.data?.length || 0) / 6);
+  const [search, setSearch] = useState("");
+  const allProjects = projects.data ?? [];
+  const term = search.trim().toLowerCase();
+
+  const filtered = allProjects.filter(project =>
+    [project.title, project.description, ...project.skills]
+      .some(value => value.toLowerCase().includes(term))
+  );
+
+  const total = Math.ceil(filtered.length / 6);
+  const skillCount = new Set(
+    allProjects.flatMap(project =>
+      project.skills.map(skill => skill.trim().toLowerCase())
+    ).filter(Boolean)
+  ).size;
+
+  useEffect(() => {
+    setPage(previous => Math.min(previous, Math.max(1, total)));
+  }, [total]);
 
   const save = async (values: ProjectFormValues) => {
     setError("");
@@ -135,35 +174,99 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ showEdit, userId }) =
     } finally { setDeleting(false); }
   };
 
-  return <div>
-    <div className='flex items-center justify-between mb-4'>
-      <div><h3 className='text-base font-semibold text-gray-darker'>Project</h3></div>
-      {showEdit && <button className='bg-white rounded-full p-1 shadow hover:bg-gray-100 transition' onClick={() => { setEditing(null); setError(""); setOpen(true); }}>
-        <span className='sr-only'>Edit Projects</span><Pencil className='w-4 h-4 text-gray-600' />
-      </button>}
-    </div>
+  return <section className="nova-portfolio">
+    <header className="nova-portfolio-header">
+      <div>
+        <span className="nova-portfolio-kicker">YOUR PROFESSIONAL WORK</span>
+        <h3>My portfolio</h3>
+        <p>Showcase your experience through real work.</p>
+      </div>
+      <button type="button" className="nova-portfolio-primary"
+        onClick={() => {
+          setEditing(null);
+          setError("");
+          setOpen(true);
+        }}>
+        <Plus size={17}/> Add project
+      </button>
+    </header>
+
+    {projects.isSuccess && (
+      <div className="nova-portfolio-metrics">
+        {[
+          ["Projects", allProjects.length],
+          ["With work samples", allProjects.filter(
+            item => item.has_image_one || item.has_image_two || item.link
+          ).length],
+          ["Skills showcased", skillCount],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+    )}
+
+    <label className="nova-portfolio-search">
+      <Search size={18}/>
+      <input
+        aria-label="Search portfolio projects"
+        placeholder="Search your projects..."
+        value={search}
+        onChange={event => {
+          setSearch(event.target.value);
+          setPage(1);
+        }}
+      />
+    </label>
     {projects.isPending && <ContentSkeleton variant="form" label="Loading projects..."/>}
     {projects.isError && <p role='alert'>Could not load projects. <button className='underline' onClick={() => void projects.refetch()}>Retry</button></p>}
-    {!projects.isPending && !projects.isError && projects.data?.length === 0 && <p className='text-sm text-gray-500'>No portfolio projects yet.</p>}
+    {projects.isSuccess && !allProjects.length && (
+      <div className="nova-portfolio-empty">
+        <BriefcaseBusiness size={36} strokeWidth={1.5}/>
+        <h4>Every great career starts somewhere.</h4>
+        <p>Add a project that demonstrates what you can do.
+          Professional, personal, academic and volunteer work
+          are all welcome.</p>
+        <button type="button" className="nova-portfolio-primary"
+          onClick={() => {
+            setEditing(null);
+            setError("");
+            setOpen(true);
+          }}>
+          <Plus size={17}/> Add your first project
+        </button>
+      </div>
+    )}
+    {projects.isSuccess && allProjects.length > 0 && !filtered.length && (
+      <div className="nova-portfolio-empty">
+        <Search size={28}/>
+        <h4>No matching projects</h4>
+        <button type="button" onClick={() => setSearch("")}>
+          Clear search
+        </button>
+      </div>
+    )}
     {error && !open && <p role='alert' className='text-sm text-red-600'>{error}</p>}
     {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}
     {open && <ProjectModalSteps key={editing?.id || "new"} open onClose={() => setOpen(false)} initial={editing ? editValues(editing) : undefined} onSave={save} saveError={error} />}
     <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-      {projects.data?.slice((page - 1) * 6, page * 6).map((project) =>
+      {filtered.slice((page - 1) * 6, page * 6).map((project) =>
         <ProjectCard key={project.id} project={project} userId={userId} onView={() => { setError(""); setSelectedProject(project); }} />)}
     </div>
     <ProfileModal open={!!selectedProject} onClose={() => setSelectedProject(null)} title={selectedProject?.title || ""} className='max-w-6xl'>
       {selectedProject && <>
         <ProjectPreview project={selectedProject} userId={userId} />
         {error && <p role='alert' className='text-sm text-red-600'>{error}</p>}
-        {showEdit && <div className='flex justify-end gap-2 mt-4'>
-          <button className='border rounded-lg px-4 py-2' onClick={() => { setEditing(selectedProject); setSelectedProject(null); setError(""); setOpen(true); }}>Edit</button>
+        {<div className='flex justify-end gap-2 mt-4'>
+          <button className='border rounded-lg px-4 py-2' onClick={() => { setEditing(selectedProject); setSelectedProject(null); setError(""); setOpen(true); }}><span className='inline-flex items-center gap-2'><Pencil size={14}/> Edit project</span></button>
           <button className='border rounded-lg px-4 py-2' disabled={deleting} onClick={() => void remove()}>{deleting ? "Deleting..." : "Delete"}</button>
         </div>}
       </>}
     </ProfileModal>
     {total > 1 && <div className='flex justify-end mt-4'><Pagination current={page} total={total} onPageChange={setPage} /></div>}
-  </div>;
+  </section>;
 };
 
 export default ProjectsSection;
