@@ -367,7 +367,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   }
 
   return (
-    <div className='min-h-screen bg-[#f8f7fa] pt-28 pb-12 px-4 sm:px-6'>
+    <div className='nova-proposal-page min-h-screen bg-[#f8f7fa] pb-12 px-4 sm:px-6'>
       <div className='max-w-7xl mx-auto'>
         {statusMessage && (
           <div className='bg-light-green text-green px-6 py-3 rounded-lg mb-6' role='status'>

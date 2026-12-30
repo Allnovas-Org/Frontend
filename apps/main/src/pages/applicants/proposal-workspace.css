@@ -399,3 +399,334 @@
     border-color: #514060;
     color: #e2c5f1;
 }
+
+.nova-proposal-page {
+    padding-top: 112px;
+    scroll-margin-top: 112px;
+}
+
+.nova-proposal-progress {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 7px;
+    border: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #eee8f1;
+}
+
+.nova-proposal-progress::-webkit-progress-bar {
+    background: #eee8f1;
+    border-radius: 20px;
+}
+
+.nova-proposal-progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #650b83, #a94cc5);
+    border-radius: 20px;
+    transition: width .25s ease;
+}
+
+.nova-proposal-progress::-moz-progress-bar {
+    background: #650b83;
+    border-radius: 20px;
+}
+
+.nova-payment-workspace {
+    --pay-accent: #650b83;
+    --pay-border: #e6e0eb;
+    --pay-soft: #f8f5fa;
+    --pay-surface: #fff;
+    --pay-muted: #777180;
+}
+
+.nova-payment-intro {
+    color: var(--pay-muted);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 8px 0 20px;
+}
+
+.nova-payment-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.nova-payment-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--pay-border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .18s, background .18s;
+}
+
+.nova-payment-option.is-selected {
+    border-color: var(--pay-accent);
+    background: var(--pay-soft);
+}
+
+.nova-payment-option:focus-within {
+    outline: 2px solid var(--pay-accent);
+    outline-offset: 3px;
+}
+
+.nova-payment-option > input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.nova-payment-option-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: var(--pay-soft);
+    color: var(--pay-accent);
+}
+
+.nova-payment-option-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.nova-payment-option-copy strong {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.nova-payment-option-copy > span {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--pay-muted);
+}
+
+.nova-payment-radio {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid #b9afc0;
+}
+
+.is-selected .nova-payment-radio {
+    background: var(--pay-accent);
+    border-color: var(--pay-accent);
+    color: white;
+}
+
+.nova-payment-fields {
+    margin-top: 28px;
+}
+
+.nova-payment-fields h4 {
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.nova-payment-single-grid,
+.nova-payment-milestone-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.nova-payment-single-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nova-payment-milestone-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.nova-payment-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 550;
+    min-width: 0;
+}
+
+.nova-payment-fields input {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    border: 1px solid var(--pay-border);
+    border-radius: 9px;
+    background: var(--pay-surface);
+    color: inherit;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+}
+
+.nova-payment-fields input:focus {
+    border-color: var(--pay-accent);
+}
+
+.nova-payment-amount {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--pay-border);
+    border-radius: 9px;
+    background: var(--pay-surface);
+    overflow: hidden;
+}
+
+.nova-payment-amount > span {
+    padding: 0 12px;
+    color: var(--pay-muted);
+    border-right: 1px solid var(--pay-border);
+}
+
+.nova-payment-amount > input {
+    border: 0;
+    border-radius: 0;
+}
+
+.nova-payment-amount:focus-within {
+    border-color: var(--pay-accent);
+}
+
+.nova-payment-milestone {
+    padding: 17px;
+    border: 1px solid var(--pay-border);
+    border-radius: 12px;
+    background: var(--pay-soft);
+    margin-bottom: 12px;
+}
+
+.nova-payment-milestone-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.nova-payment-milestone-heading button {
+    padding: 6px;
+    color: #b44758;
+}
+
+.nova-payment-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    color: var(--pay-accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nova-payment-add:disabled {
+    opacity: .5;
+}
+
+.nova-payment-empty {
+    padding: 24px;
+    margin-top: 20px;
+    border: 1px dashed var(--pay-border);
+    border-radius: 12px;
+    color: var(--pay-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.nova-payment-total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 22px;
+    margin-top: 28px;
+    border: 1px solid var(--pay-border);
+    border-radius: 14px;
+    background: var(--pay-soft);
+}
+
+.nova-payment-total > div > span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nova-payment-total p {
+    font-size: 12px;
+    color: var(--pay-muted);
+    margin-top: 5px;
+}
+
+.nova-payment-total > strong {
+    font-size: 28px;
+    letter-spacing: -.6px;
+    color: var(--pay-accent);
+}
+
+.nova-payment-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 18px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--pay-muted);
+}
+
+.nova-payment-notice svg {
+    flex-shrink: 0;
+}
+
+[data-freelancer-theme="dark"] .nova-payment-workspace {
+    --pay-accent: #d39bea;
+    --pay-border: #493c54;
+    --pay-soft: #2c2236;
+    --pay-surface: #211a29;
+    --pay-muted: #b6a9c1;
+    color-scheme: dark;
+}
+
+[data-freelancer-theme="dark"] .nova-proposal-progress,
+[data-freelancer-theme="dark"] .nova-proposal-progress::-webkit-progress-bar {
+    background: #493c54;
+}
+
+@media (max-width: 700px) {
+    .nova-payment-options,
+    .nova-payment-single-grid,
+    .nova-payment-milestone-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nova-payment-option {
+        padding: 14px;
+    }
+
+    .nova-payment-fields input {
+        font-size: 16px;
+    }
+
+    .nova-proposal-page {
+        padding-top: 100px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-payment-option,
+    .nova-proposal-progress::-webkit-progress-value {
+        transition: none;
+    }
+}
