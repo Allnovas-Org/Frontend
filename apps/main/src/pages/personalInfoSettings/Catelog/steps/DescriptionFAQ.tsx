@@ -46,7 +46,7 @@ const DescriptionFAQ: React.FC = () => {
         <Field
           as='textarea'
           name='process'
-          placeholder='1. Initial consultation to understand your needs. 2. First concept sent. 3. Unlimited revisions until you are satisfied.'
+          placeholder='1. Initial consultation to understand your needs. 2. First concept sent. 3. Included revisions and final delivery.'
           className='w-full h-40 p-4 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 outline-none'
         />
       </div>

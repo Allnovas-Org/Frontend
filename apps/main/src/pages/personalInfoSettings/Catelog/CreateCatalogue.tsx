@@ -90,18 +90,22 @@ const initialValues: CatalogueFormValues = {
 };
 
 const catalogueSchema = Yup.object().shape({
-  title: Yup.string().required("Title is required"),
+  title: Yup.string().trim().max(150).required("Title is required"),
   category: Yup.string().required("Category is required"),
-  summary: Yup.string().required("Service summary is required"),
+  summary: Yup.string().trim().max(1000).required("Service summary is required"),
   pricing: Yup.array().of(
     Yup.object().shape({
       tier: Yup.string().required(),
       price: Yup.string().trim()
-        .matches(/^\\d+(\\.\\d{1,2})?$/, "Enter a valid USD amount")
+        .matches(/^\d+(\.\d{1,2})?$/, "Enter a valid USD amount")
         .test("positive", "Price must be greater than zero",
           value => Boolean(value) && Number(value) > 0 && Number.isFinite(Number(value)))
         .required("Price is required"),
-      deliveryTime: Yup.string().required("Delivery time is required"),
+      deliveryTime: Yup.string()
+        .required("Delivery time is required")
+        .matches(/^[1-9][0-9]* (day|days)$/, "Select a valid delivery timeline")
+        .test("duration", "Delivery must be between 1 and 365 days",
+          value => Boolean(value) && parseInt(value || "", 10) <= 365),
       features: Yup.array()
         .of(Yup.string().trim().required("Describe this deliverable").max(150))
         .min(1, "Add at least one deliverable")
@@ -109,12 +113,12 @@ const catalogueSchema = Yup.object().shape({
         .required(),
     })
   ),
-  description: Yup.string().required("Description is required"),
-  process: Yup.string(),
+  description: Yup.string().trim().max(10000).required("Description is required"),
+  process: Yup.string().max(5000),
   faqs: Yup.array().of(
     Yup.object().shape({
-      q: Yup.string().required("Question required"),
-      a: Yup.string().required("Answer required"),
+      q: Yup.string().trim().max(500).required("Question required"),
+      a: Yup.string().trim().max(2000).required("Answer required"),
     })
   ),
   gallery: Yup.array()
@@ -126,15 +130,15 @@ const catalogueSchema = Yup.object().shape({
     )
     .min(1, "At least one image is required"),
   requirements: Yup.object().shape({
-    general: Yup.string().required("General instruction required"),
+    general: Yup.string().trim().max(3000).required("General instruction required"),
     specific: Yup.array().of(
       Yup.object().shape({
-        label: Yup.string().required("Label required"),
+        label: Yup.string().trim().max(250).required("Label required"),
         required: Yup.boolean(),
       })
     ),
     files: Yup.array().of(Yup.boolean()),
-    additional: Yup.string(),
+    additional: Yup.string().max(3000),
   }),
 });
 
