@@ -168,3 +168,24 @@ kbd,
 samp {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
+
+
+/* Public and shared typography inheritance */
+
+body,
+#root,
+.font-sans {
+  font-family: var(--nova-font);
+}
+
+body :is(h1, h2, h3, h4, h5, h6, p, a, li, label) {
+  font-family: inherit;
+}
+
+body :is(button, input, textarea, select) {
+  font-family: var(--nova-font);
+}
+
+body :is(code, pre, kbd, samp, .font-mono) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}

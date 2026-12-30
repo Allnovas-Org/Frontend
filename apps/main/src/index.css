@@ -75,6 +75,8 @@ button {
 }
 
 @theme {
+  --font-sans: "Poppins", sans-serif;
+  --default-font-family: "Poppins", sans-serif;
   --color-primary: #f05658;
   --color-input: #d2d6db;
   --color-gray-light: #f3f4f6;
