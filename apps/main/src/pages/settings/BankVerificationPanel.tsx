@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import {
   getNigerianBanks,
@@ -92,7 +93,7 @@ export default function BankVerificationPanel() {
       ) : (
         <form onSubmit={verify}>
           <label htmlFor="nova-bank-select">Bank name</label>
-          <select
+          <AllnovaPremiumSelect
             id="nova-bank-select"
             value={bank}
             disabled={verifying}
@@ -109,7 +110,7 @@ export default function BankVerificationPanel() {
                 {item.name}
               </option>
             ))}
-          </select>
+          </AllnovaPremiumSelect>
 
           <label htmlFor="nova-bank-number">Account number</label>
           <input

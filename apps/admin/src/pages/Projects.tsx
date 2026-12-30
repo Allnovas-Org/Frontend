@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 
 import { useEffect, useState } from "react";
 import {
@@ -168,7 +169,7 @@ useEffect(() => {
           ))}
         </div>
 
-        <select
+        <AllnovaPremiumSelect
           value={statusFilter}
           onChange={(event) => setStatusFilter(event.target.value)}
           className="rounded-md border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600"
@@ -180,7 +181,7 @@ useEffect(() => {
 <option value="Completed">Completed</option>
 <option value="Cancel">Cancel</option>
 
-        </select>
+        </AllnovaPremiumSelect>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">

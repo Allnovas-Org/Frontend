@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import {
   useEffect,
   useRef,
@@ -360,7 +361,7 @@ export default function AddFreelancer() {
               <label className={labelClassName} htmlFor="freelancer-availability">
                 Availability
               </label>
-              <select
+              <AllnovaPremiumSelect
                 id="freelancer-availability"
                 value={availability}
                 onChange={(event) => setAvailability(event.target.value)}
@@ -372,7 +373,7 @@ export default function AddFreelancer() {
                     {option}
                   </option>
                 ))}
-              </select>
+              </AllnovaPremiumSelect>
             </div>
           </div>
         </section>

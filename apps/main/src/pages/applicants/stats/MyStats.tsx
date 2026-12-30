@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -698,22 +699,22 @@ export default function MyStats() {
                     <div className="ms-controls">
                         <label>
                             <CalendarDays size={16}/>
-                            <select aria-label="Reporting period"
+                            <AllnovaPremiumSelect aria-label="Reporting period"
                                 value={days}
                                 onChange={e=>setDays(e.target.value)}>
                                 {periods.map(([value,label])=>(
                                     <option key={value} value={value}>{label}</option>
                                 ))}
-                            </select>
+                            </AllnovaPremiumSelect>
                         </label>
                         <label>
                             <Wallet size={16}/>
-                            <select aria-label="Reporting currency"
+                            <AllnovaPremiumSelect aria-label="Reporting currency"
                                 value={currency}
                                 onChange={e=>setCurrency(e.target.value as Currency)}>
                                 <option value="USD">USD</option>
                                 <option value="NGN">NGN</option>
-                            </select>
+                            </AllnovaPremiumSelect>
                         </label>
                         <button className="ms-refresh"
                             aria-label="Refresh statistics"

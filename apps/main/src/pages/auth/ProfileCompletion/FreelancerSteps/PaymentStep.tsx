@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { ChevronDown, DollarSign } from "lucide-react";
 
@@ -70,7 +71,7 @@ const PaymentStep = () => {
 							Currency
 						</label>
 						<div className="relative">
-							<select
+							<AllnovaPremiumSelect
 								value={currency}
 								onChange={(e) => setCurrency(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -80,7 +81,7 @@ const PaymentStep = () => {
 										{curr}
 									</option>
 								))}
-							</select>
+							</AllnovaPremiumSelect>
 							<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 						</div>
 					</div>
@@ -119,7 +120,7 @@ const PaymentStep = () => {
 							Hours per week
 						</label>
 						<div className="relative">
-							<select
+							<AllnovaPremiumSelect
 								value={hoursPerWeek}
 								onChange={(e) => setHoursPerWeek(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -130,7 +131,7 @@ const PaymentStep = () => {
 										{option}
 									</option>
 								))}
-							</select>
+							</AllnovaPremiumSelect>
 							<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 						</div>
 					</div>
@@ -141,7 +142,7 @@ const PaymentStep = () => {
 							Response Time
 						</label>
 						<div className="relative">
-							<select
+							<AllnovaPremiumSelect
 								value={responseTime}
 								onChange={(e) => setResponseTime(e.target.value)}
 								className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -152,7 +153,7 @@ const PaymentStep = () => {
 										{option}
 									</option>
 								))}
-							</select>
+							</AllnovaPremiumSelect>
 							<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 						</div>
 					</div>

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import ClientActivityDetails from "../components/ClientActivityDetails";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -199,10 +200,10 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
       <div className="flex flex-wrap items-center gap-2">
         <Link to="/admin/job-vacancy" className={button}>View opportunities</Link>
         <Link to="/admin/recruiters-companies" className={outline}>Company details</Link>
-        <select aria-label="Filter companies by status" value={status}
+        <AllnovaPremiumSelect aria-label="Filter companies by status" value={status}
           onChange={e=>setStatus(e.target.value)} className={`${input} ml-auto`}>
           {["All","Active","Inactive"].map(s=><option key={s}>{s}</option>)}
-        </select>
+        </AllnovaPremiumSelect>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
@@ -238,14 +239,14 @@ export default function RecruiterWorkspace({mode}:{mode:Mode}) {
               onChange={e=>{setQuery(e.target.value);setPage(1)}}
               className={`${input} pl-9`}/>
           </div>
-          {mode==="vacancies"&&<select disabled title="Employment type not supplied" aria-label="Filter job role" value={role}
+          {mode==="vacancies"&&<AllnovaPremiumSelect disabled title="Employment type not supplied" aria-label="Filter job role" value={role}
             onChange={e=>{setRole(e.target.value);setPage(1)}} className={input}>
             {["All","Full-time","Part-time","Contract","Internship"].map(v=><option key={v}>{v}</option>)}
-          </select>}
-          <select aria-label="Filter status" value={status}
+          </AllnovaPremiumSelect>}
+          <AllnovaPremiumSelect aria-label="Filter status" value={status}
             onChange={e=>{setStatus(e.target.value);setPage(1)}} className={input}>
             {(mode==="vacancies"?["All",...new Set(vacancies.map(j=>j.status))]:["All","Active","Inactive"]).map(v=><option key={v}>{v}</option>)}
-          </select>
+          </AllnovaPremiumSelect>
         </div>
       </div>
 

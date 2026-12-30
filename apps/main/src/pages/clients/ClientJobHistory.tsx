@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -62,7 +63,7 @@ const ClientJobHistory: React.FC<{ userId: string }> = ({ userId }) => {
 				</div>
 				<label className='text-sm text-gray-600'>
 					Status
-					<select
+					<AllnovaPremiumSelect
 						className='ml-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm'
 						value={status}
 						disabled={controlsDisabled}
@@ -80,7 +81,7 @@ const ClientJobHistory: React.FC<{ userId: string }> = ({ userId }) => {
 						<option value='in_progress'>In Progress</option>
 						<option value='completed'>Completed</option>
 						<option value='cancelled'>Cancelled</option>
-					</select>
+					</AllnovaPremiumSelect>
 				</label>
 			</div>
 			{jobs.isPending ? (

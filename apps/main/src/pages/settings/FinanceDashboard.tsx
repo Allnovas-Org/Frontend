@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import BankVerificationPanel from "./BankVerificationPanel";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -166,7 +167,7 @@ export default function FinanceDashboard({
               <h3>Your wallet</h3>
               <p>Balances are maintained separately by currency.</p>
             </div>
-            <select
+            <AllnovaPremiumSelect
               aria-label="Wallet currency"
               value={currency}
               onChange={(event) => {
@@ -176,7 +177,7 @@ export default function FinanceDashboard({
             >
               <option value="NGN">NGN — Naira</option>
               <option value="USD">USD — Dollar</option>
-            </select>
+            </AllnovaPremiumSelect>
           </div>
 
           <div className="nf-balances">

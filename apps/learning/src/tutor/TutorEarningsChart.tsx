@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useState } from 'react'
 import { BarChart3, TrendingUp, CalendarDays } from 'lucide-react'
 import type { TutorMonthlyEarnings } from '../shared/api/tutorFinances'
@@ -97,7 +98,7 @@ export default function TutorEarningsChart({
               <span>{label} · Last {period} months</span>
               <strong>{formatMinor(total)}</strong>
             </div>
-            <select
+            <AllnovaPremiumSelect
               aria-label="Financial chart metric"
               value={metric}
               onChange={event => setMetric(event.target.value as Metric)}
@@ -107,7 +108,7 @@ export default function TutorEarningsChart({
                   {option.label}
                 </option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
           </div>
 
           <div className="td-history-scroll">

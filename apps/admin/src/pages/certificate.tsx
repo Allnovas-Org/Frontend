@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useRef } from "react";
 import { adminCertificateApi as api } from "../services/adminLearningApi";
 import {
@@ -543,7 +544,7 @@ function CertificateManagement() {
             <span className="text-xs text-gray-500">{data.loading ? "Loading..." : `${data.count} records`}</span>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <select aria-label="Certificate type"
+            <AllnovaPremiumSelect aria-label="Certificate type"
               value={kind}
               onChange={event => {
                 setKind(event.target.value as CertificateKind);
@@ -553,7 +554,7 @@ function CertificateManagement() {
               className="rounded-lg border border-gray-200 px-3 py-2 text-xs">
               <option value="course">Courses</option>
               <option value="path">Learning Paths</option>
-            </select>
+            </AllnovaPremiumSelect>
             <label className="relative block sm:w-64">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
@@ -566,7 +567,7 @@ function CertificateManagement() {
               />
             </label>
             <label className="relative block sm:w-40">
-              <select
+              <AllnovaPremiumSelect
                 aria-label="Filter by certificate status"
                 value={statusFilter}
                 onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}
@@ -577,7 +578,7 @@ function CertificateManagement() {
                   ? ["Eligible", "Pending Review"]
                   : ["Issued", "Revoked"]
                 ).map(status => <option key={status}>{status}</option>)}
-              </select>
+              </AllnovaPremiumSelect>
               <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
             </label>
           </div>

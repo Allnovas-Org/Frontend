@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useState } from "react";
 import {
   Pencil,
@@ -372,7 +373,7 @@ onChange={(e) => setEditedTitle(e.target.value)}
     <label className="mb-2 block text-sm font-medium">
       Status *
     </label>
-    <select
+    <AllnovaPremiumSelect
       value={editedStatus}
 onChange={(e) => setEditedStatus(e.target.value)}
       className="w-full rounded-md border border-gray-200 p-3 text-sm"
@@ -382,14 +383,14 @@ onChange={(e) => setEditedStatus(e.target.value)}
       <option>Completed</option>
       <option>Cancelled</option>
       <option>Rejected</option>
-    </select>
+    </AllnovaPremiumSelect>
   </div>
 
   <div>
     <label className="mb-2 block text-sm font-medium">
       Category *
     </label>
-    <select
+    <AllnovaPremiumSelect
       value={editedCategory}
 onChange={(e) => setEditedCategory(e.target.value)}
       className="w-full rounded-md border border-gray-200 p-3 text-sm"
@@ -398,7 +399,7 @@ onChange={(e) => setEditedCategory(e.target.value)}
       <option>Development</option>
       <option>Marketing</option>
       <option>Other</option>
-    </select>
+    </AllnovaPremiumSelect>
   </div>
 </div>
 <div className="mb-4">

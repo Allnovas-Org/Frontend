@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import InternshipOperations from "../components/InternshipOperations";
 import {useEffect,useRef,useState} from "react";
 import {Users,ClipboardList,ChartNoAxesColumn,Star,Search,X} from "lucide-react";
@@ -71,13 +72,13 @@ export default function Applications(){
             className={`${field} w-40 pl-9`}/>
         </div>
 
-        <select aria-label="Filter status" value={status}
+        <AllnovaPremiumSelect aria-label="Filter status" value={status}
           onChange={event=>{setStatus(event.target.value);setPage(1)}}
           className={field}>
           {["All",...statuses].map(value=>
             <option key={value}>{label(value)}</option>
           )}
-        </select>
+        </AllnovaPremiumSelect>
       </div>
     </div>
 

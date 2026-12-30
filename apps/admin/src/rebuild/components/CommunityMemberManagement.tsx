@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import { request } from "../data/liveAccount";
 
@@ -251,7 +252,7 @@ export default function CommunityMemberManagement() {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-2 text-sm">
                 <span>Platform</span>
-                <select className="w-full rounded-lg border p-3"
+                <AllnovaPremiumSelect className="w-full rounded-lg border p-3"
                   value={platform}
                   onChange={event => {
                     setPlatform(event.target.value as Platform);
@@ -259,12 +260,12 @@ export default function CommunityMemberManagement() {
                   }}>
                   <option value="freelance">Freelance</option>
                   <option value="learning">Learning</option>
-                </select>
+                </AllnovaPremiumSelect>
               </label>
 
               <label className="space-y-2 text-sm">
                 <span>Administrative action</span>
-                <select className="w-full rounded-lg border p-3"
+                <AllnovaPremiumSelect className="w-full rounded-lg border p-3"
                   value={action}
                   onChange={event => setAction(event.target.value as Action)}>
                   <option value="warn">Issue warning</option>
@@ -273,7 +274,7 @@ export default function CommunityMemberManagement() {
                   ) : (
                     <option value="restrict">Restrict posting</option>
                   )}
-                </select>
+                </AllnovaPremiumSelect>
               </label>
             </div>
 
@@ -286,7 +287,7 @@ export default function CommunityMemberManagement() {
             {action === "restrict" && (
               <label className="block space-y-2 text-sm">
                 <span>Restriction duration</span>
-                <select className="w-full rounded-lg border p-3"
+                <AllnovaPremiumSelect className="w-full rounded-lg border p-3"
                   value={hours}
                   onChange={event => setHours(event.target.value)}>
                   <option value="1">1 hour</option>
@@ -295,7 +296,7 @@ export default function CommunityMemberManagement() {
                   <option value="168">7 days</option>
                   <option value="336">14 days</option>
                   <option value="720">30 days</option>
-                </select>
+                </AllnovaPremiumSelect>
               </label>
             )}
 

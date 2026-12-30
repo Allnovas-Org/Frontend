@@ -1,0 +1,305 @@
+:root {
+  --nova-dd-surface: #fff;
+  --nova-dd-text: #30263a;
+  --nova-dd-muted: #84788e;
+  --nova-dd-border: #e4dce9;
+  --nova-dd-hover: #f8f4fb;
+  --nova-dd-selected: #f1e6f8;
+  --nova-dd-accent: #650b83;
+}
+
+[data-client-theme="dark"],
+[data-freelancer-theme="dark"],
+[data-theme="dark"],
+.dark,
+.nova-select-dark {
+  --nova-dd-surface: #241e2d;
+  --nova-dd-text: #f1eaf6;
+  --nova-dd-muted: #b4a7c0;
+  --nova-dd-border: #43364e;
+  --nova-dd-hover: #33283f;
+  --nova-dd-selected: #44304f;
+  --nova-dd-accent: #d4a3ea;
+}
+
+.nova-select-root {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  vertical-align: middle;
+  font-family: "Poppins", sans-serif;
+}
+
+.nova-select-root .nova-select-native {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+}
+
+.nova-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid var(--nova-dd-border);
+  border-radius: 11px;
+  background: var(--nova-dd-surface);
+  color: var(--nova-dd-text);
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.nova-select-trigger > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nova-select-trigger > svg {
+  flex-shrink: 0;
+  color: var(--nova-dd-muted);
+  transition: transform .18s;
+}
+
+.nova-chevron-open {
+  transform: rotate(180deg);
+}
+
+.nova-select-trigger:hover:not(:disabled),
+.nova-select-trigger[aria-expanded="true"],
+.nova-select-trigger:focus-visible {
+  border-color: #a56bc1;
+  box-shadow: 0 0 0 3px #650b8310;
+  outline: none;
+}
+
+.nova-select-trigger:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.nova-select-trigger[aria-invalid="true"] {
+  border-color: #d74b5d;
+}
+
+.nova-select-panel {
+  z-index: 20000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid var(--nova-dd-border);
+  border-radius: 14px;
+  background: var(--nova-dd-surface);
+  color: var(--nova-dd-text);
+  box-shadow: 0 14px 42px #24103424,
+              0 3px 8px #2410340a;
+  font-family: "Poppins", sans-serif;
+  outline: none;
+  animation: nova-dropdown-enter .15s ease-out;
+}
+
+.nova-select-search {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 9px;
+  margin: 3px 3px 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--nova-dd-border);
+  border-radius: 8px;
+  background: var(--nova-dd-hover);
+  color: var(--nova-dd-muted);
+}
+
+.nova-select-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--nova-dd-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.nova-select-options {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bba8c9 transparent;
+}
+
+.nova-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 39px;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nova-dd-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.nova-select-option span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nova-select-option svg {
+  flex-shrink: 0;
+}
+
+.nova-select-option:hover:not(:disabled),
+.nova-select-option[data-active="true"]:not(:disabled),
+.nova-select-option:focus-visible {
+  background: var(--nova-dd-hover);
+  outline: none;
+}
+
+.nova-select-option[aria-selected="true"] {
+  background: var(--nova-dd-selected);
+  color: var(--nova-dd-accent);
+  font-weight: 500;
+}
+
+.nova-select-option:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.nova-select-group,
+.nova-select-empty {
+  padding: 10px 12px;
+  color: var(--nova-dd-muted);
+  font-size: 11px;
+}
+
+.nova-select-group {
+  font-weight: 600;
+}
+
+/* Existing Material UI dropdowns and autocomplete controls. */
+.MuiMenu-paper,
+.MuiAutocomplete-paper {
+  border: 1px solid var(--nova-dd-border) !important;
+  border-radius: 14px !important;
+  background: var(--nova-dd-surface) !important;
+  color: var(--nova-dd-text) !important;
+  box-shadow: 0 14px 42px #24103424 !important;
+  font-family: "Poppins", sans-serif !important;
+}
+
+.MuiMenu-list,
+.MuiAutocomplete-listbox {
+  padding: 6px !important;
+}
+
+.MuiMenuItem-root,
+.MuiAutocomplete-option {
+  min-height: 40px !important;
+  border-radius: 8px !important;
+  font-family: "Poppins", sans-serif !important;
+  font-size: 13px !important;
+}
+
+.MuiMenuItem-root:hover,
+.MuiAutocomplete-option.Mui-focused {
+  background: var(--nova-dd-hover) !important;
+}
+
+.MuiMenuItem-root.Mui-selected,
+.MuiAutocomplete-option[aria-selected="true"] {
+  background: var(--nova-dd-selected) !important;
+  color: var(--nova-dd-accent) !important;
+}
+
+.MuiAutocomplete-tag {
+  border-radius: 8px !important;
+  font-family: "Poppins", sans-serif !important;
+}
+
+.asdd-trigger {
+  border-radius: 11px !important;
+  background: var(--nova-dd-surface) !important;
+  color: var(--nova-dd-text) !important;
+  border-color: var(--nova-dd-border) !important;
+  font-family: "Poppins", sans-serif !important;
+}
+
+.asdd-menu {
+  border-radius: 14px !important;
+  background: var(--nova-dd-surface) !important;
+  border-color: var(--nova-dd-border) !important;
+}
+
+.asdd-option {
+  color: var(--nova-dd-text) !important;
+  font-family: "Poppins", sans-serif !important;
+}
+
+.asdd-option:hover {
+  background: var(--nova-dd-hover) !important;
+}
+
+.asdd-option.asdd-selected {
+  background: var(--nova-dd-selected) !important;
+  color: var(--nova-dd-accent) !important;
+}
+
+@keyframes nova-dropdown-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .nova-select-trigger,
+  .nova-select-option {
+    min-height: 44px;
+  }
+
+  .nova-select-search input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-select-panel {
+    animation: none;
+  }
+
+  .nova-select-trigger,
+  .nova-select-trigger svg {
+    transition: none;
+  }
+}

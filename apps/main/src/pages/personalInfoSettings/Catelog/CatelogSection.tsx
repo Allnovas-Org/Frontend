@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { useSearchParams as useServiceSearchParams } from "react-router-dom";
 import WorkspaceArtwork from "../WorkspaceArtwork";
 import { Layers3, Globe2, FileText } from "lucide-react";
@@ -277,7 +278,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
     <ServiceOrders userId={userId} clientView={clientView} />
 
     {clientView && <div className="nova-market-filter-row">
-      <select aria-label="Starting price in USD"
+      <AllnovaPremiumSelect aria-label="Starting price in USD"
         value={priceBand}
         onChange={event => {
           setPriceBand(event.target.value);
@@ -287,9 +288,9 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
         <option value="under100">Under $100</option>
         <option value="100to500">$100 – $500</option>
         <option value="over500">Over $500</option>
-      </select>
-      <select aria-label='Filter services by category' disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-      {category && <select aria-label='Filter services by subcategory' value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
+      </AllnovaPremiumSelect>
+      <AllnovaPremiumSelect aria-label='Filter services by category' disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</AllnovaPremiumSelect>
+      {category && <AllnovaPremiumSelect aria-label='Filter services by subcategory' value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</AllnovaPremiumSelect>}
       {taxonomy.isPending && <InlineLoader label="Loading categories..."/>}
       {taxonomy.isError && <span role='alert' className='text-red-600'>Could not load categories. <button className='underline' onClick={() => void taxonomy.refetch()}>Retry</button></span>}
     </div>}

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import {
   useEffect,
   useState,
@@ -300,7 +301,7 @@ export default function PostProject() {
                 <label className={labelClassName} htmlFor="project-category">
                   Category *
                 </label>
-                <select
+                <AllnovaPremiumSelect
                   id="project-category"
                   required
                   value={category}
@@ -313,7 +314,7 @@ export default function PostProject() {
                       {option}
                     </option>
                   ))}
-                </select>
+                </AllnovaPremiumSelect>
               </div>
             </div>
 
@@ -330,7 +331,7 @@ export default function PostProject() {
                   className={inputClassName}
                   aria-label="Search client accounts"
                 />
-                <select
+                <AllnovaPremiumSelect
                   id="project-client"
                   required
                   value={selectedClient ? String(selectedClient.id) : ""}
@@ -358,7 +359,7 @@ export default function PostProject() {
                       {getClientLabel(client)}
                     </option>
                   ))}
-                </select>
+                </AllnovaPremiumSelect>
               </div>
               <div className="mt-1 flex items-center justify-between gap-2 text-[9px] text-slate-500">
                 <span>Only active accounts from the client directory are selectable.</span>
@@ -414,7 +415,7 @@ export default function PostProject() {
                 <label className={labelClassName} htmlFor="budget-type">
                   Budget Type *
                 </label>
-                <select
+                <AllnovaPremiumSelect
                   id="budget-type"
                   required
                   value={budgetType}
@@ -424,7 +425,7 @@ export default function PostProject() {
                   <option value="">Select budget type</option>
                   <option value="Fixed price">Fixed price</option>
                   <option value="Hourly rate">Hourly rate</option>
-                </select>
+                </AllnovaPremiumSelect>
               </div>
               <div>
                 <label className={labelClassName} htmlFor="budget-amount">
@@ -458,7 +459,7 @@ export default function PostProject() {
                 <label className={labelClassName} htmlFor="location-preference">
                   Location Preference
                 </label>
-                <select
+                <AllnovaPremiumSelect
                   id="location-preference"
                   value={locationPreference}
                   onChange={(event) => setLocationPreference(event.target.value)}
@@ -468,7 +469,7 @@ export default function PostProject() {
                   <option value="Remote">Remote</option>
                   <option value="Hybrid">Hybrid</option>
                   <option value="On-site">On-site</option>
-                </select>
+                </AllnovaPremiumSelect>
               </div>
             </div>
           </section>

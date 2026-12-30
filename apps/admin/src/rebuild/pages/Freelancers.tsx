@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import "./freelancer-review.css";
 import FreelancerVerificationDetails from "../components/FreelancerVerificationDetails";
 import PersonRecordDetails from "../components/PersonRecordDetails";
@@ -60,12 +61,12 @@ export default function Freelancers() {
         <div><h2 className="text-base font-medium">Active Talent Pool</h2><p className="mt-2 text-gray-500">Monitor and manage all freelancers currently on the platform</p></div>
         <div className="flex flex-wrap gap-2">
           <label className="sr-only" htmlFor="freelancer-search">Search freelancers</label><input id="freelancer-search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search talent" className="rounded-md border border-gray-200 bg-white px-3 py-2" />
-          <select aria-label="Filter freelancer status" value={statusFilter}
+          <AllnovaPremiumSelect aria-label="Filter freelancer status" value={statusFilter}
       onChange={event => { setStatusFilter(event.target.value); setPage(1); }}
       className="rounded-md border border-gray-200 bg-white px-3 py-2">
       {["All", "Active", "Inactive"].map(status => <option key={status}>{status}</option>)}
-    </select>
-    <label className="sr-only" htmlFor="freelancer-category">Filter by skill category</label><select id="freelancer-category" disabled title="Skill category not supplied by the API" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }} className="rounded-md border border-gray-200 bg-white px-3 py-2">{categories.map((item) => <option key={item}>{item}</option>)}</select>
+    </AllnovaPremiumSelect>
+    <label className="sr-only" htmlFor="freelancer-category">Filter by skill category</label><AllnovaPremiumSelect id="freelancer-category" disabled title="Skill category not supplied by the API" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }} className="rounded-md border border-gray-200 bg-white px-3 py-2">{categories.map((item) => <option key={item}>{item}</option>)}</AllnovaPremiumSelect>
         </div>
       </div>
       <div className="mt-5 overflow-x-auto border border-gray-200 bg-white">

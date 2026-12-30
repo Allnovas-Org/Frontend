@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import LearningMediaReview from "./LearningMediaReview";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -316,7 +317,7 @@ export default function LearningManagement() {
           </h2>
 
           {mode === "tutors" && (
-            <select
+            <AllnovaPremiumSelect
               disabled={busy}
               value={status}
               className={button}
@@ -331,7 +332,7 @@ export default function LearningManagement() {
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
           )}
 
           <button

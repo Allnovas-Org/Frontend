@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import { request } from "../data/liveAccount";
 
@@ -188,7 +189,7 @@ export default function SupportManagement() {
               }}
             />
 
-            <select
+            <AllnovaPremiumSelect
               className={inputClass}
               aria-label="Platform"
               value={platform}
@@ -201,9 +202,9 @@ export default function SupportManagement() {
               <option value="">All platforms</option>
               <option value="freelance">Freelance</option>
               <option value="learning">Learning</option>
-            </select>
+            </AllnovaPremiumSelect>
 
-            <select
+            <AllnovaPremiumSelect
               className={inputClass}
               aria-label="Ticket status"
               value={status}
@@ -219,9 +220,9 @@ export default function SupportManagement() {
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
 
-            <select
+            <AllnovaPremiumSelect
               className={inputClass}
               aria-label="Priority"
               value={priority}
@@ -235,7 +236,7 @@ export default function SupportManagement() {
               {priorities.map(value => (
                 <option key={value}>{value}</option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
 
             <button
               type="button"
@@ -349,7 +350,7 @@ export default function SupportManagement() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <select
+                <AllnovaPremiumSelect
                   aria-label="Change status"
                   className={inputClass}
                   value={selected.status}
@@ -363,9 +364,9 @@ export default function SupportManagement() {
                       {label(value)}
                     </option>
                   ))}
-                </select>
+                </AllnovaPremiumSelect>
 
-                <select
+                <AllnovaPremiumSelect
                   aria-label="Change priority"
                   className={inputClass}
                   value={selected.priority}
@@ -377,7 +378,7 @@ export default function SupportManagement() {
                   {priorities.map(value => (
                     <option key={value}>{value}</option>
                   ))}
-                </select>
+                </AllnovaPremiumSelect>
 
                 <button
                   type="button"

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import ImportedOpportunities from "../components/ImportedOpportunities";
 import {useEffect,useState} from "react";
 import {Link} from "react-router-dom";
@@ -17,20 +18,20 @@ export default function Projects(){
       <div className="flex flex-wrap rounded-lg border border-gray-200 bg-gray-50 p-1" role="group" aria-label="Project owner type">
         {(["All", "Student", "Freelancer"] as const).map((value) => <button type="button" key={value} aria-pressed={value === "All"} disabled={value !== "All"} className={`rounded px-3 py-2 ${value === "All" ? "border border-purple-300 bg-white" : "text-gray-500"}`}>{value === "All" ? "All Projects" : `${value}s`} {value === "All" ? `(${count ?? "—"})` : "(—)"}</button>)}
       </div>
-      <label className="sr-only" htmlFor="project-status">Filter projects by status</label><select id="project-status" value={status} onChange={(event) => {setStatus(event.target.value); setPage(1)}} className="rounded-md border border-gray-200 bg-white px-3 py-2">{["All", "draft", "open", "in_progress", "completed", "cancelled"].map((item) => <option key={item}>{item}</option>)}</select>
+      <label className="sr-only" htmlFor="project-status">Filter projects by status</label><AllnovaPremiumSelect id="project-status" value={status} onChange={(event) => {setStatus(event.target.value); setPage(1)}} className="rounded-md border border-gray-200 bg-white px-3 py-2">{["All", "draft", "open", "in_progress", "completed", "cancelled"].map((item) => <option key={item}>{item}</option>)}</AllnovaPremiumSelect>
     </div>
     <div className="mb-5 flex flex-wrap gap-3">
       <input aria-label="Search projects" value={query}
         onChange={event => {setQuery(event.target.value);setPage(1)}}
         placeholder="Search projects..."
         className="rounded-md border border-gray-200 bg-white px-3 py-2" />
-      <select aria-label="Sort projects" value={sort}
+      <AllnovaPremiumSelect aria-label="Sort projects" value={sort}
         onChange={event => setSort(event.target.value)}
         className="rounded-md border border-gray-200 bg-white px-3 py-2">
         {["Default", "Name"].map(value =>
           <option key={value}>{value}</option>
         )}
-      </select>
+      </AllnovaPremiumSelect>
     </div>
     {error && <p role="alert">{error}</p>}<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{visible.map((project) => <article key={project.id} className="rounded-lg border border-gray-300 bg-white p-4">
       <div className="flex items-center gap-2"><span className="rounded-md bg-purple-700 px-2 py-1 text-xs text-white">{project.status}</span><span className="rounded-md border border-gray-200 px-2 py-1 text-xs">{"Client"}</span></div>

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../../shared/ui/PremiumSelect";
 import React from "react";
 import { Plus, X } from "lucide-react";
 import {
@@ -101,7 +102,7 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 								</label>
 							)}
 							<div className="relative">
-								<select
+								<AllnovaPremiumSelect
 									value={lang.language}
 									onChange={(e) => handleLanguageChange(index, "language", e.target.value)}
 									disabled={disabled}
@@ -132,7 +133,7 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 											{language}
 										</option>
 									))}
-								</select>
+								</AllnovaPremiumSelect>
 							</div>
 						</div>
 
@@ -144,7 +145,7 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 								</label>
 							)}
 							<div className="relative flex gap-2">
-								<select
+								<AllnovaPremiumSelect
 									value={lang.proficiency_level}
 									onChange={(e) => handleLanguageChange(index, "proficiency_level", e.target.value)}
 									disabled={disabled}
@@ -162,7 +163,7 @@ const LanguageStep: React.FC<LanguageStepProps> = ({
 											{level}
 										</option>
 									))}
-								</select>
+								</AllnovaPremiumSelect>
 								{(languages.length > 1 ||
 									lang.language ||
 									lang.proficiency_level) && (

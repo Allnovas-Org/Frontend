@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -261,7 +262,7 @@ className={`rounded-md px-4 py-2 text-sm font-medium ${
     </button>
   </div>
 
-  <select
+  <AllnovaPremiumSelect
     className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700"
 
 value={statusFilter}
@@ -274,7 +275,7 @@ onChange={(e) => setStatusFilter(e.target.value)}
     <option value="interview">Interview</option>
     <option value="offer">Offer</option>
     <option value="rejected">Rejected</option>
-  </select>
+  </AllnovaPremiumSelect>
 </div>
 
 <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">

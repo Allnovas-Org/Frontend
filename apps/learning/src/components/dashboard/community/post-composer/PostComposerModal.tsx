@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Camera, CaretDown, X } from "@phosphor-icons/react";
 import { useCommunityState } from "../../../../pages/dashboard/community/communityState";
@@ -105,7 +106,7 @@ export function PostComposerModal({ entryPoint, onClose }: PostComposerModalProp
           {images.map((image, index) => <div key={`${index}-${image.slice(-32)}`} className="relative h-16 w-16"><img src={image} alt={`Attachment ${index + 1}`} className="h-full w-full rounded object-cover" /><button type="button" onClick={() => setImages((current) => current.filter((_, i) => i !== index))} aria-label={`Remove image ${index + 1}`} className="absolute right-0 top-0 rounded bg-white p-1"><X size={12} /></button></div>)}
         </div>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <label className="text-xs text-gray-600">Category<select value={category} onChange={(event) => setCategory(event.target.value)} className="ml-2 rounded border border-gray-200 bg-white p-2 text-sm">{feedCategoryOptions.slice(1).map((option) => <option key={option}>{option}</option>)}</select></label>
+          <label className="text-xs text-gray-600">Category<AllnovaPremiumSelect value={category} onChange={(event) => setCategory(event.target.value)} className="ml-2 rounded border border-gray-200 bg-white p-2 text-sm">{feedCategoryOptions.slice(1).map((option) => <option key={option}>{option}</option>)}</AllnovaPremiumSelect></label>
           <button type="submit" disabled={reading} className="rounded-lg bg-[#7800B3] px-6 py-2 text-sm font-medium text-white hover:bg-[#5C0090] disabled:opacity-50">{reading ? "Preparing images..." : "Add to preview"}</button>
         </div>
         {error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}

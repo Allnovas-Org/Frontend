@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import CourseReviewDirectory from "../components/CourseReviewDirectory";
 import AcademicOperations from "../components/AcademicOperations";
 import LearningPathCatalogue from "../components/LearningPathCatalogue";
@@ -144,16 +145,16 @@ function CourseForm({
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block text-sm">Tutor *
-            <select name="tutorId" required defaultValue={course?.tutorId ?? ""} className={fieldClass}>
+            <AllnovaPremiumSelect name="tutorId" required defaultValue={course?.tutorId ?? ""} className={fieldClass}>
               <option value="" disabled>Select tutor</option>
               {tutors.filter((tutor) => tutor.status === "Verified" || tutor.id === course?.tutorId).map((tutor) => <option key={tutor.id} value={tutor.id}>{tutor.name}</option>)}
-            </select>
+            </AllnovaPremiumSelect>
           </label>
           <label className="block text-sm">Category *
-            <select name="category" required defaultValue={course?.category ?? ""} className={fieldClass}>
+            <AllnovaPremiumSelect name="category" required defaultValue={course?.category ?? ""} className={fieldClass}>
               <option value="" disabled>Select category</option>
               {categories.map((category) => <option key={category}>{category}</option>)}
-            </select>
+            </AllnovaPremiumSelect>
           </label>
           <label className="block text-sm">Enrollment count *
             <input name="enrollments" type="number" min="0" step="1" required defaultValue={course?.enrollments ?? 0} className={fieldClass} />
@@ -634,15 +635,15 @@ export default function CoursesManagement() {
             <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} aria-label={`Search ${tab}`} placeholder={tab === "courses" ? "Search courses, tutors, categories..." : `Search ${tab}...`} className={`${fieldClass} mt-0 pl-9`} />
           </label>
           {tab === "courses" && <>
-            <select aria-label="Filter by course status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
+            <AllnovaPremiumSelect aria-label="Filter by course status" value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
               {["All statuses", "Draft", "Pending Review", "Published", "Rejected", "Archived"].map((status) => <option key={status}>{status}</option>)}
-            </select>
-            <select aria-label="Filter by category" value={categoryFilter} onChange={(event) => { setCategoryFilter(event.target.value); setPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
+            </AllnovaPremiumSelect>
+            <AllnovaPremiumSelect aria-label="Filter by category" value={categoryFilter} onChange={(event) => { setCategoryFilter(event.target.value); setPage(1); }} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
               {["All categories", ...categories].map((category) => <option key={category}>{category}</option>)}
-            </select>
-            <select aria-label="Sort courses" value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
+            </AllnovaPremiumSelect>
+            <AllnovaPremiumSelect aria-label="Sort courses" value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm">
               {["Recently updated", "Course name"].map((value) => <option key={value}>{value}</option>)}
-            </select>
+            </AllnovaPremiumSelect>
           </>}
           {tab === "tutors" && <span className="inline-flex items-center gap-1 text-xs text-gray-500"><ShieldCheck size={15} /> Application review status shown</span>}
         </div>

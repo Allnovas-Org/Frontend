@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -677,10 +678,10 @@ function FreelancerPayments() {
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search freelancer or ID" className="w-full rounded-lg border border-gray-200 py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-gray-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-60" />
             </label>
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by payment status" className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
+            <AllnovaPremiumSelect value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by payment status" className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100">
               <option>All statuses</option>
               {statuses.map((status) => <option key={status}>{status}</option>)}
-            </select>
+            </AllnovaPremiumSelect>
           </div>
         </div>
         <div className="overflow-x-auto">

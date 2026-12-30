@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { LearningSupport } from "./LearningSupport";
 import { AppearanceSettings } from "./AppearanceSettings";
 import { Palette } from "lucide-react";
@@ -505,18 +506,18 @@ function SettingsContent({
                     <div className="aps-fields">
                       <label className="aps-field">
                         <span>Language</span>
-                        <select disabled={busy}
+                        <AllnovaPremiumSelect disabled={busy}
                           value={preferences.language}
                           onChange={event => savePreferences({
                             language: event.target.value as PersonalSettings["language"],
                           })}>
                           <option value="en-GB">English (UK)</option>
                           <option value="en-US">English (US)</option>
-                        </select>
+                        </AllnovaPremiumSelect>
                       </label>
                       <label className="aps-field">
                         <span>Time zone</span>
-                        <select disabled={busy}
+                        <AllnovaPremiumSelect disabled={busy}
                           value={preferences.timezone}
                           onChange={event => savePreferences({
                             timezone: event.target.value,
@@ -531,7 +532,7 @@ function SettingsContent({
                           ])).map(zone => (
                             <option key={zone}>{zone}</option>
                           ))}
-                        </select>
+                        </AllnovaPremiumSelect>
                       </label>
                     </div>
                     <p className="aps-description">

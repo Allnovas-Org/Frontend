@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -122,13 +123,13 @@ export default function Categories() {
             onChange={e => { setSearch(e.target.value); setPage(1); }}
             className="w-full min-w-0 bg-transparent text-sm outline-none"/>
         </label>
-        <select aria-label="Professional interest"
+        <AllnovaPremiumSelect aria-label="Professional interest"
           value={interest}
           onChange={e => { setInterest(e.target.value); setPage(1); }}
           className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm">
           <option value="">All interests</option>
           {interests.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
+        </AllnovaPremiumSelect>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -266,10 +267,10 @@ export default function Categories() {
 
           <label className="block space-y-2 text-sm font-medium">
             <span>Professional interest</span>
-            <select className={field} value={form.interest}
+            <AllnovaPremiumSelect className={field} value={form.interest}
               onChange={e => setForm(v => ({...v, interest: e.target.value}))}>
               {interests.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            </AllnovaPremiumSelect>
           </label>
 
           <div className="space-y-2">

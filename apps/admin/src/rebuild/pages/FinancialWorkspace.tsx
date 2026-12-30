@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import OperationsDirectory from "../components/OperationsDirectory";
 import WithdrawalOperations from "../components/WithdrawalOperations";
 import PaymentOperations from "../components/PaymentOperations";
@@ -150,13 +151,13 @@ function FinancialCharts({
           </p>
         </div>
 
-        <select aria-label="Chart period"
+        <AllnovaPremiumSelect aria-label="Chart period"
           value={period}
           onChange={event=>setPeriod(event.target.value)}
           className="rounded border border-gray-200 bg-white px-3 py-2 text-xs">
           <option value="6">Last 6 months</option>
           <option value="3">Last 3 months</option>
-        </select>
+        </AllnovaPremiumSelect>
       </div>
 
       <div className="mb-3 flex flex-wrap justify-end gap-4 text-xs text-gray-500">
@@ -613,7 +614,7 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
         </div>
 
         {mode!=="freelancers"&&
-          <select aria-label="Filter payment category"
+          <AllnovaPremiumSelect aria-label="Filter payment category"
             value={category}
             onChange={event=>{setCategory(event.target.value);setPage(1)}}
             className={field}>
@@ -622,35 +623,35 @@ export default function FinancialWorkspace({mode}:{mode:Mode}){
                 {value==="All"?"All types":value}
               </option>
             )}
-          </select>
+          </AllnovaPremiumSelect>
         }
 
-        <select aria-label="Filter payment status"
+        <AllnovaPremiumSelect aria-label="Filter payment status"
           value={status}
           onChange={event=>{setStatus(event.target.value);setPage(1)}}
           className={field}>
           {["All",...financialStatuses].map(value=>
             <option key={value} value={value}>{value==="All"?"All statuses":value}</option>
           )}
-        </select>
+        </AllnovaPremiumSelect>
 
-        <select aria-label="Filter payment method"
+        <AllnovaPremiumSelect aria-label="Filter payment method"
           value={method}
           onChange={event=>{setMethod(event.target.value);setPage(1)}}
           className={field}>
           {["All","Paystack test"].map(value=>
             <option key={value} value={value}>{value==="All"?"All methods":value}</option>
           )}
-        </select>
+        </AllnovaPremiumSelect>
 
-        <select aria-label="Sort financial records"
+        <AllnovaPremiumSelect aria-label="Sort financial records"
           value={sort}
           onChange={event=>{setSort(event.target.value);setPage(1)}}
           className={field}>
           {["Newest","Oldest","Amount: high to low","Amount: low to high"].map(value=>
             <option key={value}>{value}</option>
           )}
-        </select>
+        </AllnovaPremiumSelect>
 
       </div>
 

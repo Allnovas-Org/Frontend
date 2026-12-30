@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { X, ChevronDown } from "lucide-react";
 
@@ -79,7 +80,7 @@ const ToolsStep = () => {
 								Proficiency Level
 							</label>
 							<div className="relative">
-								<select
+								<AllnovaPremiumSelect
 									value={tool.proficiency}
 									onChange={(e) => updateProficiency(index, e.target.value)}
 									className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] appearance-none bg-white"
@@ -89,7 +90,7 @@ const ToolsStep = () => {
 									<option value="Intermediate">Intermediate</option>
 									<option value="Advanced">Advanced</option>
 									<option value="Expert">Expert</option>
-								</select>
+								</AllnovaPremiumSelect>
 								<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 							</div>
 						</div>

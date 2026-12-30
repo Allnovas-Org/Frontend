@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { adminLearningApi } from "../services/adminLearningApi";
 import { useFinancialData, financialMoney } from "../services/useFinancialData";
 import { useEffect, useMemo, useState } from "react";
@@ -483,7 +484,7 @@ function Transactions() {
 
           <label className="text-xs font-medium text-gray-600">
             Payment stage
-            <select value={stage}
+            <AllnovaPremiumSelect value={stage}
               onChange={event => {
                 setPage(1);
                 setStage(event.target.value);
@@ -493,7 +494,7 @@ function Transactions() {
               <option value="full">Full payment</option>
               <option value="initial">Initial installment</option>
               <option value="balance">Balance installment</option>
-            </select>
+            </AllnovaPremiumSelect>
           </label>
 
           <button type="submit" className="rounded-lg bg-[#7600C9] px-4 py-2.5 text-sm text-white">
@@ -586,7 +587,7 @@ function Transactions() {
                 />
               </label>
               <label className="relative block sm:w-36">
-                <select
+                <AllnovaPremiumSelect
                   value={statusFilter}
                   onChange={(event) => { setStatusFilter(event.target.value); setShowAll(false); }}
                   aria-label="Filter by status"
@@ -594,18 +595,18 @@ function Transactions() {
                 >
                   <option>All statuses</option>
                   {(["Completed"] as const).map((status) => <option key={status} value={status}>Verified test</option>)}
-                </select>
+                </AllnovaPremiumSelect>
                 <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
               </label>
               <label className="relative block sm:w-36">
-                <select
+                <AllnovaPremiumSelect
                   value={periodFilter}
                   onChange={(event) => { setPeriodFilter(event.target.value); setShowAll(false); }}
                   aria-label="Filter by date"
                   className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2 pl-3 pr-8 text-xs text-gray-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
                 >
                   {["Any time", "This month", "Last 30 days", "Last 90 days"].map((period) => <option key={period}>{period}</option>)}
-                </select>
+                </AllnovaPremiumSelect>
                 <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
               </label>
             </div>

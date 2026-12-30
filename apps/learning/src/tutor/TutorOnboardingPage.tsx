@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import {
   useEffect,
   useId,
@@ -1403,7 +1404,7 @@ function ExperienceStep({
           Years of Experience <Required />
         </label>
         <div className="relative">
-          <select
+          <AllnovaPremiumSelect
             id="tutor-years-experience"
             value={values.yearsOfExperience}
             onChange={(event) => onChange('yearsOfExperience', event.currentTarget.value)}
@@ -1414,7 +1415,7 @@ function ExperienceStep({
             {experienceRanges.map((range) => (
               <option key={range} value={range}>{range}</option>
             ))}
-          </select>
+          </AllnovaPremiumSelect>
           <ChevronDown
             size={15}
             className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#625b68]"

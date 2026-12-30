@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import CommunityNotices from "./CommunityNotices";
 import {
   CommunityGallery,
@@ -745,7 +746,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
 
         <form onSubmit={event => { event.preventDefault(); void publish(); }}>
           <label htmlFor="lc-post-audience">Who can see your post?</label>
-          <select
+          <AllnovaPremiumSelect
             id="lc-post-audience"
             value={form.visibility ?? 'members'}
             disabled={publishing}
@@ -757,7 +758,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
             <option value="public">Public</option>
             <option value="members">Allnova members</option>
             <option value="private">Only me</option>
-          </select>
+          </AllnovaPremiumSelect>
           <div className="lc-audience-description">
             {form.visibility === 'public'
               ? 'Anyone on or outside Allnova can view your name, post and pictures.'
@@ -767,11 +768,11 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
           </div>
 
           <label>Post type</label>
-          <select value={form.category} onChange={event => setForm({
+          <AllnovaPremiumSelect value={form.category} onChange={event => setForm({
             ...form, category: event.target.value as CommunityCategory,
           })}>
             {categories.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
-          </select>
+          </AllnovaPremiumSelect>
           <label>Title (optional)</label>
           <input value={form.title} maxLength={150}
             placeholder="Give your post a title"

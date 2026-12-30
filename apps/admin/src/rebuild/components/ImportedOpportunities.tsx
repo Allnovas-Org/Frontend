@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import {
   Globe2,
@@ -243,7 +244,7 @@ export default function ImportedOpportunities() {
               />
             </label>
 
-            <select
+            <AllnovaPremiumSelect
               aria-label="Opportunity status"
               value={status}
               onChange={(event) => {
@@ -257,7 +258,7 @@ export default function ImportedOpportunities() {
               <option value="enabled">Enabled</option>
               <option value="disabled">Disabled</option>
               <option value="expired">Expired</option>
-            </select>
+            </AllnovaPremiumSelect>
           </div>
 
           <p className="mb-3 text-xs text-gray-500">

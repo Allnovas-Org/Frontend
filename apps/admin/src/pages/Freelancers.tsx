@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { BriefcaseBusiness, GraduationCap, UsersRound } from "lucide-react";
@@ -330,7 +331,7 @@ export default function Freelancers() {
           <label className="sr-only" htmlFor="freelancer-status">
             Filter freelancers by account status
           </label>
-          <select
+          <AllnovaPremiumSelect
             id="freelancer-status"
             value={activeFilter}
             onChange={(event) =>
@@ -341,7 +342,7 @@ export default function Freelancers() {
             <option value="">All</option>
             <option value="true">Active</option>
             <option value="false">Inactive</option>
-          </select>
+          </AllnovaPremiumSelect>
         </div>
 
         {isLoading ? (

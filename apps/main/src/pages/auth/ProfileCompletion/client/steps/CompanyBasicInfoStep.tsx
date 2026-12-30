@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../../shared/ui/PremiumSelect";
 import React from "react";
 
 interface BasicInfoData {
@@ -53,7 +54,7 @@ const CompanyBasicInfoStep: React.FC<CompanyBasicInfoStepProps> = ({ data, setDa
 						<label className="block text-sm font-medium text-gray-700 mb-2">
 							Company Size
 						</label>
-						<select
+						<AllnovaPremiumSelect
 							value={data.companySize}
 							onChange={(e) => handleChange("companySize", e.target.value)}
 							className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white appearance-none cursor-pointer"
@@ -70,14 +71,14 @@ const CompanyBasicInfoStep: React.FC<CompanyBasicInfoStepProps> = ({ data, setDa
 							<option value="51-200">51-200 employees</option>
 							<option value="201-500">201-500 employees</option>
 							<option value="501+">501+ employees</option>
-						</select>
+						</AllnovaPremiumSelect>
 					</div>
 
 					<div>
 						<label className="block text-sm font-medium text-gray-700 mb-2">
 							Industry
 						</label>
-						<select
+						<AllnovaPremiumSelect
 							value={data.industry}
 							onChange={(e) => handleChange("industry", e.target.value)}
 							className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white appearance-none cursor-pointer"
@@ -98,7 +99,7 @@ const CompanyBasicInfoStep: React.FC<CompanyBasicInfoStepProps> = ({ data, setDa
 							<option value="marketing">Marketing</option>
 							<option value="consulting">Consulting</option>
 							<option value="other">Other</option>
-						</select>
+						</AllnovaPremiumSelect>
 					</div>
 				</div>
 

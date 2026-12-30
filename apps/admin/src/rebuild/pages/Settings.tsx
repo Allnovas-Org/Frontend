@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -245,7 +246,7 @@ export default function Settings(){
         <Row title="Language"
           description="Choose your preferred language.">
 
-          <select disabled aria-label="Language"
+          <AllnovaPremiumSelect disabled aria-label="Language"
             value={language}
             onChange={e=>setLanguage(e.target.value)}
             className={field}>
@@ -254,14 +255,14 @@ export default function Settings(){
               <option key={value}>{value}</option>
             )}
 
-          </select>
+          </AllnovaPremiumSelect>
 
         </Row>
 
         <Row title="Time Zone"
           description="Select your preferred time zone.">
 
-          <select disabled aria-label="Time zone"
+          <AllnovaPremiumSelect disabled aria-label="Time zone"
             value={timezone}
             onChange={e=>setTimezone(e.target.value)}
             className={field}>
@@ -270,14 +271,14 @@ export default function Settings(){
               <option key={value}>{value}</option>
             )}
 
-          </select>
+          </AllnovaPremiumSelect>
 
         </Row>
 
         <Row title="Date Format"
           description="Select your preferred date format.">
 
-          <select disabled aria-label="Date format"
+          <AllnovaPremiumSelect disabled aria-label="Date format"
             value={dateFormat}
             onChange={e=>setDateFormat(e.target.value)}
             className={field}>
@@ -286,7 +287,7 @@ export default function Settings(){
               <option key={value}>{value}</option>
             )}
 
-          </select>
+          </AllnovaPremiumSelect>
 
         </Row>
 

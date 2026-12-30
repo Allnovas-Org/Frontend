@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import { request } from "../data/liveAccount";
 import { Megaphone, Plus, Search, Clock, Archive, Pencil, Send } from "lucide-react";
@@ -306,22 +307,22 @@ export default function CommunityAnnouncements() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="space-y-2 text-sm font-medium">
                 <span>Audience</span>
-                <select className={field} value={draft.audience}
+                <AllnovaPremiumSelect className={field} value={draft.audience}
                   onChange={event => update("audience", event.target.value)}>
                   <option value="all">All platforms</option>
                   <option value="freelance">Freelance</option>
                   <option value="learning">Learning</option>
-                </select>
+                </AllnovaPremiumSelect>
               </label>
 
               <label className="space-y-2 text-sm font-medium">
                 <span>Priority</span>
-                <select className={field} value={draft.priority}
+                <AllnovaPremiumSelect className={field} value={draft.priority}
                   onChange={event => update("priority", event.target.value)}>
                   <option value="normal">Normal</option>
                   <option value="important">Important</option>
                   <option value="urgent">Urgent</option>
-                </select>
+                </AllnovaPremiumSelect>
               </label>
 
               <label className="space-y-2 text-sm font-medium">
@@ -373,23 +374,23 @@ export default function CommunityAnnouncements() {
         </form>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <select className={field} value={status}
+          <AllnovaPremiumSelect className={field} value={status}
             aria-label="Filter announcement status" disabled={busy}
             onChange={event => { setStatus(event.target.value); setPage(1); }}>
             <option value="">All statuses</option>
             <option value="draft">Drafts</option>
             <option value="published">Published and scheduled</option>
             <option value="archived">Archived</option>
-          </select>
+          </AllnovaPremiumSelect>
 
-          <select className={field} value={audience}
+          <AllnovaPremiumSelect className={field} value={audience}
             aria-label="Filter announcement audience" disabled={busy}
             onChange={event => { setAudience(event.target.value); setPage(1); }}>
             <option value="">All audiences</option>
             <option value="all">Both platforms</option>
             <option value="freelance">Freelance</option>
             <option value="learning">Learning</option>
-          </select>
+          </AllnovaPremiumSelect>
         </div>
 
         {loading ? (

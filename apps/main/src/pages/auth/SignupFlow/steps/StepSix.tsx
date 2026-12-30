@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState, useCallback } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useSignupStore } from "../../../../store/useSignupStore";
@@ -195,7 +196,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 					<label className="block text-sm font-medium text-gray-700 mb-1">
 						Gender
 					</label>
-					<select
+					<AllnovaPremiumSelect
 						value={gender}
 						onChange={(e) =>
 							setGender(
@@ -224,7 +225,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 						<option value="other">Other</option>
 						<option value="non-binary">Non-binary</option>
 						<option value="prefer-not-to-say">Prefer not to say</option>
-					</select>
+					</AllnovaPremiumSelect>
 				</div>
 
 				{/* Date of Birth */}
@@ -233,7 +234,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 						Date of Birth
 					</label>
 					<div className="nova-birth-date">
-            <select
+            <AllnovaPremiumSelect
                 aria-label="Birth day"
                 value={birthDay}
                 onChange={(e) => setBirthDay(e.target.value)}
@@ -243,9 +244,9 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
                 {Array.from({ length: daysInMonth }, (_, i) => (
                     <option key={i + 1} value={i + 1}>{i + 1}</option>
                 ))}
-            </select>
+            </AllnovaPremiumSelect>
 
-            <select
+            <AllnovaPremiumSelect
                 aria-label="Birth month"
                 value={birthMonth}
                 onChange={(e) => {
@@ -258,9 +259,9 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
                 {months.map((month, i) => (
                     <option key={month} value={i + 1}>{month}</option>
                 ))}
-            </select>
+            </AllnovaPremiumSelect>
 
-            <select
+            <AllnovaPremiumSelect
                 aria-label="Birth year"
                 value={birthYear}
                 onChange={(e) => {
@@ -275,7 +276,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
                         {currentYear - i}
                     </option>
                 ))}
-            </select>
+            </AllnovaPremiumSelect>
         </div>
         {candidateDate && !dateOfBirth && (
             <p className="text-xs text-red-600 mt-1">
@@ -289,7 +290,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 					<label className="block text-sm font-medium text-gray-700 mb-1">
 						Country
 					</label>
-					<select
+					<AllnovaPremiumSelect
 						value={country}
 						onChange={(e) => handleCountryChange(e.target.value)}
 						className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] focus:border-transparent appearance-none bg-white cursor-pointer"
@@ -309,7 +310,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 								{c.name}
 							</option>
 						))}
-					</select>
+					</AllnovaPremiumSelect>
 				</div>
 
 				{/* Phone Number with Code */}
@@ -318,7 +319,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 						Phone Number
 					</label>
 					<div className="flex gap-2">
-						<select
+						<AllnovaPremiumSelect
 							value={phoneCode}
 							onChange={(e) => setPhoneCode(e.target.value)}
 							className="w-28 px-2 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6A0DAD] focus:border-transparent appearance-none bg-white cursor-pointer text-sm"
@@ -338,7 +339,7 @@ const StepSix: React.FC<StepSixProps> = ({ onNext, onBack }) => {
 									{c.code} ({c.name.substring(0, 3)})
 								</option>
 							))}
-						</select>
+						</AllnovaPremiumSelect>
 						<input
 							type="tel"
 							value={phoneNumber}

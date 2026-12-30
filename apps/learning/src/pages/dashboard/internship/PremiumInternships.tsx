@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness,
@@ -444,28 +445,28 @@ function InternshipContent() {
                 }}
               />
             </label>
-            <select aria-label="Work mode" value={mode} onChange={event => {
+            <AllnovaPremiumSelect aria-label="Work mode" value={mode} onChange={event => {
               setMode(event.target.value); setPage(1);
             }}>
               <option value="">All work modes</option>
               <option value="remote">Remote</option>
               <option value="hybrid">Hybrid</option>
               <option value="onsite">On-site</option>
-            </select>
-            <select aria-label="Compensation" value={compensation} onChange={event => {
+            </AllnovaPremiumSelect>
+            <AllnovaPremiumSelect aria-label="Compensation" value={compensation} onChange={event => {
               setCompensation(event.target.value); setPage(1);
             }}>
               <option value="">All compensation</option>
               <option value="paid">Paid</option>
               <option value="unpaid">Unpaid</option>
               <option value="negotiable">Negotiable</option>
-            </select>
-            <select aria-label="Sort internships" value={sort} onChange={event => {
+            </AllnovaPremiumSelect>
+            <AllnovaPremiumSelect aria-label="Sort internships" value={sort} onChange={event => {
               setSort(event.target.value); setPage(1);
             }}>
               <option value="recent">Newest first</option>
               <option value="deadline">Closing soon</option>
-            </select>
+            </AllnovaPremiumSelect>
           </div>}
 
         {notice && <div className="pi-notice" role="status">{notice}</div>}

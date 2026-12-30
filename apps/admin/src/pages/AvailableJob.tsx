@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BriefcaseBusiness, Building2, UsersRound } from "lucide-react";
@@ -279,7 +280,7 @@ export default function AvailableJob() {
           </div>
           <label className="flex items-center gap-3 text-sm text-gray-600">
             <span>Status</span>
-            <select
+            <AllnovaPremiumSelect
               value={statusFilter}
               onChange={(event) =>
                 setStatusFilter(event.target.value as CompanyStatusFilter)
@@ -291,7 +292,7 @@ export default function AvailableJob() {
                   {status}
                 </option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
           </label>
         </div>
 

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useCommunityProfilePhoto } from "./useCommunityProfilePhoto";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import { updateCommunityVisibility } from "../../services/community.service";
@@ -91,7 +92,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
           <span className="block text-sm font-semibold text-gray-900">
             Who can see your post?
           </span>
-          <select
+          <AllnovaPremiumSelect
             className={field}
             value={audience}
             onChange={event => setAudience(
@@ -101,7 +102,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
             <option value="public" disabled={Boolean(groupId || post?.group)}>Public</option>
             <option value="members">Allnova members</option>
             <option value="private" disabled={Boolean(groupId || post?.group)}>Only me</option>
-          </select>
+          </AllnovaPremiumSelect>
           <span className="block text-xs leading-relaxed text-gray-600">
             {audience === "public"
               ? "Anyone on or outside Allnova can view your name, post and pictures."

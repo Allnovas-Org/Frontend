@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import {
@@ -541,9 +542,9 @@ function StudentProfileEditor({
               {skills.map(([skill, level], index) => (
                 <div key={index} className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
                   <input aria-label={`Skill ${index + 1}`} maxLength={100} value={skill} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [event.target.value, item[1]] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]" />
-                  <select aria-label={`Skill level ${index + 1}`} value={level} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [item[0], event.target.value] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]">
+                  <AllnovaPremiumSelect aria-label={`Skill level ${index + 1}`} value={level} onChange={(event) => setSkills((current) => current.map((item, itemIndex) => itemIndex === index ? [item[0], event.target.value] : item))} className="h-10 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-[#7800B3]">
                     {["Beginner", "Intermediate", "Advanced", "Expert"].map((option) => <option key={option}>{option}</option>)}
-                  </select>
+                  </AllnovaPremiumSelect>
                   <button type="button" onClick={() => setSkills((current) => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove ${skill}`} className="rounded-lg px-3 text-rose-600 hover:bg-rose-50">Remove</button>
                 </div>
               ))}

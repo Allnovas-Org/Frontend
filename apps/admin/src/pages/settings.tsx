@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -754,12 +755,12 @@ function Settings() {
                 <label className={`mt-3 block max-w-sm text-xs font-medium ${labelClass}`}>
                   Language preference
                   <span className="relative mt-1.5 block">
-                    <select value={preferences.language} onChange={(event) => updatePreference({ ...preferences, language: event.target.value }, "Language preference saved. The interface remains in English until translations are available.")} className={inputClass}>
+                    <AllnovaPremiumSelect value={preferences.language} onChange={(event) => updatePreference({ ...preferences, language: event.target.value }, "Language preference saved. The interface remains in English until translations are available.")} className={inputClass}>
                       <option value="en-US">English (US)</option>
                       <option value="en-GB">English (UK)</option>
                       <option value="yo">Yorùbá (preference only)</option>
                       <option value="fr">Français (preference only)</option>
-                    </select>
+                    </AllnovaPremiumSelect>
                     <ChevronDown size={14} className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${mutedClass}`} />
                   </span>
                 </label>

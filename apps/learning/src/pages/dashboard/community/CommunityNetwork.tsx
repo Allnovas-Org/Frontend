@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { Link as WorkspaceLink } from 'react-router-dom';
 import { useCommunityBase } from './CommunityMember';
 import { MemberLink } from './CommunityMember';
@@ -622,12 +623,12 @@ function NetworkContent({
           {modal === 'event' && <>
             <label>Event title<input name="title" required maxLength={150} /></label>
             <label>Description<textarea name="description" required maxLength={5000} rows={4} /></label>
-            <label>Event category<select name="category">
+            <label>Event category<AllnovaPremiumSelect name="category">
               <option value="workshop">Workshop</option>
               <option value="webinar">Webinar</option>
               <option value="discussion">Live discussion</option>
               <option value="networking">Networking</option>
-            </select></label>
+            </AllnovaPremiumSelect></label>
             <div className="lcn-form-grid">
               <label>Starts at<input type="datetime-local" name="starts_at" required /></label>
               <label>Ends at<input type="datetime-local" name="ends_at" required /></label>
@@ -669,16 +670,16 @@ function NetworkContent({
             <label>Opportunity title<input name="title" required maxLength={150} /></label>
             <label>Organization<input name="organization" required maxLength={150} /></label>
             <div className="lcn-form-grid">
-              <label>Type<select name="opportunity_type">
+              <label>Type<AllnovaPremiumSelect name="opportunity_type">
                 {kinds.map(([value, label]) =>
                   <option value={value} key={value}>{label}</option>)}
-              </select></label>
-              <label>Work mode<select name="work_mode">
+              </AllnovaPremiumSelect></label>
+              <label>Work mode<AllnovaPremiumSelect name="work_mode">
                 <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
                 <option value="onsite">On-site</option>
                 <option value="other">Other</option>
-              </select></label>
+              </AllnovaPremiumSelect></label>
             </div>
             <label>Location (optional)<input name="location" maxLength={150} /></label>
             <label>Description and requirements<textarea name="body"

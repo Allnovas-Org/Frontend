@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import {
   Users, MessageSquare, Flag, ShieldCheck,
@@ -546,7 +547,7 @@ export default function CommunityManagement() {
                 </label>
               )}
 
-              <select
+              <AllnovaPremiumSelect
                 aria-label="Filter community records by status"
                 disabled={busy}
                 value={filter}
@@ -562,10 +563,10 @@ export default function CommunityManagement() {
                 {statuses.map(status => (
                   <option key={status}>{status}</option>
                 ))}
-              </select>
+              </AllnovaPremiumSelect>
 
               {!!filterOptions?.categories.length && (
-                <select
+                <AllnovaPremiumSelect
                   aria-label="Filter by category"
                   disabled={busy}
                   value={category}
@@ -583,7 +584,7 @@ export default function CommunityManagement() {
                       {item.label}
                     </option>
                   ))}
-                </select>
+                </AllnovaPremiumSelect>
               )}
             </div>
           </div>

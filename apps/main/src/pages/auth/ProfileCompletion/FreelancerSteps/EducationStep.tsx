@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { X, Upload, GraduationCap, ChevronDown } from "lucide-react";
 
@@ -201,7 +202,7 @@ const EducationStep = () => {
 									Start Date
 								</label>
 								<div className="grid grid-cols-2 gap-3">
-									<select
+									<AllnovaPremiumSelect
 										value={currentEducation.startMonth}
 										onChange={(e) =>
 											setCurrentEducation({
@@ -217,8 +218,8 @@ const EducationStep = () => {
 												{m}
 											</option>
 										))}
-									</select>
-									<select
+									</AllnovaPremiumSelect>
+									<AllnovaPremiumSelect
 										value={currentEducation.startYear}
 										onChange={(e) =>
 											setCurrentEducation({
@@ -234,7 +235,7 @@ const EducationStep = () => {
 												{y}
 											</option>
 										))}
-									</select>
+									</AllnovaPremiumSelect>
 								</div>
 							</div>
 
@@ -245,7 +246,7 @@ const EducationStep = () => {
 										End Date
 									</label>
 									<div className="grid grid-cols-2 gap-3">
-										<select
+										<AllnovaPremiumSelect
 											value={currentEducation.endMonth}
 											onChange={(e) =>
 												setCurrentEducation({
@@ -261,8 +262,8 @@ const EducationStep = () => {
 													{m}
 												</option>
 											))}
-										</select>
-										<select
+										</AllnovaPremiumSelect>
+										<AllnovaPremiumSelect
 											value={currentEducation.endYear}
 											onChange={(e) =>
 												setCurrentEducation({
@@ -278,7 +279,7 @@ const EducationStep = () => {
 													{y}
 												</option>
 											))}
-										</select>
+										</AllnovaPremiumSelect>
 									</div>
 								</div>
 							)}

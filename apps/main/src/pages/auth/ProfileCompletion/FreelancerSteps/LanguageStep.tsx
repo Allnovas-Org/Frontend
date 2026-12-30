@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { ChevronDown, Minus } from "lucide-react";
 
@@ -101,7 +102,7 @@ const LanguageStep = () => {
 										Language
 									</label>
 									<div className="relative">
-										<select
+										<AllnovaPremiumSelect
 											value={lang.language}
 											onChange={(e) =>
 												updateLanguage(index, "language", e.target.value)
@@ -114,7 +115,7 @@ const LanguageStep = () => {
 													{language}
 												</option>
 											))}
-										</select>
+										</AllnovaPremiumSelect>
 										<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 									</div>
 								</div>
@@ -125,7 +126,7 @@ const LanguageStep = () => {
 										Proficiency
 									</label>
 									<div className="relative">
-										<select
+										<AllnovaPremiumSelect
 											value={lang.proficiency}
 											onChange={(e) =>
 												updateLanguage(index, "proficiency", e.target.value)
@@ -138,7 +139,7 @@ const LanguageStep = () => {
 													{level}
 												</option>
 											))}
-										</select>
+										</AllnovaPremiumSelect>
 										<ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
 									</div>
 								</div>

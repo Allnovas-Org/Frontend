@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -474,7 +475,7 @@ export default function InternshipManagement() {
               <h2 className="text-lg font-bold text-gray-900">Internship review queue</h2>
               <p className="mt-1 text-sm text-gray-500">{count} matching listings</p>
             </div>
-            <select
+            <AllnovaPremiumSelect
               aria-label="Filter internship status"
               className="rounded-lg border border-gray-200 bg-white p-3 text-sm"
               value={status}
@@ -486,7 +487,7 @@ export default function InternshipManagement() {
               {filters.map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
           </div>
 
           {error && (

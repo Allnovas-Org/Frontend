@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import AchievementOperations from "../components/AchievementOperations";
 import StudentProfileDetails from "../components/StudentProfileDetails";
 import PreviewPagination from "../components/PreviewPagination";
@@ -35,11 +36,11 @@ export default function Students() {
       </label>
       <label className="mb-4 text-xs font-medium text-gray-600">
         Status
-        <select value={statusFilter}
+        <AllnovaPremiumSelect value={statusFilter}
           onChange={event => { setStatusFilter(event.target.value); setPage(1); }}
           className="mt-1 block rounded-md border border-gray-300 bg-white px-4 py-2 text-sm">
           {["All", "Active", "Inactive"].map(status => <option key={status}>{status}</option>)}
-        </select>
+        </AllnovaPremiumSelect>
       </label>
       </div>
       <div className="overflow-x-auto border border-gray-200 bg-white">

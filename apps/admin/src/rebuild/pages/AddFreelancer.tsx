@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Upload, X } from "lucide-react";
@@ -91,7 +92,7 @@ export default function AddFreelancer() {
           <label>Job Title *<input required pattern=".*\S.*" title="Enter a job title." value={title} onChange={(event) => setTitle(event.target.value)} className={fieldClass} placeholder="Job title" /></label>
           <label>Years of Experience<input type="number" min="0" value={experience} onChange={(event) => setExperience(event.target.value)} className={fieldClass} placeholder="Years of experience" /></label>
           <label>Hourly Rate (USD)<input disabled title="Not supported by current API" type="number" min="0" step="0.01" value={rate} onChange={(event) => setRate(event.target.value)} className={fieldClass} placeholder="Hourly rate" /></label>
-          <label>Availability<select disabled title="Not supported by current API" className={fieldClass} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="" disabled>Select availability</option>{["Full Time", "Part Time", "Internship", "Contract", "Freelance"].map((option) => <option key={option}>{option}</option>)}</select></label>
+          <label>Availability<AllnovaPremiumSelect disabled title="Not supported by current API" className={fieldClass} value={availability} onChange={(event) => setAvailability(event.target.value)}><option value="" disabled>Select availability</option>{["Full Time", "Part Time", "Internship", "Contract", "Freelance"].map((option) => <option key={option}>{option}</option>)}</AllnovaPremiumSelect></label>
         </div>
         <label className="mt-4 block">Skills<span className="mt-2 flex gap-2"><input value={skill} onChange={(event) => setSkill(event.target.value)} onKeyDown={handleSkillKey} className={`${fieldClass} mt-0`} placeholder="Add a skill (press Enter)" /><button type="button" onClick={addSkill} className="rounded bg-gray-100 px-4">Add</button></span></label>
         <div className="mt-2 flex flex-wrap gap-2">{skills.map((item) => <button key={item} type="button" onClick={() => setSkills((current) => current.filter((value) => value !== item))} aria-label={`Remove ${item}`} className="flex items-center gap-1 rounded bg-purple-100 px-2 py-1 text-purple-700">{item}<X size={14} /></button>)}</div>

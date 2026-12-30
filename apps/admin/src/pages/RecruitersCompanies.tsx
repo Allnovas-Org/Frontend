@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BriefcaseBusiness, Building2, UsersRound } from "lucide-react";
@@ -350,7 +351,7 @@ export default function RecruitersCompanies() {
             <label className="sr-only" htmlFor="company-status-filter">
               Filter by company status
             </label>
-            <select
+            <AllnovaPremiumSelect
               id="company-status-filter"
               value={statusFilter}
               onChange={(event) =>
@@ -363,7 +364,7 @@ export default function RecruitersCompanies() {
                   {status}
                 </option>
               ))}
-            </select>
+            </AllnovaPremiumSelect>
           </div>
         </div>
 

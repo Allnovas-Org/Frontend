@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../../shared/ui/PremiumSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import { Briefcase, Plus, Trash2 } from "lucide-react";
 import type { WorkExperience } from "../../../../../types";
@@ -200,7 +201,7 @@ export default function WorkExperienceStep({
 
                         <label>
                             Start month
-                            <select
+                            <AllnovaPremiumSelect
                                 value={item.startMonth}
                                 onChange={(e) => update(index, {
                                     startMonth: e.target.value,
@@ -210,7 +211,7 @@ export default function WorkExperienceStep({
                                 {months.map((month) => (
                                     <option key={month}>{month}</option>
                                 ))}
-                            </select>
+                            </AllnovaPremiumSelect>
                         </label>
 
                         <label>
@@ -243,7 +244,7 @@ export default function WorkExperienceStep({
                         <div className="nova-experience-grid">
                             <label>
                                 End month
-                                <select
+                                <AllnovaPremiumSelect
                                     value={item.endMonth}
                                     onChange={(e) => update(index, {
                                         endMonth: e.target.value,
@@ -253,7 +254,7 @@ export default function WorkExperienceStep({
                                     {months.map((month) => (
                                         <option key={month}>{month}</option>
                                     ))}
-                                </select>
+                                </AllnovaPremiumSelect>
                             </label>
 
                             <label>

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { CourseManagementView } from './CourseManagementView'
 import BuilderThumbnail from './components/BuilderThumbnail'
@@ -837,7 +838,7 @@ export function CourseBuilderPage() {
             {module.lessons.map((lesson, lessonIndex) => <div key={lesson.id} className="flex flex-wrap items-center gap-2 border-t border-slate-100 px-3 py-2">
               <span className="text-[10px] text-slate-400">L{lessonIndex + 1}</span>
               <input value={lesson.title} onChange={(event) => updateLesson(lesson.id, { title: event.target.value })} aria-label="Lesson title" className="min-w-[130px] flex-1 text-xs outline-none focus:text-primary" />
-              <select value={lesson.kind} onChange={(event) => updateLesson(lesson.id, { kind: event.target.value as Lesson['kind'] })} aria-label="Lesson type" className="rounded border border-slate-200 bg-white px-2 py-1 text-[10px]">{['Video', 'Text', 'PDF', 'Quiz', 'Task'].map((type) => <option key={type}>{type}</option>)}</select>
+              <AllnovaPremiumSelect value={lesson.kind} onChange={(event) => updateLesson(lesson.id, { kind: event.target.value as Lesson['kind'] })} aria-label="Lesson type" className="rounded border border-slate-200 bg-white px-2 py-1 text-[10px]">{['Video', 'Text', 'PDF', 'Quiz', 'Task'].map((type) => <option key={type}>{type}</option>)}</AllnovaPremiumSelect>
               <label className="flex items-center gap-1 text-[10px] text-slate-400"><input type="number" min="1" value={lesson.minutes} onChange={(event) => updateLesson(lesson.id, { minutes: Number(event.target.value) })} className="w-12 rounded border border-slate-200 px-1 py-1 text-center" /> min</label>
               <button type="button" aria-label={`Remove ${lesson.title}`} onClick={() => setModules((current) => current.map((item) => item.id === module.id ? { ...item, lessons: item.lessons.filter((entry) => entry.id !== lesson.id) } : item))} className="text-slate-400 hover:text-rose-600"><X size={14} /></button>
             </div>)}
@@ -853,7 +854,7 @@ export function CourseBuilderPage() {
           {modules.length ? modules.map((module, index) => <div key={module.id} className="mb-2"><p className="px-2 py-2 text-[11px] font-medium">{module.title}</p>{module.lessons.map((lesson) => <button key={lesson.id} type="button" onClick={() => { setSelectedLesson(lesson.id); setContentType(lesson.kind) }} className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-[10px] ${selectedLesson === lesson.id ? 'bg-violet-50 text-primary' : 'text-slate-600 hover:bg-slate-50'}`}><span className="text-slate-400">{index + 1}.</span><span className="truncate">{lesson.title}</span></button>)}</div>) : <p className="px-2 py-3 text-xs text-slate-400">Add lessons in the Curriculum step.</p>}
         </aside>
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold">Lesson content</p><p className="mt-1 text-[10px] text-slate-400">Select a lesson on the left, then choose its content type.</p></div><select value={contentType} onChange={(event) => selectContent(event.target.value as Lesson['kind'])} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{['Video', 'Text', 'PDF', 'Quiz', 'Task'].map((type) => <option key={type}>{type}</option>)}</select></div>
+          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold">Lesson content</p><p className="mt-1 text-[10px] text-slate-400">Select a lesson on the left, then choose its content type.</p></div><AllnovaPremiumSelect value={contentType} onChange={(event) => selectContent(event.target.value as Lesson['kind'])} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{['Video', 'Text', 'PDF', 'Quiz', 'Task'].map((type) => <option key={type}>{type}</option>)}</AllnovaPremiumSelect></div>
           {contentType === 'Video' ? <FileUploadPanel icon={<Video size={18} />} title="Drop your video file here" description="MP4 or WebM · Maximum 8 MB" accept="video/mp4,video/webm" fileName={mediaFilename('video')} onChange={(event) => selectedLesson ? handleLessonFile(event, selectedLesson) : setNotice('Choose a lesson before selecting its media.')} /> : contentType === 'PDF' ? <FileUploadPanel icon={<FileText size={18} />} title="Upload lesson PDF" description="PDF · Maximum 5 MB" accept=".pdf,application/pdf" fileName={mediaFilename('pdf')} onChange={(event) => selectedLesson ? handleLessonFile(event, selectedLesson, 'pdf') : setNotice('Choose a lesson first.')} /> : <label className="block text-xs font-medium">{contentType === 'Text' ? 'Lesson body' : `${contentType} instructions`}<textarea value={lessons.find((lesson) => lesson.id === selectedLesson)?.body ?? ''} onChange={(event) => selectedLesson && updateLesson(selectedLesson, { body: event.target.value })} rows={7} placeholder={contentType === 'Text' ? 'Write your lesson content...' : 'Add instructions for this lesson...'} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-primary" /></label>}
           {(contentType === 'PDF' || contentType === 'Video') && <p className="text-[10px] text-amber-700">Selected files are uploaded securely when you save your draft. Video and PDF publication remains unavailable until secure student media delivery is enabled.</p>}
           <div><p className="mb-2 text-xs font-semibold">Lesson resources</p>{savedMedia.filter((item) =>
@@ -965,7 +966,7 @@ export function CourseBuilderPage() {
               {question.kind === 'true_false' && (
                 <label className="block text-xs font-medium">
                   Correct answer
-                  <select
+                  <AllnovaPremiumSelect
                     value={String(question.correct_answer)}
                     onChange={(event) => updateQuestion(question.localId, {
                       correct_answer: event.target.value === 'true',
@@ -974,7 +975,7 @@ export function CourseBuilderPage() {
                   >
                     <option value="true">True</option>
                     <option value="false">False</option>
-                  </select>
+                  </AllnovaPremiumSelect>
                 </label>
               )}
 
@@ -1033,7 +1034,7 @@ export function CourseBuilderPage() {
 }
 
 function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
-  return <label className="block text-xs font-medium">{label}<span className="relative mt-2 block"><select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-primary">{options.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></span></label>
+  return <label className="block text-xs font-medium">{label}<span className="relative mt-2 block"><AllnovaPremiumSelect value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-primary">{options.map((option) => <option key={option}>{option}</option>)}</AllnovaPremiumSelect><ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></span></label>
 }
 
 function DynamicTextList({ label, helper, items, onChange, onAdd, onRemove, addLabel }: { label: string; helper: string; items: string[]; onChange: (index: number, value: string) => void; onAdd: () => void; onRemove: (index: number) => void; addLabel: string }) {

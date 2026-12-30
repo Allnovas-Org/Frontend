@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -453,14 +454,14 @@ export default function ProfessionalCommunity() {
                   <h2 className="text-lg font-semibold text-gray-900">{tab === "Discussions" ? "Community feed" : tab}</h2>
                   <p className="mt-1 text-xs text-gray-500">Discover conversations that matter to you.</p>
                 </div>
-                <select
+                <AllnovaPremiumSelect
                   aria-label="Sort discussions"
                   value={sort}
                   onChange={e => setSort(e.target.value as "recent" | "trending")}
                   className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 outline-none">
                   <option value="recent">Most recent</option>
                   <option value="trending">Trending</option>
-                </select>
+                </AllnovaPremiumSelect>
               </div>
 
               <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50/60 px-4 py-3">

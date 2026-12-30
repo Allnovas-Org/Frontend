@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdminAuthenticationError } from "../services/adminDashboardApi";
@@ -221,7 +222,7 @@ export default function AdminStudents() {
         <label className="sr-only" htmlFor="user-role-filter">
           Filter by role
         </label>
-        <select
+        <AllnovaPremiumSelect
           id="user-role-filter"
           value={role}
           onChange={(event) => changeRole(event.target.value)}
@@ -233,7 +234,7 @@ export default function AdminStudents() {
               {item.charAt(0).toUpperCase() + item.slice(1)}
             </option>
           ))}
-        </select>
+        </AllnovaPremiumSelect>
       </section>
 
       {isLoading ? (

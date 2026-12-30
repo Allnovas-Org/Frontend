@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import React, { useMemo, useState } from "react";
 import { candidates } from "../candidates/data/candidateData";
 import { ApplicationStatus } from "../../../types";
@@ -169,7 +170,7 @@ export const ReviewProject: React.FC = () => {
         <div className='flex items-center gap-4 text-sm'>
           <button className='text-primary'>Advanced search</button>
 
-          <select
+          <AllnovaPremiumSelect
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             className='rounded-lg border border-input outline-none focus:outline-none px-3 py-2'
@@ -179,7 +180,7 @@ export const ReviewProject: React.FC = () => {
             <option value='oldest'>Oldest first</option>
             <option value='highBudget'>Highest budget to lowest</option>
             <option value='lowBudget'>Lowest budget to highest</option>
-          </select>
+          </AllnovaPremiumSelect>
 
           <button
             className='rounded-lg border border-input outline-none focus:outline-none px-4 py-2 flex gap-2 text-sm text-primary'

@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../../../../components/loading/Loading";
 import React, { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
@@ -140,7 +141,7 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 			{/* Years of Experience */}
 			<div className="mb-8 max-lg:text-sm">
 				<label htmlFor="nova-years-experience" className="block font-medium mb-3">Years of experience</label>
-				<select
+				<AllnovaPremiumSelect
 					id="nova-years-experience"
                                         value={experience}
 					onChange={(e) => {
@@ -152,7 +153,7 @@ const SkillsStep = ({ registerSave, onError }: FreelancerOnboardingStepProps) =>
 					<option>Entry Level (0-2 years)</option>
 					<option>Intermediate (2-5 years)</option>
 					<option>Expert (5+ years)</option>
-				</select>
+				</AllnovaPremiumSelect>
 			</div>
 
 			<div className="mt-8">

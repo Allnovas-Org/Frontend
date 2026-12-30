@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import ProfileModal from "../modals/PersonalInfoEditModal";
 import { X, Plus, Pencil } from "lucide-react";
@@ -137,7 +138,7 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
             >
               {tool}
               {onSave && (
-                <select
+                <AllnovaPremiumSelect
                   aria-label={`${tool} proficiency`}
                   value={levels[tool] || ""}
                   onChange={(event) => setLevels((current) => ({ ...current, [tool]: event.target.value }))}
@@ -148,7 +149,7 @@ const ToolsModal: React.FC<ToolsModalProps> = ({
                     <option value={levels[tool]}>{levels[tool]}</option>}
                   {["Beginner", "Intermediate", "Advanced", "Expert"].map((level) =>
                     <option key={level} value={level}>{level}</option>)}
-                </select>
+                </AllnovaPremiumSelect>
               )}
               <button className='ml-2' onClick={() => handleRemoveTool(tool)}>
                 <X className='w-4 h-4 text-white' />

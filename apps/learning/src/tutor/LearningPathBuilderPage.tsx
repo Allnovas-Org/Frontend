@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import BuilderThumbnail from './components/BuilderThumbnail'
 import ContentThumbnail from './components/ContentThumbnail'
@@ -487,5 +488,5 @@ function PathField({ label, value, onChange, placeholder, required = false }: { 
 }
 
 function PathSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: string[] }) {
-  return <label className="block text-xs font-medium">{label}<span className="relative mt-2 block"><select value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs">{options.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></span></label>
+  return <label className="block text-xs font-medium">{label}<span className="relative mt-2 block"><AllnovaPremiumSelect value={value} onChange={(event) => onChange(event.target.value)} className="w-full appearance-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs">{options.map((option) => <option key={option}>{option}</option>)}</AllnovaPremiumSelect><ChevronDown size={13} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" /></span></label>
 }

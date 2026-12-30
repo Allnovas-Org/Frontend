@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import ProjectDocuments from "./ProjectDocuments";
 import ProjectPostingProgress from "./ProjectPostingProgress";
 import { projectPostingSteps, firstInvalidProjectStep } from "./projectPostingSteps";
@@ -301,7 +302,7 @@ const PostJob = () => {
 
               <div>
                 <label className='text-sm font-medium'>Category</label>
-                <select
+                <AllnovaPremiumSelect
                   name='category'
                   value={formik.values.category}
                   disabled={taxonomy.isPending || taxonomy.isError}
@@ -319,7 +320,7 @@ const PostJob = () => {
                   <option value=''>Select a category</option>
                   {formik.values.category && !taxonomy.data?.some((item) => item.name === formik.values.category) && <option value={formik.values.category}>{formik.values.category} (existing)</option>}
                   {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
-                </select>
+                </AllnovaPremiumSelect>
 
                 {taxonomy.isPending && <ContentSkeleton variant="list" label="Loading categories..."/>}
                 {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
@@ -331,11 +332,11 @@ const PostJob = () => {
                 <FieldError error={formik.errors.professionalCategory} />
                 {formik.values.professionalCategory && <div className='mt-3'>
                   <label className='text-sm font-medium' htmlFor='job-subcategory'>Specialisation (optional)</label>
-                  <select id='job-subcategory' value={formik.values.professionalSubcategory ?? ""} onChange={(event) => void formik.setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='mt-1 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] w-full rounded-lg border border-gray-300 px-4 py-2 text-sm'>
+                  <AllnovaPremiumSelect id='job-subcategory' value={formik.values.professionalSubcategory ?? ""} onChange={(event) => void formik.setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='mt-1 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-[#650b83] w-full rounded-lg border border-gray-300 px-4 py-2 text-sm'>
                     <option value=''>Select a subcategory</option>
                     {formik.values.professionalSubcategory && !taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.some((item) => item.id === formik.values.professionalSubcategory) && <option value={formik.values.professionalSubcategory}>Existing subcategory (inactive)</option>}
                     {taxonomy.data?.find((item) => item.id === formik.values.professionalCategory)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                  </select>
+                  </AllnovaPremiumSelect>
                   <FieldError error={formik.errors.professionalSubcategory} />
                 </div>}
               </div>
@@ -402,7 +403,7 @@ const PostJob = () => {
           <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-2'>
             <div>
               <label className='text-sm font-medium'>Budget Type</label>
-              <select
+              <AllnovaPremiumSelect
                 name='budgetType'
                 value={formik.values.budgetType}
                 onChange={formik.handleChange}
@@ -412,13 +413,13 @@ const PostJob = () => {
                 <option value=''>Select budget type</option>
                 <option value='fixed'>Fixed</option>
                 <option value='hourly'>Hourly</option>
-              </select>
+              </AllnovaPremiumSelect>
               <FieldError error={formik.touched.budgetType ? formik.errors.budgetType : undefined} />
             </div>
 
             <div>
               <label className='text-sm font-medium'>Project Duration</label>
-              <select
+              <AllnovaPremiumSelect
                 name='duration'
                 value={formik.values.duration}
                 onChange={formik.handleChange}
@@ -429,7 +430,7 @@ const PostJob = () => {
                 <option value='less_than_1_month'>Less than 1 month</option>
                 <option value='1_to_3_months'>1 – 3 months</option>
                 <option value='3_to_6_months'>3 – 6 months</option>
-              </select>
+              </AllnovaPremiumSelect>
               <FieldError error={formik.touched.duration ? formik.errors.duration : undefined} />
             </div>
 
@@ -580,7 +581,7 @@ const PostJob = () => {
 
             <div>
               <label className='text-sm font-medium'>Experience Level</label>
-              <select
+              <AllnovaPremiumSelect
                 name='experienceLevel'
                 value={formik.values.experienceLevel}
                 onChange={formik.handleChange}
@@ -591,7 +592,7 @@ const PostJob = () => {
                 <option value='entry'>Junior</option>
                 <option value='intermediate'>Mid-level</option>
                 <option value='expert'>Senior</option>
-              </select>
+              </AllnovaPremiumSelect>
               <FieldError error={formik.touched.experienceLevel ? formik.errors.experienceLevel : undefined} />
             </div>
           </div>

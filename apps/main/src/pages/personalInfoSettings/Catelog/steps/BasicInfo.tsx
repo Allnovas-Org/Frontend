@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../../../components/loading/Loading";
 import React from "react";
 import { useFormikContext, Field, ErrorMessage } from "formik";
@@ -34,7 +35,7 @@ const BasicInfo: React.FC = () => {
           <label className='block text-sm font-semibold text-gray-700'>
             Category
           </label>
-          <select
+          <AllnovaPremiumSelect
             name='category'
             value={values.category}
             disabled={taxonomy.isPending || taxonomy.isError}
@@ -47,7 +48,7 @@ const BasicInfo: React.FC = () => {
             <option value=''>Select category</option>
             {values.category && !taxonomy.data?.some((item) => item.name === values.category) && <option value={values.category}>{values.category} (existing)</option>}
             {taxonomy.data?.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
-          </select>
+          </AllnovaPremiumSelect>
           {taxonomy.isPending && <ContentSkeleton variant="form" label="Loading categories..."/>}
           {taxonomy.isError && <p role='alert' className='text-xs text-red-700'>Could not load categories. <button type='button' onClick={() => void taxonomy.refetch()} className='underline'>Retry</button></p>}
           <ErrorMessage name='category'>
@@ -56,11 +57,11 @@ const BasicInfo: React.FC = () => {
         </div>
         {values.professionalCategory && <div className='space-y-4'>
           <label htmlFor='catalogue-subcategory' className='block text-sm font-semibold text-gray-700'>Subcategory (optional)</label>
-          <select id='catalogue-subcategory' value={values.professionalSubcategory ?? ""} onChange={(event) => void setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'>
+          <AllnovaPremiumSelect id='catalogue-subcategory' value={values.professionalSubcategory ?? ""} onChange={(event) => void setFieldValue("professionalSubcategory", event.target.value ? Number(event.target.value) : null)} className='w-full border border-gray-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500'>
             <option value=''>Select subcategory</option>
             {values.professionalSubcategory && !taxonomy.data?.find((item) => item.id === values.professionalCategory)?.subcategories.some((item) => item.id === values.professionalSubcategory) && <option value={values.professionalSubcategory}>Existing subcategory (inactive)</option>}
             {taxonomy.data?.find((item) => item.id === values.professionalCategory)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
+          </AllnovaPremiumSelect>
         </div>}
       </div>
       <div className='space-y-4'>

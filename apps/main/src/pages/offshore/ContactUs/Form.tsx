@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import GlobalButton from '../../../components/button/GlobalButton';
@@ -99,7 +100,7 @@ const ContactForm: React.FC = () => {
                   <label htmlFor="projectType" className="block text-sm font-medium text-gray-700 mb-2">
                     Project Type
                   </label>
-                  <select
+                  <AllnovaPremiumSelect
                     id="projectType"
                     name="projectType"
                     value={formData.projectType}
@@ -111,7 +112,7 @@ const ContactForm: React.FC = () => {
                     <option value="mobile">Mobile App</option>
                     <option value="design">UI/UX Design</option>
                     <option value="blockchain">Web3 & Blockchain</option>
-                  </select>
+                  </AllnovaPremiumSelect>
                 </div>
               </div>
 
@@ -121,7 +122,7 @@ const ContactForm: React.FC = () => {
                   <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
                     Budget Range
                   </label>
-                  <select
+                  <AllnovaPremiumSelect
                     id="budget"
                     name="budget"
                     value={formData.budget}
@@ -133,13 +134,13 @@ const ContactForm: React.FC = () => {
                     <option value="10k-25k">$10k - $25k</option>
                     <option value="25k-50k">$25k - $50k</option>
                     <option value="50k+">$50k+</option>
-                  </select>
+                  </AllnovaPremiumSelect>
                 </div>
                 <div>
                   <label htmlFor="timeline" className="block text-sm font-medium text-gray-700 mb-2">
                     Timeline
                   </label>
-                  <select
+                  <AllnovaPremiumSelect
                     id="timeline"
                     name="timeline"
                     value={formData.timeline}
@@ -151,7 +152,7 @@ const ContactForm: React.FC = () => {
                     <option value="3-6months">3-6 months</option>
                     <option value="6-12months">6-12 months</option>
                     <option value="12months+">12+ months</option>
-                  </select>
+                  </AllnovaPremiumSelect>
                 </div>
               </div>
 

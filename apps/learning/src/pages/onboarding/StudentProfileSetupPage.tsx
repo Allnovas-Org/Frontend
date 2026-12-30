@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
@@ -521,7 +522,7 @@ function ProfileSetupForm({
                             )}
                           />
 
-                          <select
+                          <AllnovaPremiumSelect
                             aria-label={`Skill level ${index + 1}`}
                             value={skill.level}
                             className={inputClass}
@@ -537,7 +538,7 @@ function ProfileSetupForm({
                             {levels.map(level => (
                               <option key={level}>{level}</option>
                             ))}
-                          </select>
+                          </AllnovaPremiumSelect>
 
                           <button
                             type="button"

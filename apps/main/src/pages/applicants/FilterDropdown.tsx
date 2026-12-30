@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useState } from "react";
 import { FrontArrowIcon } from "../../assets/applicants/customIcons";
@@ -135,20 +136,20 @@ const FilterDropdown: React.FC<FilterDropdownProps> = ({
       </div>
       <div className='mb-4'>
         <label className='font-medium text-base mb-2 block' htmlFor='job-filter-category'>Category</label>
-        <select id='job-filter-category' className='w-full rounded border border-input px-2 py-2 text-sm' value={professionalCategory ?? ""} disabled={taxonomy.isPending || taxonomy.isError} onChange={(event) => {
+        <AllnovaPremiumSelect id='job-filter-category' className='w-full rounded border border-input px-2 py-2 text-sm' value={professionalCategory ?? ""} disabled={taxonomy.isPending || taxonomy.isError} onChange={(event) => {
           setProfessionalCategory(event.target.value ? Number(event.target.value) : undefined);
           setProfessionalSubcategory(undefined);
         }}>
           <option value=''>All categories</option>
           {taxonomy.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-        </select>
+        </AllnovaPremiumSelect>
         {taxonomy.isPending && <ContentSkeleton variant="list" label="Loading categories..."/>}
         {taxonomy.isError && <p role='alert' className='text-xs text-red-600'>Could not load categories. <button type='button' className='underline' onClick={() => void taxonomy.refetch()}>Retry</button></p>}
         {professionalCategory && <label className='block mt-2 text-sm'>Subcategory
-          <select className='mt-1 w-full rounded border border-input px-2 py-2 text-sm' value={professionalSubcategory ?? ""} onChange={(event) => setProfessionalSubcategory(event.target.value ? Number(event.target.value) : undefined)}>
+          <AllnovaPremiumSelect className='mt-1 w-full rounded border border-input px-2 py-2 text-sm' value={professionalSubcategory ?? ""} onChange={(event) => setProfessionalSubcategory(event.target.value ? Number(event.target.value) : undefined)}>
             <option value=''>All subcategories</option>
             {taxonomy.data?.find((category) => category.id === professionalCategory)?.subcategories.map((subcategory) => <option key={subcategory.id} value={subcategory.id}>{subcategory.name}</option>)}
-          </select>
+          </AllnovaPremiumSelect>
         </label>}
       </div>
       {/* Budget */}

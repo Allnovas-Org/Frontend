@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { PremiumTutorReviews } from "./PremiumTutorReviews";
 import { PremiumTutorProfile } from "./PremiumTutorProfile";
 import { PremiumSettings } from "../shared/components/PremiumSettings"
@@ -581,7 +582,7 @@ export function TutorCoursesPage() {
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-slate-400">
           <Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search courses..." className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none" />
         </label>
-        <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><select value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></select></label>
+        <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-500"><Filter size={15} /><AllnovaPremiumSelect value={status} onChange={(event) => setStatus(event.target.value)} className="bg-transparent text-slate-700 outline-none"><option>All</option><option>Published</option><option>Under Review</option><option>Draft</option><option>Corrections Required</option><option>Rejected</option><option>Archived</option></AllnovaPremiumSelect></label>
       </div>
       {loading ? <LoadingSkeleton kind="cards" label="Loading your courses..." /> : loadError ? <EmptyState title="Unable to load courses" description={loadError} action={<SecondaryButton onClick={() => { setLoading(true); setRevision((value) => value + 1) }}>Retry</SecondaryButton>} /> : filtered.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((course) => <TutorCourseCard key={course.id} course={course} studentCount={courseStats[course.id]?.student_count}
@@ -1151,8 +1152,8 @@ export function TutorStudentsPage() {
       <Card className="mt-5 overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row">
           <label className="flex min-h-10 flex-1 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-400"><Search size={15} /><input value={query} onChange={(event) => { setQuery(event.target.value); setPageNumber(1) }} placeholder="Search students..." className="min-w-0 flex-1 text-sm outline-none" /></label>
-          <select value={course} onChange={(event) => { setCourse(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All courses</option>{courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
-          <select value={status} onChange={(event) => { setStatus(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All statuses</option><option>Active</option><option>At Risk</option><option>Completed</option></select>
+          <AllnovaPremiumSelect value={course} onChange={(event) => { setCourse(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All courses</option>{courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</AllnovaPremiumSelect>
+          <AllnovaPremiumSelect value={status} onChange={(event) => { setStatus(event.target.value); setPageNumber(1) }} className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs"><option>All statuses</option><option>Active</option><option>At Risk</option><option>Completed</option></AllnovaPremiumSelect>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px] text-left text-xs">
@@ -1388,7 +1389,7 @@ export function TutorAssessmentsPage() {
 
         <label className="ta-course-select">
           <span>Selected course</span>
-          <select
+          <AllnovaPremiumSelect
             value={courseId}
             onChange={(event) => {
               setQuestions([])
@@ -1401,7 +1402,7 @@ export function TutorAssessmentsPage() {
                 {item.title || 'Untitled course'}
               </option>
             ))}
-          </select>
+          </AllnovaPremiumSelect>
         </label>
 
         {course && <div className="ta-course-actions">
@@ -2298,9 +2299,9 @@ function ConnectedTutorWithdrawals() {
 
             <label className="block text-xs font-medium">
               Payout method
-              <select disabled className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
+              <AllnovaPremiumSelect disabled className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm">
                 <option>Bank transfer — unavailable</option>
-              </select>
+              </AllnovaPremiumSelect>
             </label>
 
             <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
@@ -2608,14 +2609,14 @@ function TutorApplicationProfileEditor() {
 
               <label className="text-xs font-medium">
                 Years of experience
-                <select value={form.years_of_experience}
+                <AllnovaPremiumSelect value={form.years_of_experience}
                   onChange={event => update('years_of_experience', event.target.value as TutorExperienceRange)}
                   className={`${inputClass} bg-white`}>
                   <option value="">Select experience</option>
                   {profileExperience.map(value =>
                     <option key={value}>{value}</option>
                   )}
-                </select>
+                </AllnovaPremiumSelect>
               </label>
             </fieldset>
           </Card>

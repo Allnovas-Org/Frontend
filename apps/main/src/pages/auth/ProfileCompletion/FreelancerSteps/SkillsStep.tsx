@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { X } from "lucide-react";
 import { useProfileCompletionSkills } from "../../../../utils/profile-completion-data";
@@ -40,7 +41,7 @@ const SkillsStep = () => {
 			<div className="mb-6 max-lg:text-sm">
 				<label className="block font-medium mb-3">Your Skills</label>
 				<div className="flex gap-3">
-					<select
+					<AllnovaPremiumSelect
 						value={selectedSkill}
 						onChange={(e) => setSelectedSkill(e.target.value)}
 						className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
@@ -51,7 +52,7 @@ const SkillsStep = () => {
 								{cat.name}
 							</option>
 						))}
-					</select>
+					</AllnovaPremiumSelect>
 					<button
 						onClick={() => {
 							if (selectedSkill && !skills.includes(selectedSkill)) {
@@ -84,7 +85,7 @@ const SkillsStep = () => {
 			{/* Years of Experience */}
 			<div className="mb-8 max-lg:text-sm">
 				<label className="block lg:font-medium mb-3">Years of Experience</label>
-				<select
+				<AllnovaPremiumSelect
 					value={experience}
 					onChange={(e) => setExperience(e.target.value)}
 					className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6A0DAD]"
@@ -92,7 +93,7 @@ const SkillsStep = () => {
 					<option>Entry Level (0-2 years)</option>
 					<option>Intermediate (2-5 years)</option>
 					<option>Expert (5+ years)</option>
-				</select>
+				</AllnovaPremiumSelect>
 			</div>
 
 			{/* Specialization Areas */}

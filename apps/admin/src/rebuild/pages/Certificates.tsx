@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useState, useRef } from "react";
 import { Award, FileCheck2, Search, X } from "lucide-react";
 import { Avatar } from "../components/PeoplePreview";
@@ -174,8 +175,8 @@ export default function Certificates(){
             className="rounded-md border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-xs"/>
         </div>
 
-        <select aria-label="Certificate kind" value={kind} onChange={e=>{setKind(e.target.value as CertificateKind);setPage(1);setSelectedId(null);setIssueId(null)}} className="rounded-md border px-3 py-2"><option value="course">Courses</option><option value="path">Learning paths</option></select>
-        <select aria-label="Certificate status"
+        <AllnovaPremiumSelect aria-label="Certificate kind" value={kind} onChange={e=>{setKind(e.target.value as CertificateKind);setPage(1);setSelectedId(null);setIssueId(null)}} className="rounded-md border px-3 py-2"><option value="course">Courses</option><option value="path">Learning paths</option></AllnovaPremiumSelect>
+        <AllnovaPremiumSelect aria-label="Certificate status"
           value={status}
           onChange={e=>{setStatus(e.target.value);setPage(1)}}
           className="rounded-md border border-gray-200 bg-white px-4 py-2 text-xs">
@@ -185,7 +186,7 @@ export default function Certificates(){
             :["All","Eligible","Pending Approval"]
           ).map(value=><option key={value}>{value}</option>)}
 
-        </select>
+        </AllnovaPremiumSelect>
 
       </div>
 
