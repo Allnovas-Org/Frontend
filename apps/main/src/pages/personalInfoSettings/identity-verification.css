@@ -1,65 +1,157 @@
 .nova-identity-review {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px;
-    margin-top: 14px;
-    border: 1px solid #e9dfef;
-    background: #faf7fc;
+    --iv-surface: #fff;
+    --iv-border: #e8e2ec;
+    --iv-text: #251c2d;
+    --iv-muted: #746c7d;
+    --iv-accent: #650b83;
+    --iv-soft: #f5eff9;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--iv-border);
     border-radius: 14px;
+    background: var(--iv-surface);
     text-align: left;
+}
+
+.nova-identity-review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--iv-border);
 }
 
 .nova-identity-review-icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 43px;
+    height: 43px;
     flex-shrink: 0;
-    border-radius: 12px;
-    color: #6a0dad;
-    background: #efe5f8;
+    border-radius: 11px;
+    background: var(--iv-soft);
+    color: var(--iv-accent);
+}
+
+.nova-identity-review-heading {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nova-identity-review-heading strong {
+    color: var(--iv-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.nova-identity-review-heading > span {
+    color: var(--iv-muted);
+    font-size: 11px;
+}
+
+.nova-identity-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    background: #f3f0f5;
+    color: #655d70;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+[data-status="pending"] .nova-identity-status {
+    background: #fff5e4;
+    color: #92600d;
+}
+
+[data-status="verified"] .nova-identity-status {
+    background: #eaf4ff;
+    color: #176bc2;
+}
+
+[data-status="rejected"] .nova-identity-status {
+    background: #fff0f1;
+    color: #b42338;
+}
+
+.nova-identity-review-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-top: 15px;
 }
 
 .nova-identity-review-copy {
-    flex: 1 1 200px;
+    flex: 1;
     min-width: 0;
 }
 
-.nova-identity-review-copy strong {
-    font-size: 14px;
-    color: #382044;
-}
-
 .nova-identity-review-copy p {
-    margin: 4px 0;
+    margin: 0;
+    color: var(--iv-text);
     font-size: 13px;
-    line-height: 1.55;
-    color: #62566d;
+    line-height: 1.65;
 }
 
 .nova-identity-review-copy small {
     display: block;
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: #75657e;
+    margin-top: 5px;
+    color: var(--iv-muted);
+    font-size: 11px;
+    line-height: 1.65;
 }
 
+.nova-identity-outline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--iv-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--iv-accent);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s, border-color .18s;
+}
+
+.nova-identity-outline-button:hover {
+    background: var(--iv-soft);
+    border-color: var(--iv-accent);
+}
+
+.nova-identity-outline-button:focus-visible {
+    outline: 2px solid var(--iv-accent);
+    outline-offset: 3px;
+}
+
+/* Primary action inside the document dialog. */
 .nova-identity-review-button {
     border: 0;
-    border-radius: 10px;
-    padding: 11px 16px;
-    background: #6a0dad;
-    color: white;
+    border-radius: 9px;
+    padding: 10px 16px;
+    background: #650b83;
+    color: #fff;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .nova-identity-review-button:hover {
-    background: #550b8b;
+    background: #510969;
 }
 
 .nova-identity-review-button:disabled {
@@ -68,21 +160,60 @@
 }
 
 [data-freelancer-theme="dark"] .nova-identity-review {
-    background: #251d30;
-    border-color: #44334f;
+    --iv-surface: #251e2d;
+    --iv-border: #44374f;
+    --iv-text: #f0e8f5;
+    --iv-muted: #b8acc3;
+    --iv-accent: #d3a1e9;
+    --iv-soft: #392a45;
 }
 
-[data-freelancer-theme="dark"] .nova-identity-review-copy strong {
-    color: #f2e8fa;
+[data-freelancer-theme="dark"] .nova-identity-status {
+    background: #3a3044;
+    color: #d2c5de;
 }
 
-[data-freelancer-theme="dark"] .nova-identity-review-copy p,
-[data-freelancer-theme="dark"] .nova-identity-review-copy small {
-    color: #c6b7d1;
+[data-freelancer-theme="dark"]
+[data-status="pending"] .nova-identity-status {
+    background: #44351e;
+    color: #f2cf91;
+}
+
+[data-freelancer-theme="dark"]
+[data-status="verified"] .nova-identity-status {
+    background: #203a55;
+    color: #a2cfff;
+}
+
+[data-freelancer-theme="dark"]
+[data-status="rejected"] .nova-identity-status {
+    background: #48252f;
+    color: #f3b1bf;
 }
 
 @media (max-width: 600px) {
-    .nova-identity-review-button {
-        width: 100%;
+    .nova-identity-review {
+        padding: 14px;
+    }
+
+    .nova-identity-review-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .nova-identity-review-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .nova-identity-outline-button {
+        justify-content: space-between;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-identity-outline-button {
+        transition: none;
     }
 }

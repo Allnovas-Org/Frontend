@@ -1,6 +1,6 @@
 import React, { useCallback, useRef, useState } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { ShieldCheck, X } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle, Snackbar, Alert } from "@mui/material";
+import { ShieldCheck, X, ChevronRight, Clock, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import VerificationStep from "../auth/ProfileCompletion/freelancer/steps/VerificationStep";
 
@@ -75,42 +75,79 @@ export default function IdentityVerification({ userId, status }: Props) {
 
     return (
         <>
-            <div className="nova-identity-review">
-                <div className="nova-identity-review-icon">
-                    <ShieldCheck size={21} />
+            <section
+                className="nova-identity-review"
+                data-status={status}
+                aria-label="Identity verification"
+            >
+                <div className="nova-identity-review-header">
+                    <div className="nova-identity-review-icon">
+                        <ShieldCheck size={23} strokeWidth={1.7} />
+                    </div>
+
+                    <div className="nova-identity-review-heading">
+                        <strong>Identity verification</strong>
+                        <span>Professional account security</span>
+                    </div>
+
+                    <span className="nova-identity-status">
+                        {status === "verified"
+                            ? <CheckCircle2 size={14} />
+                            : status === "pending"
+                                ? <Clock size={14} />
+                                : <ShieldAlert size={14} />}
+                        {labels[status] || "Not verified"}
+                    </span>
                 </div>
 
-                <div className="nova-identity-review-copy">
-                    <strong>{labels[status] || "Identity verification"}</strong>
-                    <p>{descriptions[status] || descriptions.not_verified}</p>
+                <div className="nova-identity-review-body">
+                    <div className="nova-identity-review-copy">
+                        <p>{descriptions[status] || descriptions.not_verified}</p>
 
-                    {status !== "verified" && (
-                        <small>
-                            Approval is required to submit proposals,
-                            publish services and accept new contracts.
-                        </small>
-                    )}
+                        {status !== "verified" && (
+                            <small>
+                                Approval unlocks proposals, service publishing
+                                and new contracts.
+                            </small>
+                        )}
+                    </div>
 
-                    {success && <p role="status">{success}</p>}
+                    <button
+                        type="button"
+                        className="nova-identity-outline-button"
+                        onClick={() => {
+                            setError("");
+                            setSuccess("");
+                            saveRef.current = null;
+                            setOpen(true);
+                        }}
+                    >
+                        {status === "verified"
+                            ? "Manage verification"
+                            : status === "pending"
+                                ? "View documents"
+                                : status === "rejected"
+                                    ? "Update documents"
+                                    : "Verify identity"}
+                        <ChevronRight size={15} />
+                    </button>
                 </div>
+            </section>
 
-                <button
-                    type="button"
-                    className="nova-identity-review-button"
-                    onClick={() => {
-                        setError("");
-                        setSuccess("");
-                        saveRef.current = null;
-                        setOpen(true);
-                    }}
+            <Snackbar
+                open={Boolean(success)}
+                autoHideDuration={4000}
+                onClose={() => setSuccess("")}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+            >
+                <Alert
+                    severity="success"
+                    variant="filled"
+                    onClose={() => setSuccess("")}
                 >
-                    {status === "verified"
-                        ? "Manage verification"
-                        : status === "pending"
-                            ? "Review documents"
-                            : "Verify identity"}
-                </button>
-            </div>
+                    {success}
+                </Alert>
+            </Snackbar>
 
             <Dialog
                 open={open}
