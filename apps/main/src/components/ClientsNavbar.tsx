@@ -1,3 +1,4 @@
+import { Store as ServiceStoreIcon } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import logo from "../assets/allnova-logo-black.png";
 import { Drawer } from "@mui/material";
@@ -26,6 +27,7 @@ const clientHeaderLinks = [
     { title: "Messages", url: "/clients/messages", icon: MessageCircle },
     { title: "Projects", url: "/clients/projects", icon: BriefcaseBusiness },
     { title: "Spotlight Talents", url: "/clients", icon: UsersRound },
+    { title: "Explore Services", url: "/clients/catalogue", icon: ServiceStoreIcon },
     { title: "Community", url: "/clients/community", icon: UsersRound },
 ];
 
@@ -135,7 +137,6 @@ const ClientNavbar: React.FC = () => {
             return [
                 "/clients",
                 "/clients/saved-talents",
-                "/clients/catalogue",
             ].includes(current);
         }
 

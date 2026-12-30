@@ -102,6 +102,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
   const query = useQuery({ queryKey: ["catalogue", userId], queryFn: getCatalogue, retry: false });
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [priceBand, setPriceBand] = useState("all");
   const [publication, setPublication] = useState("all");
   const [selected, setSelected] = useState<CatalogueService | null>(null);
   const [error, setError] = useState("");
@@ -112,6 +113,21 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
   const allServices = query.data ?? [];
   const publishedCount = allServices.filter(item => item.published).length;
   const services = allServices.filter(service => {
+    if (clientView && !service.published) return false;
+
+    if (clientView && priceBand !== "all") {
+      const prices = service.pricing
+        .map(tier => Number(tier.price))
+        .filter(price => Number.isFinite(price) && price > 0);
+
+      if (!prices.length) return false;
+
+      const minimum = Math.min(...prices);
+
+      if (priceBand === "under100" && minimum >= 100) return false;
+      if (priceBand === "100to500" && (minimum < 100 || minimum > 500)) return false;
+      if (priceBand === "over500" && minimum <= 500) return false;
+    }
     const term = search.trim().toLowerCase();
     return (!category || service.professional_category === category)
       && (!subcategory || service.professional_subcategory === subcategory)
@@ -237,7 +253,18 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
 
     <ServiceOrders userId={userId} clientView={clientView} />
 
-    {clientView && <div className='flex flex-wrap gap-3 mb-4'>
+    {clientView && <div className="nova-market-filter-row">
+      <select aria-label="Starting price in USD"
+        value={priceBand}
+        onChange={event => {
+          setPriceBand(event.target.value);
+          setPage(1);
+        }}>
+        <option value="all">Any budget (USD)</option>
+        <option value="under100">Under $100</option>
+        <option value="100to500">$100 – $500</option>
+        <option value="over500">Over $500</option>
+      </select>
       <select aria-label='Filter services by category' disabled={taxonomy.isPending || taxonomy.isError} value={category ?? ""} onChange={(event) => { setCategory(event.target.value ? Number(event.target.value) : undefined); setSubcategory(undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All categories</option>{taxonomy.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
       {category && <select aria-label='Filter services by subcategory' value={subcategory ?? ""} onChange={(event) => { setSubcategory(event.target.value ? Number(event.target.value) : undefined); setPage(1); }} className='border border-gray-200 rounded-lg px-4 py-2 text-sm'><option value=''>All subcategories</option>{taxonomy.data?.find((item) => item.id === category)?.subcategories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
       {taxonomy.isPending && <InlineLoader label="Loading categories..."/>}
@@ -272,6 +299,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
       <button type="button" className="nova-workspace-secondary"
         onClick={() => {
           setSearch("");
+          setPriceBand("all");
           setPublication("all");
           setCategory(undefined);
           setSubcategory(undefined);

@@ -1,0 +1,347 @@
+.nova-client-marketplace {
+  --market-text: #282033;
+  --market-muted: #746b80;
+  --market-surface: #fff;
+  --market-border: #e8e1ee;
+  font-family: "Poppins", sans-serif;
+  min-height: 100vh;
+  padding: 32px 24px 64px;
+}
+
+.nova-client-marketplace-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.nova-service-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  min-height: 320px;
+  padding: 38px 48px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 90% 20%, #b16ac8, transparent 55%),
+    linear-gradient(125deg, #42095c, #650b83 65%, #7d269a);
+  color: white;
+}
+
+.nova-service-hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.nova-service-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  color: #ead5f4;
+}
+
+.nova-service-hero h1 {
+  margin: 18px 0 14px;
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -1.4px;
+  color: white;
+}
+
+.nova-service-hero p {
+  max-width: 470px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #ead9f1;
+}
+
+.nova-service-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.nova-service-hero-actions button,
+.nova-service-hero-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform .2s;
+}
+
+.nova-service-hero-actions button {
+  background: white;
+  color: #650b83;
+}
+
+.nova-service-hero-actions a {
+  border: 1px solid #ffffff50;
+  color: white;
+  background: #ffffff0c;
+}
+
+.nova-service-hero-actions button:hover,
+.nova-service-hero-actions a:hover {
+  transform: translateY(-2px);
+}
+
+.nova-market-art {
+  position: relative;
+  height: 280px;
+  pointer-events: none;
+}
+
+.nova-market-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 290px;
+  height: 290px;
+  border: 1px solid #ffffff20;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.nova-market-orbit.orbit-two {
+  width: 350px;
+  height: 350px;
+}
+
+.nova-market-floating {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 17px;
+  padding: 16px;
+  box-shadow: 0 20px 50px #24043445;
+}
+
+.nova-market-floating i {
+  display: block;
+  width: 85%;
+  height: 7px;
+  border-radius: 5px;
+  background: #dbc7e8;
+}
+
+.nova-market-floating i:nth-of-type(2) {
+  width: 60%;
+}
+
+.nova-market-floating.market-back {
+  left: 10%;
+  top: 22%;
+  width: 160px;
+  height: 190px;
+  background: #ffffff24;
+  border: 1px solid #ffffff40;
+  transform: rotate(-14deg);
+  animation: nova-market-back 7s ease-in-out infinite;
+}
+
+.nova-market-floating.market-front {
+  left: 34%;
+  top: 6%;
+  width: 205px;
+  background: #fff;
+  transform: rotate(8deg);
+  animation: nova-market-front 6s ease-in-out infinite;
+}
+
+.nova-market-cover {
+  display: grid;
+  place-items: center;
+  height: 110px;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, #650b83, #bd86d5);
+}
+
+.nova-market-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #650b83;
+}
+
+.nova-market-card-footer span {
+  width: 65px;
+  height: 17px;
+  background: #eee2f5;
+  border-radius: 5px;
+}
+
+.nova-market-check {
+  position: absolute;
+  right: 4%;
+  bottom: 13%;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 4px solid #b980cf;
+  border-radius: 20px;
+  background: #fff;
+  color: #650b83;
+  box-shadow: 0 12px 30px #24043440;
+}
+
+@keyframes nova-market-front {
+  0%, 100% { transform: translateY(0) rotate(8deg); }
+  50% { transform: translateY(-9px) rotate(6deg); }
+}
+
+@keyframes nova-market-back {
+  0%, 100% { transform: translateY(0) rotate(-14deg); }
+  50% { transform: translateY(8px) rotate(-12deg); }
+}
+
+.nova-market-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 36px;
+}
+
+.nova-market-benefits > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  background: var(--market-surface);
+  border: 1px solid var(--market-border);
+  border-radius: 15px;
+}
+
+.nova-market-benefit-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  background: #f2e7f8;
+  color: #650b83;
+}
+
+.nova-market-benefits h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--market-text);
+}
+
+.nova-market-benefits p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--market-muted);
+}
+
+.nova-market-listings {
+  scroll-margin-top: 110px;
+}
+
+.nova-market-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: var(--market-surface);
+  border: 1px solid var(--market-border);
+  border-radius: 14px;
+}
+
+.nova-market-filter-row select {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid var(--market-border);
+  border-radius: 9px;
+  background: var(--market-surface);
+  color: var(--market-text);
+  font-size: 12px;
+}
+
+.nova-client-marketplace .nova-service-card {
+  overflow: hidden;
+}
+
+.nova-client-marketplace :is(button, a, select):focus-visible {
+  outline: 2px solid #b477d0;
+  outline-offset: 3px;
+}
+
+[data-client-theme="dark"] .nova-client-marketplace,
+[data-freelancer-theme="dark"] .nova-client-marketplace,
+.dark .nova-client-marketplace {
+  --market-text: #f0eaf5;
+  --market-muted: #b8aec4;
+  --market-surface: #211c2a;
+  --market-border: #3b3248;
+}
+
+.nova-client-marketplace .nova-service-workspace {
+  --nw-text: var(--market-text);
+  --nw-muted: var(--market-muted);
+  --nw-surface: var(--market-surface);
+  --nw-border: var(--market-border);
+}
+
+@media (max-width: 900px) {
+  .nova-service-hero {
+    grid-template-columns: 1fr;
+    padding: 32px;
+  }
+
+  .nova-market-art {
+    display: none;
+  }
+
+  .nova-market-benefits {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .nova-client-marketplace {
+    padding: 18px 14px 40px;
+  }
+
+  .nova-service-hero {
+    min-height: 280px;
+    padding: 26px 20px;
+    border-radius: 18px;
+  }
+
+  .nova-service-hero-actions {
+    gap: 8px;
+  }
+
+  .nova-service-hero-actions button,
+  .nova-service-hero-actions a {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-market-floating {
+    animation: none !important;
+  }
+}
