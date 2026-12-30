@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from "react";
 import { X, Upload, GraduationCap, ChevronDown } from "lucide-react";
@@ -132,9 +131,9 @@ const EducationStep = () => {
 			</div>
 
 			{/* Add Education Modal */}
-			{showAddModal && createPortal(
-				<div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[300] p-3">
-					<div className="bg-white rounded-2xl p-6 max-w-2xl w-full overflow-y-auto overscroll-contain shadow-2xl" style={{ maxHeight: "calc(100dvh - 24px)", minHeight: 0 }}>
+			{showAddModal && (
+				<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+					<div className="bg-white rounded-2xl p-6 max-w-2xl w-full max-h-[75dvh] overflow-y-auto overscroll-contain">
 						<div className="flex justify-between items-center mb-6">
 							<h3 className="text-2xl font-bold">Add your Education History</h3>
 							<button onClick={() => setShowAddModal(false)}>
@@ -283,7 +282,7 @@ const EducationStep = () => {
 										</AllnovaPremiumSelect>
 									</div>
 								</div>
-							, document.body)}
+							)}
 
 							{/* Upload Certificate */}
 							<div>
@@ -291,7 +290,7 @@ const EducationStep = () => {
 									Upload Certificate (Optional)
 								</label>
 								<div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center">
-									<Upload className="w-6 h-6 text-[#6A0DAD] mx-auto mb-2" />
+									<Upload className="w-8 h-8 text-gray-400 mx-auto mb-3" />
 									<p className="text-gray-600 mb-1">
 										Drag your file here, or{" "}
 										<label className="text-[#6A0DAD] font-semibold cursor-pointer hover:underline">
