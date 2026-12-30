@@ -14,15 +14,15 @@
   --color-border-subtle: rgba(79, 74, 82, 0.2);
   --color-border-strong: rgba(106, 13, 173, 0.35);
 
-  --font-sans: "DM Sans", "Segoe UI", sans-serif;
-  --font-display: "Outfit", "Avenir Next", sans-serif;
+  --font-sans: "Poppins", sans-serif;
+  --font-display: "Poppins", sans-serif;
 
   --shadow-soft: 0 16px 40px rgba(6, 6, 9, 0.08);
 }
 
 :root {
-  --font-sans: "DM Sans", "Segoe UI", sans-serif;
-  --font-display: "Outfit", "Avenir Next", sans-serif;
+  --font-sans: "Poppins", sans-serif;
+  --font-display: "Poppins", sans-serif;
 
   font-family: var(--font-sans);
   line-height: 1.5;
@@ -93,4 +93,110 @@ a {
   .partner-marquee-track {
     animation: none;
   }
+}
+
+
+/* ALLNOVA — UNIFIED TYPOGRAPHY */
+
+:root {
+  --nova-font: "Poppins", sans-serif;
+  --font-sans: var(--nova-font);
+  --font-display: var(--nova-font);
+  --default-font-family: var(--nova-font);
+
+  --nova-text-xs: 12px;
+  --nova-text-sm: 13px;
+  --nova-text-base: 14px;
+  --nova-text-md: 16px;
+  --nova-text-lg: 20px;
+  --nova-text-xl: 28px;
+
+  --nova-weight-normal: 400;
+  --nova-weight-medium: 500;
+  --nova-weight-semibold: 600;
+  --nova-weight-bold: 700;
+}
+
+html,
+body,
+#root,
+.font-sans,
+.font-display {
+  font-family: var(--nova-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body :is(
+  h1, h2, h3, h4, h5, h6,
+  p, a, li, label,
+  table, th, td
+) {
+  font-family: inherit;
+}
+
+body :is(
+  button, input, textarea, select, optgroup
+) {
+  font-family: var(--nova-font);
+}
+
+body input::placeholder,
+body textarea::placeholder {
+  font-family: var(--nova-font);
+}
+
+/* Shared component and portal typography. */
+
+body .MuiTypography-root,
+body .MuiButtonBase-root,
+body .MuiInputBase-root,
+body .MuiInputLabel-root,
+body .MuiFormLabel-root,
+body .MuiFormHelperText-root,
+body .MuiMenuItem-root,
+body .MuiDialog-paper,
+body .MuiDialogTitle-root,
+body .MuiDialogContent-root,
+body .MuiTooltip-tooltip,
+body .MuiChip-label,
+body .MuiTableCell-root,
+body .MuiPaginationItem-root,
+body .MuiAutocomplete-root,
+body .MuiSnackbarContent-root,
+body .MuiAlert-root,
+body .MuiListItemText-primary,
+body .MuiListItemText-secondary {
+  font-family: var(--nova-font);
+}
+
+body .MuiButton-root,
+body .MuiTab-root {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Charts, notifications and rich text editors. */
+
+.recharts-text,
+.recharts-label,
+.recharts-tooltip-wrapper,
+.apexcharts-text,
+.apexcharts-tooltip,
+.Toastify__toast,
+.Toastify__toast-body,
+.ql-editor,
+.ql-toolbar,
+.ProseMirror,
+[role="dialog"],
+[role="menu"],
+[role="listbox"] {
+  font-family: var(--nova-font);
+}
+
+/* Preserve specialised technical typography. */
+
+body :is(code, pre, kbd, samp, .font-mono) {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
