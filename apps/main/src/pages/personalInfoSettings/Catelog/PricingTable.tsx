@@ -1,5 +1,5 @@
-import React from "react";
-import { Check, Clock, Package } from "lucide-react";
+import React, { useState } from "react";
+import { Check, Clock, Package, ArrowRight } from "lucide-react";
 import type { CatalogueTier } from "../../../services/catalogue.service";
 
 interface PricingTableProps {
@@ -7,99 +7,49 @@ interface PricingTableProps {
   onOrder?: (tier: CatalogueTier) => void;
 }
 
-const PricingTable = ({ tiers, onOrder }: PricingTableProps) => {
-  if (!tiers.length) {
-    return (
-      <p className="rounded-xl border p-5 text-sm text-gray-500">
-        No service packages have been configured.
-      </p>
-    );
-  }
+export default function PricingTable({ tiers, onOrder }: PricingTableProps) {
+  const [active, setActive] = useState(0);
+  const tier = tiers[Math.min(active, tiers.length - 1)];
 
-  return (
-    <section className="my-6">
-      <h3 className="mb-2 text-lg font-semibold">
-        Service packages
-      </h3>
-      <p className="mb-5 text-sm text-gray-500">
-        Compare pricing, delivery timelines and included deliverables.
-      </p>
+  if (!tier) return <p>No packages configured.</p>;
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {tiers.map(tier => {
-          const price = Number(tier.price);
-          const validPrice =
-            Boolean(tier.price.trim()) &&
-            Number.isFinite(price) &&
-            price > 0;
+  const price = Number(tier.price);
+  const valid = Number.isFinite(price) && price > 0;
 
-          const ready = validPrice &&
-            Boolean(tier.deliveryTime.trim());
-
-          return (
-            <article key={tier.tier}
-              className="flex min-w-0 flex-col rounded-2xl border border-gray-200 p-5">
-
-              <div className="mb-4 flex items-center gap-2 text-[#650b83]">
-                <Package size={19}/>
-                <h4 className="text-sm font-semibold">
-                  {tier.tier}
-                </h4>
-              </div>
-
-              <p className="text-2xl font-semibold">
-                {validPrice
-                  ? new Intl.NumberFormat("en-US", {
-                      style: "currency",
-                      currency: "USD",
-                    }).format(price)
-                  : "Price not set"}
-              </p>
-
-              <div className="my-4 flex items-center gap-2 text-sm text-gray-500">
-                <Clock size={16}/>
-                {tier.deliveryTime || "Delivery not set"}
-              </div>
-
-              <div className="mb-5 flex-1 border-t border-gray-200 pt-4">
-                <p className="mb-3 text-sm font-medium">
-                  What's included
-                </p>
-
-                {tier.features.filter(Boolean).length ? (
-                  <ul className="space-y-3">
-                    {tier.features.filter(Boolean).map((feature, index) => (
-                      <li key={index}
-                        className="flex items-start gap-2 text-sm leading-relaxed">
-                        <Check size={16}
-                          className="mt-0.5 shrink-0 text-green-600"/>
-                        <span className="break-words">
-                          {feature}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-gray-500">
-                    No deliverables specified.
-                  </p>
-                )}
-              </div>
-
-              {onOrder && (
-                <button type="button"
-                  disabled={!ready}
-                  onClick={() => onOrder(tier)}
-                  className="w-full rounded-xl bg-[#650b83] px-4 py-3 text-sm font-medium text-white transition hover:bg-[#510969] disabled:opacity-50">
-                  Request service
-                </button>
-              )}
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
-
-export default PricingTable;
+  return <section className="nova-package-selector">
+    <div className="nova-package-heading">
+      <Package size={19}/>
+      <h3>Service packages</h3>
+    </div>
+    <div className="nova-package-tabs">
+      {tiers.map((item, index) => (
+        <button type="button" key={item.tier}
+          aria-pressed={item === tier}
+          onClick={() => setActive(index)}>
+          {item.tier}
+        </button>
+      ))}
+    </div>
+    <div className="nova-package-price">
+      <small>Package price</small>
+      <strong>{valid ? new Intl.NumberFormat("en-US", {
+        style: "currency", currency: "USD"
+      }).format(price) : "Price not set"}</strong>
+      <span><Clock size={16}/> {tier.deliveryTime || "Delivery not set"}</span>
+    </div>
+    <h4>What's included</h4>
+    <ul>
+      {tier.features.filter(Boolean).map((feature, index) => (
+        <li key={index}><Check size={17}/><span>{feature}</span></li>
+      ))}
+    </ul>
+    {onOrder && <button type="button" className="nova-request-primary"
+      disabled={!valid || !tier.deliveryTime.trim()}
+      onClick={() => onOrder(tier)}>
+      Request service <ArrowRight size={17}/>
+    </button>}
+    {onOrder && <p className="nova-package-note">
+      No payment is taken when you send a request.
+    </p>}
+  </section>;
+}

@@ -17,6 +17,19 @@ export default function ServiceOrderRequest({
 }) {
   const client = useQueryClient();
   const [brief, setBrief] = useState("");
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const questions = service.requirements.specific || [];
+  const complete = questions.every((item, index) =>
+    !item.required || Boolean(answers[index]?.trim()));
+  const combinedBrief = [
+    brief.trim(),
+    ...questions.map((item, index) =>
+      answers[index]?.trim()
+        ? `${item.label}\n${answers[index].trim()}`
+        : ""
+    ).filter(Boolean)
+  ].filter(Boolean).join("\n\n");
+  const ready = complete && Boolean(brief.trim()) && combinedBrief.length <= 10000;
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +38,7 @@ export default function ServiceOrderRequest({
   const attempt = useRef<{ brief: string; key: string } | null>(null);
 
   const submit = async () => {
-    if (pending.current || !confirmed || !brief.trim()) return;
+    if (pending.current || !confirmed || !ready) return;
 
     if (!["Basic", "Standard", "Premium"].includes(tier.tier)) return;
 
@@ -34,7 +47,7 @@ export default function ServiceOrderRequest({
     setError("");
 
     try {
-      const text = brief.trim();
+      const text = combinedBrief;
 
       if (!attempt.current || attempt.current.brief !== text) {
         attempt.current = {
@@ -67,13 +80,13 @@ export default function ServiceOrderRequest({
   };
 
   return (
-    <section className="my-5 space-y-4 rounded-2xl border border-purple-100 bg-[#faf7fc] p-5 sm:p-6">
+    <section className="nova-request-screen space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold text-[#650b83]">
           {success ? "Service requested" : "Review your service request"}
         </h3>
         <button type="button" disabled={busy} onClick={onClose}
-          className="text-sm underline">Close</button>
+          className="text-sm underline">Back to service</button>
       </div>
 
       <div className="rounded-xl border bg-white p-4">
@@ -94,33 +107,42 @@ export default function ServiceOrderRequest({
         </div>
       ) : (
         <>
-          <div className="rounded-xl bg-white p-4 text-sm">
-            <p className="font-semibold">Seller requirements</p>
-            <p className="mt-2 whitespace-pre-wrap">
-              {service.requirements.general}
-            </p>
-            {service.requirements.specific.map((item, i) => (
-              <p className="mt-2" key={i}>
-                {item.label}{item.required ? " (required)" : ""}
-              </p>
+          <div className="nova-request-fields">
+            <h3>Tell us about your project</h3>
+            {(service.requirements.general || service.requirements.additional) && (
+              <details className="nova-request-guidance">
+                <summary>Read the seller's instructions</summary>
+                <p>{service.requirements.general}</p>
+                <p>{service.requirements.additional}</p>
+              </details>
+            )}
+            <label>
+              Project overview <small>Required</small>
+              <textarea rows={4} value={brief} maxLength={10000}
+                disabled={busy}
+                onChange={event => setBrief(event.target.value)}
+                placeholder="Describe your project and expected outcome."/>
+            </label>
+            {questions.map((item, index) => (
+              <label key={index}>
+                {item.label}
+                <small>{item.required ? "Required" : "Optional"}</small>
+                <textarea rows={2} value={answers[index] || ""}
+                  maxLength={10000} disabled={busy}
+                  aria-required={item.required}
+                  onChange={event => setAnswers(previous => ({
+                    ...previous, [index]: event.target.value
+                  }))}
+                  placeholder="Enter your answer"/>
+              </label>
             ))}
-            {service.requirements.additional && (
-              <p className="mt-2">{service.requirements.additional}</p>
+            <p className="nova-request-length">
+              {combinedBrief.length.toLocaleString()} / 10,000 characters
+            </p>
+            {combinedBrief.length > 10000 && (
+              <p role="alert">Please shorten your answers before submitting.</p>
             )}
           </div>
-
-          <label className="block text-sm font-medium">
-            Your project brief and answers to the seller's requirements
-            <textarea
-              rows={6}
-              value={brief}
-              maxLength={10000}
-              disabled={busy}
-              onChange={event => setBrief(event.target.value)}
-              placeholder="Describe what you need and answer the seller's questions."
-              className="mt-2 w-full rounded-xl border border-gray-300 p-3"
-            />
-          </label>
 
           <label className="flex items-start gap-3 text-sm text-gray-700">
             <input type="checkbox" checked={confirmed} disabled={busy}
@@ -136,7 +158,7 @@ export default function ServiceOrderRequest({
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
           <button type="button"
-            disabled={busy || !confirmed || !brief.trim()}
+            disabled={busy || !confirmed || !ready}
             onClick={() => void submit()}
             className="rounded-xl bg-[#650b83] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
             {busy ? "Sending..." : "Confirm service request"}

@@ -1,39 +1,32 @@
 import React, { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-interface ImageCarouselProps {
-  images: string[];
+export default function ImageCarousel({ images }: { images: string[] }) {
+  const [active, setActive] = useState(0);
+  if (!images.length) return null;
+  const index = Math.min(active, images.length - 1);
+
+  return <section className="nova-detail-gallery">
+    <div className="nova-gallery-main">
+      <img src={images[index]} alt={`Service work sample ${index + 1}`}/>
+      {images.length > 1 && <>
+        <button type="button" className="nova-gallery-prev" aria-label="Previous image"
+          onClick={() => setActive((index + images.length - 1) % images.length)}>
+          <ChevronLeft size={21}/>
+        </button>
+        <button type="button" className="nova-gallery-next" aria-label="Next image"
+          onClick={() => setActive((index + 1) % images.length)}>
+          <ChevronRight size={21}/>
+        </button>
+        <span className="nova-gallery-count">{index + 1} / {images.length}</span>
+      </>}
+    </div>
+    {images.length > 1 && <div className="nova-gallery-thumbs">
+      {images.map((image, i) => <button type="button" key={i}
+        aria-label={`View image ${i + 1}`} aria-pressed={i === index}
+        onClick={() => setActive(i)}>
+        <img src={image} alt=""/>
+      </button>)}
+    </div>}
+  </section>;
 }
-
-const ImageCarousel = ({ images }: ImageCarouselProps) => {
-  const [activeIndex, setActiveIndex] = useState(0);
-  return (
-    <section className='mt-6'>
-      <div className='overflow-hidden rounded-xl'>
-        <img
-          src={images[activeIndex]}
-          alt='Gig preview'
-          className='w-full h-[420px] object-cover transition-all duration-200'
-          style={{ filter: "none" }}
-        />
-      </div>
-      <ul className='flex justify-center gap-3 mt-4'>
-        {images.map((img, index) => (
-          <li key={index}>
-            <img
-              src={img}
-              alt={`Preview ${index + 1}`}
-              className={`w-16 h-16 rounded-md object-cover border cursor-pointer transition-all ${
-                activeIndex === index
-                  ? "border-primary ring-2 ring-primary"
-                  : "hover:border-gray-400"
-              }`}
-              onClick={() => setActiveIndex(index)}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-};
-
-export default ImageCarousel;

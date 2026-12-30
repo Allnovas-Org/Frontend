@@ -11,7 +11,8 @@ import React, { useEffect, useState } from "react";
 import { Plus, Pencil, Search, Store } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Pagination from "../../../components/Pagination";
-import ServiceCard from "../../../components/ServiceCard";
+import { Clock, ArrowUpRight, UserRound, Package, X } from "lucide-react";
+import "./marketplace-premium.css";
 import GigPreviewHeader from "./GigPreviewHeader";
 import ImageCarousel from "./ImageCarousel";
 import PricingTable from "./PricingTable";
@@ -36,19 +37,50 @@ function useServiceImages(service: CatalogueService, userId: string) {
   return { images, failed: query.isError };
 }
 
-function CatalogueCard({ service, userId, onView }: { service: CatalogueService; userId: string; onView: () => void }) {
+function CatalogueCard({ service, userId, onView }: {
+  service: CatalogueService;
+  userId: string;
+  onView: () => void;
+}) {
   const { images, failed } = useServiceImages(service, userId);
-  const tier = service.pricing.find((item) => item.tier === "Basic");
-  return <div>
-    <ServiceCard service={{
-      id: service.id, image: images[0] || "", title: service.title || "Untitled draft",
-      deliveryTime: tier?.deliveryTime || "", price: tier?.price || null,
-    }} onView={onView} />
+  const tier = [...service.pricing]
+    .filter(item => Number(item.price) > 0 && Number.isFinite(Number(item.price)))
+    .sort((a, b) => Number(a.price) - Number(b.price))[0];
 
-    {failed && <p role='alert' className='text-sm text-red-600'>Could not load catalogue images.</p>}
+  return <div className="nova-market-card">
+    <button type="button" className="nova-card-cover" onClick={onView}
+      aria-label={`View ${service.title || "service"}`}>
+      {images[0] ? <img src={images[0]} alt={service.title} loading="lazy"/>
+        : <Package size={38} strokeWidth={1.3}/>}
+      {images.length > 1 && <span>{images.length} images</span>}
+    </button>
+    <div className="nova-card-content">
+      <div className="nova-card-seller">
+        <span><UserRound size={15}/></span>
+        <strong>{service.seller_name || "Service provider"}</strong>
+      </div>
+      {service.category && <small className="nova-card-category">{service.category}</small>}
+      <button type="button" className="nova-card-title" onClick={onView}>
+        {service.title || "Untitled draft"}
+      </button>
+      {service.summary && <p className="nova-card-summary">{service.summary}</p>}
+      {tier?.deliveryTime && <div className="nova-card-delivery">
+        <Clock size={15}/> {tier.deliveryTime} delivery
+      </div>}
+      {failed && <small>Images unavailable</small>}
+      <div className="nova-card-bottom">
+        <div><small>Starting from</small>
+          <strong>{tier ? new Intl.NumberFormat("en-US", {
+            style: "currency", currency: "USD"
+          }).format(Number(tier.price)) : "Not set"}</strong>
+        </div>
+        <button type="button" onClick={onView} aria-label="View service">
+          View service <ArrowUpRight size={15}/>
+        </button>
+      </div>
+    </div>
   </div>;
 }
-
 
 function CataloguePreview({ service, userId, clientView }: {
   service: CatalogueService;
@@ -57,38 +89,43 @@ function CataloguePreview({ service, userId, clientView }: {
 }) {
   const [orderTier, setOrderTier] = useState<CatalogueTier | null>(null);
   const { images, failed } = useServiceImages(service, userId);
-  return <>
-    <GigPreviewHeader seller={{ gigTitle: service.title, name: service.seller_name, avatarUrl: "" }} />
-    {images.length > 0 && <ImageCarousel images={images} />}
-    {failed && <p role='alert' className='text-sm text-red-600'>Could not load catalogue images.</p>}
-    <section className='mt-10'>
-      <h2 className='text-lg font-semibold mb-2'>About this service</h2>
-      <p className='text-gray-700 mb-4'>{service.description || service.summary}</p>
 
-      <PricingTable
-        tiers={service.pricing}
-        onOrder={clientView ? setOrderTier : undefined}
-      />
+  if (clientView && orderTier) {
+    return <ServiceOrderRequest key={orderTier.tier}
+      service={service} tier={orderTier}
+      onClose={() => setOrderTier(null)}/>;
+  }
 
-      {clientView && orderTier && (
-        <ServiceOrderRequest
-          key={orderTier.tier}
-          service={service}
-          tier={orderTier}
-          onClose={() => setOrderTier(null)}
-        />
-      )}
-
+  return <div className="nova-service-detail">
+    <div className="nova-detail-main">
+      <GigPreviewHeader seller={{
+        gigTitle: service.title,
+        name: service.seller_name,
+        avatarUrl: ""
+      }}/>
+      {images.length > 0 && <ImageCarousel images={images}/>}
+      {failed && <p role="alert">Could not load service images.</p>}
+      <section className="nova-detail-about">
+        <h2>About this service</h2>
+        <p>{service.description || service.summary}</p>
+      </section>
       <GigExtras data={{
         requirements: [service.requirements.general, service.requirements.additional].filter(Boolean),
-        specificRequirements: (service.requirements.specific || []).map((item) =>
+        specificRequirements: (service.requirements.specific || []).map(item =>
           item.label + (item.required ? " (Required)" : "")),
         workflow: service.process ? [service.process] : [],
-        faqs: service.faqs.map((item) => ({ question: item.q, answer: item.a })),
-      }} />
-      <div className='mt-12'><h2 className='text-2xl font-bold mb-6 text-gray-800'>Client Ratings</h2><p>No service reviews available.</p></div>
-    </section>
-  </>;
+        faqs: service.faqs.map(item => ({ question: item.q, answer: item.a })),
+      }}/>
+      <section className="nova-detail-reviews">
+        <h2>Client reviews</h2>
+        <p>No service reviews available yet.</p>
+      </section>
+    </div>
+    <aside className="nova-detail-packages">
+      <PricingTable tiers={service.pricing}
+        onOrder={clientView ? setOrderTier : undefined}/>
+    </aside>
+  </div>;
 }
 
 interface CatelogSectionProps {
@@ -165,6 +202,13 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
   useEffect(() => {
     setPage(previous => Math.min(previous, Math.max(1, total)));
   }, [total]);
+
+  useEffect(() => {
+    if (!selected) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [Boolean(selected)]);
 
   const togglePublished = async () => {
     if (!selected || busy) return;
@@ -273,10 +317,6 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
       </div>
     )}
 
-    </div>
-
-    <ServiceOrders userId={userId} clientView={clientView} />
-
     {clientView && <div className="nova-market-filter-row">
       <AllnovaPremiumSelect aria-label="Starting price in USD"
         value={priceBand}
@@ -294,6 +334,11 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
       {taxonomy.isPending && <InlineLoader label="Loading categories..."/>}
       {taxonomy.isError && <span role='alert' className='text-red-600'>Could not load categories. <button className='underline' onClick={() => void taxonomy.refetch()}>Retry</button></span>}
     </div>}
+
+    </div>
+
+    <ServiceOrders userId={userId} clientView={clientView} />
+
     {query.isPending && <ContentSkeleton variant="form" label="Loading catalogues..."/>}
     {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}
     {query.isError && <p role='alert'>Could not load catalogues. <button className='underline' onClick={() => void query.refetch()}>Retry</button></p>}
@@ -330,7 +375,10 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
           setPage(1);
         }}>Clear filters</button>
     </div>}
-    <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
+    {query.isSuccess && services.length > 0 && (
+      <p className="nova-result-count">{services.length} {services.length === 1 ? "service" : "services"} available</p>
+    )}
+    <div className="nova-market-grid">
       {services.slice((page - 1) * 6, page * 6).map((service) =>
         <article key={service.id} className="nova-service-card overflow-hidden rounded-xl">
           <CatalogueCard service={service} userId={userId}
@@ -358,9 +406,20 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
           )}
         </article>)}
     </div>
-    {selected && <div className='fixed inset-0 z-[200] flex items-center justify-center bg-black bg-opacity-40'>
-      <div className='relative w-[96vw] max-w-6xl bg-white rounded-2xl shadow-xl py-8 px-4 sm:px-8 lg:px-16 overflow-y-auto max-h-[96vh]'>
-        <button className='absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700' onClick={() => setSelected(null)} aria-label='Close'>&times;</button>
+    {selected && <div className="nova-detail-overlay"
+      onClick={event => {
+        if (event.target === event.currentTarget && !busy) setSelected(null);
+      }}>
+      <div className="nova-detail-dialog" role="dialog"
+        aria-modal="true" aria-label="Service details">
+        <header className="nova-detail-topbar">
+          <span><Package size={17}/> Service details</span>
+          <button type="button" disabled={busy}
+            onClick={() => setSelected(null)} aria-label="Close service details">
+            <X size={21}/>
+          </button>
+        </header>
+        <div className="nova-detail-scroll">
         <CataloguePreview key={selected.id} service={selected} userId={userId} clientView={clientView} />
         {error && <p role='alert' className='text-sm text-red-600'>{error}</p>}
         {!clientView && <div className='flex gap-2 mt-4'>
@@ -368,6 +427,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
           <button type='button' className='border rounded-lg px-4 py-2' disabled={busy} onClick={() => void togglePublished()}>{selected.published ? "Unpublish" : "Publish"}</button>
           <button type='button' className='border rounded-lg px-4 py-2' disabled={busy} onClick={() => void remove()}>Delete</button>
         </div>}
+        </div>
       </div>
     </div>}
     {total > 1 && <div className='flex justify-start mt-4'><Pagination current={page} total={total} onPageChange={setPage} /></div>}
