@@ -43,22 +43,8 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
 
   return (
     <div
-      className="nova-premium-card"
-      onPointerMove={(event) => {
-        if (event.pointerType !== "mouse") return;
-        const card = event.currentTarget;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        card.style.setProperty("--glow-x", `${x * 100}%`);
-        card.style.setProperty("--glow-y", `${y * 100}%`);
-        card.style.setProperty("--tilt-x", `${(0.5 - y) * 5}deg`);
-        card.style.setProperty("--tilt-y", `${(x - 0.5) * 5}deg`);
-      }}
-      onPointerLeave={(event) => {
-        event.currentTarget.style.setProperty("--tilt-x", "0deg");
-        event.currentTarget.style.setProperty("--tilt-y", "0deg");
-      }}
+      className="nova-premium-card nova-discovery-card"
+
     >
       {/* Top row: logo, info, heart */}
       <div className='flex items-start'>
@@ -95,7 +81,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
                 <ArrowUpRight size={12} />
               </Link>
             ) : (
-              <span className='text-text text-[11px]'>
+              <span className='text-text text-xs'>
                 {job.company}
               </span>
             )}
@@ -103,7 +89,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
             {job.applicants !== null && (
               <>
                 <span className='w-1 h-1 rounded-full bg-gray-300 inline-block'></span>
-                <span className='text-[11px] text-gray-500'>
+                <span className='text-xs text-gray-500'>
                   {job.applicants} {job.applicants === 1 ? "Applicant" : "Applicants"}
                 </span>
               </>
@@ -114,7 +100,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
                 rel="noopener noreferrer"
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={(event) => event.stopPropagation()}
-                className="text-[11px] text-[#650b83] underline">
+                className="text-xs text-[#650b83] underline">
                 Source: Himalayas
               </a>
             )}
@@ -136,7 +122,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
         </button>
       </div>
       {/* Badge indicators */}
-      <div className='flex flex-wrap gap-2 justify-start'>
+      <div className='nova-discovery-badges flex flex-wrap gap-2 justify-start'>
         {job.badges.map((badge: BadgeType, idx: number) => (
           <Badge key={idx} type={badge.type} value={badge.value} />
         ))}
@@ -148,7 +134,7 @@ const JobCard: React.FC<JobCardProps> = ({ job }) => {
       {/* Line demarcator */}
       <div className='border-t border-[#eee9f1]' />
       {/* Bottom row: price/hours, posted info */}
-      <div className='flex items-center justify-between gap-2'>
+      <div className='nova-discovery-card-footer flex items-center justify-between gap-2'>
         <div>
           <p className="nova-budget-label">{job.externalOpportunity ? "COMPENSATION" : "PROJECT BUDGET"}</p>
           <span className="nova-job-price">{job.price}</span>

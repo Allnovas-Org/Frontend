@@ -1,0 +1,350 @@
+/* Allnova Find Jobs — premium discovery workspace */
+
+.nova-discovery-premium {
+    --nd-surface: #ffffff;
+    --nd-border: #e8e3ec;
+    --nd-text: #241c2c;
+    --nd-muted: #716879;
+    --nd-soft: #f8f6fa;
+    --nd-accent: #650b83;
+
+    font-family: var(--nova-font, "Poppins", sans-serif);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.nova-discovery-premium .nova-discovery-container {
+    max-width: 1360px;
+    padding-top: 28px;
+    padding-bottom: 48px;
+}
+
+.nova-discovery-premium .nova-premium-hero {
+    border-radius: 18px;
+    min-height: 280px;
+    padding: 32px 36px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.nova-discovery-premium .nova-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+}
+
+.nova-discovery-premium .nova-hero-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .18em;
+    margin-bottom: 14px;
+}
+
+.nova-discovery-premium .nova-premium-hero h1 {
+    font-family: var(--nova-font, "Poppins", sans-serif);
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -.035em;
+}
+
+.nova-discovery-premium .nova-premium-hero p {
+    font-size: 14px;
+    line-height: 1.75;
+    font-weight: 400;
+}
+
+.nova-discovery-premium .nova-integrated-search {
+    max-width: 560px;
+    margin-top: 22px;
+}
+
+.nova-discovery-premium .nova-integrated-search input {
+    min-height: 50px;
+    border-radius: 10px;
+    font-family: var(--nova-font, "Poppins", sans-serif);
+    font-size: 14px;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+.nova-discovery-premium .nova-integrated-search input::placeholder {
+    color: #817989;
+    font-size: 13px;
+}
+
+.nova-discovery-premium .nova-market-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 32px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--nd-border);
+}
+
+.nova-discovery-premium .nova-results-heading h2 {
+    font-size: 23px;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    color: var(--nd-text);
+}
+
+.nova-discovery-premium .nova-results-heading p {
+    font-size: 13px;
+    color: var(--nd-muted);
+    margin-top: 5px;
+}
+
+.nova-discovery-premium .nova-discovery-controls {
+    flex-shrink: 0;
+}
+
+.nova-discovery-premium .nova-discovery-controls button {
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 9px;
+    transition: background-color .18s, border-color .18s;
+}
+
+.nova-discovery-premium .nova-discovery-filter {
+    padding-inline: 14px;
+    background: var(--nd-surface);
+    border-color: var(--nd-border);
+}
+
+.nova-discovery-premium .nova-job-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.nova-discovery-premium .nova-job-grid > * {
+    min-width: 0;
+    height: 100%;
+}
+
+.nova-discovery-premium .nova-discovery-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--nd-border);
+    border-radius: 14px;
+    background: var(--nd-surface);
+    box-shadow: 0 2px 8px rgba(36, 20, 44, .025);
+    transform: none !important;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.nova-discovery-premium .nova-discovery-card::before,
+.nova-discovery-premium .nova-discovery-card::after {
+    display: none;
+}
+
+.nova-discovery-premium .nova-discovery-card:hover {
+    transform: none !important;
+    border-color: #cdb8d9;
+    box-shadow: 0 6px 22px rgba(65, 25, 85, .065);
+}
+
+.nova-discovery-premium .nova-client-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #f3edf8;
+    border: 1px solid #ece2f2;
+    font-size: 14px;
+}
+
+.nova-discovery-premium .nova-job-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -.01em;
+    color: var(--nd-text);
+    overflow-wrap: anywhere;
+}
+
+.nova-discovery-premium .nova-client-profile-link {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.nova-discovery-premium .nova-save-button {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--nd-soft);
+    border: 1px solid var(--nd-border);
+}
+
+.nova-discovery-premium .nova-save-button[aria-pressed="true"] {
+    background: #f0e5f7;
+    border-color: #d6bce5;
+}
+
+.nova-discovery-premium .nova-discovery-badges {
+    gap: 6px;
+}
+
+.nova-discovery-premium .nova-discovery-badges > * {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.nova-discovery-premium .nova-job-description {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--nd-muted);
+    min-height: 47px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.nova-discovery-premium .nova-discovery-card-footer {
+    margin-top: auto;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nova-discovery-premium .nova-budget-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    color: var(--nd-muted);
+    margin-bottom: 5px;
+}
+
+.nova-discovery-premium .nova-job-price {
+    font-size: 20px;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    font-variant-numeric: tabular-nums;
+    color: var(--nd-text);
+}
+
+.nova-discovery-premium .nova-view-project {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--nd-soft);
+    color: var(--nd-accent);
+    font-size: 12px;
+    font-weight: 500;
+    transition: background-color .18s, color .18s;
+}
+
+.nova-discovery-premium .nova-discovery-card:hover .nova-view-project {
+    background: #650b83;
+    color: white;
+}
+
+.nova-discovery-premium button:focus-visible,
+.nova-discovery-premium a:focus-visible {
+    outline: 2px solid var(--nd-accent);
+    outline-offset: 3px;
+}
+
+/* Dark mode */
+[data-freelancer-theme="dark"] .nova-discovery-premium {
+    --nd-surface: #211b29;
+    --nd-border: #41354c;
+    --nd-text: #f1eaf5;
+    --nd-muted: #bdb0c8;
+    --nd-soft: #2c2435;
+    --nd-accent: #d6a5ef;
+}
+
+[data-freelancer-theme="dark"] .nova-discovery-premium .nova-client-logo {
+    background: #382743;
+    border-color: #4a3657;
+}
+
+[data-freelancer-theme="dark"] .nova-discovery-premium .nova-discovery-controls button {
+    background: var(--nd-surface);
+    border-color: var(--nd-border);
+    color: var(--nd-text);
+}
+
+@media (max-width: 1100px) {
+    .nova-discovery-premium .nova-job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nova-discovery-premium .nova-premium-hero {
+        padding: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    .nova-discovery-premium .nova-discovery-container {
+        padding-top: 18px;
+    }
+
+    .nova-discovery-premium .nova-premium-hero {
+        padding: 24px 20px;
+        min-height: 250px;
+        border-radius: 14px;
+    }
+
+    .nova-discovery-premium .nova-premium-art {
+        opacity: .25;
+        pointer-events: none;
+    }
+
+    .nova-discovery-premium .nova-market-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+        margin-top: 24px;
+    }
+
+    .nova-discovery-premium .nova-discovery-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .nova-discovery-premium .nova-results-heading h2 {
+        font-size: 20px;
+    }
+
+    .nova-discovery-premium .nova-job-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .nova-discovery-premium .nova-discovery-card {
+        padding: 18px;
+    }
+
+    .nova-discovery-premium .nova-integrated-search input {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-discovery-premium *,
+    .nova-discovery-premium *::before,
+    .nova-discovery-premium *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

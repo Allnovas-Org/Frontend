@@ -1,5 +1,6 @@
 import { ContentSkeleton } from "../../components/loading/Loading";
 import "./marketplace-future.css";
+import "./discovery-premium.css";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useSearchParams } from "react-router-dom";
@@ -176,7 +177,7 @@ const FindJobs: React.FC = () => {
   }
 
   return (
-    <div className='nova-marketplace min-h-screen px-4 sm:px-6 lg:px-6'>
+    <div className='nova-marketplace nova-discovery-premium min-h-screen px-4 sm:px-6 lg:px-6'>
       {showApplicationPanel && selectedJob ? (
         <JobApplicationPanel
           key={`${userId}:${selectedJob.id}`}
@@ -184,7 +185,7 @@ const FindJobs: React.FC = () => {
           job={selectedJob}
         />
       ) : (
-        <div className='max-w-7xl mx-auto pt-6 pb-12'>
+        <div className='nova-discovery-container max-w-7xl mx-auto pt-6 pb-12'>
           <section className="nova-market-hero nova-premium-hero">
             <div className="nova-premium-art" aria-hidden="true">
               {!reduceMotion && (
@@ -211,7 +212,7 @@ const FindJobs: React.FC = () => {
               </span>
               <input
                 id='nova-job-search' type='search'
-                placeholder='Find your next opportunity...'
+                placeholder='Search projects, skills or keywords...'
                 value={searchText}
                 onChange={(event) => {
                   setSearchText(event.target.value);
@@ -233,11 +234,11 @@ const FindJobs: React.FC = () => {
                   ? "Discovering projects..."
                   : jobsQuery.isError
                     ? "Projects unavailable"
-                    : `${jobsQuery.data?.count ?? 0} matching opportunities`}</p>
+                    : `${jobsQuery.data?.count ?? 0} matching ${(jobsQuery.data?.count ?? 0) === 1 ? "opportunity" : "opportunities"}`}</p>
               </div>
             </div>
 
-            <div className='flex items-center space-x-4'>
+            <div className='nova-discovery-controls flex items-center gap-3'>
               <div className='relative'>
                 <button
                   className='flex items-center gap-2 border border-[#e7e2eb] px-4 py-2 rounded-xl text-sm font-normal text-[#650b83] bg-white hover:bg-[#faf5fc]'
@@ -273,12 +274,13 @@ const FindJobs: React.FC = () => {
               </div>
               <div className='relative'>
                 <button
-                  className='flex items-center border-[#e7e2eb] border justify-center w-10 h-10 rounded-xl bg-[#faf5fc] text-[#650b83] hover:bg-[#f2e8f8]'
+                  className='nova-discovery-filter flex items-center gap-2 border-[#e7e2eb] border justify-center rounded-xl bg-[#faf5fc] text-[#650b83] hover:bg-[#f2e8f8]'
                   aria-label='Filter jobs'
                   onClick={() => setFilterDropdownOpen((value) => !value)}
                   type='button'
                 >
                   <SlidersHorizontal className='w-4 h-4' aria-hidden='true' />
+                  <span>Filters</span>
                 </button>
                 <FilterDropdown
                   open={filterDropdownOpen}
