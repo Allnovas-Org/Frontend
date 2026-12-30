@@ -1,0 +1,185 @@
+.nova-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(23, 12, 32, .58);
+  backdrop-filter: blur(9px);
+  font-family: "Poppins", sans-serif;
+}
+
+.nova-welcome-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 32px 100px #18082240;
+  animation: nova-welcome-enter .35s ease-out both;
+}
+
+.nova-welcome-close {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e8ddec;
+  border-radius: 50%;
+  background: #ffffffc9;
+  color: #796685;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.nova-welcome-close:hover {
+  background: #fff;
+  transform: rotate(90deg);
+}
+
+.nova-welcome-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 270px;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #e9d8f6 0%, #f5edf9 48%, #fbf8fd 100%
+  );
+}
+
+.nova-welcome-art svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nova-welcome-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid #b992d52e;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-one { width: 210px; height: 210px; }
+.orbit-two { width: 270px; height: 270px; }
+.orbit-three { width: 340px; height: 340px; }
+
+.nova-welcome-glow {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: #c398e83b;
+  filter: blur(40px);
+}
+
+.nova-welcome-profile,
+.nova-welcome-rear,
+.nova-welcome-check,
+.nova-welcome-chart {
+  filter: drop-shadow(0 10px 12px #50206c26);
+  animation: nova-welcome-float 5s ease-in-out infinite;
+}
+
+.nova-welcome-rear { animation-delay: -.8s; }
+.nova-welcome-check { animation-delay: -1.7s; }
+.nova-welcome-chart { animation-delay: -2.5s; }
+
+.nova-welcome-content {
+  padding: 29px 30px 32px;
+  text-align: center;
+}
+
+.nova-welcome-greeting {
+  margin-bottom: 7px;
+  color: #79429b;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.nova-welcome-content h1 {
+  margin: 0;
+  color: #21152c;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(21px, 5vw, 26px);
+  font-weight: 600;
+  letter-spacing: -.7px;
+  line-height: 1.35;
+}
+
+.nova-welcome-content p {
+  max-width: 340px;
+  margin: 16px auto 25px;
+  color: #756d7e;
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.nova-welcome-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(115deg,#650b83,#843bb0);
+  box-shadow: 0 7px 20px #650b8329;
+  color: white;
+  font: 500 14px "Poppins", sans-serif;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.nova-welcome-continue:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px #650b833d;
+}
+
+.nova-welcome-modal button:focus-visible {
+  outline: 3px solid #b78bd4;
+  outline-offset: 3px;
+}
+
+@keyframes nova-welcome-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes nova-welcome-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 480px), (max-height: 650px) {
+  .nova-welcome-art { height: 210px; }
+  .nova-welcome-content { padding: 22px; }
+  .nova-welcome-modal { border-radius: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-welcome-modal,
+  .nova-welcome-art svg g {
+    animation: none;
+  }
+
+  .nova-welcome-modal button {
+    transition: none;
+  }
+}
