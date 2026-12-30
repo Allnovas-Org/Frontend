@@ -1,35 +1,39 @@
 import React from "react";
-import Avatar from "./Avatar";
+import { UserRound } from "lucide-react";
+
 interface GigPreviewHeaderProps {
-  seller: { gigTitle: string; name: string; avatarUrl: string };
+  seller: {
+    gigTitle: string;
+    name: string;
+    avatarUrl: string;
+  };
 }
 
 const GigPreviewHeader = ({ seller }: GigPreviewHeaderProps) => {
   return (
-    <header className=''>
-      <div className='flex flex-col items-start mb-3'>
-        <span className='text-3xl text-gray-darker font-semibold'>
-          {seller.gigTitle}
-        </span>
-      </div>
-      <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-3'>
-          <Avatar src={seller.avatarUrl} alt={seller.name} />
-          <div className='flex items-center gap-2'>
-            <p className='font-medium text-gray-900'>{seller.name}</p>
-          </div>
-        </div>
-        <div className='flex items-center gap-3'>
-          <button
-            aria-label='Add to favorites'
-            disabled
-            className='w-9 h-9 flex items-center justify-center rounded-full border border-gray-200 hover:bg-gray-100'
-          >
-            <span className='text-lg'>♡</span>
-          </button>
-          <button disabled className='px-5 py-2 rounded-full text-sm font-medium bg-primary text-white hover:bg-primary transition'>
-            Hire now
-          </button>
+    <header className="mb-6 pr-8">
+      <p className="mb-3 text-xs font-medium uppercase tracking-wider text-[#650b83]">
+        Professional service
+      </p>
+
+      <h1 className="mb-5 text-2xl font-semibold leading-relaxed sm:text-3xl">
+        {seller.gigTitle || "Untitled service"}
+      </h1>
+
+      <div className="flex items-center gap-3">
+        {seller.avatarUrl ? (
+          <img src={seller.avatarUrl}
+            alt={seller.name}
+            className="h-11 w-11 rounded-full object-cover"/>
+        ) : (
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-50 text-[#650b83]">
+            <UserRound size={20}/>
+          </span>
+        )}
+
+        <div>
+          <p className="text-xs text-gray-500">Provided by</p>
+          <p className="text-sm font-medium">{seller.name}</p>
         </div>
       </div>
     </header>
