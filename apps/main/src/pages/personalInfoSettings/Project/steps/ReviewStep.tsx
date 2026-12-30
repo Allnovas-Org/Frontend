@@ -1,82 +1,84 @@
 import React, { useEffect, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
+import type { ProjectFormValues } from "../ProjectModalSteps";
 
-const ImagePreview = ({ file, title }: { file: File; title: string }) => {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-  return url ? <img src={url} alt={title} className='w-full h-36 object-cover rounded' /> : null;
-};
-
-interface ReviewStepValues {
+function ImagePreview({ file, title }: {
+  file: File;
   title: string;
-  description: string;
-  tags: string[];
-  images: { file: File; title: string }[];
+}) {
+  const [url, setUrl] = useState("");
+
+  useEffect(() => {
+    const next = URL.createObjectURL(file);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [file]);
+
+  return <img src={url} alt={title}
+    className="nova-editor-image"/>;
 }
 
-interface ReviewStepProps {
-  values: ReviewStepValues;
-}
+export default function ReviewStep({
+  values,
+}: {
+  values: ProjectFormValues;
+}) {
+  const samples = values.images.filter(
+    image => image.file || (image.existing && !image.removed)
+  );
 
-const ReviewStep = ({ values }: ReviewStepProps) => (
-  <div>
-    <div className='mb-4'>
-      <div className='font-semibold text-lg mb-2'>Review and Save</div>
-      <div className='mb-2'>
-        <span className='font-medium'>Project Title:</span>
-        <p className='text-gray-input'>{values.title}</p>
+  return (
+    <section className="nova-portfolio-editor space-y-5">
+      <div>
+        <h3>Review your project</h3>
+        <p>Make sure your project details accurately represent your work.</p>
       </div>
-      <div className='mb-2'>
-        <span className='font-medium'>Project Description:</span>
-        <p className='text-gray-input'>{values.description}</p>
-      </div>
-      {/* <div className='mb-2'>
-        <span className='font-medium'>Start:</span>
-        <p className='text-gray-input'>
-          {values.startMonth} {values.startYear}
-        </p>
-      </div>
-      <div className='mb-2'>
-        <span className='font-medium'>End:</span>
-        <p className='text-gray-input'>
-          {values.endMonth} {values.endYear}
-        </p>
-      </div> */}
-      <div className='mb-2'>
-        <span className='font-medium'>Tags:</span>
-        <span className='flex flex-wrap gap-2'>
-          {values.tags.map((tag: string, idx: number) => (
-            <span
-              key={idx}
-              className='inline-block bg-gray-light text-gray-darker px-3 py-1 rounded-full text-xs font-medium select-none cursor-default'
-            >
-              {tag}
-            </span>
-          ))}
-        </span>
-      </div>
-    </div>
-    <div>
-      <span className='font-medium'>Images:</span>
-      <div className='grid grid-cols-3 gap-3'>
-        {values.images.map(
-          (img: { file: File; title: string }, idx: number) => (
-            <div key={idx} className=' p-2 flex flex-col items-center'>
-              {img.file && (
-                <ImagePreview file={img.file} title={img.title} />
-              )}
-              <div className='font-medium text-xs mb-1 text-left'>
-                {img.title}
-              </div>
-            </div>
-          )
+
+      <div className="nova-editor-sample space-y-3">
+        <h3>{values.title}</h3>
+        <p className="whitespace-pre-wrap">{values.description}</p>
+
+        <div>
+          <h4>Project period</h4>
+          <p>
+            {values.startMonth} {values.startYear}
+            {" — "}
+            {values.endMonth} {values.endYear}
+          </p>
+        </div>
+
+        {values.link && (
+          <div>
+            <h4>Project link</h4>
+            <p className="break-all">{values.link}</p>
+          </div>
         )}
-      </div>
-    </div>
-  </div>
-);
 
-export default ReviewStep;
+        <h4>Skills demonstrated</h4>
+        <div className="nova-editor-tags">
+          {values.tags.map(skill => <span key={skill}>{skill}</span>)}
+        </div>
+      </div>
+
+      <h4>Work samples</h4>
+
+      {samples.length ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {samples.map((image, index) => (
+            <div key={index} className="nova-editor-sample">
+              {image.file ? (
+                <ImagePreview file={image.file} title={image.title}/>
+              ) : (
+                <div className="nova-editor-upload">
+                  <ImageIcon size={25}/>
+                  Previously saved image
+                </div>
+              )}
+              <p>{image.title}</p>
+            </div>
+          ))}
+        </div>
+      ) : <p>No images attached. Your project can still be saved.</p>}
+    </section>
+  );
+}

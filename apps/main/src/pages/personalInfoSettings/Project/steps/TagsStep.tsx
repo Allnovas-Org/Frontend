@@ -1,6 +1,5 @@
-import React, { useRef } from "react";
-import { FieldArray } from "formik";
-import { X } from "lucide-react";
+import React, { useState } from "react";
+import { X, Plus } from "lucide-react";
 
 interface TagsStepProps {
   values: { tags: string[] };
@@ -9,53 +8,83 @@ interface TagsStepProps {
   remove: (index: number) => void;
 }
 
-const TagsStep = ({ values, errors, push, remove }: TagsStepProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
+export default function TagsStep({
+  values, errors, push, remove,
+}: TagsStepProps) {
+  const [draft, setDraft] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const add = () => {
+    const skill = draft.trim();
+    if (!skill) return;
+
+    if (values.tags.length >= 30) {
+      setNotice("You can add up to 30 skills.");
+      return;
+    }
+
+    if (values.tags.some(
+      item => item.toLowerCase() === skill.toLowerCase()
+    )) {
+      setNotice("This skill has already been added.");
+      return;
+    }
+
+    push(skill);
+    setDraft("");
+    setNotice("");
+  };
 
   return (
-    <div>
-      <div className='mb-2 text-sm text-gray-700 font-semibold'>
-        Add tags for your project
+    <section className="nova-portfolio-editor space-y-4">
+      <div>
+        <h3>Skills demonstrated in this project</h3>
+        <p>Add relevant skills, tools or professional capabilities.</p>
       </div>
-      <div className='mb-4'>
-        <label className='block text-xs font-medium mb-1'>
-          Type in the tags and press enter to save
-        </label>
-        <div className='relative'>
-          <div className='flex flex-wrap gap-2 absolute left-2 top-2 z-10'>
-            {values.tags.map((tag: string, idx: number) => (
-              <span
-                key={idx}
-                className='border border-gray-400 rounded-full px-4 py-1 text-sm font-medium flex items-center gap-1 bg-white mb-2'
-              >
-                {tag}
-                <button type='button' onClick={() => remove(idx)}>
-                  <X className='w-4 h-4 text-gray-500' />
-                </button>
-              </span>
-            ))}
-          </div>
-          <input
-            ref={inputRef}
-            type='text'
-            className='border border-gray-300 rounded-lg px-3 py-2 text-sm w-full pl-2'
-            style={{ paddingTop: values.tags.length ? 32 : undefined }}
-            placeholder='Enter tag and press enter'
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.currentTarget.value.trim()) {
-                e.preventDefault();
-                push(e.currentTarget.value.trim());
-                e.currentTarget.value = "";
-              }
-            }}
-          />
-        </div>
-        {errors.tags && typeof errors.tags === "string" && (
-          <div className='text-red-500 text-xs mt-1'>{errors.tags}</div>
-        )}
-      </div>
-    </div>
-  );
-};
 
-export default TagsStep;
+      <div className="nova-editor-input-row">
+        <input
+          aria-label="Project skill"
+          placeholder="e.g. Financial analysis"
+          value={draft}
+          maxLength={100}
+          onChange={event => {
+            setDraft(event.target.value);
+            setNotice("");
+          }}
+          onKeyDown={event => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              add();
+            }
+          }}
+        />
+        <button type="button" onClick={add}
+          disabled={!draft.trim() || values.tags.length >= 30}
+          className="nova-portfolio-primary">
+          <Plus size={16}/> Add
+        </button>
+      </div>
+
+      <div className="nova-editor-tags">
+        {values.tags.map((skill, index) => (
+          <span key={`${skill}-${index}`}>
+            {skill}
+            <button type="button"
+              aria-label={`Remove ${skill}`}
+              onClick={() => remove(index)}>
+              <X size={14}/>
+            </button>
+          </span>
+        ))}
+      </div>
+
+      <p>{values.tags.length}/30 skills added</p>
+      {(notice || errors.tags) && (
+        <p role="alert" className="text-red-600">
+          {notice || errors.tags}
+        </p>
+      )}
+    </section>
+  );
+}

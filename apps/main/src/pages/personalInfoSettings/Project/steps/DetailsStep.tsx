@@ -43,7 +43,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
     <div className='mb-4'>
       <label className='block text-sm font-medium mb-1'>Project Title</label>
       <Field
-        name='title'
+        name='title' maxLength={150} placeholder='Give your project a clear title'
         className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
       />
       {errors.title && (
@@ -56,7 +56,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
       </label>
       <Field
         as='textarea'
-        name='description'
+        name='description' placeholder='Describe the challenge, your contribution and the outcome'
         maxLength={500}
         className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm min-h-20'
       />
@@ -69,7 +69,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
         <div className='text-red-500 text-xs mt-1'>{errors.description}</div>
       )}
     </div>
-    <div className='flex gap-4 mb-4'>
+    <div className='grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4'>
       <div className='flex-1'>
         <label className='block text-xs font-medium mb-1'>Start Month</label>
         <Field
@@ -143,7 +143,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
         )}
       </div>
       <div className='mb-4'>
-        <label className='block text-sm font-medium mb-1'>Project Link</label>
+        <label className='block text-sm font-medium mb-1'>Project Link (optional)</label>
         <Field name='link' type='url' className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm' />
         {errors.link && <div className='text-red-500 text-xs mt-1'>{errors.link}</div>}
       </div>

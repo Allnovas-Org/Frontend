@@ -252,3 +252,137 @@
         transition: none !important;
     }
 }
+
+/* ALLNOVA — PROFESSIONAL PORTFOLIO EDITOR */
+.nova-portfolio-editor {
+    --editor-border: #e8e1ed;
+    --editor-soft: #f7f3fa;
+    --editor-muted: #756b80;
+    --editor-accent: #650b83;
+    font-family: "Poppins", sans-serif;
+}
+
+.nova-portfolio-editor h3 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.nova-portfolio-editor h4 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nova-portfolio-editor p {
+    margin-top: 7px;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.nova-editor-input-row {
+    display: flex;
+    gap: 10px;
+}
+
+.nova-editor-input-row input,
+.nova-editor-field {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--editor-border);
+    border-radius: 10px;
+    background: transparent;
+    font-size: 13px;
+}
+
+.nova-editor-field {
+    display: block;
+    margin-top: 8px;
+}
+
+.nova-editor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nova-editor-tags > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--editor-soft);
+    color: var(--editor-accent);
+    font-size: 12px;
+}
+
+.nova-editor-sample {
+    padding: 16px;
+    border: 1px solid var(--editor-border);
+    border-radius: 14px;
+}
+
+.nova-editor-upload {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 135px;
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px dashed var(--editor-border);
+    border-radius: 12px;
+    background: var(--editor-soft);
+    color: var(--editor-accent);
+    font-size: 12px;
+    text-align: center;
+}
+
+.nova-editor-upload input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.nova-editor-upload:focus-within {
+    outline: 2px solid #a66bd0;
+    outline-offset: 3px;
+}
+
+.nova-editor-image {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin: 12px 0;
+    background: var(--editor-soft);
+}
+
+.nova-editor-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: #c34b61;
+    font-size: 12px;
+}
+
+.nova-portfolio-editor button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+[data-freelancer-theme="dark"] .nova-portfolio-editor {
+    --editor-border: #493b55;
+    --editor-soft: #382746;
+    --editor-muted: #c4b1d2;
+    --editor-accent: #d0a0f4;
+}

@@ -136,15 +136,15 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ userId }) => {
       return false;
     }
     const data = new FormData();
-    data.append("title", values.title);
-    data.append("description", values.description);
+    data.append("title", values.title.trim());
+    data.append("description", values.description.trim());
     data.append("start_date", `${values.startYear}-${String(start).padStart(2, "0")}-01`);
     data.append("end_date", `${values.endYear}-${String(end).padStart(2, "0")}-01`);
     data.append("skills", JSON.stringify(values.tags));
-    data.append("link", values.link);
+    data.append("link", values.link.trim());
     values.images.forEach((image, index) => {
       const field = index === 0 ? "image_one" : "image_two";
-      data.append(`${field}_title`, image.title);
+      data.append(`${field}_title`, image.title.trim());
       if (image.file) data.append(field, image.file);
       else if (image.removed) data.append(`clear_${field}`, "true");
     });

@@ -10,7 +10,7 @@ export default function PortfolioStep({
   const user = useAuthStore(state => state.user);
 
   useEffect(() => {
-    registerSave(async () => {
+    registerSave(9, async () => {
       // Portfolio projects are saved directly by the project editor.
     });
   }, [registerSave]);

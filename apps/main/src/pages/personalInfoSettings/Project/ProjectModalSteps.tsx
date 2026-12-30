@@ -12,7 +12,7 @@ import ReviewStep from "./steps/ReviewStep";
 import type { FormikErrors } from "formik";
 
 const DetailsSchema = Yup.object().shape({
-  title: Yup.string().trim().required("Project title is required"),
+  title: Yup.string().trim().max(150).required("Project title is required"),
   description: Yup.string().trim()
     .max(500, "Max 500 characters")
     .required("Project description is required"),
@@ -205,14 +205,7 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
               />
             )}
             {step === 3 && (
-              <ReviewStep
-                values={{
-                  ...values,
-                  images: values.images.filter(
-                    (img): img is ProjectImage & { file: File } => !!img.file
-                  ),
-                }}
-              />
+              <ReviewStep values={values} />
             )}
             {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
             <div className='flex justify-end gap-2 mt-8'>
@@ -220,6 +213,7 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
                 <button
                   type='button'
                   className='bg-gray-200 text-gray-700 px-4 py-2 rounded font-medium hover:bg-gray-300 transition'
+                  disabled={isSubmitting}
                   onClick={() => setStep(step - 1)}
                 >
                   Back
