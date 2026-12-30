@@ -1,0 +1,95 @@
+
+.nova-proposal-form textarea[placeholder="Write your answer..."] {
+    display: block;
+    width: 100%;
+    min-height: 88px !important;
+    height: auto;
+    field-sizing: content;
+    max-height: 320px;
+    padding: 13px 15px !important;
+    border: 1px solid #ded8e5 !important;
+    border-radius: 10px !important;
+    background: #fcfbfd;
+    font-size: 14px !important;
+    line-height: 1.65;
+    resize: vertical;
+    transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.nova-proposal-form textarea[placeholder="Write your answer..."]:focus {
+    outline: none;
+    border-color: #650b83 !important;
+    box-shadow: 0 0 0 3px rgba(101, 11, 131, .08);
+    background: #fff;
+}
+
+.nova-proposal-form div:has(> textarea[placeholder="Write your answer..."]) {
+    position: relative;
+    min-width: 0;
+    padding: 16px !important;
+    border: 1px solid #e7e1ec !important;
+    border-radius: 13px !important;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.nova-proposal-form div:has(> textarea[placeholder="Write your answer..."]:focus) {
+    border-color: #b68ac7 !important;
+    box-shadow: 0 4px 18px rgba(65, 20, 85, .045);
+}
+
+.nova-proposal-form div:has(> textarea[placeholder="Write your answer..."]:not(:placeholder-shown)) {
+    border-left: 3px solid #26976a !important;
+}
+
+.nova-proposal-form div:has(> textarea[placeholder="Write your answer..."]) > label {
+    display: block;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.nova-proposal-form textarea[placeholder="Write your answer..."] + p,
+.nova-proposal-form textarea[placeholder="Write your answer..."] + div {
+    font-size: 11px !important;
+    margin-top: 7px !important;
+    opacity: .8;
+}
+
+[data-freelancer-theme="dark"] .nova-proposal-form
+div:has(> textarea[placeholder="Write your answer..."]) {
+    background: #251e2e;
+    border-color: #493b56 !important;
+}
+
+[data-freelancer-theme="dark"] .nova-proposal-form
+textarea[placeholder="Write your answer..."] {
+    background: #1d1726;
+    border-color: #51445d !important;
+    color: #f0eaf5;
+}
+
+[data-freelancer-theme="dark"] .nova-proposal-form
+textarea[placeholder="Write your answer..."]:focus {
+    background: #21182c;
+    border-color: #b57bd0 !important;
+}
+
+@media (max-width: 600px) {
+    .nova-proposal-form div:has(> textarea[placeholder="Write your answer..."]) {
+        padding: 12px !important;
+    }
+
+    .nova-proposal-form textarea[placeholder="Write your answer..."] {
+        min-height: 80px !important;
+        font-size: 16px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-proposal-form textarea,
+    .nova-proposal-form div:has(> textarea) {
+        transition: none !important;
+    }
+}
