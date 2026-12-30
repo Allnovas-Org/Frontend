@@ -1309,3 +1309,124 @@
         font-size: 11px;
     }
 }
+
+
+/* ALLNOVA — REFINED SCULPTURAL COMPOSITION */
+
+.nova-hero {
+    isolation: isolate;
+    overflow: hidden;
+}
+
+/* Remove redundant decorative objects. */
+
+.nova-hero .nova-sphere,
+.nova-hero .nova-orbit-system {
+    display: none !important;
+}
+
+/* Dedicated space for real 3D artwork. */
+
+.nova-hero .nova-real-3d {
+    width: clamp(170px, 16vw, 270px);
+    height: clamp(170px, 16vw, 270px);
+    pointer-events: none;
+    z-index: 1;
+    transform: translate3d(
+        calc(var(--mx, 0) * 8px),
+        calc(var(--my, 0) * 8px),
+        0
+    );
+    transition: transform 1.2s cubic-bezier(.2,.8,.2,1);
+}
+
+.nova-hero .nova-real-3d-left {
+    top: 32px;
+    left: 3%;
+    bottom: auto;
+    right: auto;
+}
+
+.nova-hero .nova-real-3d-right {
+    top: 32px;
+    right: 3%;
+    bottom: auto;
+    left: auto;
+}
+
+.nova-hero .nova-real-3d canvas {
+    display: block;
+    filter: drop-shadow(0 12px 18px rgba(73, 18, 112, .10));
+}
+
+/* Keep artwork behind interactive content. */
+
+.nova-hero .nova-eyebrow,
+.nova-hero .nova-heading,
+.nova-hero .nova-description,
+.nova-hero .nova-search-wrap,
+.nova-hero .nova-popular {
+    position: relative;
+    z-index: 3;
+}
+
+.nova-hero .nova-glass-card {
+    z-index: 2;
+    animation-duration: 14s;
+}
+
+@keyframes nova-float {
+    0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(1deg);
+    }
+}
+
+/* Balanced atmospheric lighting. */
+
+.nova-hero .nova-glow {
+    opacity: .07;
+    filter: blur(140px);
+}
+
+.nova-hero .nova-glow-one {
+    top: -100px;
+    right: -80px;
+}
+
+.nova-hero .nova-glow-two {
+    bottom: -100px;
+    left: -80px;
+}
+
+@media (min-width: 1600px) {
+    .nova-hero .nova-real-3d-left {
+        left: 5%;
+    }
+
+    .nova-hero .nova-real-3d-right {
+        right: 5%;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .nova-hero .nova-real-3d {
+        width: 155px;
+        height: 155px;
+        top: 20px;
+    }
+}
+
+@media (max-width: 1023px) {
+    .nova-hero .nova-real-3d {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-hero .nova-real-3d {
+        display: none;
+    }
+}
