@@ -348,3 +348,69 @@
         transition: none !important;
     }
 }
+
+/* Final discovery layout refinement */
+
+.nova-marketplace.nova-discovery-premium {
+    padding-top: 96px !important;
+}
+
+.nova-discovery-premium .nova-discovery-container {
+    padding-top: 0;
+}
+
+.nova-discovery-premium .nova-premium-hero {
+    margin-top: 0;
+    min-height: 250px;
+    padding: 26px 36px;
+    border-radius: 18px;
+}
+
+.nova-discovery-premium .nova-premium-hero h1 {
+    font-size: clamp(30px, 3vw, 42px);
+    line-height: 1.2;
+}
+
+.nova-discovery-premium .nova-hero-eyebrow {
+    margin-bottom: 12px;
+}
+
+.nova-discovery-premium .nova-integrated-search {
+    margin-top: 18px;
+}
+
+.nova-discovery-premium .nova-market-toolbar {
+    margin-top: 26px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+}
+
+.nova-discovery-premium .nova-discovery-card {
+    padding: 20px;
+    gap: 12px;
+}
+
+.nova-discovery-premium .nova-job-description {
+    min-height: 44px;
+    line-height: 1.7;
+}
+
+.nova-discovery-premium .nova-view-project {
+    min-height: 38px;
+}
+
+@media (max-width: 640px) {
+    .nova-marketplace.nova-discovery-premium {
+        padding-top: 84px !important;
+    }
+
+    .nova-discovery-premium .nova-premium-hero {
+        min-height: 230px;
+        padding: 22px 20px;
+        border-radius: 14px;
+    }
+
+    .nova-discovery-premium .nova-discovery-card {
+        padding: 16px;
+    }
+}
