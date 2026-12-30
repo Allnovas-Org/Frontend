@@ -1,3 +1,4 @@
+import "./allnova-typography.css";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import React from 'react';
 import { createRoot } from 'react-dom/client';

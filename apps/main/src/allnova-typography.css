@@ -1,0 +1,170 @@
+/*
+ * Allnova global typography system.
+ * Applies to the main Freelancer and Client platform.
+ */
+
+:root {
+  --nova-font: "Poppins", sans-serif;
+
+  --nova-text-xs: 12px;
+  --nova-text-sm: 13px;
+  --nova-text-base: 14px;
+  --nova-text-md: 16px;
+  --nova-text-lg: 20px;
+  --nova-text-xl: 28px;
+
+  --nova-weight-normal: 400;
+  --nova-weight-medium: 500;
+  --nova-weight-semibold: 600;
+  --nova-weight-bold: 700;
+}
+
+html,
+body,
+#root {
+  font-family: var(--nova-font);
+  font-weight: var(--nova-weight-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-size: var(--nova-text-base);
+  line-height: 1.65;
+}
+
+body button,
+body input,
+body textarea,
+body select,
+body optgroup,
+body label {
+  font-family: var(--nova-font);
+}
+
+body button {
+  font-weight: var(--nova-weight-medium);
+}
+
+body input,
+body textarea,
+body select {
+  font-weight: var(--nova-weight-normal);
+}
+
+body input::placeholder,
+body textarea::placeholder {
+  font-family: var(--nova-font);
+  font-weight: var(--nova-weight-normal);
+}
+
+/* Material UI, including components rendered through portals. */
+
+body .MuiTypography-root,
+body .MuiButtonBase-root,
+body .MuiInputBase-root,
+body .MuiInputLabel-root,
+body .MuiFormLabel-root,
+body .MuiFormHelperText-root,
+body .MuiMenuItem-root,
+body .MuiDialog-paper,
+body .MuiDialogTitle-root,
+body .MuiDialogContent-root,
+body .MuiTooltip-tooltip,
+body .MuiChip-label,
+body .MuiTableCell-root,
+body .MuiPaginationItem-root,
+body .MuiAutocomplete-root,
+body .MuiAutocomplete-popper,
+body .MuiSnackbarContent-root,
+body .MuiAlert-root,
+body .MuiListItemText-primary,
+body .MuiListItemText-secondary {
+  font-family: var(--nova-font);
+}
+
+body .MuiButton-root,
+body .MuiTab-root {
+  font-size: var(--nova-text-base);
+  font-weight: var(--nova-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body .MuiInputBase-input {
+  font-size: var(--nova-text-base);
+}
+
+body .MuiMenuItem-root {
+  font-size: var(--nova-text-base);
+}
+
+body .MuiDialogTitle-root {
+  font-size: var(--nova-text-lg);
+  font-weight: var(--nova-weight-semibold);
+  line-height: 1.5;
+}
+
+body .MuiFormHelperText-root,
+body .MuiTooltip-tooltip,
+body .MuiChip-label {
+  font-size: var(--nova-text-xs);
+}
+
+body .MuiTypography-body1 {
+  font-size: var(--nova-text-base);
+  line-height: 1.65;
+}
+
+body .MuiTypography-body2 {
+  font-size: var(--nova-text-sm);
+  line-height: 1.65;
+}
+
+body .MuiTypography-caption {
+  font-size: var(--nova-text-xs);
+  line-height: 1.6;
+}
+
+/* Shared navigation typography. */
+
+.nova-freelance-navbar,
+.nova-client-navbar,
+.nova-applicant-navbar {
+  font-family: var(--nova-font);
+  font-size: var(--nova-text-base);
+}
+
+.nova-freelance-navbar button,
+.nova-client-navbar button,
+.nova-applicant-navbar button {
+  font-family: var(--nova-font);
+  font-weight: var(--nova-weight-medium);
+}
+
+/* Toasts, editors and common third-party interfaces. */
+
+.Toastify__toast,
+.Toastify__toast-body,
+.ql-editor,
+.ql-toolbar,
+.ql-picker,
+.ProseMirror,
+.react-datepicker,
+.react-datepicker__header,
+.react-datepicker__day-name,
+.react-datepicker__day,
+[role="dialog"],
+[role="menu"],
+[role="listbox"] {
+  font-family: var(--nova-font);
+}
+
+/* Preserve technical content and specialised icon fonts. */
+
+code,
+pre,
+kbd,
+samp {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}

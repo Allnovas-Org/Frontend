@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Poppins", sans-serif;
 }
 .mali-font {
-  font-family: "Mali", cursive;
+  font-family: "Poppins", sans-serif;
 }
 @media (max-width: 640px) {
   .mobile-font {
-    font-family: "Mali", cursive;
+    font-family: "Poppins", sans-serif;
   }
 }
 
