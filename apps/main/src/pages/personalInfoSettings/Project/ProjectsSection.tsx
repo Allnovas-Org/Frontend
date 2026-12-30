@@ -1,3 +1,6 @@
+import WorkspaceArtwork from "../WorkspaceArtwork";
+import { Layers3, Image as WorkspaceImage, Award } from "lucide-react";
+import "../workspace-premium.css";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Pencil, MoveUpRight, Plus, Search, BriefcaseBusiness } from "lucide-react";
@@ -192,17 +195,20 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ userId }) => {
     </header>
 
     {projects.isSuccess && (
-      <div className="nova-portfolio-metrics">
+      <div className="nova-portfolio-metrics nova-workspace-metrics">
         {[
-          ["Projects", allProjects.length],
-          ["With work samples", allProjects.filter(
+          { label: "Projects", value: allProjects.length, Icon: Layers3, tone: "purple" },
+          { label: "With work samples", value: allProjects.filter(
             item => item.has_image_one || item.has_image_two || item.link
-          ).length],
-          ["Skills showcased", skillCount],
-        ].map(([label, value]) => (
-          <div key={label}>
+          ).length, Icon: WorkspaceImage, tone: "green" },
+          { label: "Skills showcased", value: skillCount, Icon: Award, tone: "amber" },
+        ].map(({ label, value, Icon, tone }) => (
+          <div key={label} className="nova-workspace-metric">
+            <span className={`nova-metric-icon nova-tone-${tone}`}>
+              <Icon size={19} strokeWidth={1.8}/>
+            </span>
             <strong>{value}</strong>
-            <span>{label}</span>
+            <span className="nova-metric-label">{label}</span>
           </div>
         ))}
       </div>
@@ -223,9 +229,9 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ userId }) => {
     {projects.isPending && <ContentSkeleton variant="form" label="Loading projects..."/>}
     {projects.isError && <p role='alert'>Could not load projects. <button className='underline' onClick={() => void projects.refetch()}>Retry</button></p>}
     {projects.isSuccess && !allProjects.length && (
-      <div className="nova-portfolio-empty">
-        <BriefcaseBusiness size={36} strokeWidth={1.5}/>
-        <h4>Every great career starts somewhere.</h4>
+      <div className="nova-portfolio-empty nova-workspace-empty">
+        <WorkspaceArtwork portfolio/>
+        <h4>Let your work speak for itself.</h4>
         <p>Add a project that demonstrates what you can do.
           Professional, personal, academic and volunteer work
           are all welcome.</p>
@@ -240,7 +246,7 @@ const ProjectsSection: React.FC<ProjectsSectionProps> = ({ userId }) => {
       </div>
     )}
     {projects.isSuccess && allProjects.length > 0 && !filtered.length && (
-      <div className="nova-portfolio-empty">
+      <div className="nova-portfolio-empty nova-workspace-empty">
         <Search size={28}/>
         <h4>No matching projects</h4>
         <button type="button" onClick={() => setSearch("")}>

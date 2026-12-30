@@ -55,19 +55,19 @@ const TAB_DATA: Record<TabType, TabContent> = {
 		],
 	},
 	Portfolio: {
-		title: "Tips for your portfolio",
+		title: "Make your work stand out",
 		tips: [
-			{ id: 1, text: "Showcase your best 3-5 case studies" },
-			{ id: 2, text: "Include the problem, solution, and final result" },
-			{ id: 3, text: "High-quality mockups improve visual appeal" },
+			{ id: 1, text: "Start with your strongest and most relevant projects." },
+			{ id: 2, text: "Explain the challenge, your contribution and the result." },
+			{ id: 3, text: "Include real work samples or a link to the finished project." },
 		],
 	},
 	Catalogue: {
-		title: "Tips for your Catalogues",
+		title: "Build a better service",
 		tips: [
-			{ id: 1, text: "Set competitive but fair pricing" },
-			{ id: 2, text: "Clearly define what is included in the package" },
-			{ id: 3, text: "Use catchy thumbnails for higher click-rates" },
+			{ id: 1, text: "Define one clear outcome your client will receive." },
+			{ id: 2, text: "Set a realistic delivery time and specific deliverables." },
+			{ id: 3, text: "Use original work samples that demonstrate your expertise." },
 		],
 	},
 	Review: {
@@ -514,7 +514,7 @@ const EditProfile: React.FC = () => {
 								</>
 							)}
 							{activeTab === "Portfolio" && (
-								<div className="flex flex-col-reverse lg:flex-row gap-6 mt-6">
+								<div className="nova-workspace-layout">
 									<div className="w-full xl:w-auto order-1 xl:order-2">
 										<TipsSidebar
 											title={TAB_DATA[activeTab].title}
@@ -527,7 +527,7 @@ const EditProfile: React.FC = () => {
 								</div>
 							)}
 							{activeTab === "Catalogue" && (
-								<div className="flex flex-col-reverse lg:flex-row gap-6 mt-6">
+								<div className="nova-workspace-layout">
 									<div className="w-full xl:w-auto order-1 xl:order-2">
 										<TipsSidebar
 											title={TAB_DATA[activeTab].title}

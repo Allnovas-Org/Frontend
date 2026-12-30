@@ -1,3 +1,6 @@
+import WorkspaceArtwork from "../WorkspaceArtwork";
+import { Layers3, Globe2, FileText } from "lucide-react";
+import "../workspace-premium.css";
 import ServiceOrderRequest from "./ServiceOrderRequest";
 import ServiceOrders from "./ServiceOrders";
 import type { CatalogueTier } from "../../../services/catalogue.service";
@@ -149,16 +152,19 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
     } finally { setBusy(false); }
   };
 
-  return <div className="space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-4">
+  return <div className={`space-y-5 nova-service-workspace ${clientView ? "nova-service-discovery" : "nova-service-owner"}`}>
+    <header className="nova-workspace-header flex flex-wrap items-start justify-between gap-4">
       <div>
+        <span className="nova-workspace-kicker">
+          {clientView ? "SERVICE MARKETPLACE" : "YOUR SERVICE BUSINESS"}
+        </span>
         <h3 className="text-xl font-semibold">
-          {clientView ? "Discover professional services" : "My service catalogue"}
+          {clientView ? "Discover professional services" : "Your services"}
         </h3>
         <p className="mt-2 text-sm text-gray-500">
           {clientView
             ? "Find the right service for your project."
-            : "Create, manage and showcase your professional services."}
+            : "Build, showcase and manage your professional offerings."}
         </p>
       </div>
       {!clientView && onCreate && (
@@ -171,21 +177,25 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
     </header>
 
     {!clientView && query.isSuccess && (
-      <div className="grid grid-cols-3 gap-3">
+      <div className="nova-workspace-metrics">
         {[
-          ["Total services", allServices.length],
-          ["Published", publishedCount],
-          ["Unpublished", allServices.length - publishedCount],
-        ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border p-4">
-            <p className="text-2xl font-semibold">{value}</p>
-            <p className="mt-2 text-xs text-gray-500">{label}</p>
+          { label: "Total services", value: allServices.length, Icon: Layers3, tone: "purple" },
+          { label: "Published", value: publishedCount, Icon: Globe2, tone: "green" },
+          { label: "Unpublished", value: allServices.length - publishedCount, Icon: FileText, tone: "amber" },
+        ].map(({ label, value, Icon, tone }) => (
+          <div key={label} className="nova-workspace-metric">
+            <span className={`nova-metric-icon nova-tone-${tone}`}>
+              <Icon size={19} strokeWidth={1.8}/>
+            </span>
+            <strong>{value}</strong>
+            <span className="nova-metric-label">{label}</span>
           </div>
         ))}
       </div>
     )}
 
-    <label className="flex items-center gap-3 rounded-xl border p-3">
+    <div className="nova-workspace-toolbar">
+    <label className="nova-workspace-search flex items-center gap-3">
       <Search size={18} className="text-gray-400"/>
       <input
         aria-label="Search services"
@@ -200,7 +210,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
     </label>
 
     {!clientView && (
-      <div className="flex flex-wrap gap-2 border-b">
+      <div className="nova-workspace-filters">
         {[
           ["all", "All services"],
           ["published", "Published"],
@@ -223,6 +233,8 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
       </div>
     )}
 
+    </div>
+
     <ServiceOrders userId={userId} clientView={clientView} />
 
     {clientView && <div className='flex flex-wrap gap-3 mb-4'>
@@ -235,33 +247,45 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
     {notice && <p role='status' className='text-sm text-green-700'>{notice}</p>}
     {query.isError && <p role='alert'>Could not load catalogues. <button className='underline' onClick={() => void query.refetch()}>Retry</button></p>}
     {query.isSuccess && !allServices.length && (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed p-10 text-center">
-        <Store size={32} className="text-[#650b83]"/>
+      <div className="nova-workspace-empty">
+        <WorkspaceArtwork/>
         <h4 className="font-semibold">
-          {clientView ? "No services available yet" : "Create your first service"}
+          {clientView ? "No services available yet" : "Turn your expertise into opportunity."}
         </h4>
         <p className="max-w-sm text-sm text-gray-500">
           {clientView
             ? "Published professional services will appear here."
-            : "Turn your expertise into a clear offering with pricing and deliverables."}
+            : "Package your skills into a professional service that clients can discover and request."}
         </p>
         {!clientView && onCreate && (
           <button type="button" onClick={() => onCreate(null)}
             className="rounded-xl bg-[#650b83] px-5 py-3 text-sm font-medium text-white">
-            Create service
+            <Plus size={16}/> Create your first service
           </button>
         )}
       </div>
     )}
-    {!query.isPending && !query.isError && Boolean(query.data?.length) && !services.length && <p className='text-sm text-gray-500'>No services match these filters.</p>}
+    {!query.isPending && !query.isError && Boolean(query.data?.length) && !services.length && <div className="nova-workspace-empty nova-workspace-no-results">
+      <Search size={28}/>
+      <h4>No matching services</h4>
+      <p>Try a different search or reset your filters.</p>
+      <button type="button" className="nova-workspace-secondary"
+        onClick={() => {
+          setSearch("");
+          setPublication("all");
+          setCategory(undefined);
+          setSubcategory(undefined);
+          setPage(1);
+        }}>Clear filters</button>
+    </div>}
     <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
       {services.slice((page - 1) * 6, page * 6).map((service) =>
-        <article key={service.id} className="overflow-hidden rounded-xl border">
+        <article key={service.id} className="nova-service-card overflow-hidden rounded-xl">
           <CatalogueCard service={service} userId={userId}
             onView={() => { setError(""); setSelected(service); }}/>
           {!clientView && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t p-3">
-              <span className="text-xs text-gray-500">
+              <span className={`nova-service-status ${service.published ? "is-published" : ""}`}>
                 {service.published ? "Published" : "Unpublished"}
               </span>
               <div className="flex gap-2">
@@ -282,7 +306,7 @@ const CatelogSection: React.FC<CatelogSectionProps> = ({ userId, clientView = fa
           )}
         </article>)}
     </div>
-    {selected && <div className='fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40'>
+    {selected && <div className='fixed inset-0 z-[200] flex items-center justify-center bg-black bg-opacity-40'>
       <div className='relative w-[96vw] max-w-6xl bg-white rounded-2xl shadow-xl py-8 px-4 sm:px-8 lg:px-16 overflow-y-auto max-h-[96vh]'>
         <button className='absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700' onClick={() => setSelected(null)} aria-label='Close'>&times;</button>
         <CataloguePreview key={selected.id} service={selected} userId={userId} clientView={clientView} />

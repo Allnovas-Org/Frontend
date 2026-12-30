@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, ChevronDown } from "lucide-react";
 import {
   getServiceOrders,
   decideServiceOrder,
@@ -41,16 +41,24 @@ export default function ServiceOrders({
   });
 
   return (
-    <section className="mb-6 rounded-2xl border border-purple-100 bg-white p-4 sm:p-5">
+    <section className="nova-service-orders">
       <button type="button" aria-expanded={expanded}
         onClick={() => setExpanded(value => !value)}
         className="flex w-full items-center justify-between gap-3 text-left">
-        <span className="flex items-center gap-3 font-semibold text-[#650b83]">
-          <ClipboardList size={21}/>
-          {clientView ? "My service orders" : "Received service orders"}
+        <span className="nova-orders-heading">
+          <span className="nova-metric-icon nova-tone-purple">
+            <ClipboardList size={22}/>
+          </span>
+          <span>
+            <strong>{clientView ? "My service orders" : "Service orders"}</strong>
+            <small>{clientView
+              ? "Track your requests and contracts"
+              : "Manage incoming client requests"}</small>
+          </span>
         </span>
-        <span className="text-sm text-gray-500">
+        <span className="nova-orders-action">
           {expanded ? "Hide orders" : "View orders"}
+          <ChevronDown size={16} className={expanded ? "is-expanded" : ""}/>
         </span>
       </button>
 
