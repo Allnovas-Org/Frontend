@@ -1,3 +1,4 @@
+import PortfolioStep from "./steps/PortfolioStep";
 import React, {
     useCallback,
     useEffect,
@@ -97,6 +98,15 @@ const stages = [
         heading: "Connect across borders",
         description: "Tell clients which languages you speak and your proficiency.",
         component: LanguageStep,
+        optional: true,
+    },
+    {
+        id: 9,
+        icon: BriefcaseBusiness,
+        label: "Professional portfolio",
+        heading: "Show clients what you can do",
+        description: "Build confidence in your expertise with real examples of your work.",
+        component: PortfolioStep,
         optional: true,
     },
     {
@@ -315,7 +325,7 @@ const FreelancerProfileCompletion = () => {
         "Experience",
         "Education",
         "Languages",
-        "Rates",
+        "Portfolio", "Rates",
         "Verification",
     ];
 

@@ -12,8 +12,8 @@ import ReviewStep from "./steps/ReviewStep";
 import type { FormikErrors } from "formik";
 
 const DetailsSchema = Yup.object().shape({
-  title: Yup.string().required("Project title is required"),
-  description: Yup.string()
+  title: Yup.string().trim().required("Project title is required"),
+  description: Yup.string().trim()
     .max(500, "Max 500 characters")
     .required("Project description is required"),
   startMonth: Yup.string().required("Start month is required"),
@@ -25,8 +25,8 @@ const DetailsSchema = Yup.object().shape({
 
 const TagsSchema = Yup.object().shape({
   tags: Yup.array()
-    .of(Yup.string().required())
-    .min(1, "At least one tag required"),
+    .of(Yup.string().trim().max(100).required())
+    .min(1, "Add at least one relevant skill").max(30, "Add up to 30 skills"),
 });
 
 const ImagesSchema = Yup.object().shape({
@@ -34,7 +34,7 @@ const ImagesSchema = Yup.object().shape({
     Yup.object().shape({
       title: Yup.string().when(["file", "existing"], {
         is: (file: File | null, existing: boolean) => Boolean(file || existing),
-        then: (schema) => schema.required("Image title is required"),
+        then: (schema) => schema.trim().required("Image title is required"),
       }),
     })
   ),
@@ -42,8 +42,8 @@ const ImagesSchema = Yup.object().shape({
 
 const steps: Step[] = [
   { id: 1, label: "Details" },
-  { id: 2, label: "Tags" },
-  { id: 3, label: "Images" },
+  { id: 2, label: "Skills" },
+  { id: 3, label: "Work samples" },
   { id: 4, label: "Review" },
 ];
 
@@ -141,14 +141,14 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
     if (step === 0) return DetailsSchema;
     if (step === 1) return TagsSchema;
     if (step === 2) return ImagesSchema;
-    return null;
+    return DetailsSchema.concat(TagsSchema).concat(ImagesSchema);
   };
 
   return (
     <ProfileModal
       open={open}
       onClose={onClose}
-      title={`STEP ${step + 1} OF 4`}
+      title={`${steps[step].label} — ${step + 1} of 4`}
       subtitle=''
     >
       <div className='mb-4'>
