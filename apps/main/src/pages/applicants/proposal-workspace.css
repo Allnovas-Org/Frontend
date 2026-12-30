@@ -730,3 +730,65 @@
         transition: none;
     }
 }
+
+.nova-submission-blockers {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid #ead5b4;
+    border-radius: 13px;
+    background: #fffbf3;
+    color: #79501c;
+}
+
+.nova-submission-blockers-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+}
+
+.nova-submission-blockers > p {
+    font-size: 13px;
+    margin: 9px 0 14px;
+}
+
+.nova-submission-blocker {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 9px 0;
+    border-top: 1px solid #ead5b4;
+}
+
+.nova-submission-blocker svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.nova-submission-blocker span {
+    flex: 1;
+}
+
+.nova-submission-blocker button,
+.nova-verification-recheck {
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: underline;
+    color: inherit;
+}
+
+.nova-verification-recheck {
+    margin-top: 12px;
+}
+
+[data-freelancer-theme="dark"] .nova-submission-blockers {
+    background: #30271e;
+    border-color: #65503a;
+    color: #f0d2a6;
+}
+
+[data-freelancer-theme="dark"] .nova-submission-blocker {
+    border-color: #65503a;
+}

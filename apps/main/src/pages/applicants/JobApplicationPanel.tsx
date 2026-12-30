@@ -290,6 +290,103 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
     Object.keys(formErrors).length === 0 &&
     screeningComplete && (Boolean(proposal) || identityApproved);
 
+
+  const submissionBlockers: {
+    message: string;
+    stage?: string;
+  }[] = [];
+
+  if (formErrors.selectedOptions) {
+    submissionBlockers.push({
+      message: "Select your estimated project duration.",
+      stage: "form-submission",
+    });
+  }
+
+  if (formErrors.coverLetter) {
+    submissionBlockers.push({
+      message: String(formErrors.coverLetter),
+      stage: "form-submission",
+    });
+  }
+
+  if (formErrors.attachments) {
+    submissionBlockers.push({
+      message: "Check your attachment sizes and file count.",
+      stage: "form-submission",
+    });
+  }
+
+  if (!screeningComplete) {
+    submissionBlockers.push({
+      message: "Complete all client screening requirements.",
+      stage: "form-submission",
+    });
+  }
+
+  if (formErrors.duration) {
+    submissionBlockers.push({
+      message: "Select your preferred payment method.",
+      stage: "project-structure",
+    });
+  }
+
+  if (formErrors.formRows) {
+    const singlePayment =
+      formik.values.duration.unifiedPayment &&
+      !formik.values.duration.compensated;
+
+    formik.values.formRows.forEach((row, index) => {
+      const prefix = singlePayment
+        ? "Project payment"
+        : `Milestone ${index + 1}`;
+
+      if (!row.description.trim() || row.description.length > 500) {
+        submissionBlockers.push({
+          message: `${prefix}: a valid deliverable description is required.`,
+          stage: "project-structure",
+        });
+      }
+
+      if (!row.dueDate || Number.isNaN(Date.parse(row.dueDate))) {
+        submissionBlockers.push({
+          message: `${prefix}: select a valid completion date.`,
+          stage: "project-structure",
+        });
+      }
+
+      const amount = getAmountInCents(row.amount);
+
+      if (amount === null || amount <= 0) {
+        submissionBlockers.push({
+          message: `${prefix}: enter a positive amount with up to two decimal places.`,
+          stage: "project-structure",
+        });
+      }
+    });
+
+    if (!submissionBlockers.some(item => item.stage === "project-structure")
+        || !formik.values.formRows.length
+        || formik.values.formRows.length > 50) {
+      submissionBlockers.push({
+        message: "Review your compensation plan.",
+        stage: "project-structure",
+      });
+    }
+  }
+
+  if (!proposal && !identityApproved) {
+    submissionBlockers.push({
+      message: verificationQuery.isPending
+        ? "Checking your identity approval status."
+        : verificationQuery.isError
+          ? "Your identity approval status could not be confirmed."
+          : verificationQuery.data?.identity_verification_status === "pending"
+            ? "Your identity documents are awaiting Allnova approval."
+            : "Allnova must approve your identity before you can submit proposals.",
+    });
+  }
+
   const proposalDetailsComplete =
     !formErrors.selectedOptions &&
     !formErrors.coverLetter &&
@@ -572,7 +669,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                       </div>
                       <div>
                         <span>Attachments</span>
-                        <strong>{existingAttachments.length + formik.values.attachments.length} files</strong>
+                        <strong>{existingAttachments.length + formik.values.attachments.length} {existingAttachments.length + formik.values.attachments.length === 1 ? "file" : "files"}</strong>
                       </div>
                     </div>
                     <h4 className="font-medium text-sm mt-5 mb-2">Cover letter</h4>
@@ -600,9 +697,32 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                   </p>
                 )}
                 {!isFormFilled && activeTab === "project-structure" && (
-                  <p className='mt-4 text-sm text-gray-600'>
-                    Review the incomplete items in your proposal checklist before submitting.
-                  </p>
+                  <section className="nova-submission-blockers" role="status">
+                    <div className="nova-submission-blockers-heading">
+                      <ShieldCheck size={20} />
+                      <strong>Before you can submit</strong>
+                    </div>
+                    <p>Complete the following requirements:</p>
+                    {submissionBlockers.map((item, index) => (
+                      <div className="nova-submission-blocker" key={index}>
+                        <Circle size={14} />
+                        <span>{item.message}</span>
+                        {item.stage && (
+                          <button type="button" onClick={() => {
+                            navigateStage(item.stage!);
+                            window.scrollTo({ top: 0, behavior: "auto" });
+                          }}>Resolve</button>
+                        )}
+                      </div>
+                    ))}
+                    {!proposal && !identityApproved && (
+                      <button type="button"
+                        className="nova-verification-recheck"
+                        onClick={() => void verificationQuery.refetch()}>
+                        Refresh verification status
+                      </button>
+                    )}
+                  </section>
                 )}
                 <div className='nova-proposal-footer'>
                   {activeTab !== "job-details" && <button type="button" className="mr-auto rounded-lg border px-4 py-2 text-sm" onClick={() => setActiveTab(activeTab === "project-structure" ? "form-submission" : "job-details")}>Back</button>}

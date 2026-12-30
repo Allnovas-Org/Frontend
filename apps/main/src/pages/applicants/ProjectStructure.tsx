@@ -71,7 +71,13 @@ export default function ProjectStructure({
     void formik.setFieldValue(
       "formRows",
       rows.map((row, i) =>
-        i === index ? { ...row, [field]: value } : row
+        i === index ? {
+          ...row,
+          [field]: value,
+          ...(single && !row.description.trim()
+            ? { description: "Complete project delivery" }
+            : {}),
+        } : row
       )
     );
   };
