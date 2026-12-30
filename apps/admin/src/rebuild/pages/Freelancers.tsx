@@ -1,3 +1,4 @@
+import FreelancerVerificationDetails from "../components/FreelancerVerificationDetails";
 import PersonRecordDetails from "../components/PersonRecordDetails";
 import PreviewPagination from "../components/PreviewPagination";
 import { useState } from "react";
@@ -83,6 +84,11 @@ export default function Freelancers() {
             { key: "contracts", label: "Contracts" },
             { key: "reviews", label: "Reviews" },
           ]}
+        />
+
+        <FreelancerVerificationDetails
+          key={`verification-${selected.id}`}
+          userId={selected.id}
         />
       </PreviewDialog>}
     </section>

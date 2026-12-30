@@ -116,6 +116,7 @@ export interface ClientVerificationResponse {
 	has_government_id: boolean;
 	has_address_document: boolean;
 	identity_verification_status: string;
+	account_verified?: boolean;
 }
 
 // ─── Response Types ───

@@ -1,3 +1,5 @@
+import IdentityVerification from "./IdentityVerification";
+import "./identity-verification.css";
 import {
     Dialog,
     DialogTitle,
@@ -345,7 +347,10 @@ const EditProfile: React.FC = () => {
 								{profileData.title || "Professional title not provided"}
 							</p>
 							<p className="text-gray-500 text-sm">{profileData.shbio}</p>
-							<p className="nova-owner-verification">Verification: {verification.data.identity_verification_status.replaceAll("_", " ")}</p>
+							<IdentityVerification
+        userId={user.id}
+        status={verification.data.identity_verification_status}
+    />
 							{/* Edit Pen */}
 							{activeTab === "Profile" && showProfileEdit && (
 								<button type="button" onClick={() => navigate("/settings")} className="bg-white rounded-full p-1 shadow hover:bg-gray-100 transition">

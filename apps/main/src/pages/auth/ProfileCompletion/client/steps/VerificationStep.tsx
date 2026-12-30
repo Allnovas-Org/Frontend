@@ -98,7 +98,7 @@ const VerificationStep: React.FC<VerificationStepProps> = ({
 					Verify your identity
 				</h2>
 				<p className="text-sm text-gray-600">
-					Complete verification to build trust and unlock premium features
+					Complete your account setup and start hiring on Allnova
 				</p>
 			</div>
 
@@ -169,7 +169,7 @@ const VerificationStep: React.FC<VerificationStepProps> = ({
 			{/* Documents Section */}
 			<div className="w-full md:w-1/2">
 				<h3 className="text-sm font-semibold text-gray-900 mb-3">
-					Identity Verification
+					Optional identity documents
 				</h3>
 
 				<div className="space-y-3">

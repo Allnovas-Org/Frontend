@@ -193,7 +193,7 @@ export default function ClientProfessionalProfile() {
                             </span>
                             {profile.verified && <span className="cpp-verified">
                                 <BadgeCheck size={16} />
-                                Verified identity
+                                Verified client
                             </span>}
                         </div>
                     </div>

@@ -118,7 +118,7 @@ const ClientBasicInfo: React.FC<{
 		{ label: "Jobs posted", value: jobSummaryLoading ? "Loading..." : jobSummaryError ? "Could not load" : jobSummary ? String(jobSummary.total_posted) : "Not available yet" },
 		{ label: "Jobs completed", value: jobSummaryLoading ? "Loading..." : jobSummaryError ? "Could not load" : jobSummary ? String(jobSummary.total_completed) : "Not available yet" },
 		{ label: "Client rating", value: "Not available yet" },
-		{ label: "Verification status", value: verificationLoading ? "Loading..." : verificationError ? "Could not load status" : status ? status.replace(/[_-]+/g, " ").replace(/^\w/, (first) => first.toUpperCase()) : "Not available yet" },
+		{ label: "Account verification", value: verificationLoading ? "Loading..." : verificationError ? "Could not load status" : status ? status.replace(/[_-]+/g, " ").replace(/^\w/, (first) => first.toUpperCase()) : "Not available yet" },
 	];
 	return (
 		<div className='w-full lg:w-full pr-0 border-none lg:border-r lg:border-gray-200 mb-6 lg:mb-0 flex-1 bg-white border border-gray-100 rounded-2xl p-4 sm:p-3 relative shadow-sm'>
@@ -297,9 +297,7 @@ const ClientPersonalInformation: React.FC = () => {
 	const verificationInfo = verification.data;
 	const registeredPhone = verificationInfo?.phone ?? "";
 	const isIdentityVerified =
-		verificationInfo?.identity_verification_status
-			.trim()
-			.toLowerCase() === "verified";
+        verificationInfo?.account_verified === true;
 	const isLoading =
 		profileQuery.isPending ||
 		languageQuery.isPending ||
@@ -449,7 +447,7 @@ const ClientPersonalInformation: React.FC = () => {
                 <div className='cp-identity-copy'>
                     <div className='cp-name-row'>
                         <h1>{fullName || "Name not provided"}</h1>
-                        {isIdentityVerified && <span className='cp-verified'>Verified identity</span>}
+                        {isIdentityVerified && <span className='cp-verified'>Verified client</span>}
                     </div>
                     <p>
                         {profileQuery.data?.clientType === "Individual_Client"
@@ -530,7 +528,7 @@ const ClientPersonalInformation: React.FC = () => {
 						jobSummary={jobSummaryQuery.data}
 						jobSummaryLoading={jobSummaryQuery.isPending}
 						jobSummaryError={jobSummaryQuery.isError}
-						verificationStatus={verificationInfo?.identity_verification_status}
+						verificationStatus={verificationInfo?.account_verified ? "verified" : "not_verified"}
 						verificationLoading={verification.isPending}
 						verificationError={verification.isError}
 					/>
