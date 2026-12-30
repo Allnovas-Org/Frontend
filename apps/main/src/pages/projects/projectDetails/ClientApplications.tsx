@@ -24,8 +24,15 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
   const [comment, setComment] = useState("");
   const [revision,setRevision] = useState<Record<string,string>>({});
   const act = (name: string) => run(() => updateEngagement(item.id, name));
-  return <div className="flex flex-col gap-5 rounded-2xl border border-gray-200 bg-white p-4 md:p-6 my-4">
-    <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-[#650b83] capitalize">{item.status.replaceAll("_", " ")}</span></div>
+  return <div className="nova-contract-card">
+    <div className="flex justify-between gap-4"><p className="font-semibold">{item.freelancer_name}</p><span className="rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold text-[#650b83] capitalize">{({
+      offered: "Awaiting acceptance",
+      active: "In progress",
+      completion_requested: "Completion requested",
+      completed: "Completed",
+      declined: "Declined",
+      cancelled: "Cancelled",
+    })[item.status]}</span></div>
     <p className="text-sm text-gray-600">{item.status === "offered" ? "Offer amount" : "Contract amount"}: {item.currency} {item.proposed_amount}</p>
     {item.status === "offered" && (
       <div className="nova-pending-offer">
@@ -50,7 +57,7 @@ const EngagementCard: React.FC<{ item: Engagement; busy: boolean; run: (operatio
           ["pending", "submitted"].includes(milestone.status)
         }
       />}
-      <DeliverableHistory id={item.id} submissions={milestone.submissions}/>
+      {["active", "completion_requested", "completed"].includes(item.status) && <DeliverableHistory id={item.id} submissions={milestone.submissions}/>}
       {item.status === "active" && milestone.status === "submitted" && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
         <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#500967] disabled:opacity-50" disabled={busy} onClick={() => act(`milestones/${encodeURIComponent(milestone.id)}/confirm`)}>Approve milestone</button>
         <details className="rounded-xl border border-gray-200 p-3"><summary className="cursor-pointer font-medium text-[#650b83]">Request revision</summary><label className="block mt-3">Revision instructions<textarea className="mt-2 block w-full min-h-[96px] rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100" maxLength={5000} value={revision[milestone.id] ?? ""} onChange={e=>setRevision(v=>({...v,[milestone.id]:e.target.value}))}/></label><button className="mt-3 inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50" disabled={busy || !revision[milestone.id]?.trim()} onClick={()=>run(()=>updateEngagement(item.id,`milestones/${encodeURIComponent(milestone.id)}/request-revision`,{revision_instructions:revision[milestone.id].trim()}))}>Send revision request</button></details>
@@ -235,7 +242,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
             {(proposal.freelancer_name || "Freelancer").split(" ").filter(Boolean).slice(0,2).map(v=>v[0]).join("")}
           </div>
           <div className="nova-applicant-identity"><p className="font-semibold">{proposal.freelancer_name || "Freelancer"}</p><p className="text-sm text-gray-dark">{proposal.freelancer_title}</p></div><p className="self-start rounded-full bg-purple-50 px-3 py-1 text-xs font-semibold capitalize text-[#650b83]">{existingOffer ? offerLabels[existingOffer.status] : proposal.status}</p></div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><div className="rounded-xl bg-[#f8f3fb] p-4"><p className="text-xs text-gray-500">Proposed amount</p><p className="text-xl font-semibold text-[#650b83]">{proposal.job_currency} {proposal.proposed_amount}</p></div><div className="rounded-xl bg-gray-50 p-4"><p className="text-xs text-gray-500">Proposed duration</p><p className="font-semibold capitalize">{proposal.duration.replaceAll("_", " ")}</p></div></div>
+        <div className="nova-proposal-metrics"><div className="nova-proposal-metric"><p className="text-xs text-gray-500">Proposed amount</p><p className="text-xl font-semibold text-[#650b83]">{proposal.job_currency} {proposal.proposed_amount}</p></div><div className="nova-proposal-metric"><p className="text-xs text-gray-500">Proposed duration</p><p className="font-semibold capitalize">{proposal.duration.replaceAll("_", " ")}</p></div></div>
 
         <div className="nova-applicant-actions">
           <span className="nova-applicant-summary">
@@ -252,7 +259,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
         </div>
         {expanded.includes(proposal.id) && (
           <div className="nova-proposal-expanded">
-        <details className="rounded-xl border border-gray-200 p-4"><summary className="cursor-pointer font-semibold text-[#650b83]">Read cover letter</summary><p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap break-words">{proposal.cover_letter}</p></details>
+        <details open className="rounded-xl border border-gray-200 p-4"><summary className="cursor-pointer font-semibold text-[#650b83]">Read cover letter</summary><p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap break-words">{proposal.cover_letter}</p></details>
         {Boolean(proposal.screening_answers?.length) && (
           <details className="rounded-xl border border-purple-100 bg-[#faf7fc] p-4">
             <summary className="cursor-pointer font-semibold text-[#650b83]">
@@ -283,11 +290,11 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
 
           </div>
         )}
-        {isOpen && !existingOffer && (
+        {isOpen && (
           <ShortlistButton proposal={proposal}/>
         )}
         {existingOffer ? (
-          <section className="rounded-2xl border border-purple-100 bg-[#faf7fc] p-5">
+          <section className="nova-offer-summary">
             <div className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-purple-100 text-[#650b83]">
                 {existingOffer.status === "offered" ? <Clock3 size={20}/> : <FileText size={20}/>}
@@ -302,7 +309,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
                 <p className="mt-3 text-lg font-semibold">{existingOffer.currency} {existingOffer.proposed_amount}</p>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="nova-offer-actions">
               <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-[#650b83] px-5 py-3 text-sm font-semibold text-white" onClick={() => setViewOffer(existingOffer)}>
                 View offer <ArrowRight size={16}/>
               </button>
@@ -348,7 +355,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
       {query.data.count > 16 && <Pagination current={page} total={Math.ceil(query.data.count / 16)} onPageChange={setPage} />}
     </>}
 
-    <Dialog open={Boolean(offerDraft)} onClose={() => !sendOffer.isPending && setOfferDraft(null)} fullWidth maxWidth="sm">
+    <Dialog className="nova-workspace-dialog" open={Boolean(offerDraft)} onClose={() => !sendOffer.isPending && setOfferDraft(null)} fullWidth maxWidth="sm">
       {offerDraft && <DialogContent>
         <div className="space-y-5 p-2">
           <div className="flex items-start justify-between gap-4">
@@ -370,7 +377,7 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
               <p className="text-xs text-gray-500">Offer amount</p>
               <p className="mt-2 text-xl font-semibold text-[#650b83]">{offerDraft.job_currency} {offerDraft.proposed_amount}</p>
             </div>
-            <div className="rounded-xl bg-gray-50 p-4">
+            <div className="nova-proposal-metric">
               <p className="text-xs text-gray-500">Estimated duration</p>
               <p className="mt-2 font-semibold capitalize">{offerDraft.duration.replaceAll("_", " ")}</p>
             </div>
@@ -402,14 +409,14 @@ const ClientApplications: React.FC<Props> = ({ userId, jobId, tab, isOpen }) => 
       </DialogContent>}
     </Dialog>
 
-    <Dialog open={Boolean(viewOffer)} onClose={() => setViewOffer(null)} fullWidth maxWidth="md">
+    <Dialog className="nova-workspace-dialog" open={Boolean(viewOffer)} onClose={() => setViewOffer(null)} fullWidth maxWidth="md">
       {viewOffer && <DialogContent>
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-xl font-semibold">Offer details</h2>
           <button type="button" aria-label="Close offer details" onClick={() => setViewOffer(null)}><X size={22}/></button>
         </div>
         <EngagementCard
-          item={applicationOffers.data?.find(v => v.id === viewOffer.id) ?? viewOffer}
+          item={applicationOffers.data?.find(v => v.id === viewOffer.id) ?? engagements.data?.results.find(v => v.id === viewOffer.id) ?? viewOffer}
           busy={mutation.isPending}
           run={operation => mutation.mutate(operation)}
         />

@@ -274,3 +274,417 @@
 @media(prefers-reduced-motion: reduce) {
   .nova-project-workspace * { transition: none !important; }
 }
+
+/* Premium workspace design system */
+.nova-project-workspace,
+.nova-workspace-dialog {
+  --ws-accent: #650b83;
+  --ws-surface: #ffffff;
+  --ws-soft: #f7f5f9;
+  --ws-border: #e8e4ec;
+  --ws-text: #241c2c;
+  --ws-muted: #756d7e;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nova-project-workspace *,
+.nova-workspace-dialog * {
+  font-family: inherit;
+}
+
+.nova-project-workspace button,
+.nova-project-workspace input,
+.nova-project-workspace textarea,
+.nova-project-workspace select,
+.nova-workspace-dialog button,
+.nova-workspace-dialog input,
+.nova-workspace-dialog textarea {
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+}
+
+.nova-project-workspace h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.4;
+}
+
+.nova-project-workspace h2,
+.nova-workspace-dialog h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.45;
+}
+
+.nova-project-workspace h3,
+.nova-workspace-dialog h3 {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.nova-project-workspace .text-xs,
+.nova-workspace-dialog .text-xs {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.nova-project-workspace .text-sm,
+.nova-workspace-dialog .text-sm {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.nova-project-workspace .font-semibold,
+.nova-workspace-dialog .font-semibold {
+  font-weight: 500;
+}
+
+.nova-workspace-header {
+  padding: 4px 0 24px;
+}
+
+.nova-workspace-eyebrow {
+  color: var(--ws-accent);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nova-workspace-back {
+  font-size: 12px;
+  margin-bottom: 24px;
+}
+
+.nova-workspace-status {
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+
+.nova-workspace-metrics {
+  gap: 16px;
+  background: transparent;
+  border: 0;
+}
+
+.nova-workspace-metrics > div,
+.nova-workspace-metrics > div + div {
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.nova-workspace-metrics strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+.nova-workspace-nav {
+  margin-top: 24px;
+  gap: 32px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  padding: 0 20px;
+}
+
+.nova-workspace-nav button {
+  min-height: 58px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 4px;
+}
+
+.nova-workspace-nav button:hover:not(:disabled) {
+  color: var(--ws-accent);
+}
+
+.nova-workspace-overview {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px;
+}
+
+.nova-workspace-brief,
+.nova-workspace-sidebar {
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.nova-workspace-brief > section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ws-border);
+}
+
+.nova-workspace-brief > section p {
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.nova-workspace-sidebar {
+  padding: 20px;
+}
+
+.nova-workspace-sidebar h2 {
+  font-size: 15px;
+}
+
+.nova-workspace-sidebar button {
+  min-height: 42px;
+  border-radius: 8px;
+}
+
+.nova-workspace-content {
+  margin-top: 28px;
+}
+
+.nova-workspace-section-heading {
+  margin-bottom: 24px;
+}
+
+.nova-workspace-section-heading p {
+  font-size: 13px;
+}
+
+.nova-workspace-filters {
+  padding: 4px;
+  background: var(--ws-soft);
+  border: 1px solid var(--ws-border);
+  border-radius: 10px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.nova-workspace-filters button {
+  font-weight: 500;
+  border-radius: 7px;
+}
+
+.nova-applicant-card,
+.nova-contract-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  margin: 16px 0;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(31, 17, 42, .025);
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.nova-applicant-card:hover,
+.nova-contract-card:hover {
+  border-color: #d5c5df;
+  box-shadow: 0 4px 18px rgba(31, 17, 42, .045);
+}
+
+.nova-applicant-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 500;
+  background: #f1e8f7;
+  color: #650b83;
+}
+
+.nova-applicant-header {
+  align-items: center;
+  gap: 14px;
+}
+
+.nova-applicant-identity > p:first-child {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nova-proposal-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--ws-border);
+  border-bottom: 1px solid var(--ws-border);
+}
+
+.nova-proposal-metric {
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+}
+
+.nova-proposal-metric .text-xl {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ws-text);
+  letter-spacing: -.025em;
+}
+
+.nova-applicant-actions {
+  gap: 16px;
+}
+
+.nova-workspace-secondary {
+  min-height: 40px;
+  padding: 9px 16px;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.nova-offer-summary {
+  background: var(--ws-soft);
+  border: 1px solid var(--ws-border);
+  padding: 16px;
+  border-radius: 10px;
+}
+
+.nova-offer-summary h3 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.nova-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nova-contract-group > h3 {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 4px 0;
+}
+
+.nova-project-workspace button,
+.nova-workspace-dialog button {
+  transition: background-color .16s,
+              border-color .16s,
+              color .16s,
+              box-shadow .16s;
+}
+
+.nova-project-workspace button:disabled,
+.nova-workspace-dialog button:disabled {
+  cursor: not-allowed;
+}
+
+.nova-workspace-dialog .MuiDialog-paper {
+  font-family: "Poppins", sans-serif;
+  border-radius: 16px;
+  color: var(--ws-text);
+  background: var(--ws-surface);
+  box-shadow: 0 24px 80px rgba(24, 12, 34, .16);
+}
+
+.nova-workspace-dialog .MuiDialogContent-root {
+  padding: 28px;
+}
+
+/* Scoped dark mode */
+[data-freelancer-theme="dark"] .nova-project-workspace,
+[data-freelancer-theme="dark"] .nova-workspace-dialog {
+  --ws-surface: #211b29;
+  --ws-soft: #2c2435;
+  --ws-border: #41354c;
+  --ws-text: #f1eaf5;
+  --ws-muted: #bdb0c8;
+  --ws-accent: #d6a5ef;
+}
+
+[data-freelancer-theme="dark"] :is(
+  .nova-project-workspace,
+  .nova-workspace-dialog
+) :is(.bg-white,.bg-gray-50,.bg-purple-50) {
+  background-color: var(--ws-soft);
+}
+
+[data-freelancer-theme="dark"] :is(
+  .nova-project-workspace,
+  .nova-workspace-dialog
+) :is(.text-gray-900,.text-gray-700,.text-gray-600,.text-gray-500) {
+  color: var(--ws-muted);
+}
+
+[data-freelancer-theme="dark"] :is(
+  .nova-project-workspace,
+  .nova-workspace-dialog
+) :is(.border-gray-200,.border-purple-100,.border-gray-100) {
+  border-color: var(--ws-border);
+}
+
+@media(max-width: 800px) {
+  .nova-workspace-overview {
+    grid-template-columns: 1fr;
+  }
+  .nova-workspace-nav {
+    gap: 20px;
+    padding: 0 12px;
+  }
+  .nova-workspace-metrics {
+    gap: 10px;
+  }
+  .nova-workspace-metrics > div,
+  .nova-workspace-metrics > div + div {
+    padding: 14px;
+  }
+}
+
+@media(max-width: 520px) {
+  .nova-project-workspace h1 {
+    font-size: 22px;
+  }
+  .nova-workspace-metrics {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .nova-workspace-metrics > div,
+  .nova-workspace-metrics > div + div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid var(--ws-border);
+  }
+  .nova-workspace-metrics span {
+    margin-bottom: 0;
+  }
+  .nova-workspace-metrics strong {
+    font-size: 15px;
+  }
+  .nova-workspace-nav {
+    gap: 14px;
+  }
+  .nova-workspace-nav button {
+    font-size: 12px;
+    min-height: 52px;
+  }
+  .nova-applicant-card,
+  .nova-contract-card,
+  .nova-workspace-brief,
+  .nova-workspace-sidebar {
+    padding: 16px;
+  }
+  .nova-workspace-dialog .MuiDialogContent-root {
+    padding: 18px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .nova-project-workspace *,
+  .nova-workspace-dialog * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

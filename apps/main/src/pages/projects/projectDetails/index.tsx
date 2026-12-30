@@ -2,7 +2,7 @@ import "./project-workspace.css";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CircleX, PencilLine, Plus, Undo2, ArrowLeft, LayoutDashboard, UsersRound, FileText } from "lucide-react";
+import { CircleX, PencilLine, Undo2, ArrowLeft, LayoutDashboard, UsersRound, FileText } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { getClientJob, jobBudget, jobDate, jobDuration, jobStatusLabel } from "../../../services/client-jobs.service";
 import { useAuthStore } from "../../../store/useAuthStore";
@@ -21,7 +21,7 @@ const ProjectDetailsPage = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const section = searchParams.get("section");
-  const tab = section === "applicants" ? "applications"
+  const requestedTab = section === "applicants" ? "applications"
     : section === "contracts" ? "hire" : "overview";
 
   const setTab = (value: "overview" | "applications" | "hire") => {
@@ -58,6 +58,9 @@ const ProjectDetailsPage = () => {
   </div>;
 
   const project = job.data;
+  const tab = project.status === "draft"
+    ? "overview" : requestedTab;
+
   const skills = Array.isArray(project.skills) ? project.skills.filter((skill): skill is string => typeof skill === "string") : [];
   const responsibilities = getResponsibilityText(project.responsibilities);
 
@@ -71,7 +74,7 @@ const ProjectDetailsPage = () => {
 
       <header className="nova-workspace-header">
         <div className="nova-workspace-heading">
-          <div className="nova-workspace-eyebrow">PROJECT WORKSPACE</div>
+          <div className="nova-workspace-eyebrow">Project workspace</div>
           <h1>{project.title}</h1>
           <div className="nova-workspace-meta">
             <span className="nova-workspace-status">
@@ -80,11 +83,7 @@ const ProjectDetailsPage = () => {
             <span>{project.status === "draft" ? "Created" : "Published"} {jobDate(project.published_at || project.created_at)}</span>
           </div>
         </div>
-        <button type="button"
-          onClick={() => navigate("/clients/post-a-job")}
-          className="nova-workspace-secondary">
-          <Plus size={17}/> New project
-        </button>
+
       </header>
 
       <div className="nova-workspace-metrics">
@@ -132,9 +131,9 @@ const ProjectDetailsPage = () => {
 
         </div>
         <aside className='nova-workspace-sidebar'>
-          <h2>Manage project</h2><div className='flex flex-col gap-2 text-sm'>
-            <button type='button' disabled={project.status !== "draft" && project.status !== "open"} title={project.status !== "draft" && project.status !== "open" ? "Only draft and open jobs can be edited" : undefined} onClick={() => navigate(`/clients/edit-job/${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition disabled:opacity-50'><PencilLine size={16} /> Edit job posting</button>
-            <button type='button' onClick={() => navigate(`/clients/post-a-job?reuse=${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><Undo2 size={16} /> Reuse job posting</button>
+          <h2>Project management</h2><div className='flex flex-col gap-2 text-sm'>
+            <button type='button' disabled={project.status !== "draft" && project.status !== "open"} title={project.status !== "draft" && project.status !== "open" ? "Only draft and open jobs can be edited" : undefined} onClick={() => navigate(`/clients/edit-job/${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition disabled:opacity-50'><PencilLine size={16} /> Edit project</button>
+            <button type='button' onClick={() => navigate(`/clients/post-a-job?reuse=${encodeURIComponent(project.id)}`)} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><Undo2 size={16} /> Duplicate project</button>
             {project.status === "open" && <button type='button' onClick={() => setAction("cancel")} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Cancel job posting</button>}
             {project.status === "draft" && <button type='button' onClick={() => setAction("delete")} className='flex items-center gap-2 rounded px-3 py-2 text-left nova-workspace-action hover:bg-[#650b83]/10 transition'><CircleX size={16} /> Delete draft</button>}
           </div>
