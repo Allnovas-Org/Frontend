@@ -42,12 +42,12 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
   const removeFormRow = (idx: number) => setFormRows(formRows.filter((_, i) => i !== idx));
 
   return (
-    <div className='bg-white p-5 sm:p-8 border border-gray-200 rounded-2xl shadow-sm'>
-      <SectionTitle>Payment preferences for this proposal</SectionTitle>
+    <div className='nova-proposal-card'>
+      <SectionTitle>Set your payment terms</SectionTitle>
       <p className='text-sm text-gray-600 mb-4'>
         These are proposal terms only; the platform does not create a contract or process a payment.
       </p>
-      <div className='flex flex-col gap-4 mb-6'>
+      <div className='nova-proposal-payment-options'>
         <label className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer ${duration.compensated ? 'border-[#650b83] bg-[#faf3fd]' : 'border-gray-200'}`}>
           <input
             type='checkbox'
@@ -57,7 +57,7 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
           />
           <div className='flex flex-col'>
             <span className='font-medium text-gray-700'>
-              Progress-Based Compensation
+              Payment by milestones
             </span>
             <span className='text-sm text-gray-500'>
               Propose phases and the amount associated with each phase.
@@ -73,7 +73,7 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
           />
           <div className='flex flex-col'>
             <span className='font-medium text-gray-700'>
-              Unified Project Payment
+              Single project payment
             </span>
             <span className='text-sm text-gray-500'>
               Propose a single payment preference for the completed project.
@@ -83,13 +83,13 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
       </div>
 
       <SectionTitle>
-        Proposed compensation phases
+        Project milestones
       </SectionTitle>
       <div className='overflow-x-auto mb-6'>
         {formRows.map((row, idx) => (
           <div
             key={idx}
-            className='grid grid-cols-1 sm:grid-cols-[24px_2fr_1fr_1fr_32px] gap-3 items-center mb-3 rounded-xl border border-gray-200 p-4'
+            className='nova-proposal-milestone'
           >
             <span className='font-medium text-gray-600 pt-7'>{idx + 1}</span>
             <div className='flex flex-col w-full'>
@@ -184,15 +184,15 @@ const ProjectStructure: React.FC<{ currency: string }> = ({ currency }) => {
           style={{ background: "none", border: "none" }}
         >
           <Plus className='w-4 h-4' />
-          Add another phase
+          Add milestone
         </button>
       </div>
 
       <hr className='my-8 border-gray-300' />
 
-      <div className='rounded-2xl border border-[#e5d5ee] bg-[#faf4fd] p-5 sm:p-6'>
+      <div className='nova-proposal-total'>
         <div className='flex flex-wrap items-center justify-between gap-4'>
-          <div><SectionTitle>Proposed total</SectionTitle><p className='text-sm text-gray-600'>{formRows.length} compensation phase(s)</p></div>
+          <div><SectionTitle>Proposed total</SectionTitle><p className='text-sm text-gray-600'>{formRows.length} milestone{formRows.length !== 1 ? 's' : ''}</p></div>
           <span className='text-2xl font-semibold text-[#650b83]'>{currency || "Currency"} {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>
         <p className='mt-4 border-t border-[#e5d5ee] pt-3 text-xs text-gray-600'>Proposed terms only. No payment is processed at this stage.</p>

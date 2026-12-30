@@ -7,29 +7,29 @@ interface ApplicationDetailsProps {
 }
 
 const SectionTitle: React.FC<{ children: ReactNode }> = ({ children }) => (
-  <h3 className='text-lg font-semibold mb-2 mt-6'>{children}</h3>
+  <h3 className='nova-proposal-section-title'>{children}</h3>
 );
 
 const ApplicationDetails: React.FC<ApplicationDetailsProps> = ({ job }) => (
-  <div className='p-4 border border-input rounded-lg '>
+  <div className='nova-proposal-card nova-proposal-overview'>
     <div>
       <SectionTitle>
-        {job.position} at {job.company}
+        {job.position}
       </SectionTitle>
 
-      <div className='grid grid-cols-1 md:grid-cols-3 gap-6 mb-6'>
+      <div className='nova-proposal-metrics'>
         {job.experience && (
-          <div className='flex flex-col'>
+          <div className='nova-proposal-metric'>
             <span className='font-semibold text-gray-700'>Experience</span>
             <span className='text-base text-gray-500 mt-2'>{job.experience}</span>
           </div>
         )}
-        <div className='flex flex-col'>
+        <div className='nova-proposal-metric'>
           <span className='font-semibold text-gray-700'>Budget</span>
           <span className='text-base text-gray-500 mt-2'>{job.price}</span>
         </div>
         {job.delivery && (
-          <div className='flex flex-col'>
+          <div className='nova-proposal-metric'>
             <span className='font-semibold text-gray-700'>Project duration</span>
             <span className='text-base text-gray-500 mt-2'>{job.delivery}</span>
           </div>
@@ -37,7 +37,7 @@ const ApplicationDetails: React.FC<ApplicationDetailsProps> = ({ job }) => (
       </div>
     </div>
 
-    <SectionTitle>About the Role</SectionTitle>
+    <SectionTitle>Project overview</SectionTitle>
     <p className='text-gray-600 mb-6 whitespace-pre-wrap'>{job.description}</p>
 
     {job.responsibilities && (
@@ -53,7 +53,7 @@ const ApplicationDetails: React.FC<ApplicationDetailsProps> = ({ job }) => (
 
     {job.skills && job.skills.length > 0 && (
       <>
-        <SectionTitle>Required Skills</SectionTitle>
+        <SectionTitle>Skills required</SectionTitle>
         <div className='flex flex-wrap gap-2 mt-2 mb-4'>
           {job.skills.map((skill, idx) => (
             <InfoBadge key={`${skill}-${idx}`}>{skill}</InfoBadge>

@@ -1,3 +1,6 @@
+import { getFreelancerVerification } from "../../services/freelancer-onboarding.service";
+import { CheckCircle2, Circle, ShieldCheck } from "lucide-react";
+import "./proposal-workspace.css";
 import ProjectDocuments from "../projects/ProjectDocuments";
 import ProposalScreeningQuestions, {
   prepareScreeningResponses,
@@ -129,6 +132,18 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const userId = useAuthStore((state) => state.user?.id);
 
+
+  const verificationQuery = useQuery({
+    queryKey: ["profile-verification", userId],
+    queryFn: getFreelancerVerification,
+    enabled: Boolean(userId),
+    staleTime: 0,
+    retry: false,
+  });
+
+  const identityApproved =
+    verificationQuery.data?.identity_verification_status === "verified";
+
   const proposalQuery = useQuery({
     queryKey: ["job-proposals", userId, job.id],
     queryFn: ({ signal }) => getJobProposals(job.id, signal),
@@ -178,6 +193,12 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
     enableReinitialize: true,
     validate,
     onSubmit: async (values) => {
+
+      if (!proposal && !identityApproved) {
+        setActionError("Identity approval is required before submitting.");
+        return;
+      }
+
       if (!screeningComplete) {
         setActionError(
           "Complete all current screening questions before submitting."
@@ -267,11 +288,45 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
   const formErrors = validate(formik.values);
   const isFormFilled =
     Object.keys(formErrors).length === 0 &&
+    screeningComplete && (Boolean(proposal) || identityApproved);
+
+  const proposalDetailsComplete =
+    !formErrors.selectedOptions &&
+    !formErrors.coverLetter &&
+    !formErrors.attachments &&
     screeningComplete;
+
+  const paymentComplete =
+    !formErrors.duration && !formErrors.formRows;
+
+  const proposedTotal = formik.values.formRows.reduce(
+    (sum, row) => sum + (getAmountInCents(row.amount) || 0), 0
+  ) / 100;
+
+  const checklist = [
+    { label: "Project duration", done: !formErrors.selectedOptions },
+    { label: "Cover letter", done: !formErrors.coverLetter },
+    { label: "Screening requirements", done: screeningComplete },
+    { label: "Payment preference", done: !formErrors.duration },
+    { label: "Compensation plan", done: !formErrors.formRows },
+  ];
+
+  const navigateStage = (stage: string) => {
+    if (stage === "project-structure" && !proposalDetailsComplete) {
+      setActionError(
+        "Complete your duration, cover letter and screening requirements first."
+      );
+      setActiveTab("form-submission");
+      return;
+    }
+    setActionError("");
+    setActiveTab(stage);
+  };
+
   const tabs = [
-    { key: "job-details", label: "Job Details", icon: "/images/applicants/global.svg" },
-    { key: "form-submission", label: "Form Submission", icon: "/images/applicants/tasksquare.svg" },
-    { key: "project-structure", label: "Project Structure", icon: "/images/applicants/calendar-2.svg" },
+    { key: "job-details", label: "Overview", icon: "/images/applicants/global.svg" },
+    { key: "form-submission", label: "Your proposal", icon: "/images/applicants/tasksquare.svg" },
+    { key: "project-structure", label: "Payment terms", icon: "/images/applicants/calendar-2.svg" },
   ];
   const existingAttachments: ProposalAttachment[] = proposal?.attachments ?? [];
   const hasLoadedProposal = Boolean(proposal);
@@ -313,7 +368,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
 
   return (
     <div className='min-h-screen bg-[#f8f7fa] pt-28 pb-12 px-4 sm:px-6'>
-      <div className='max-w-5xl mx-auto'><section className="rounded-xl border border-purple-100 p-4 my-3"><h3 className="font-semibold text-[#650b83]">Expected deliverables</h3><ul className="list-disc pl-5 text-sm space-y-1">{job.expected_deliverables?.map((v,i) => <li key={i} className="break-words">{v}</li>)}</ul>{!job.expected_deliverables?.length && <p className="text-sm text-gray-500">No deliverables specified.</p>}</section>
+      <div className='max-w-7xl mx-auto'>
         {statusMessage && (
           <div className='bg-light-green text-green px-6 py-3 rounded-lg mb-6' role='status'>
             {statusMessage}
@@ -322,7 +377,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
         <div className='flex items-center justify-between mb-6'>
           <div>
             <h2 className='text-2xl font-bold text-heading'>
-              {hasLoadedProposal ? "Your Proposal" : "Submit a Proposal"}
+              {hasLoadedProposal ? "Your Proposal" : "Submit your proposal"}
             </h2>
             <p className='mt-1 text-sm text-gray-600'>{job.position}</p>
           </div>
@@ -336,6 +391,41 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
           </button>
         </div>
 
+
+        {!proposal && !identityApproved && (
+          <section className="nova-proposal-verification" role="status">
+            <ShieldCheck size={25} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold">
+                {verificationQuery.isPending
+                  ? "Checking your application eligibility"
+                  : verificationQuery.isError
+                    ? "Could not confirm your verification status"
+                    : "Identity verification required"}
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed">
+                {verificationQuery.isPending
+                  ? "Please wait while we check your account."
+                  : verificationQuery.isError
+                    ? "Retry the verification check before submitting."
+                    : verificationQuery.data?.identity_verification_status === "pending"
+                      ? "Your documents are awaiting review. You can prepare your proposal, but submission requires approval."
+                      : "Complete your identity verification and receive approval from Allnova before submitting a proposal."}
+              </p>
+              {verificationQuery.isError ? (
+                <button type="button" className="mt-3 text-sm font-semibold underline"
+                  onClick={() => void verificationQuery.refetch()}>
+                  Retry verification check
+                </button>
+              ) : !verificationQuery.isPending && (
+                <a href="/profile" className="mt-3 inline-block text-sm font-semibold underline">
+                  Manage identity verification
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
         {proposalWithdrawn ? (
           <div className='rounded-lg border border-input p-6'>
             <h3 className='text-lg font-semibold text-heading mb-2'>
@@ -347,7 +437,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
           </div>
         ) : (
           <>
-            <div className='grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6'>
+            <div className='nova-proposal-steps'>
               {tabs.map((tab, index) => (
                 <button
                   key={tab.key}
@@ -357,7 +447,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                       : "bg-white border-gray-200 text-gray-700 hover:bg-[#faf3fd]"
                   }`}
                   aria-current={activeTab === tab.key ? "step" : undefined}
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => navigateStage(tab.key)}
                   type='button'
                 >
                   <span className='flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current'>{index + 1}</span>
@@ -366,11 +456,12 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
               ))}
             </div>
             <FormContext.Provider value={formik}>
-              <form onSubmit={formik.handleSubmit}>
-                <div className='min-h-[120px]'>
+              <form className="nova-proposal-form" onSubmit={formik.handleSubmit}>
+                <div className="nova-proposal-columns"><div className="nova-proposal-main">
                   {activeTab === "job-details" ? (
                     <>
         <ApplicationDetails job={job} />
+<section className="rounded-xl border border-purple-100 p-4 my-3"><h3 className="font-semibold text-[#650b83]">Expected deliverables</h3><ul className="list-disc pl-5 text-sm space-y-1">{job.expected_deliverables?.map((v,i) => <li key={i} className="break-words">{v}</li>)}</ul>{!job.expected_deliverables?.length && <p className="text-sm text-gray-500">No deliverables specified.</p>}</section>
         <ProjectDocuments key={job.id} jobId={job.id} />
     </>
                   ) : activeTab === "form-submission" ? (
@@ -412,23 +503,113 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                     <ProjectStructure currency={job.currency || "Currency"} />
                   )}
                 </div>
+
+                <aside className="nova-proposal-sidebar">
+                  <section className="nova-proposal-card">
+                    <span className="nova-proposal-eyebrow">PROJECT SUMMARY</span>
+                    <h3 className="nova-proposal-job-title">{job.position}</h3>
+                    <p className="text-sm text-gray-500">{job.company}</p>
+                    <div className="nova-proposal-budget">
+                      <span>Client's budget</span>
+                      <strong>{job.price}</strong>
+                    </div>
+                    {job.delivery && (
+                      <p className="text-sm text-gray-600">
+                        Duration: {job.delivery}
+                      </p>
+                    )}
+                  </section>
+
+                  <section className="nova-proposal-card">
+                    <div className="nova-proposal-check-heading">
+                      <h3>Proposal checklist</h3>
+                      <span>{checklist.filter(item => item.done).length}/5</span>
+                    </div>
+                    <progress
+                      className="nova-proposal-progress"
+                      max={5}
+                      value={checklist.filter(item => item.done).length}
+                      aria-label="Proposal completion"
+                    />
+                    {checklist.map(item => (
+                      <div className="nova-proposal-check" key={item.label}>
+                        {item.done
+                          ? <CheckCircle2 size={18} className="text-green-600" />
+                          : <Circle size={18} className="text-gray-400" />}
+                        <span>{item.label}</span>
+                      </div>
+                    ))}
+                  </section>
+
+                  <section className="nova-proposal-card">
+                    <div className="flex items-center gap-2 font-semibold">
+                      <ShieldCheck size={19} />
+                      Before you submit
+                    </div>
+                    <p className="mt-3 text-sm text-gray-600 leading-relaxed">
+                      Keep your proposal relevant to the project.
+                      Agree on clear deliverables and realistic deadlines.
+                      No payment is processed when you submit.
+                    </p>
+                  </section>
+                </aside>
+                </div>
+
+                {activeTab === "project-structure" && (
+                  <section className="nova-proposal-card mt-5">
+                    <h3 className="font-semibold text-lg">Review your proposal</h3>
+                    <div className="nova-proposal-review">
+                      <div>
+                        <span>Estimated duration</span>
+                        <strong>{formik.values.selectedOptions || "Not selected"}</strong>
+                      </div>
+                      <div>
+                        <span>Proposed compensation</span>
+                        <strong>{job.currency} {proposedTotal.toLocaleString(undefined, {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
+                        })}</strong>
+                      </div>
+                      <div>
+                        <span>Attachments</span>
+                        <strong>{existingAttachments.length + formik.values.attachments.length} files</strong>
+                      </div>
+                    </div>
+                    <h4 className="font-medium text-sm mt-5 mb-2">Cover letter</h4>
+                    <p className="nova-proposal-letter-preview">
+                      {formik.values.coverLetter || "No cover letter entered."}
+                    </p>
+                    <button type="button"
+                      className="text-sm text-[#650b83] font-semibold mt-3"
+                      onClick={() => navigateStage("form-submission")}>
+                      Edit proposal details
+                    </button>
+                    {!paymentComplete && (
+                      <p className="mt-4 text-sm text-red-600" role="alert">
+                        {!formik.values.duration.compensated &&
+                         !formik.values.duration.unifiedPayment
+                          ? "Select your payment preference."
+                          : "Complete the description, due date and amount for every milestone."}
+                      </p>
+                    )}
+                  </section>
+                )}
                 {actionError && (
                   <p className='mt-4 text-sm text-red-600' role='alert'>
                     {actionError}
                   </p>
                 )}
-                {!isFormFilled && (
+                {!isFormFilled && activeTab === "project-structure" && (
                   <p className='mt-4 text-sm text-gray-600'>
-                    Complete the required fields, including any
-                    screening questions, before submitting.
+                    Review the incomplete items in your proposal checklist before submitting.
                   </p>
                 )}
-                <div className='flex flex-wrap items-center justify-end gap-3 mt-6 rounded-xl border border-gray-200 bg-white p-4'>
+                <div className='nova-proposal-footer'>
                   {activeTab !== "job-details" && <button type="button" className="mr-auto rounded-lg border px-4 py-2 text-sm" onClick={() => setActiveTab(activeTab === "project-structure" ? "form-submission" : "job-details")}>Back</button>}
                   {activeTab !== "project-structure" && <button type="button" className="rounded-lg bg-[#650b83] px-4 py-2 text-sm font-semibold text-white" onClick={() => {
-                    if (activeTab === "form-submission" && !screeningComplete) {
+                    if (activeTab === "form-submission" && !proposalDetailsComplete) {
                       setActionError(
-                        "Answer all screening questions before continuing."
+                        "Complete your duration, cover letter and screening requirements before continuing."
                       );
                       return;
                     }
@@ -438,7 +619,7 @@ const NativeJobApplicationPanel: React.FC<JobApplicationPanelProps> = ({
                         ? "form-submission"
                         : "project-structure"
                     );
-                  }}>Continue</button>}
+                  }}>{activeTab === "job-details" ? "Continue to proposal" : "Continue to payment terms"} →</button>}
                   {proposal && (
                     <button
                       type='button'

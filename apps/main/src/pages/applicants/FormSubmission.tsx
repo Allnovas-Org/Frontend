@@ -1,3 +1,4 @@
+import { CloudUpload, FileText, X } from "lucide-react";
 import React, { ChangeEvent, useContext, useState } from "react";
 import { SectionTitle } from "./help";
 import { FormContext } from "../../store/FormContext";
@@ -35,7 +36,8 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
   };
 
   const selectFiles = (files: File[]) => {
-    if (files.length > MAX_ATTACHMENTS) {
+    const combined = [...attachments, ...files].filter((file, index, all) => all.findIndex(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified) === index);
+    if (combined.length > MAX_ATTACHMENTS) {
       setAttachmentError(`Upload no more than ${MAX_ATTACHMENTS} files at a time.`);
       return;
     }
@@ -45,40 +47,21 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
       return;
     }
     setAttachmentError("");
-    void formik.setFieldValue("attachments", files);
+    void formik.setFieldValue("attachments", combined);
   };
 
   return (
-    <div className='bg-white p-5 sm:p-8 border border-gray-200 rounded-2xl shadow-sm'>
-      <SectionTitle>
-        {job.position} at {job.company}
-      </SectionTitle>
-      <p className='text-gray-600 mb-6'>
-        Share your proposed duration and explain how you would approach this job.
-      </p>
+    <div className='nova-proposal-card'>
 
-      <div className='grid grid-cols-1 md:grid-cols-3 gap-6 mb-6'>
-        {job.experience && (
-          <div className='flex flex-col rounded-xl bg-[#f8f5fa] p-4'>
-            <span className='font-semibold text-gray-700'>Experience</span>
-            <span className='text-base text-gray-500 mt-2'>{job.experience}</span>
-          </div>
-        )}
-        <div className='flex flex-col rounded-xl bg-[#f8f5fa] p-4'>
-          <span className='font-semibold text-gray-700'>Budget</span>
-          <span className='text-base text-gray-500 mt-2'>{job.price}</span>
-        </div>
-        {job.delivery && (
-          <div className='flex flex-col rounded-xl bg-[#f8f5fa] p-4'>
-            <span className='font-semibold text-gray-700'>Project duration</span>
-            <span className='text-base text-gray-500 mt-2'>{job.delivery}</span>
-          </div>
-        )}
+      <div className="nova-proposal-intro">
+        <span className="nova-proposal-eyebrow">YOUR APPLICATION</span>
+        <h2>Make your proposal stand out</h2>
+        <p>Tell the client how you plan to deliver this project.</p>
       </div>
 
-      <SectionTitle>How long will this project take?</SectionTitle>
+      <SectionTitle>Estimated project duration</SectionTitle>
       <p className='text-sm text-gray-500 mb-3'>Select one duration.</p>
-      <section className='border border-input rounded-lg p-4 mb-6'>
+      <section className='nova-proposal-duration mb-6'>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
           {howLongOptions.map((option) => (
             <label key={option} className={`flex items-center gap-3 cursor-pointer rounded-xl border p-4 ${selectedOptions === option ? 'border-[#650b83] bg-[#faf3fd]' : 'border-gray-200 hover:border-[#650b83]'}`} >
@@ -100,7 +83,7 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
         )}
       </section>
 
-      <SectionTitle>Cover Letter</SectionTitle>
+      <SectionTitle>Your cover letter</SectionTitle>
       <section className='border border-gray-200 rounded-xl px-4 py-3 mb-2 focus-within:border-[#650b83]'>
         <textarea
           value={coverLetter}
@@ -110,7 +93,7 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
           placeholder='Introduce yourself, explain your approach and highlight relevant experience...'
           rows={8}
           maxLength={10000}
-          className='w-full text-sm resize-none h-56 focus:outline-none'
+          className='nova-proposal-editor w-full text-sm focus:outline-none'
         />
       </section>
       <div className='flex justify-between text-xs text-gray-500 mb-4'>
@@ -120,7 +103,7 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
         <span>{coverLetter.length}/10000</span>
       </div>
 
-      <section className='rounded-xl border border-gray-200 p-4 sm:p-6 mb-2'>
+      <section className='nova-proposal-attachments'>
         <SectionTitle>Attachments</SectionTitle>
         <p className='text-sm text-gray-700 mb-1'>
           Include relevant work samples. Avoid sharing sensitive personal information.
@@ -138,13 +121,9 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
             </ul>
           </div>
         )}
-        <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); selectFiles(Array.from(e.dataTransfer.files)); }} className='flex flex-col border-2 border-dashed border-[#d8c6e4] bg-[#fcfaff] rounded-xl p-8 items-center gap-2 cursor-pointer hover:border-[#650b83]'>
-          <img
-            src='/images/applicants/link.svg'
-            alt=''
-            className='w-5 h-5'
-          />
-          <span className='text-[#650b83] font-medium text-sm'>Drag and drop files or browse</span>
+        <label onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); selectFiles(Array.from(e.dataTransfer.files)); }} className='nova-proposal-upload'>
+          <CloudUpload size={30} strokeWidth={1.6} />
+          <span className='text-[#650b83] font-medium text-sm'>Click to upload or drag files here</span>
           <input
             type='file'
             multiple
@@ -160,7 +139,7 @@ const FormSubmission: React.FC<FormSubmissionProps> = ({
         {attachments.length > 0 && (
           <ul className='mt-2 text-xs text-gray-600'>
             {attachments.map((file, index) => (
-              <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-3 rounded-lg border p-3"><span className="break-all">{file.name}</span><button type="button" className="text-[#650b83]" onClick={() => void formik.setFieldValue("attachments", attachments.filter((_, i) => i !== index))}>Remove</button></li>
+              <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-3 rounded-lg border p-3"><div className="flex min-w-0 items-center gap-3"><FileText size={20} className="shrink-0 text-[#650b83]" /><div className="min-w-0"><p className="break-all font-medium">{file.name}</p><p className="text-xs opacity-70">{(file.size / 1024).toFixed(0)} KB</p></div></div><button type="button" className="text-[#650b83]" onClick={() => void formik.setFieldValue("attachments", attachments.filter((_, i) => i !== index))} aria-label={`Remove ${file.name}`}><X size={18} /></button></li>
             ))}
           </ul>
         )}
