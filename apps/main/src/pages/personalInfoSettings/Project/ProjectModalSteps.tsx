@@ -208,11 +208,11 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
               <ReviewStep values={values} />
             )}
             {saveError && <p role='alert' className='text-sm text-red-600'>{saveError}</p>}
-            <div className='flex justify-end gap-2 mt-8'>
+            <div className='flex justify-end gap-3 mt-5 sticky bottom-0 bg-white py-3 border-t border-gray-100'>
               {step > 0 && (
                 <button
                   type='button'
-                  className='bg-gray-200 text-gray-700 px-4 py-2 rounded font-medium hover:bg-gray-300 transition'
+                  className='bg-gray-200 text-gray-700 px-5 py-3 rounded-xl font-medium hover:bg-gray-300 transition'
                   disabled={isSubmitting}
                   onClick={() => setStep(step - 1)}
                 >
@@ -223,7 +223,7 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
                 <button
                   type='submit'
                   disabled={isSubmitting}
-                  className='bg-primary text-white px-4 py-2 rounded font-medium flex items-center hover:bg-primary/90 transition'
+                  className='bg-[#6A0DAD] text-white px-5 py-3 rounded-xl font-medium flex items-center hover:bg-[#570b90] transition'
                 >
                   Continue <ArrowRight className='w-4 h-4 ml-1' />
                 </button>
@@ -231,7 +231,7 @@ const ProjectModalSteps: React.FC<ProjectModalStepsProps> = ({
                 <button
                   type='submit'
                   disabled={isSubmitting}
-                  className='bg-primary text-white px-4 py-2 rounded font-medium flex items-center hover:bg-primary/90 transition'
+                  className='bg-[#6A0DAD] text-white px-5 py-3 rounded-xl font-medium flex items-center hover:bg-[#570b90] transition'
                 >
                   {isSubmitting ? "Saving..." : "Save"} <ArrowRight className='w-4 h-4 ml-1' />
                 </button>

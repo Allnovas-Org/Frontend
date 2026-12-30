@@ -1,3 +1,4 @@
+import AllnovaPremiumSelect from "../../../../../../../shared/ui/PremiumSelect";
 import React from "react";
 import { Field } from "formik";
 
@@ -73,7 +74,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
       <div className='flex-1'>
         <label className='block text-xs font-medium mb-1'>Start Month</label>
         <Field
-          as='select'
+          as={AllnovaPremiumSelect}
           name='startMonth'
           className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
         >
@@ -91,7 +92,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
       <div className='flex-1'>
         <label className='block text-xs font-medium mb-1'>Start Year</label>
         <Field
-          as='select'
+          as={AllnovaPremiumSelect}
           name='startYear'
           className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
         >
@@ -109,7 +110,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
       <div className='flex-1'>
         <label className='block text-xs font-medium mb-1'>End Month</label>
         <Field
-          as='select'
+          as={AllnovaPremiumSelect}
           name='endMonth'
           className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
         >
@@ -127,7 +128,7 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
       <div className='flex-1'>
         <label className='block text-xs font-medium mb-1'>End Year</label>
         <Field
-          as='select'
+          as={AllnovaPremiumSelect}
           name='endYear'
           className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm'
         >
@@ -142,9 +143,9 @@ const DetailsStep = ({ values, errors }: DetailsStepProps) => (
           <div className='text-red-500 text-xs mt-1'>{errors.endYear}</div>
         )}
       </div>
-      <div className='mb-4'>
+      <div className='col-span-full'>
         <label className='block text-sm font-medium mb-1'>Project Link (optional)</label>
-        <Field name='link' type='url' className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm' />
+        <Field name='link' type='url' placeholder='https://your-project.com' className='w-full border border-gray-300 rounded-lg px-3 py-2 text-sm' />
         {errors.link && <div className='text-red-500 text-xs mt-1'>{errors.link}</div>}
       </div>
     </div>

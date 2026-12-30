@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import React, { useRef, useEffect, ReactNode } from "react";
 import { X } from "lucide-react";
 
@@ -36,11 +37,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   if (!open) return null;
 
-  return (
-    <div className='fixed inset-0 z-9999 flex items-center justify-center bg-black/75 p-4'>
+  return createPortal(
+    <div className='fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-3'>
       <div
         ref={modalRef}
-        className={`relative bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 ${className} max-h-[90vh] overflow-auto`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        style={{ maxHeight: "calc(100dvh - 24px)", minHeight: 0 }}
+        className={`relative bg-white rounded-lg shadow-lg w-full max-w-2xl p-6 ${className} overflow-y-auto overscroll-contain`}
       >
         <button className='absolute top-4 right-4' onClick={onClose}>
           <X className='w-5 h-5 text-gray-500' />
@@ -50,7 +55,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         <div className='border border-gray-light mb-4' />
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
