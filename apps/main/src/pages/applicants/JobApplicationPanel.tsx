@@ -1,6 +1,8 @@
 import { getFreelancerVerification } from "../../services/freelancer-onboarding.service";
 import { CheckCircle2, Circle, ShieldCheck } from "lucide-react";
 import "./proposal-workspace.css";
+import "./proposal-premium.css";
+
 import ProjectDocuments from "../projects/ProjectDocuments";
 import ProposalScreeningQuestions, {
   prepareScreeningResponses,
