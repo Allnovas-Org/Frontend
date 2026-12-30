@@ -186,8 +186,7 @@ const EditProfile: React.FC = () => {
     if (showCatalogueInvitation) {
         return <FirstCatalogueInvitation
             onCreate={() => {
-                setActiveTab("Catalogue");
-                setEditingCatalogue(null);
+                setEditingCatalogue(undefined);
                 setShowCreateCatalogue(true);
                 setSearchParams(previous => {
                     const next = new URLSearchParams(previous);
@@ -201,7 +200,10 @@ const EditProfile: React.FC = () => {
     }
 
 	if (showCreateCatalogue) {
-		return <CreateCatalogue initialService={editingCatalogue} onSaved={(published) => setCatalogueNotice(published ? "Catalogue published." : "Draft saved.")} onClose={() => setShowCreateCatalogue(false)} />;
+		return <CreateCatalogue initialService={editingCatalogue} onSaved={(published) => setCatalogueNotice(published ? "Catalogue published." : "Draft saved.")} onClose={() => {
+                setShowCreateCatalogue(false);
+                setActiveTab("Catalogue");
+            }} />;
 	}
 
 	return (
