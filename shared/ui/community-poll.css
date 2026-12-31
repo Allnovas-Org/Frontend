@@ -1,0 +1,59 @@
+
+.nova-poll-editor,.nova-poll-card {
+  font-family:Poppins,sans-serif;
+  display:flex;flex-direction:column;gap:12px;
+  padding:18px;border:1px solid #650b8326;
+  border-radius:16px;margin:12px 0;
+}
+.nova-poll-editor strong,.nova-poll-top strong {
+  font-size:13px;font-weight:600;
+}
+.nova-poll-editor p,.nova-poll-editor small,.nova-poll-meta {
+  font-size:11px;opacity:.75;line-height:1.7;
+}
+.nova-poll-input {display:flex;align-items:center;gap:10px}
+.nova-poll-input>span {font-size:12px;color:#650b83}
+.nova-poll-input input {
+  flex:1;min-width:0;padding:11px 12px;
+  border:1px solid #650b8330;border-radius:10px;
+  background:transparent;font:inherit;font-size:13px;
+}
+.nova-poll-input button,.nova-poll-add {
+  color:#650b83;background:transparent;
+  border:0;cursor:pointer;font-size:13px;
+}
+.nova-poll-add {align-self:flex-start;font-weight:600}
+.nova-poll-durations {display:flex;gap:8px}
+.nova-poll-durations button {
+  flex:1;padding:10px;border:1px solid #650b8330;
+  border-radius:10px;background:transparent;
+  font-size:12px;color:inherit;
+}
+.nova-poll-durations button[aria-pressed=true] {
+  border-color:#650b83;background:#650b8310;color:#650b83;
+}
+.nova-poll-top {
+  display:flex;justify-content:space-between;align-items:center;
+}
+.nova-poll-top>span {font-size:10px;opacity:.75}
+.nova-poll-option {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;text-align:left;width:100%;padding:13px;
+  border:1px solid #650b8330;border-radius:10px;
+  background:transparent;color:inherit;font-size:13px;
+}
+.nova-poll-option:not(:disabled):hover {
+  border-color:#650b83;background:#650b8308;
+}
+.nova-poll-option[aria-pressed=true] {border-color:#650b83}
+.nova-poll-fill {
+  position:absolute;inset:0 auto 0 0;z-index:-1;
+  background:#650b8318;transition:width .35s ease;
+}
+.nova-poll-label {overflow-wrap:anywhere}
+.nova-poll-option strong {flex-shrink:0}
+.nova-poll-card [role=alert] {color:#dc2626;font-size:12px}
+@media(prefers-reduced-motion:reduce) {
+  .nova-poll-fill {transition:none}
+}

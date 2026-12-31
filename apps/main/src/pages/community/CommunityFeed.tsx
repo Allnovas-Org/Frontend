@@ -1,3 +1,5 @@
+import { voteCommunityPoll } from "../../services/community.service";
+import { PollEditor, PollCard, validPoll } from "../../../../../shared/ui/CommunityPoll";
 import "../../../../../shared/ui/community-composer.css";
 import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useCommunityProfilePhoto } from "./useCommunityProfilePhoto";
@@ -16,7 +18,7 @@ import {
   saveCommunityPost, toggleCommunityAction, type CommunityPost,
 } from "../../services/community.service";
 
-const categories = ["Skills", "Discussion", "Showcases", "Guide", "Tech Summit"];
+const categories = ["Skills", "Discussion", "Showcases", "Guide", "Tech Summit", "Poll"];
 const errorText = (error: unknown) =>
   typeof error === "object" && error !== null && "message" in error && typeof error.message === "string"
     ? error.message : "The request could not be completed. Please try again.";
@@ -63,6 +65,14 @@ const communityComposerCopy: Record<string, {
     placeholder: "Introduce the topic, explain each step and share helpful resources...",
     action: "Publish guide",
   },
+  Poll: {
+    heading: "Create a poll",
+    description: "Ask the community and discover what members think.",
+    title: "Ask your poll question",
+    label: "Poll context (optional)",
+    placeholder: "Give members some context for your question...",
+    action: "Publish poll",
+  },
   "Tech Summit": {
     heading: "Share a tech event",
     description: "Connect professionals with conferences, workshops and technology events.",
@@ -83,6 +93,9 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
   const [body, setBody] = useState(post?.body ?? "");
   const [category, setCategory] = useState(post?.category ?? defaultCategory ?? "Discussion");
   const copy = communityComposerCopy[category] ?? communityComposerCopy.Discussion;
+  const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [pollDuration, setPollDuration] = useState(3);
+  const pollValid = category !== "Poll" || Boolean(post?.poll) || validPoll(pollOptions);
   const [image, setImage] = useState<File | null>(null);
   const [clearImage, setClearImage] = useState(false);
   const [preview, setPreview] = useState<string>();
@@ -107,7 +120,12 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
       data.append("visibility", audience);
       data.append("title", title);
       data.append("body", body);
+
       data.append("category", category);
+      if (category === "Poll" && !post) {
+        data.append("poll_options", JSON.stringify(pollOptions));
+        data.append("poll_duration", String(pollDuration));
+      }
       if (groupId || post?.group) data.append("topic", topic.trim());
       if (!post && groupId) data.append("group", groupId);
       if (image) data.append("image", image);
@@ -129,11 +147,11 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
     }
     setFileError(""); setImage(file);
   };
-  const icons = [Lightbulb, MessageCircle, LayoutGrid, BookOpen, Cpu];
+  const icons = [Lightbulb, MessageCircle, LayoutGrid, BookOpen, Cpu, LayoutGrid];
   const field = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100";
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!mutation.isPending && title.trim() && body.trim() && !fileError) mutation.mutate();
+    if (!mutation.isPending && title.trim() && (category === "Poll" || body.trim()) && !fileError && pollValid) mutation.mutate();
   };
   return (
     <form onSubmit={submit} className="mb-5 min-w-0 overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
@@ -169,7 +187,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
 
         <div><p className="mb-2 text-sm font-medium text-gray-800">Choose a category</p>
           <div role="group" aria-label="Post category" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-colors ${category === item ? "border-[#650b83] bg-purple-50 text-[#650b83]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}><Icon size={18} className="shrink-0"/><span className="flex-1">{item === "Tech Summit" ? "Tech & Events" : item}</span>{category === item && <Check size={14} className="shrink-0"/>}</button>; })}
+            {categories.map((item, index) => { const Icon = icons[index]; return <button key={item} type="button" disabled={Boolean(post) && (item === "Poll" || Boolean(post?.poll))} aria-pressed={category === item} onClick={() => setCategory(item)} className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-left text-xs font-medium transition-colors ${category === item ? "border-[#650b83] bg-purple-50 text-[#650b83]" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}><Icon size={18} className="shrink-0"/><span className="flex-1">{item === "Tech Summit" ? "Tech & Events" : item}</span>{category === item && <Check size={14} className="shrink-0"/>}</button>; })}
           </div>
         </div>
         {(groupId || post?.group) && <label className="block space-y-2 text-sm font-medium text-gray-800">
@@ -178,8 +196,12 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
             value={topic} onChange={e => setTopic(e.target.value)}
             placeholder="e.g. UI/UX, Web development, Career advice"/>
         </label>}
-        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Title <span className="text-xs font-normal text-gray-500">{title.length}/150</span></span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={copy.title} required maxLength={150}/></label>
-        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">{copy.label} <span className="text-xs font-normal text-gray-500">{body.length}/10000</span></span><textarea className={`${field} min-h-[150px] resize-y`} value={body} onChange={(e) => setBody(e.target.value)} placeholder={copy.placeholder} required maxLength={10000}/></label>
+        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Title <span className="text-xs font-normal text-gray-500">{title.length}/150</span></span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={copy.title} readOnly={Boolean(post?.poll)} required maxLength={150}/></label>
+        <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">{copy.label} <span className="text-xs font-normal text-gray-500">{body.length}/10000</span></span><textarea className={`${field} min-h-[150px] resize-y`} value={body} onChange={(e) => setBody(e.target.value)} placeholder={copy.placeholder} required={category !== "Poll"} maxLength={10000}/></label>
+        {category === "Poll" && !post && <PollEditor
+          options={pollOptions} setOptions={setPollOptions}
+          duration={pollDuration} setDuration={setPollDuration}
+          disabled={mutation.isPending}/>}
         <div className="space-y-2"><p className="text-sm font-medium text-gray-800">Add an image <span className="font-normal text-gray-500">(optional)</span></p>
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/gif" className="sr-only" tabIndex={-1} aria-label="Choose post image" onChange={(e) => { chooseImage(e.target.files?.[0]); e.target.value = ""; }}/>
           <button type="button" onClick={() => fileInput.current?.click()} onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); chooseImage(e.dataTransfer.files[0]); }} className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center ${dragging ? "border-[#650b83] bg-purple-100" : "border-purple-200 bg-purple-50/40 hover:bg-purple-50"}`}><UploadCloud size={26} className="text-[#650b83]"/><span className="text-sm font-medium text-[#650b83]">Click to upload or drag and drop</span><span className="text-xs text-gray-500">JPEG, PNG or GIF · Maximum 5 MB</span></button>
@@ -190,7 +212,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
 
         <button type="button"
           className="nova-preview-toggle"
-          disabled={!title.trim() || !body.trim() || mutation.isPending}
+          disabled={!title.trim() || (category !== "Poll" && !body.trim()) || mutation.isPending}
           onClick={() => setPreviewPost(value => !value)}>
           {previewPost ? "Hide preview" : "Preview post"}
         </button>
@@ -210,7 +232,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
         </section>}
         {mutation.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{errorText(mutation.error)}</p>}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 p-4 sm:p-5"><p className="mr-auto text-xs text-gray-500">Keep conversations respectful.</p><button type="button" disabled={mutation.isPending} onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button><button type="submit" disabled={mutation.isPending || !title.trim() || !body.trim() || Boolean(fileError)} className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"><Send size={16}/>{mutation.isPending ? "Saving..." : post ? "Save changes" : copy.action}</button></div>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 p-4 sm:p-5"><p className="mr-auto text-xs text-gray-500">Keep conversations respectful.</p><button type="button" disabled={mutation.isPending} onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button><button type="submit" disabled={mutation.isPending || !title.trim() || (category !== "Poll" && !body.trim()) || Boolean(fileError) || !pollValid} className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"><Send size={16}/>{mutation.isPending ? "Saving..." : post ? "Save changes" : copy.action}</button></div>
     </form>
   );
 }
@@ -397,7 +419,9 @@ function PostCard({ post }: { post: CommunityPost }) {
     )}<span className="inline-block rounded-md bg-purple-50 text-purple-700 px-2.5 py-1 text-xs font-medium mb-3">{post.category}</span>
     <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
       {visibility === "public" ? "Public" : visibility === "private" ? "Only me" : "Members only"}
-    </span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4><p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words">{post.body}</p></div>
+    </span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4>\1
+      {post.poll && <PollCard key={post.id} poll={post.poll}
+        locked={post.locked} vote={option => voteCommunityPoll(post.id, option)}/>}</div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}
     <div className="flex justify-between items-center px-4 sm:px-5 pb-3 text-xs text-gray-500"><span className="flex items-center gap-1.5"><Heart size={14} className="text-red-500" fill={post.likes ? "currentColor" : "none"} />{post.likes} {post.likes === 1 ? "like" : "likes"}</span><button onClick={() => setComments(!comments)}>{post.comment_count} {post.comment_count === 1 ? "comment" : "comments"}</button></div>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 mx-4 sm:mx-5 py-2 border-t border-gray-100">

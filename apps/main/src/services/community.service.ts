@@ -1,6 +1,8 @@
+import { type PollData } from "../../../../shared/ui/CommunityPoll";
 import { api } from "../lib/axios";
 
 export interface CommunityPost {
+  poll?: PollData | null;
   visibility?: "public" | "members" | "private";
   pinned?: boolean;
   locked?: boolean;
@@ -201,3 +203,8 @@ export const discoverCommunityMembers = async (
     { params: { page, search } }
   )
 ).data;
+
+export const voteCommunityPoll = async (id: string, option: number) =>
+  (await api.post<PollData>(
+    `/community/posts/${encodeURIComponent(id)}/vote/`, { option }
+  )).data;

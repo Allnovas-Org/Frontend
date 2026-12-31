@@ -1,3 +1,4 @@
+import { PollCard, type PollData } from "../../../../../shared/ui/CommunityPoll";
 import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import officialLogo from "../../assets/allnova-logo.png";
 import { useAuthSession } from "../../shared/hooks/useAuthSession";
@@ -7,6 +8,7 @@ import { ArrowLeft, Globe, Heart, MessageCircle, Share2, Search, Users, Bookmark
 import "./public-community.css";
 
 type PublicPost = {
+  poll?: PollData | null;
   images?: { id: string }[];
   id: string;
   author_name: string;
@@ -373,6 +375,8 @@ function PublicCommunityVisitor() {
                       ? <strong key={index}>{part.slice(2, -2)}</strong>
                       : part
                 )}</p>
+                {post.poll && <PollCard key={post.id} poll={post.poll}/>}
+
 <PublicPostGallery key={post.id} post={post} />
 
                 {!postId && (

@@ -1,9 +1,10 @@
+import { type PollData } from "../../../../../shared/ui/CommunityPoll";
 import { apiRequest } from './client';
 
 const BASE = '/api/v1/learning/community/';
 
 export type CommunityCategory =
-  'discussion' | 'question' | 'showcase' | 'insight' | 'opportunity';
+  'discussion' | 'question' | 'showcase' | 'insight' | 'opportunity' | 'poll';
 
 export interface Member {
   id: string;
@@ -16,6 +17,7 @@ export interface Member {
 }
 
 export interface CommunityPost {
+  poll?: PollData | null;
   visibility?: 'public' | 'members' | 'private';
   pinned?: boolean;
   locked?: boolean;
@@ -54,6 +56,8 @@ export interface Page<T> {
 }
 
 export interface PostInput {
+  poll_options?: string[];
+  poll_duration?: number;
   visibility?: 'public' | 'members' | 'private';
   title: string;
   body: string;
@@ -90,6 +94,9 @@ async function write<T>(
 }
 
 export const communityApi = {
+  vote: (id: string, option: number) =>
+    write<PollData>(`posts/${id}/vote/`, 'POST', { option }),
+
   publishGallery: (
     data: PostInput,
     images: File[],
@@ -101,6 +108,10 @@ export const communityApi = {
     body.append('title', data.title);
     body.append('body', data.body);
     body.append('category', data.category);
+    if (data.poll_options)
+      body.append('poll_options', JSON.stringify(data.poll_options));
+    if (data.poll_duration)
+      body.append('poll_duration', String(data.poll_duration));
     body.append('retain', JSON.stringify(retained));
 
     images.forEach(image => body.append('images', image));

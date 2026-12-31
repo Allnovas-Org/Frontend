@@ -1,3 +1,4 @@
+import { PollEditor, PollCard, validPoll } from "../../../../../../shared/ui/CommunityPoll";
 import "../../../../../../shared/ui/community-composer.css";
 import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
@@ -32,6 +33,14 @@ import './community-premium.css';
 type Role = 'student' | 'tutor';
 
 const composerCopy = {
+  poll: {
+    heading: "Create a poll",
+    description: "Discover what the learning community thinks.",
+    title: "Ask your poll question",
+    label: "Poll context (optional)",
+    placeholder: "Explain the question you want members to vote on...",
+    action: "Publish poll",
+  },
   discussion: {
     heading: "Start a discussion",
     description: "Exchange ideas with fellow learners and educators.",
@@ -77,6 +86,7 @@ const composerCopy = {
 
 const categories: { value: CommunityCategory; label: string }[] = [
   { value: 'discussion', label: 'Discussion' },
+  { value: 'poll', label: 'Poll' },
   { value: 'question', label: 'Ask a question' },
   { value: 'showcase', label: 'Project showcase' },
   { value: 'insight', label: 'Share knowledge' },
@@ -264,7 +274,9 @@ function PostCard({
       </div>
     )}
     {post.title && <h3>{post.title}</h3>}
-    <p className="lc-post-body">{post.body}</p>
+    \1
+    {post.poll && <PollCard key={post.id} poll={post.poll}
+      locked={post.locked} vote={option => communityApi.vote(post.id, option)}/>}
     <CommunityGallery post={post} />
 
     <div className="lc-engagement">
@@ -405,7 +417,13 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
   const [images, setImages] = useState<File[]>([]);
   const [retained, setRetained] = useState<string[]>([]);
   const [composerError, setComposerError] = useState('');
+
   const [publishing, setPublishing] = useState(false);
+  const [pollOptions, setPollOptions] = useState(["", ""]);
+  const [pollDuration, setPollDuration] = useState(3);
+  const pollValid = form.category !== "poll" ||
+    Boolean(editing?.poll) || validPoll(pollOptions);
+
   const [previewPost, setPreviewPost] = useState(false);
 
 
@@ -496,6 +514,8 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
 
   function openComposer(category: CommunityCategory = 'discussion', post?: CommunityPost) {
     setEditing(post || null);
+    setPollOptions(["", ""]);
+    setPollDuration(3);
     setPreviewPost(false);
     setForm(post
       ? {
@@ -550,14 +570,21 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
   }
 
   async function publish() {
-    if (publishing || !form.body.trim()) return;
+    if (publishing || (form.category !== "poll" && !form.body.trim()) || !pollValid ||
+        (form.category === "poll" && !form.title.trim())) return;
 
     setPublishing(true);
     setComposerError('');
 
     try {
       await communityApi.publishGallery(
-        form,
+        {
+          ...form,
+          ...(form.category === "poll" && !editing ? {
+            poll_options: pollOptions,
+            poll_duration: pollDuration,
+          } : {}),
+        },
         images,
         retained,
         editing?.id,
@@ -812,10 +839,10 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
           </div>
 
           <label>Post type</label>
-          <AllnovaPremiumSelect value={form.category} onChange={event => setForm({
+          <AllnovaPremiumSelect disabled={publishing || Boolean(editing?.poll)} value={form.category} onChange={event => setForm({
             ...form, category: event.target.value as CommunityCategory,
           })}>
-            {categories.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+            {categories.map(item => <option key={item.value} value={item.value} disabled={Boolean(editing) && item.value === "poll" && !editing?.poll}>{item.label}</option>)}
           </AllnovaPremiumSelect>
 
           <div className="nova-composer-guidance">
@@ -823,14 +850,18 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
             <p>{composerCopy[form.category].description}</p>
           </div>
           <label>Title (optional)</label>
-          <input value={form.title} maxLength={150}
+          <input value={form.title} maxLength={150} readOnly={Boolean(editing?.poll)} required={form.category === "poll"}
             placeholder={composerCopy[form.category].title}
             onChange={event => setForm({ ...form, title: event.target.value })} />
           <label>{composerCopy[form.category].label}</label>
-          <textarea autoFocus rows={6} maxLength={10000} required
+          <textarea autoFocus rows={6} maxLength={10000} required={form.category !== "poll"}
             value={form.body} placeholder={composerCopy[form.category].placeholder}
             onChange={event => setForm({ ...form, body: event.target.value })} />
 
+          {form.category === "poll" && !editing && <PollEditor
+            options={pollOptions} setOptions={setPollOptions}
+            duration={pollDuration} setDuration={setPollDuration}
+            disabled={publishing}/>}
           <div className="lc-character-count">{form.body.length}/10,000</div>
 
           {composerError && <div
@@ -893,7 +924,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
 
           <button type="button"
             className="nova-preview-toggle"
-            disabled={publishing || !form.body.trim()}
+            disabled={publishing || (form.category !== "poll" && !form.body.trim())}
             onClick={() => setPreviewPost(value => !value)}>
             {previewPost ? "Hide preview" : "Preview post"}
           </button>
@@ -930,7 +961,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
                 }}
               />
             </label>
-            <button className="lc-primary" disabled={publishing || !form.body.trim()}>
+            <button className="lc-primary" disabled={publishing || (form.category !== "poll" && !form.body.trim()) || !pollValid || (form.category === "poll" && !form.title.trim())}>
               {publishing ? 'Publishing…' : editing ? 'Save changes' : composerCopy[form.category].action}
               <ArrowRight size={17} />
             </button>
