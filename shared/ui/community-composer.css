@@ -83,3 +83,66 @@
 .nova-preview-category,.nova-composer-guidance strong) {
   color: #ddb4f5;
 }
+
+.lc-composer-trigger .lc-composer-line > button {
+  border: 1px solid #eae5ee;
+  border-radius: 999px;
+  background: #f7f5f9;
+  padding: 16px 22px;
+  text-align: left;
+  font-family: Poppins, sans-serif;
+  font-weight: 500;
+}
+
+.lc-composer-trigger .nova-composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 15px;
+}
+
+.lc-composer-trigger .nova-composer-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 9px 2px;
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nova-composer-actions > button:nth-child(1) svg { color: #2563eb; }
+.nova-composer-actions > button:nth-child(2) svg { color: #9333ea; }
+.nova-composer-actions > button:nth-child(3) svg { color: #059669; }
+.nova-composer-actions > button:nth-child(4) svg { color: #650b83; }
+
+.lc-composer-trigger .nova-composer-actions > .nova-create-post {
+  margin-left: auto;
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(115deg,#a21caf,#650b83);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px #650b8318;
+}
+
+.nova-create-post svg { color: white; }
+.nova-create-post:disabled { opacity: .5; }
+
+@media(max-width:600px) {
+  .lc-composer-trigger .nova-composer-actions {
+    gap: 10px 14px;
+  }
+  .lc-composer-trigger .nova-composer-actions > .nova-create-post {
+    width: 100%;
+    margin-left: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { ChartNoAxesColumn } from "lucide-react";
 import { PollEditor, PollCard, validPoll } from "../../../../../../shared/ui/CommunityPoll";
 import "../../../../../../shared/ui/community-composer.css";
 import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
@@ -671,10 +672,23 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
                 What would you like to share?
               </button>
             </div>
-            <div className="lc-quick-actions">
-              <button disabled={!me} onClick={() => openComposer('showcase')}><ImagePlus size={19} /> Showcase</button>
-              <button disabled={!me} onClick={() => openComposer('question')}><CircleHelp size={19} /> Ask</button>
-              <button disabled={!me} onClick={() => openComposer('insight')}><BookOpen size={19} /> Share insight</button>
+            <div className="lc-quick-actions nova-composer-actions">
+              <button disabled={!me} onClick={() => openComposer('showcase')}>
+                <ImagePlus size={20}/> Showcase
+              </button>
+              <button disabled={!me} onClick={() => openComposer('question')}>
+                <CircleHelp size={20}/> Ask
+              </button>
+              <button disabled={!me} onClick={() => openComposer('insight')}>
+                <BookOpen size={20}/> Insight
+              </button>
+              <button disabled={!me} onClick={() => openComposer('poll')}>
+                <ChartNoAxesColumn size={20}/> Poll
+              </button>
+              <button className="nova-create-post" disabled={!me}
+                onClick={() => openComposer()}>
+                Create post <ArrowRight size={17}/>
+              </button>
             </div>
           </div>}
 
@@ -684,7 +698,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
               <input placeholder="Search community…" value={search}
                 onChange={event => setSearch(event.target.value)} />
             </label>
-            {section !== 'saved' && <button className="lc-primary" disabled={!me}
+            {section !== 'saved' && section !== 'feed' && <button className="lc-primary" disabled={!me}
               onClick={() => openComposer(section === 'showcase' ? 'showcase' :
                 section === 'opportunities' ? 'opportunity' : 'discussion')}>
               <Plus size={18} /> Create
