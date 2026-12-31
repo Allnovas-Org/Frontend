@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import "./service-editor.css";
-import { ArrowLeft, ArrowRight, Check, Save, Layers3 } from "lucide-react";
+import { ArrowLeft, Check, Save, Layers3 } from "lucide-react";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
 import BasicInfo from "./steps/BasicInfo";

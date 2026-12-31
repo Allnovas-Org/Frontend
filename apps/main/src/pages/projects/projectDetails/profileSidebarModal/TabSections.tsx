@@ -1,12 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../shared/ui/AllnovaArrows";
 import React from "react";
-import {
-  ArrowRight,
-  CalendarDays,
-  CheckCircle2,
-  ExternalLink,
-  Lightbulb,
-  Star,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, ExternalLink, Lightbulb, Star } from "lucide-react";
 import { TabType } from "./types";
 
 const cn = (...classes: (string | boolean | undefined)[]) =>

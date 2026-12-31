@@ -1,24 +1,7 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowDownToLine,
-  ArrowUpRight,
-  Banknote,
-  Building2,
-  Check,
-  CheckCircle2,
-  ChevronRight,
-  Clock3,
-  FileText,
-  MessageSquareText,
-  Plus,
-  Search,
-  ShieldCheck,
-  UserRound,
-  Wallet,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, ArrowUpRight, Banknote, Building2, Check, CheckCircle2, Clock3, FileText, MessageSquareText, Plus, Search, ShieldCheck, UserRound, Wallet, X } from "lucide-react";
 import {
   CartesianGrid,
   Cell,

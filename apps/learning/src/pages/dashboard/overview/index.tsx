@@ -1,10 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
-import {
-  ArrowRight, BookOpen, GraduationCap,
-  Trophy, Target, Flame, Sparkles,
-  CheckCircle2, Clock, Activity,
-  Compass
-} from "lucide-react";
+import { BookOpen, GraduationCap, Trophy, Target, Flame, Sparkles, CheckCircle2, Clock, Activity, Compass } from "lucide-react";
 
 import { Award as AchievementAward } from "lucide-react";
 import { certificatesApi } from "../../../shared/api/certificates";

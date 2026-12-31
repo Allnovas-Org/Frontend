@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React from 'react';
-import { MessageCircle, ArrowRight } from 'lucide-react';
+import { MessageCircle } from "lucide-react";
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../../store/useAuthStore';
 

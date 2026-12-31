@@ -1,6 +1,7 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import React, { useState, useCallback } from "react";
 import { Article } from "../../types";
-import { ChevronRight, ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import Breadcrumb from "./Breadcrumb";
 import CategorySearch from "./CategorySearch";
 

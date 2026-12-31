@@ -1,9 +1,10 @@
+import { AllnovaMinimalArrow as ArrowUpRight } from "../../../../shared/ui/AllnovaArrows";
 import React, { useState, useRef, useEffect } from "react";
 import logo from "../assets/allnova-logo-black.png";
 import user from "../assets/applicants/user.png";
 import { Drawer } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import { Bell, X, ArrowUpRight, Users, Layers3, GraduationCap, Info, Globe } from "lucide-react";
+import { Bell, X, Users, Layers3, GraduationCap, Info, Globe } from "lucide-react";
 import "./navbar-mobile.css";
 import SignupModal from "../pages/auth/SignupFlow/SignupModal";
 import SignInModal from "../pages/auth/SignInFlow/SignInModal";

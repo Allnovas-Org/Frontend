@@ -1,8 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import MilestoneFunding from "../../../components/MilestoneFunding";
 import ApplicantComparison, { ShortlistButton } from "./ApplicantComparison";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useState } from "react";
-import { Download, FileText, CalendarDays, CheckCircle2, Clock3, X, ArrowRight } from "lucide-react";
+import { Download, FileText, CalendarDays, CheckCircle2, Clock3, X } from "lucide-react";
 import { Dialog, DialogContent } from "@mui/material";
 import type { JobProposal } from "../../../services/jobs.service";
 import DeliverableHistory from "../../../components/DeliverableHistory";

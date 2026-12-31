@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpen, BriefcaseBusiness, Check, Eye, EyeOff, GraduationCap, Sparkles } from 'lucide-react'
+import { BookOpen, BriefcaseBusiness, Check, Eye, EyeOff, GraduationCap, Sparkles } from "lucide-react";
 import { AuthLayout } from '../components/auth/AuthLayout.tsx'
 import { type RegistrationRole } from '../shared/context/sessionRoleContext'
 import { useSessionRole } from '../shared/hooks/useSessionRole'

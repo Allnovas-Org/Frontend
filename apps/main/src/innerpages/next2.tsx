@@ -1,17 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight, AllnovaSignatureArrow as ArrowUpRight } from "../../../../shared/ui/AllnovaArrows";
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-    ArrowUpRight,
-    ArrowRight,
-    Plus,
-    GraduationCap,
-    Video,
-    BookOpen,
-    Lightbulb,
-    Play,
-    Layers3,
-    Sparkles
-} from "lucide-react";
+import { Plus, GraduationCap, Video, BookOpen, Lightbulb, Play, Layers3, Sparkles } from "lucide-react";
 import "./resources-modern.css";
 
 const resources = [

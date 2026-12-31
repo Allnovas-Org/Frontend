@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Clock, Star, BriefcaseBusiness, ArrowUpRight } from 'lucide-react';
+import { Calendar, Clock, Star, BriefcaseBusiness } from "lucide-react";
 
 interface WorkHistoryCardProps {
   id: string | number;

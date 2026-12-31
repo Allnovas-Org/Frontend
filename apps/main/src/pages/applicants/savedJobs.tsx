@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import React, { useContext, useEffect, useState } from "react";
-import { Heart, ArrowRight, ArrowLeft, Bookmark, Sparkles } from "lucide-react";
+import { Heart, ArrowLeft, Bookmark, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import "./saved-jobs-premium.css";
 import { useQuery } from "@tanstack/react-query";

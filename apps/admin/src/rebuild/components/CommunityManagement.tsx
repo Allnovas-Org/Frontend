@@ -1,11 +1,7 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
-import {
-  Users, MessageSquare, Flag, ShieldCheck,
-  Search, RefreshCw, ChevronLeft, ChevronRight,
-  ArrowUpRight, X, Eye, CheckCircle2,
-  Layers, Clock, Inbox, AlertCircle,
-} from "lucide-react";
+import { Users, MessageSquare, Flag, ShieldCheck, Search, RefreshCw, ChevronLeft, ChevronRight, X, Eye, CheckCircle2, Layers, Clock, Inbox, AlertCircle } from "lucide-react";
 import { request } from "../data/liveAccount";
 
 const sections = {

@@ -1,32 +1,7 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import {
-  AlertTriangle,
-  Bell,
-  Camera,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  CircleHelp,
-  Eye,
-  EyeOff,
-  FileImage,
-  Flag,
-  Github,
-  ImagePlus,
-  LogOut,
-  Mail,
-  MessageCircle,
-  Palette,
-  Save,
-  Shield,
-  ShieldCheck,
-  Trash2,
-  UserRound,
-  UserRoundPen,
-  X,
-} from "lucide-react";
+import { AlertTriangle, Bell, Camera, Check, CheckCircle2, ChevronDown, CircleHelp, Eye, EyeOff, FileImage, Flag, Github, ImagePlus, LogOut, Mail, MessageCircle, Palette, Save, Shield, ShieldCheck, Trash2, UserRound, UserRoundPen, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import adminAvatar from "../assets/demilade.png";
 

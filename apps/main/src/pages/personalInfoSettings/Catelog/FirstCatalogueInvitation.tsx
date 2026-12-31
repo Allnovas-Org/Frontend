@@ -1,8 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React from "react";
-import {
-  CheckCircle2, Check, Layers, Wallet,
-  Globe, ArrowRight, Store, Flag, UserRound
-} from "lucide-react";
+import { CheckCircle2, Check, Layers, Wallet, Globe, Store, Flag, UserRound } from "lucide-react";
 import "./catalogue-launch.css";
 
 interface Props {

@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { PremiumTutorReviews } from "./PremiumTutorReviews";
 import { PremiumTutorProfile } from "./PremiumTutorProfile";
@@ -7,7 +8,7 @@ import { StatusDropdown } from '../shared/components/StatusDropdown'
 import "./assessment-premium.css"
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import "./learning-paths-premium.css"
-import { Layers3, Globe, FileText, LayoutGrid, List, Trash2 } from "lucide-react"
+import { Layers3, Globe, FileText, LayoutGrid, List, Trash2 } from "lucide-react";
 import { LearningMessaging } from "../shared/components/LearningMessaging"
 import TutorFinancialOverview from './TutorFinancialOverview'
 import {
@@ -40,26 +41,7 @@ import {
   tutorOnboardingApi,
   type TutorApplicationRecord,
 } from '../shared/api/tutorOnboarding'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  ChevronRight,
-  CircleHelp,
-  Clock3,
-  Download,
-  Filter,
-  GraduationCap,
-  MessageCircle,
-  MoreHorizontal,
-  Plus,
-  Search,
-  Star,
-  Users,
-  Wallet,
-  X,
-} from 'lucide-react'
+import { ArrowUpRight, BookOpen, Check, ChevronRight, CircleHelp, Clock3, Download, Filter, GraduationCap, MessageCircle, MoreHorizontal, Plus, Search, Star, Users, Wallet, X } from "lucide-react";
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { formatNaira } from './data'
 import {

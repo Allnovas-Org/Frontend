@@ -1,9 +1,10 @@
+import { AllnovaSignatureArrow as MoveUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import WorkspaceArtwork from "../WorkspaceArtwork";
 import { Layers3, Image as WorkspaceImage, Award } from "lucide-react";
 import "../workspace-premium.css";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
-import { Pencil, MoveUpRight, Plus, Search, BriefcaseBusiness } from "lucide-react";
+import { Pencil, Plus, Search, BriefcaseBusiness } from "lucide-react";
 import "./portfolio-workspace.css";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import Pagination from "../../../components/Pagination";

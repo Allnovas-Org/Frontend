@@ -1,6 +1,7 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import React, { useCallback, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, Snackbar, Alert } from "@mui/material";
-import { ShieldCheck, X, ChevronRight, Clock, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, X, Clock, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import VerificationStep from "../auth/ProfileCompletion/freelancer/steps/VerificationStep";
 

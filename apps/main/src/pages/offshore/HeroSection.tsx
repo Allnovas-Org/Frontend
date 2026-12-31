@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import GlobalButton from '../../components/button/GlobalButton';  
+
+import GlobalButton from '../../components/button/GlobalButton';
 
 
 const HeroSection: React.FC = () => {
@@ -30,9 +31,9 @@ const HeroSection: React.FC = () => {
         <div className="flex items-center justify-center gap-4">
            <GlobalButton>Start a Project</GlobalButton>
           <GlobalButton
-           color="bg-transparent border border-gray-200" 
+           color="bg-transparent border border-gray-200"
            textColor="text-black"
-           
+
           >See Our Work</GlobalButton>
         </div>
 

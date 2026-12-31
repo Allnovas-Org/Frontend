@@ -1,7 +1,8 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React, { useState } from "react";
 import { Formik, Form, FieldArray } from "formik";
 import * as Yup from "yup";
-import { ArrowRight } from "lucide-react";
+
 import ProfileModal from "../modals/PersonalInfoEditModal";
 import StepTracker from "./StepTracker";
 import { Step } from "../../../types";

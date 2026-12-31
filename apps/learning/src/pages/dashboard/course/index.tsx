@@ -1,19 +1,10 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import StudentCourseReview from "./StudentCourseReview";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { StudentPaidCheckout } from "./StudentPaidCheckout";
 import StudentCourseAssessment from "./StudentCourseAssessment";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Bookmark,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Clock3,
-  LockKeyhole,
-  Play,
-  X,
-} from "lucide-react";
+import { Bookmark, Check, ChevronDown, ChevronUp, Clock3, LockKeyhole, Play, X } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CatalogueThumbnail } from "../../../shared/components/CatalogueThumbnail";
 import {

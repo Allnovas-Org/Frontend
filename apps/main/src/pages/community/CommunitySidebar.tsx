@@ -1,13 +1,9 @@
+import { AllnovaMinimalArrow as ArrowRight, AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import "./community-premium.css";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Home, Compass, UsersRound, Bookmark, UserRoundPlus,
-  CircleUserRound, Plus, ChevronDown, ChevronRight,
-  Palette, Code2, Clapperboard, Megaphone, PenLine,
-  BriefcaseBusiness, ArrowRight, Menu
-} from "lucide-react";
+import { Home, Compass, UsersRound, Bookmark, UserRoundPlus, CircleUserRound, Plus, ChevronDown, Palette, Code2, Clapperboard, Megaphone, PenLine, BriefcaseBusiness, Menu } from "lucide-react";
 
 import { useAuthStore } from "../../store/useAuthStore";
 import { getCommunityGroups } from "../../services/community.service";

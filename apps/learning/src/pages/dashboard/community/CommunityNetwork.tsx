@@ -1,14 +1,11 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { Link as WorkspaceLink } from 'react-router-dom';
 import { useCommunityBase } from './CommunityMember';
 import { MemberLink } from './CommunityMember';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight, ArrowUpRight, Briefcase, CalendarDays,
-  CheckCircle2, ChevronLeft, ChevronRight, Clock3,
-  GraduationCap, MapPin, Plus, Sparkles, Users, X,
-} from 'lucide-react';
+import { ArrowUpRight, Briefcase, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, GraduationCap, MapPin, Plus, Sparkles, Users, X } from "lucide-react";
 
 import {
   communityNetworkApi as api,

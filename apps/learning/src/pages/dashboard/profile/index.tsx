@@ -1,17 +1,8 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useState, useRef, useEffect, type FormEvent } from "react";
-import {
-  ArrowUpRight,
-  Check,
-  Download,
-  ExternalLink,
-  MapPin,
-  Pencil,
-  Share2,
-  UserRound,
-  Camera,
-} from "lucide-react";
+import { Check, Download, ExternalLink, MapPin, Pencil, Share2, UserRound, Camera } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StudentCover } from "./StudentCover";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";

@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { CourseManagementView } from './CourseManagementView'
@@ -7,19 +8,7 @@ import { useTutorVerification } from './components/useTutorVerification'
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import type { ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  FileText,
-  Link as LinkIcon,
-  Plus,
-  Trash2,
-  Upload,
-  Video,
-  X,
-} from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, FileText, Link as LinkIcon, Plus, Trash2, Upload, Video, X } from "lucide-react";
 import { formatNaira } from './data'
 import {
   restoreCourseDraft,

@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import * as React from "react";
 import { useState } from "react";
-import { BriefcaseBusiness, Users, ArrowRight } from "lucide-react";
+import { BriefcaseBusiness, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../lib/axios";
 import { useAuthStore } from "../../store/useAuthStore";

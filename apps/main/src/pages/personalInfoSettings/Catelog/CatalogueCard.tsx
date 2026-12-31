@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as MoveUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React, { useState } from "react";
 import { CatalogueItem } from "../../../types";
-import { Clock, Star, ShieldCheck, MoveUpRight, Heart } from "lucide-react";
+import { Clock, Star, ShieldCheck, Heart } from "lucide-react";
 
 const CatalogueCard: React.FC<{ item: CatalogueItem }> = ({ item }) => {
   const [hovered, setHovered] = useState(false);

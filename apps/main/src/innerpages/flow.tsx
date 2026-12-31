@@ -1,12 +1,7 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../shared/ui/AllnovaArrows";
 import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-    BadgeCheck,
-    Network,
-    ShieldCheck,
-    ArrowUpRight,
-    Sparkles
-} from "lucide-react";
+import { BadgeCheck, Network, ShieldCheck, Sparkles } from "lucide-react";
 import "./workflow-modern.css";
 
 const benefits = [

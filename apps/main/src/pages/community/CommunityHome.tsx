@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight, AllnovaSignatureArrow as ArrowUpRight } from "../../../../../shared/ui/AllnovaArrows";
 import "./community-premium.css";
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -7,20 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import {
-  Search,
-  Image,
-  MessageCircle,
-  BriefcaseBusiness,
-  ArrowUpRight,
-  ArrowRight,
-  UsersRound,
-  UserPlus,
-  TrendingUp,
-  Compass,
-  Clock,
-  Check,
-} from "lucide-react";
+import { Search, Image, MessageCircle, BriefcaseBusiness, UsersRound, UserPlus, TrendingUp, Compass, Clock, Check } from "lucide-react";
 
 import {
   getCommunityGroups,

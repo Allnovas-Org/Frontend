@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { useSearchParams } from "react-router-dom";
 import FirstCatalogueInvitation from "./Catelog/FirstCatalogueInvitation";
 import IdentityVerification from "./IdentityVerification";
@@ -28,7 +29,7 @@ import ToolsSection from "./Tools/ToolsSection";
 import CatelogSection from "./Catelog/CatelogSection";
 import CreateCatalogue from "./Catelog/CreateCatalogue";
 import ProjectsSection from "./Project/ProjectsSection";
-import { ArrowRight, ArrowLeft, Eye, Briefcase, Users, Pencil } from "lucide-react";
+import { ArrowLeft, Eye, Briefcase, Users, Pencil } from "lucide-react";
 import { TabType, TabContent } from "../../types";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import {

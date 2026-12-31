@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React, { useState } from "react";
-import { Check, Clock, Package, ArrowRight } from "lucide-react";
+import { Check, Clock, Package } from "lucide-react";
 import type { CatalogueTier } from "../../../services/catalogue.service";
 
 interface PricingTableProps {

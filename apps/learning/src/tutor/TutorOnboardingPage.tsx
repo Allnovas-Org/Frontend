@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import {
   useEffect,
@@ -7,20 +8,7 @@ import {
   type ChangeEvent,
   type ReactNode,
 } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Check,
-  ChevronDown,
-  FileText,
-  Info,
-  Search,
-  Trash2,
-  Upload,
-  UserRound,
-  X,
-} from 'lucide-react'
+import { ArrowLeft, Camera, Check, ChevronDown, FileText, Info, Search, Trash2, Upload, UserRound, X } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
 import {
   tutorOnboardingApi,

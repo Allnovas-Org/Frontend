@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import React from "react";
 import { Link } from "react-router-dom";
-import { Users, Compass, ArrowRight } from "lucide-react";
+import { Users, Compass } from "lucide-react";
 import { GroupsList } from "./Groups";
 import { useCommunityBase } from "./useCommunityBase";
 

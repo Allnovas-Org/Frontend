@@ -1,12 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
-import {
-  UsersRound, UserPlus, Check, MapPin,
-  Share2, Grid2X2, MessageSquare, ArrowRight,
-  BriefcaseBusiness, Pencil, Camera
-} from "lucide-react";
+import { UsersRound, UserPlus, Check, MapPin, Share2, Grid2X2, MessageSquare, BriefcaseBusiness, Pencil, Camera } from "lucide-react";
 
 import { useAuthStore } from "../../store/useAuthStore";
 import { useCommunityBase } from "./useCommunityBase";

@@ -1,10 +1,6 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../shared/ui/AllnovaArrows";
 import React from "react";
-import {
-    ArrowUpRight,
-    Heart,
-    Star,
-    UserRound,
-} from "lucide-react";
+import { Heart, Star, UserRound } from "lucide-react";
 import SecureAvatar from "./SecureAvatar";
 import "./freelancer-premium.css";
 

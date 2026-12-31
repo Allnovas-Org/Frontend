@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+
 import GlobalButton from '../../../components/button/GlobalButton';
 
 const ContactForm: React.FC = () => {

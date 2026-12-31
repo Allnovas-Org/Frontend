@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../shared/ui/AllnovaArrows";
 import { Link } from "react-router-dom";
 import React, { useContext } from "react";
-import { Heart, Clock, ArrowUpRight } from "lucide-react";
+import { Heart, Clock } from "lucide-react";
 import "./marketplace-future.css";
 import Badge from "./Badge";
 import { Job } from "../../types";

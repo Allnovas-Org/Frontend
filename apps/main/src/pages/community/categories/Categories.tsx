@@ -1,13 +1,10 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowRight, Search, Plus, Users, Compass, Palette,
-  Code2, Clapperboard, Megaphone, PenLine, BriefcaseBusiness,
-  BadgeCheck, LockKeyhole, Globe2, X, Sparkles, Check
-} from "lucide-react";
+import { Search, Plus, Users, Compass, Palette, Code2, Clapperboard, Megaphone, PenLine, BriefcaseBusiness, BadgeCheck, LockKeyhole, Globe2, X, Sparkles, Check } from "lucide-react";
 import {
   createCommunity, getCommunityGroups,
   type CreateCommunityData

@@ -1,10 +1,7 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../shared/ui/AllnovaArrows";
 import React, { useEffect, useState } from "react";
 import { Outlet, NavLink, Link, useLocation } from "react-router-dom";
-import {
-    UserRound, Bell, ShieldCheck, CreditCard,
-    SlidersHorizontal, Wallet, ArrowLeft,
-    ArrowDownToLine, ChevronRight, Settings2
-} from "lucide-react";
+import { UserRound, Bell, ShieldCheck, CreditCard, SlidersHorizontal, Wallet, ArrowLeft, ArrowDownToLine, Settings2 } from "lucide-react";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useFreelancerPhoto } from "../hooks/useFreelancerPhoto";

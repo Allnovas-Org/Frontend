@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { useSearchParams as useServiceSearchParams } from "react-router-dom";
 import WorkspaceArtwork from "../WorkspaceArtwork";
@@ -11,7 +12,7 @@ import React, { useEffect, useState } from "react";
 import { Plus, Pencil, Search, Store } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Pagination from "../../../components/Pagination";
-import { Clock, ArrowUpRight, UserRound, Package, X } from "lucide-react";
+import { Clock, UserRound, Package, X } from "lucide-react";
 import "./marketplace-premium.css";
 import GigPreviewHeader from "./GigPreviewHeader";
 import ImageCarousel from "./ImageCarousel";

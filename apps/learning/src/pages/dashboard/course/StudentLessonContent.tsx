@@ -1,14 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { StudentLessonMedia } from "./StudentLessonMedia";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  ArrowLeft,
-  Check,
-  ArrowRight,
-  Download,
-  ExternalLink,
-} from "lucide-react";
+import { ArrowLeft, Check, Download, ExternalLink } from "lucide-react";
 
 import {
   studentLessonsApi,

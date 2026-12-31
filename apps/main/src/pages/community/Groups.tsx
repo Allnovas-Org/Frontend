@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import "./community-workspace.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import CommunitySidebar from "./CommunitySidebar";
@@ -6,7 +7,7 @@ import { NavLink } from "react-router-dom";
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowRight, ArrowLeft, Users, MessageCircle, Plus, Home, LayoutGrid, Bookmark, UserRound, UserPlus } from "lucide-react";
+import { ArrowLeft, Users, MessageCircle, Plus, Home, LayoutGrid, Bookmark, UserRound, UserPlus } from "lucide-react";
 import CategoryIcon from "./CategoryIcon";
 import { Search } from "@mui/icons-material";
 import { InputAdornment, TextField } from "@mui/material";

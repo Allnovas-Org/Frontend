@@ -1,20 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { useEffect, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Brain,
-  BriefcaseBusiness,
-  CheckCircle2,
-  Clock3,
-  Code2,
-  Lightbulb,
-  Palette,
-  RefreshCw,
-  Target,
-  X,
-  type LucideIcon,
-} from 'lucide-react'
+import { ArrowLeft, BookOpen, Brain, BriefcaseBusiness, CheckCircle2, Clock3, Code2, Lightbulb, Palette, RefreshCw, Target, X, type LucideIcon } from "lucide-react";
 import { Link, useNavigate } from 'react-router-dom'
 import logo from '../../assets/allnova-logo.png'
 import {

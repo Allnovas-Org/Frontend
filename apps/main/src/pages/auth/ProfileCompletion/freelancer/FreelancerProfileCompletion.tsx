@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../shared/ui/AllnovaArrows";
 import PortfolioStep from "./steps/PortfolioStep";
 import React, {
     useCallback,
@@ -6,19 +7,7 @@ import React, {
     useState,
 } from "react";
 
-import {
-    ArrowLeft,
-    ArrowRight,
-    CreditCard,
-    GraduationCap,
-    Globe,
-    ShieldCheck,
-    User,
-    Wrench,
-    BriefcaseBusiness,
-    FileText,
-    Save,
-} from "lucide-react";
+import { ArrowLeft, CreditCard, GraduationCap, Globe, ShieldCheck, User, Wrench, BriefcaseBusiness, FileText, Save } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 import { ContentSkeleton } from "../../../../components/loading/Loading";

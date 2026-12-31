@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React from "react";
-import { BriefcaseBusiness, ArrowRight, RotateCcw } from "lucide-react";
+import { BriefcaseBusiness, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { EngagementFilters } from "../../../services/engagements.service";
 

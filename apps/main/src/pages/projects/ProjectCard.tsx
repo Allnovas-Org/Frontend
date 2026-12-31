@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import React, { useState } from "react";
-import { MoreVertical, Clock, UsersRound, CircleDollarSign, ArrowRight, BriefcaseBusiness } from "lucide-react";
+import { MoreVertical, Clock, UsersRound, CircleDollarSign, BriefcaseBusiness } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { jobBudget, jobDate, jobDuration, jobStatusLabel, type ClientJob } from "../../services/client-jobs.service";
 import JobActionDialog from "./JobActionDialog";

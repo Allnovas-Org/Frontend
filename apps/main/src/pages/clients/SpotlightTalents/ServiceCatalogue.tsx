@@ -1,8 +1,6 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React, { useRef } from "react";
-import {
-  ArrowDown, ArrowUpRight, BriefcaseBusiness,
-  CheckCircle2, Layers3, ShieldCheck, Store,
-} from "lucide-react";
+import { ArrowDown, BriefcaseBusiness, CheckCircle2, Layers3, ShieldCheck, Store } from "lucide-react";
 import CatelogSection from "../../personalInfoSettings/Catelog/CatelogSection";
 import { useAuthStore } from "../../../store/useAuthStore";
 import { Link } from "react-router-dom";

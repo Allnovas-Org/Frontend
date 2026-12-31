@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../shared/ui/AllnovaArrows";
 import logo from "../../../../assets/allnova-logo-black.png";
 import { useSignupStore } from "../../../../store/useSignupStore";
 import {
@@ -12,7 +13,7 @@ import { useAuthStore } from "../../../../store/useAuthStore";
 import { useUIStore } from "../../../../store/useUIStore";
 import { communityPostReturnPath } from "../../../community/communityLinks";
 import React, { useState } from "react";
-import { ArrowLeft, Mail, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 
 interface SignInStepOneProps {
   onNext: () => void;

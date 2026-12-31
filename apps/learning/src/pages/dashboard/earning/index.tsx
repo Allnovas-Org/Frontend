@@ -1,12 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import { useEffect, useState } from "react";
-import {
-  ArrowDownLeft,
-  ArrowRight,
-  Clock3,
-  CreditCard,
-  Wallet,
-} from "lucide-react";
+import { ArrowDownLeft, Clock3, CreditCard, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 import {

@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../shared/ui/AllnovaArrows";
 import logo from "../../../../assets/allnova-logo-black.png";
 import { useAuthStore } from "../../../../store/useAuthStore";
 import { useUIStore } from "../../../../store/useUIStore";
@@ -6,7 +7,7 @@ import GoogleAuthButton from "../../../../components/auth/GoogleAuthButton";
 import { getCurrentUser, toAuthUser } from "../../../../services/auth.service";
 import { clearSignupSession, storeSignupSession, storeGoogleProfile } from "../../../../utils/signupSession";
 import React from "react";
-import { ArrowLeft, Mail, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Mail, ShieldCheck } from "lucide-react";
 import { useSignupStore } from "../../../../store/useSignupStore";
 
 interface StepTwoProps {

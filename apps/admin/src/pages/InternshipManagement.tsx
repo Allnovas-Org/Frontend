@@ -1,20 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  CalendarDays,
-  CheckCircle2,
-  ClipboardCheck,
-  Clock3,
-  GraduationCap,
-  RefreshCw,
-  ShieldCheck,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Building2, CalendarDays, CheckCircle2, ClipboardCheck, Clock3, GraduationCap, RefreshCw, ShieldCheck, Users, XCircle } from "lucide-react";
 
 import { adminInternshipApi } from "../services/adminLearningApi";
 

@@ -1,11 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import TutorEarningsChart from './TutorEarningsChart'
 import { Link } from 'react-router-dom'
-import {
-  Wallet, ArrowUpRight, ArrowRight,
-  CalendarDays, ShoppingBag, RefreshCw,
-} from 'lucide-react'
+import { Wallet, ArrowUpRight, CalendarDays, ShoppingBag, RefreshCw } from "lucide-react";
 import {
   tutorFinancesApi,
   type TutorEarnings,

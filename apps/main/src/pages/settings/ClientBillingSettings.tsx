@@ -1,19 +1,9 @@
+import { AllnovaMinimalArrow as ArrowUpRight, AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import { FreelancerDate } from "../../preferences/FreelancerPreferences";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-    Wallet,
-    Clock3,
-    ReceiptText,
-    CreditCard,
-    ShieldCheck,
-    ArrowUpRight,
-    ChevronLeft,
-    ChevronRight,
-    RefreshCw,
-    Info,
-} from "lucide-react";
+import { Wallet, Clock3, ReceiptText, CreditCard, ShieldCheck, ChevronLeft, RefreshCw, Info } from "lucide-react";
 
 import { useAuthStore } from "../../store/useAuthStore";
 import { getClientBilling } from "../../services/client-billing.service";

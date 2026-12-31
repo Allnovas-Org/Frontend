@@ -1,12 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import officialLogo from "../../assets/allnova-logo.png";
 import { useAuthSession } from "../../shared/hooks/useAuthSession";
 import { useEffect, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
-import {
-  ArrowLeft, ArrowRight, Globe, Heart,
-  MessageCircle, Share2, Search, Users,
-  Bookmark, AlertCircle
-} from "lucide-react";
+import { ArrowLeft, Globe, Heart, MessageCircle, Share2, Search, Users, Bookmark, AlertCircle } from "lucide-react";
 import "./public-community.css";
 
 type PublicPost = {

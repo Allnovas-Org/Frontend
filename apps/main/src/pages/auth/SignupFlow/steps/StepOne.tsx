@@ -1,11 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../shared/ui/AllnovaArrows";
 import React from "react";
 import logo from "../../../../assets/allnova-logo-black.png";
-import {
-  Laptop,
-  BriefcaseBusiness,
-  ArrowRight,
-  Check,
-} from "lucide-react";
+import { Laptop, BriefcaseBusiness, Check } from "lucide-react";
 
 interface StepOneProps {
   userType: "Freelancer" | "Client" | null;

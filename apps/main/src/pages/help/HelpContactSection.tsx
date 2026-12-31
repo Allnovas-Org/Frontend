@@ -1,6 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import CustomerSupportTickets from "./CustomerSupportTickets";
 import React, { useState, useCallback } from "react";
-import { ArrowRight } from "lucide-react";
+
 import { api, apiBaseURL } from "../../lib/axios";
 
 interface ContactFormData {

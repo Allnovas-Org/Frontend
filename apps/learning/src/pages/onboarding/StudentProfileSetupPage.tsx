@@ -1,12 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useRef, useState, type FormEvent } from 'react'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Camera,
-  Check,
-  UserRound,
-} from 'lucide-react'
+import { ArrowLeft, Camera, Check, UserRound } from "lucide-react";
 import { useNavigate } from 'react-router-dom'
 import logo from '../../assets/allnova-logo.png'
 

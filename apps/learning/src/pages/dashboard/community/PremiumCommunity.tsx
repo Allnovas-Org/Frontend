@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import CommunityNotices from "./CommunityNotices";
 import {
@@ -14,12 +15,7 @@ import { CommunityNetwork } from './CommunityNetwork';
 import { useAuthSession } from '../../../shared/hooks/useAuthSession';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
-import {
-  ArrowRight, Bookmark, CalendarDays, ChevronLeft, ChevronRight,
-  CircleHelp, Compass, Flame, GraduationCap, Heart, ImagePlus,
-  LayoutGrid, MessageCircle, MoreHorizontal, Plus, Search,
-  Send, Share2, Sparkles, Users, Briefcase, X, RefreshCw,
-} from 'lucide-react';
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Compass, Flame, GraduationCap, Heart, ImagePlus, LayoutGrid, MessageCircle, MoreHorizontal, Plus, Search, Send, Share2, Sparkles, Users, Briefcase, X, RefreshCw } from "lucide-react";
 
 import {
   communityApi,

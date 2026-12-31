@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../shared/ui/PremiumSelect";
 import { LoadingSkeleton } from '../shared/components/LoadingSkeleton'
 import BuilderThumbnail from './components/BuilderThumbnail'
@@ -5,7 +6,7 @@ import ContentThumbnail from './components/ContentThumbnail'
 import { useTutorVerification } from './components/useTutorVerification'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Plus, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, Plus, X } from "lucide-react";
 import courseArtwork from '../assets/learningcourse.png'
 
 import {

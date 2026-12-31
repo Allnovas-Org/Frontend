@@ -1,0 +1,27 @@
+.allnova-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: visible;
+  transition: translate 180ms ease;
+}
+
+button:not(:disabled):hover .allnova-arrow,
+a:hover .allnova-arrow,
+[role="button"]:hover .allnova-arrow,
+button:focus-visible .allnova-arrow,
+a:focus-visible .allnova-arrow {
+  translate: 3px 0;
+}
+
+button:not(:disabled):hover .allnova-arrow-minimal,
+a:hover .allnova-arrow-minimal {
+  translate: 2px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .allnova-arrow {
+    transition: none !important;
+    translate: none !important;
+  }
+}

@@ -1,11 +1,7 @@
+import { AllnovaSignatureArrow as ArrowRight, AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight, ArrowUpRight, Bookmark, BriefcaseBusiness,
-  Building2, CalendarDays, CheckCircle2, ChevronLeft,
-  ChevronRight, Clock3, FileText, Globe2, GraduationCap,
-  MapPin, Search, Sparkles, Target, X,
-} from "lucide-react";
+import { Bookmark, BriefcaseBusiness, Building2, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, FileText, Globe2, GraduationCap, MapPin, Search, Sparkles, Target, X } from "lucide-react";
 
 import {
   internshipApi,

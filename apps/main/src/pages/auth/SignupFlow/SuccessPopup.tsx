@@ -1,5 +1,6 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import React, { useId } from "react";
-import { X, ArrowRight } from "lucide-react";
+import { X } from "lucide-react";
 import "./welcome-premium.css";
 
 interface SuccessPopupProps {

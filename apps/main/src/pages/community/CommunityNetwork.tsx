@@ -1,11 +1,9 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import {
-  UsersRound, UserRoundPlus, Compass,
-  ArrowRight, UserRoundCheck
-} from "lucide-react";
+import { UsersRound, UserRoundPlus, Compass, UserRoundCheck } from "lucide-react";
 
 import {
   discoverCommunityMembers,

@@ -1,18 +1,9 @@
+import { AllnovaMinimalArrow as ArrowUpRight } from "../../../../shared/ui/AllnovaArrows";
 import { Store as ServiceStoreIcon } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import logo from "../assets/allnova-logo-black.png";
 import { Drawer } from "@mui/material";
-import {
-    Bell,
-    MessageCircle,
-    BriefcaseBusiness,
-    UsersRound,
-    Plus,
-    Menu,
-    X,
-    ChevronDown,
-    ArrowUpRight,
-} from "lucide-react";
+import { Bell, MessageCircle, BriefcaseBusiness, UsersRound, Plus, Menu, X, ChevronDown } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import UserDropdown from "../pages/applicants/UserDropdown";

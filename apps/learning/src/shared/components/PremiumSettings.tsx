@@ -1,3 +1,4 @@
+import { AllnovaMinimalArrow as ArrowUpRight, AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { LearningSupport } from "./LearningSupport";
 import { AppearanceSettings } from "./AppearanceSettings";
@@ -9,12 +10,7 @@ import {
   type FormEvent,
 } from "react";
 
-import {
-  UserRound, Bell, ShieldCheck, CreditCard,
-  SlidersHorizontal, CircleHelp, ContactRound,
-  ArrowUpRight, CheckCircle2, LoaderCircle,
-  LockKeyhole, Globe2, ChevronRight,
-} from "lucide-react";
+import { UserRound, Bell, ShieldCheck, CreditCard, SlidersHorizontal, CircleHelp, ContactRound, CheckCircle2, LoaderCircle, LockKeyhole, Globe2 } from "lucide-react";
 
 import {
   Link, useNavigate, useSearchParams,

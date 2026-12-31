@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../../../shared/ui/AllnovaArrows";
+
 import learningpath from "../../../../../assets/learningpath.png";
 
 export function HeroIllustrationCTA() {

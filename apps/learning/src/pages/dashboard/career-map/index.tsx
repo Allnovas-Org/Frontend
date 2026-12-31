@@ -1,20 +1,11 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import { CareerSection } from "../../../components/sections/CareerSection";
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton'
 import "./career-premium.css";
-import { ArrowRight, BookOpen, Clock3, Compass, GraduationCap, Map, Sparkles, Target } from "lucide-react";
+import { BookOpen, Clock3, Compass, GraduationCap, Map, Sparkles, Target } from "lucide-react";
 import { PathRequirementSubmission } from "./PathRequirementSubmission";
 import { useEffect, useState } from "react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Circle,
-  FileText,
-  Flag,
-  LockKeyhole,
-  Play,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, Circle, FileText, Flag, LockKeyhole, Play } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuthSession } from "../../../shared/hooks/useAuthSession";
 import {

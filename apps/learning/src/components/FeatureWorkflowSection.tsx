@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react'
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../shared/ui/AllnovaArrows";
+
 
 const steps = [
   { id: 1, label: 'Learning Path' },

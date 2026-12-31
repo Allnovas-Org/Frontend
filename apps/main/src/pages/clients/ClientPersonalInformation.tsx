@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import VerifiedBadge from "../../components/VerifiedBadge";
 import { ClientAvatarEditor, ClientLanguageEditor } from "./ClientProfileEditors";
 import {
@@ -10,7 +11,7 @@ import {
 import "./client-profile-workspace.css";
 import { ContentSkeleton } from "../../components/loading/Loading";
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Briefcase, Star, User as UserIcon } from "lucide-react";
+import { Briefcase, Star, User as UserIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {

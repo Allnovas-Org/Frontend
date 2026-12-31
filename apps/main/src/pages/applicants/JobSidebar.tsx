@@ -1,3 +1,4 @@
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { getExternalApplicationUrl } from "./externalOpportunity";
 import React, { useContext, useEffect, useState } from "react";
 import { SavedJobsContext } from "../../store/SavedJobsContext";
@@ -5,7 +6,7 @@ import { DescriptionList } from "./help";
 import Badge from "./Badge";
 import { Job } from "../../types";
 import { getResponsibilityItems, getResponsibilityText } from "../../utils/jobResponsibilities";
-import { ArrowLeft, ArrowRight, X, Wallet, CalendarDays, Users, FileText, ListChecks, Layers, Heart, BriefcaseBusiness } from "lucide-react";
+import { ArrowLeft, X, Wallet, CalendarDays, Users, FileText, ListChecks, Layers, Heart, BriefcaseBusiness } from "lucide-react";
 
 export interface JobSidebarProps {
   job: Job & { expected_deliverables?: string[] };

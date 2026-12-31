@@ -1,7 +1,8 @@
+import { AllnovaSignatureArrow as ArrowUpRight } from "../../../../../../shared/ui/AllnovaArrows";
 import { ContentSkeleton } from "../../../components/loading/Loading";
 import React, { useEffect, useState } from "react";
 import { Search } from "@mui/icons-material";
-import { UsersRound, Sparkles, Heart, ArrowUpRight, Search as SearchIcon } from "lucide-react";
+import { UsersRound, Sparkles, Heart, Search as SearchIcon } from "lucide-react";
 import "./talents-premium.css";
 import {
     InputAdornment,

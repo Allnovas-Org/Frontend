@@ -1,13 +1,9 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../shared/ui/PremiumSelect";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import {
-  Bell, ChevronRight, Globe, Lock,
-  Mail, Monitor, Moon, ShieldCheck,
-  Smartphone, Sun, User, HelpCircle,
-  LogOut, Trash2
-} from "lucide-react";
+import { Bell, Globe, Lock, Mail, Monitor, Moon, ShieldCheck, Smartphone, Sun, User, HelpCircle, LogOut, Trash2 } from "lucide-react";
 
 import { PreviewNotice } from "../components/PeoplePreview";
 import { PreviewDialog } from "../components/PreviewDialog";

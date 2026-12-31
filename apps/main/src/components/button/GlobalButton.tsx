@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
+
 import { ReactNode } from "react";
 import React from "react";
 
@@ -19,8 +20,8 @@ export default function AppButton({
     <button
       onClick={onClick}
       className={`
-        group 
-        relative 
+        group
+        relative
         ${color} ${textColor}
         font-medium px-6 py-3 rounded-lg
         flex items-center
@@ -32,7 +33,7 @@ export default function AppButton({
       {/* Arrow (starts on the left) */}
       <span
         className="
-          absolute left-3 
+          absolute left-3
           transition-all duration-300
           group-hover:left-[85%]
         "

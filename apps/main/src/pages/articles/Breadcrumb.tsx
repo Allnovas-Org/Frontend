@@ -1,5 +1,6 @@
+import { AllnovaMinimalArrow as ChevronRight } from "../../../../../shared/ui/AllnovaArrows";
 import React from "react";
-import { ChevronRight } from "lucide-react";
+
 
 interface BreadcrumbItem {
   label: string;
