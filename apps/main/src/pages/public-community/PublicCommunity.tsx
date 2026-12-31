@@ -1,3 +1,5 @@
+import { CommunityEventCard } from "../../../../../shared/ui/CommunityEvent";
+import type { EventDetails } from "../../../../../shared/ui/CommunityEvent";
 import { PollCard, type PollData } from "../../../../../shared/ui/CommunityPoll";
 import { AllnovaSignatureArrow as ArrowRight } from "../../../../../shared/ui/AllnovaArrows";
 import { ContentSkeleton } from "../../components/loading/Loading";
@@ -12,6 +14,7 @@ import "./public-community.css";
 
 type PublicPost = {
   poll?: PollData | null;
+  event_details?: EventDetails | null;
   images?: { id: string }[];
   id: string;
   author_name: string;
@@ -371,7 +374,8 @@ export default function PublicCommunity() {
                       ? <strong key={index}>{part.slice(2, -2)}</strong>
                       : part
                 )}</p>
-                {post.poll && <PollCard key={post.id} poll={post.poll}/>}
+                <CommunityEventCard event={post.event_details}/>
+{post.poll && <PollCard key={post.id} poll={post.poll}/>}
 
 <PublicPostGallery key={post.id} post={post} />
 

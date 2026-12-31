@@ -1,3 +1,5 @@
+import { ChartNoAxesColumn } from "lucide-react";
+import { EventEditor, CommunityEventCard, editableEvent, validEvent, eventPayload } from "../../../../../shared/ui/CommunityEvent";
 import { voteCommunityPoll } from "../../services/community.service";
 import { PollEditor, PollCard, validPoll } from "../../../../../shared/ui/CommunityPoll";
 import "../../../../../shared/ui/community-composer.css";
@@ -78,7 +80,7 @@ const communityComposerCopy: Record<string, {
     description: "Connect professionals with conferences, workshops and technology events.",
     title: "Enter the event name",
     label: "Event details",
-    placeholder: "Describe the event, date, location, speakers and registration details...",
+    placeholder: "Describe the event, speakers, agenda and what attendees will gain...",
     action: "Publish event",
   },
 };
@@ -93,6 +95,10 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
   const [body, setBody] = useState(post?.body ?? "");
   const [category, setCategory] = useState(post?.category ?? defaultCategory ?? "Discussion");
   const copy = communityComposerCopy[category] ?? communityComposerCopy.Discussion;
+  const [eventDetails, setEventDetails] = useState(
+    () => editableEvent(post?.event_details)
+  );
+  const eventValid = category !== "Tech Summit" || validEvent(eventDetails);
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [pollDuration, setPollDuration] = useState(3);
   const pollValid = category !== "Poll" || Boolean(post?.poll) || validPoll(pollOptions);
@@ -122,6 +128,10 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
       data.append("body", body);
 
       data.append("category", category);
+      if (category === "Tech Summit") {
+        data.append("event_details", JSON.stringify(eventPayload(eventDetails)));
+      }
+
       if (category === "Poll" && !post) {
         data.append("poll_options", JSON.stringify(pollOptions));
         data.append("poll_duration", String(pollDuration));
@@ -147,11 +157,11 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
     }
     setFileError(""); setImage(file);
   };
-  const icons = [Lightbulb, MessageCircle, LayoutGrid, BookOpen, Cpu, LayoutGrid];
+  const icons = [Lightbulb, MessageCircle, LayoutGrid, BookOpen, Cpu, ChartNoAxesColumn];
   const field = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 outline-none focus:border-[#650b83] focus:ring-2 focus:ring-purple-100";
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!mutation.isPending && title.trim() && (category === "Poll" || body.trim()) && !fileError && pollValid) mutation.mutate();
+    if (!mutation.isPending && title.trim() && (category === "Poll" || body.trim()) && !fileError && pollValid && eventValid) mutation.mutate();
   };
   return (
     <form onSubmit={submit} className="mb-5 min-w-0 overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
@@ -198,6 +208,8 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
         </label>}
         <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">Title <span className="text-xs font-normal text-gray-500">{title.length}/150</span></span><input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={copy.title} readOnly={Boolean(post?.poll)} required maxLength={150}/></label>
         <label className="block space-y-2 text-sm font-medium text-gray-800"><span className="flex justify-between gap-2">{copy.label} <span className="text-xs font-normal text-gray-500">{body.length}/10000</span></span><textarea className={`${field} min-h-[150px] resize-y`} value={body} onChange={(e) => setBody(e.target.value)} placeholder={copy.placeholder} required={category !== "Poll"} maxLength={10000}/></label>
+        {category === "Tech Summit" &&
+          <EventEditor value={eventDetails} onChange={setEventDetails}/>}
         {category === "Poll" && !post && <PollEditor
           options={pollOptions} setOptions={setPollOptions}
           duration={pollDuration} setDuration={setPollDuration}
@@ -224,6 +236,8 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
           </span>
           <h3>{title}</h3>
           <p>{body}</p>
+          {category === "Tech Summit" && eventValid &&
+            <CommunityEventCard event={eventPayload(eventDetails)}/>}
           {preview && <img src={preview} alt="Post picture preview"/>}
           <small>{
             audience === "public" ? "Public" :
@@ -232,7 +246,7 @@ function PostEditor({ post, onClose, groupId, defaultTopic, defaultCategory, foc
         </section>}
         {mutation.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{errorText(mutation.error)}</p>}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 p-4 sm:p-5"><p className="mr-auto text-xs text-gray-500">Keep conversations respectful.</p><button type="button" disabled={mutation.isPending} onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button><button type="submit" disabled={mutation.isPending || !title.trim() || (category !== "Poll" && !body.trim()) || Boolean(fileError) || !pollValid} className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"><Send size={16}/>{mutation.isPending ? "Saving..." : post ? "Save changes" : copy.action}</button></div>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 p-4 sm:p-5"><p className="mr-auto text-xs text-gray-500">Keep conversations respectful.</p><button type="button" disabled={mutation.isPending} onClick={onClose} className="rounded-xl px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100">Cancel</button><button type="submit" disabled={mutation.isPending || !title.trim() || (category !== "Poll" && !body.trim()) || Boolean(fileError) || !pollValid || !eventValid} className="flex items-center gap-2 rounded-xl bg-[#650b83] px-4 py-2.5 text-sm font-semibold text-white hover:bg-purple-800 disabled:opacity-50"><Send size={16}/>{mutation.isPending ? "Saving..." : post ? "Save changes" : copy.action}</button></div>
     </form>
   );
 }
@@ -420,6 +434,7 @@ function PostCard({ post }: { post: CommunityPost }) {
     <span className="ml-2 inline-block rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
       {visibility === "public" ? "Public" : visibility === "private" ? "Only me" : "Members only"}
     </span><h4 className="text-lg font-semibold text-gray-900 mb-2 break-words"><Link to={postPath} className="hover:underline">{post.title}</Link></h4>\1
+      <CommunityEventCard event={post.event_details}/>
       {post.poll && <PollCard key={post.id} poll={post.poll}
         locked={post.locked} vote={option => voteCommunityPoll(post.id, option)}/>}</div>
     {post.has_image && <PostImage id={post.id} version={post.updated_at} />}

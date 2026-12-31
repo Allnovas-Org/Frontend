@@ -1,7 +1,9 @@
+import type { EventDetails } from "../../../../shared/ui/CommunityEvent";
 import { type PollData } from "../../../../shared/ui/CommunityPoll";
 import { api } from "../lib/axios";
 
 export interface CommunityPost {
+  event_details?: EventDetails | null;
   poll?: PollData | null;
   visibility?: "public" | "members" | "private";
   pinned?: boolean;
