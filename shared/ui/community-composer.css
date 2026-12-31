@@ -1,0 +1,85 @@
+.nova-composer-guidance,
+.nova-post-preview {
+  font-family: Poppins, sans-serif;
+  border: 1px solid #650b8326;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px 0;
+  background: #650b8306;
+  overflow-wrap: anywhere;
+}
+.nova-composer-guidance strong {
+  color: #650b83;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nova-composer-guidance p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 6px 0 0;
+}
+.nova-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #650b8340;
+  color: #650b83;
+  background: transparent;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: 500 13px Poppins, sans-serif;
+  cursor: pointer;
+}
+.nova-preview-toggle:hover {
+  background: #650b830d;
+}
+.nova-preview-toggle:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.nova-preview-eyebrow {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #650b83;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.nova-preview-category {
+  display: inline-block;
+  background: #650b8310;
+  color: #650b83;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.nova-post-preview h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.nova-post-preview p {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 8px 0 16px;
+}
+.nova-post-preview img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+.nova-post-preview small {
+  font-size: 11px;
+  opacity: .7;
+}
+:is(.dark,[data-theme="dark"],
+[data-client-theme="dark"],
+[data-freelancer-theme="dark"])
+:is(.nova-preview-toggle,.nova-preview-eyebrow,
+.nova-preview-category,.nova-composer-guidance strong) {
+  color: #ddb4f5;
+}

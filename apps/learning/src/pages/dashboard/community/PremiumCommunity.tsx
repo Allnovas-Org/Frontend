@@ -1,3 +1,4 @@
+import "../../../../../../shared/ui/community-composer.css";
 import { AllnovaSignatureArrow as ArrowRight } from "../../../../../../shared/ui/AllnovaArrows";
 import AllnovaPremiumSelect from "../../../../../../shared/ui/PremiumSelect";
 import CommunityNotices from "./CommunityNotices";
@@ -15,7 +16,7 @@ import { CommunityNetwork } from './CommunityNetwork';
 import { useAuthSession } from '../../../shared/hooks/useAuthSession';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
-import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Compass, Flame, GraduationCap, Heart, ImagePlus, LayoutGrid, MessageCircle, MoreHorizontal, Plus, Search, Send, Share2, Sparkles, Users, Briefcase, X, RefreshCw } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, CircleHelp, Compass, Flame, GraduationCap, Heart, ImagePlus, LayoutGrid, MessageCircle, MoreHorizontal, Plus, Search, Send, Share2, BookOpen, Users, Briefcase, X, RefreshCw } from "lucide-react";
 
 import {
   communityApi,
@@ -29,6 +30,50 @@ import {
 import './community-premium.css';
 
 type Role = 'student' | 'tutor';
+
+const composerCopy = {
+  discussion: {
+    heading: "Start a discussion",
+    description: "Exchange ideas with fellow learners and educators.",
+    title: "What would you like to discuss?",
+    label: "Your discussion",
+    placeholder: "Share your thoughts, experiences or ideas...",
+    action: "Publish discussion",
+  },
+  question: {
+    heading: "Ask the community",
+    description: "Get helpful answers from learners and experienced tutors.",
+    title: "What would you like to understand?",
+    label: "Your question",
+    placeholder: "Explain your question, what you have tried and where you need help...",
+    action: "Publish question",
+  },
+  showcase: {
+    heading: "Showcase your project",
+    description: "Celebrate your progress and inspire other learners.",
+    title: "Give your project a title",
+    label: "About your project",
+    placeholder: "Describe what you built, the tools you used and what you learned...",
+    action: "Publish showcase",
+  },
+  insight: {
+    heading: "Share your knowledge",
+    description: "Help others learn through your experience and expertise.",
+    title: "What would you like to teach?",
+    label: "Your learning insight",
+    placeholder: "Explain the concept, include practical examples and share useful resources...",
+    action: "Share knowledge",
+  },
+  opportunity: {
+    heading: "Share an opportunity",
+    description: "Help community members discover new possibilities.",
+    title: "Name the opportunity",
+    label: "Opportunity details",
+    placeholder: "Describe the opportunity, eligibility, deadline and application process...",
+    action: "Publish opportunity",
+  },
+};
+
 
 const categories: { value: CommunityCategory; label: string }[] = [
   { value: 'discussion', label: 'Discussion' },
@@ -361,6 +406,8 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
   const [retained, setRetained] = useState<string[]>([]);
   const [composerError, setComposerError] = useState('');
   const [publishing, setPublishing] = useState(false);
+  const [previewPost, setPreviewPost] = useState(false);
+
 
   const futureSection = section === 'events' ||
     section === 'mentorship' || section === 'opportunities';
@@ -449,6 +496,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
 
   function openComposer(category: CommunityCategory = 'discussion', post?: CommunityPost) {
     setEditing(post || null);
+    setPreviewPost(false);
     setForm(post
       ? {
           title: post.title, body: post.body,
@@ -547,7 +595,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
   return <div className="lc-root">
     <section className="lc-hero">
       <div className="lc-hero-content">
-        <span className="lc-eyebrow"><Sparkles size={15} /> ALLNOVA COMMUNITY</span>
+        <span className="lc-eyebrow"><Users size={15} /> ALLNOVA COMMUNITY</span>
         <h1>Learn together.<br />Grow together.</h1>
         <p>Connect with curious minds, share your expertise and turn knowledge into opportunity.</p>
         <button onClick={() => openComposer()} disabled={!me}>
@@ -561,7 +609,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
         <div className="lc-art-center"><Users size={58} strokeWidth={1.5} /></div>
         <div className="lc-art-icon art-one"><MessageCircle /></div>
         <div className="lc-art-icon art-two"><GraduationCap /></div>
-        <div className="lc-art-icon art-three"><Sparkles /></div>
+        <div className="lc-art-icon art-three"><BookOpen /></div>
       </div>
     </section>
 
@@ -599,7 +647,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
             <div className="lc-quick-actions">
               <button disabled={!me} onClick={() => openComposer('showcase')}><ImagePlus size={19} /> Showcase</button>
               <button disabled={!me} onClick={() => openComposer('question')}><CircleHelp size={19} /> Ask</button>
-              <button disabled={!me} onClick={() => openComposer('insight')}><Sparkles size={19} /> Share insight</button>
+              <button disabled={!me} onClick={() => openComposer('insight')}><BookOpen size={19} /> Share insight</button>
             </div>
           </div>}
 
@@ -715,7 +763,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
         </div>
 
         <div className="lc-guidelines">
-          <Sparkles size={20} />
+          <BookOpen size={20} />
           <strong>Build a better community.</strong>
           <p>Be respectful, share useful knowledge and report harmful or misleading content.</p>
         </div>
@@ -732,7 +780,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
         onClick={event => event.stopPropagation()}>
         <div className="lc-modal-heading">
           <div><span className="lc-overline">SHARE SOMETHING VALUABLE</span>
-            <h2>{editing ? 'Edit your post' : 'Create a post'}</h2></div>
+            <h2>{editing ? 'Edit your post' : composerCopy[form.category].heading}</h2></div>
           <button className="lc-icon" disabled={publishing} aria-label="Close composer" onClick={() => setComposer(false)}><X /></button>
         </div>
 
@@ -769,13 +817,18 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
           })}>
             {categories.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
           </AllnovaPremiumSelect>
+
+          <div className="nova-composer-guidance">
+            <strong>{composerCopy[form.category].heading}</strong>
+            <p>{composerCopy[form.category].description}</p>
+          </div>
           <label>Title (optional)</label>
           <input value={form.title} maxLength={150}
-            placeholder="Give your post a title"
+            placeholder={composerCopy[form.category].title}
             onChange={event => setForm({ ...form, title: event.target.value })} />
-          <label>Your post</label>
+          <label>{composerCopy[form.category].label}</label>
           <textarea autoFocus rows={6} maxLength={10000} required
-            value={form.body} placeholder="Share an idea, question or something you've learned…"
+            value={form.body} placeholder={composerCopy[form.category].placeholder}
             onChange={event => setForm({ ...form, body: event.target.value })} />
 
           <div className="lc-character-count">{form.body.length}/10,000</div>
@@ -837,6 +890,28 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
             <span>Saving your post and processing pictures...</span>
           </div>}
 
+
+          <button type="button"
+            className="nova-preview-toggle"
+            disabled={publishing || !form.body.trim()}
+            onClick={() => setPreviewPost(value => !value)}>
+            {previewPost ? "Hide preview" : "Preview post"}
+          </button>
+
+          {previewPost && <section className="nova-post-preview">
+            <span className="nova-preview-eyebrow">POST PREVIEW</span>
+            <span className="nova-preview-category">
+              {categories.find(item => item.value === form.category)?.label}
+            </span>
+            {form.title && <h3>{form.title}</h3>}
+            <p>{form.body}</p>
+            <small>
+              {retained.length + images.length} picture(s) · {
+                form.visibility === "public" ? "Public" :
+                form.visibility === "private" ? "Only me" : "Members only"
+              }
+            </small>
+          </section>}
           <div className="lc-modal-footer">
             <label className={`lc-upload ${
               publishing || retained.length + images.length >= 8
@@ -856,7 +931,7 @@ function PremiumCommunityContentInner({ role }: { role: Role }) {
               />
             </label>
             <button className="lc-primary" disabled={publishing || !form.body.trim()}>
-              {publishing ? 'Publishing…' : editing ? 'Save changes' : 'Publish post'}
+              {publishing ? 'Publishing…' : editing ? 'Save changes' : composerCopy[form.category].action}
               <ArrowRight size={17} />
             </button>
           </div>
